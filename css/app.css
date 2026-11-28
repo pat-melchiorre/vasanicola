@@ -669,3 +669,11 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
    la loro ombra con regole più specifiche, quindi qui le ripetiamo tutte e vincono loro. */
 .btn:disabled,.btn.water:disabled,.btn.sun:disabled,.btn.bad:disabled,.btn.ghost:disabled,.acts .btn.water:disabled{
   --sh:var(--locked-dark);background:var(--locked);color:var(--locked-dark);border-color:var(--locked);box-shadow:0 var(--d) 0 var(--locked-dark)}
+
+/* Percorso: intestazione della zona "agganciata" sotto la barra in alto.
+   - Sopra: fascia bianca piena fino a metà della card (niente fessura con la barra: la barra allunga
+     il suo bianco di 2px verso il basso e copre il mezzo pixel che restava scoperto).
+   - Sotto: trasparente, così le caselle scorrono fino al bordo della card invece di sparire prima. */
+.top{box-shadow:0 -60px 0 0 var(--bg),0 2px 0 0 var(--bg)}
+.zhead{background:transparent}
+.zhead::before{content:"";position:absolute;left:0;right:0;top:0;bottom:50%;background:var(--bg);z-index:-1}
