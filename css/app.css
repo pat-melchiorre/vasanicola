@@ -303,8 +303,8 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 @keyframes wobble{50%{transform:rotate(-3deg)}}
 
 /* stati delle piante */
-.p-assetata .leaves{transform:rotate(4deg) skewX(-4deg);transform-origin:50% 90%;filter:saturate(.75) brightness(1.05)}
-.p-appassita .leaves{transform:rotate(9deg) skewX(-9deg) scaleY(.9);transform-origin:50% 95%;filter:sepia(.75) saturate(.8) hue-rotate(-15deg) brightness(.95)}
+.p-assetata .leaves{transform:skewX(-8deg);transform-box:view-box;transform-origin:60px 82px;filter:saturate(.75) brightness(1.05)}
+.p-appassita .leaves{transform:skewX(-18deg) scaleY(.9);transform-box:view-box;transform-origin:60px 82px;filter:sepia(.75) saturate(.8) hue-rotate(-15deg) brightness(.95)}
 .p-zuppa .leaves{transform:rotate(3deg);transform-origin:50% 90%;filter:hue-rotate(-22deg) saturate(.9)}
 .p-fradicia .leaves{transform:rotate(7deg) skewX(-6deg) scaleY(.92);transform-origin:50% 95%;filter:hue-rotate(-45deg) saturate(.8) brightness(.92)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -447,9 +447,9 @@ i.lvsun{font-style:normal;color:inherit}
   .slot:nth-child(3n) .p-sana .leaves{animation-duration:3.6s;animation-delay:-2.2s}
   @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
   .slot .p-assetata .leaves{animation:droopA 3s ease-in-out infinite alternate}
-  @keyframes droopA{from{transform:rotate(4deg) skewX(-4deg)}to{transform:rotate(6deg) skewX(-6deg)}}
+  @keyframes droopA{from{transform:skewX(-8deg)}to{transform:skewX(-12deg)}}
   .slot .p-appassita .leaves{animation:droopB 3.4s ease-in-out infinite alternate}
-  @keyframes droopB{from{transform:rotate(9deg) skewX(-9deg) scaleY(.9)}to{transform:rotate(11deg) skewX(-11deg) scaleY(.88)}}
+  @keyframes droopB{from{transform:skewX(-18deg) scaleY(.9)}to{transform:skewX(-22deg) scaleY(.88)}}
   .sart.perk .leaves{animation:perk .9s cubic-bezier(.3,1.5,.5,1) both!important}
   @keyframes perk{from{transform:rotate(8deg) skewX(-8deg) scaleY(.9)}to{transform:none}}
   .rain i{position:absolute;top:-6px;width:12px;height:12px;color:#3da5ec;opacity:0;animation:rain .7s ease-in forwards}
