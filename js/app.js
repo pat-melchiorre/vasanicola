@@ -169,7 +169,9 @@ function soilFeel(g){
    3. risale (sporco di terra se è bagnata); 4. al suo posto il verdetto in grande, il tempo di leggerlo, poi sparisce tutto.
    Il guanto evita di scegliere un colore di pelle e sta bene col tema. */
 // pianta -> punto (x) dove entra il dito: dove le foglie lasciano scoperta la terra
-const FINGER_AT = { basilico: 97, menta: 146 }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+// per ogni pianta: dove entra il dito (x, dove le foglie lasciano scoperta la terra) e a che altezza "sparisce" (cut):
+// per le piante con la chioma che arriva fino alla terra (menta) il taglio è più alto, così non si vede il dito sotto le foglie
+const FINGER_AT = { basilico: { x: 97 }, menta: { x: 146, cut: 73 }, spatifillo: { x: 122 }, pothos: { x: 134, cut: 74 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
@@ -179,7 +181,7 @@ function feelKind(g){
 }
 const FEEL_HEAD = { fango:"Fango.", umida:"Umida.", asciutta:"Asciutta.", secca:"Secca." };
 function fingerScene(g){
-  const kind = feelKind(g), text = soilFeel(g), color = POTS[g.plant] || "#e0773a", dk = shade(color), ex = FINGER_AT[g.plant] || 97;
+  const kind = feelKind(g), text = soilFeel(g), color = POTS[g.plant] || "#e0773a", dk = shade(color), ex = (FINGER_AT[g.plant] || {}).x || 97, cut = (FINGER_AT[g.plant] || {}).cut || 75.5;
   // Inquadratura sul solo vaso, visto un po' dall'alto: si vede l'apertura ovale con la terra.
   // Il colore della terra anticipa già il risultato.
   const soil = { fango:"#3a2617", umida:"#5b3d26", asciutta:"#8a6a48", secca:"#a9845a" }[kind];
@@ -201,7 +203,7 @@ function fingerScene(g){
     <path d="M62-6q4 3 0 6M66-6q4 3 0 6M112-7q4 3 0 6" stroke="#c9836f" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g></g>`;
   // gobbe di terra che si sollevano dove entra il dito
   const bumps = [[9,6.5],[21,5],[30.5,4],[-9,4.5],[-16.5,3]].map(([x, r]) => [ex + x, r]).filter(([x, r]) => x + r < 156 && x - r > 44).map(([x, r], k) => `<path class="fx-crumb" style="--k:${k}" d="M${x - r} 75.5a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${soil}"/>`).join("");
-  const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V75.5H-200z"/></clipPath>`;
+  const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso, ingrandito
   // perché il suo bordo (largo 66.8) coincida con quello del vaso grande (largo 140).
   const k = 140 / 66.8, plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), g.pot, true)
