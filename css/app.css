@@ -615,7 +615,6 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 /* Annaffia accanto a "Dito nella terra": stessa profondità. Il bottone chiaro ha bordo 2px + ombra 4px
    dello stesso colore (6px di "spessore"); qui un bordo invisibile dello stesso colore e ombra di 6px */
 .acts .btn.water{border:2px solid var(--water);box-shadow:0 6px 0 var(--water-dark)}
-.acts .btn.water:disabled{border-color:transparent}
 
 /* Bottoni che "rientrano" quando li premi: la faccia scende e lo spessore sotto si assottiglia
    (resta un filo, non sparisce), mentre il fondo del bottone resta fermo dov'è.
@@ -665,3 +664,8 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
   .rsheet-bg.fresh{animation:fxIn .2s ease-out}
   @keyframes rsheetIn{from{transform:translateY(100%)}}
 }
+
+/* Bottoni disabilitati: grigi anche nello spessore. Le varianti colorate (blu, giallo, rosso) definiscono
+   la loro ombra con regole più specifiche, quindi qui le ripetiamo tutte e vincono loro. */
+.btn:disabled,.btn.water:disabled,.btn.sun:disabled,.btn.bad:disabled,.btn.ghost:disabled,.acts .btn.water:disabled{
+  --sh:var(--locked-dark);background:var(--locked);color:var(--locked-dark);border-color:var(--locked);box-shadow:0 var(--d) 0 var(--locked-dark)}
