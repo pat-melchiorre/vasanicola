@@ -163,11 +163,52 @@ function lavenderSVG(droop){
   return `<g transform="translate(60 83) scale(${S}) translate(${-O[0]} ${-O[1]})">${stems}${leaves}${leafS1}${spikes}</g>`;
 }
 
+// Olivo: disegnato in codice nello stile di Recraft. Da secco non si piega (è legno): perde le foglie una alla volta.
+function oliveSVG(droop){
+  const d = droop;
+  // generatore pseudo-casuale con seme fisso: stessa pianta a ogni disegno
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // tronco e rami: [punti], spessore. Rami volutamente diversi per lunghezza, angolo e curvatura
+  const BR = [
+    { p: [[60, 84], [61, 74], [57.5, 66], [59, 58], [57.5, 50]], w: 5.2 },            // tronco contorto
+    { p: [[58.5, 61], [50, 58.5], [41, 53], [31, 50.5]], w: 2.6 },                   // basso a sinistra, corto
+    { p: [[57.5, 51], [53, 41], [50.5, 30], [46, 21]], w: 2.4 },                     // alto a sinistra, quasi dritto
+    { p: [[58, 52], [63.5, 43], [66, 33], [72.5, 24], [78, 19]], w: 2.4 },           // alto a destra, lungo e piegato
+    { p: [[59.5, 57], [68, 54], [78, 48.5], [86, 47.5], [93, 43]], w: 2.2 },         // basso a destra, lungo e basso
+    { p: [[65.5, 39], [73, 36.5], [79, 31]], w: 1.4 },                               // rametto in più
+  ];
+  const path = pts => "M" + pts.map(q => `${q[0]} ${q[1]}`).join("L");
+  const wood = BR.map(b => `<path d="${path(b.p)}" fill="none" stroke="#6e6257" stroke-width="${b.w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${path(b.p.map(q => [q[0] - b.w * .18, q[1]]))}" fill="none" stroke="#8f8272" stroke-width="${b.w * .45}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  // ciuffi di foglie: punta del ramo, direzione media, quante foglie
+  const CL = [[31, 50.5, 200, 10], [46, 21, 255, 11], [78, 19, 300, 11], [93, 43, 330, 10], [79, 31, 320, 7], [41, 53, 230, 4], [50.5, 30, 240, 4], [66, 33, 300, 4], [86, 47.5, 315, 4], [54, 44, 210, 3], [63.5, 43, 20, 3]];
+  const leaf = `M0 0C3 -2.3 8.5 -2.6 12.5 0C8.5 2.6 3 2.3 0 0Z`;
+  const TOP = "#5e7d4c", UND = "#a7b894", leaves = [];
+  CL.forEach(([x, y, a, n]) => {
+    for (let k = 0; k < n; k++) {
+      const ang = a + (k - (n - 1) / 2) * (190 / Math.max(n - 1, 1)) + (rnd() - .5) * 18, s = .95 + rnd() * .4;
+      leaves.push({ x, y, ang, s, under: rnd() < .38, fall: rnd() });
+    }
+  });
+  // quante foglie cadono: con la sete poche, da appassito quasi tutte
+  const gone = d * .82, dry = Math.min(1, d * 1.2);
+  const mixc = (a, b, t) => "#" + [0, 2, 4].map(i => Math.round(parseInt(a.substr(1 + i, 2), 16) * (1 - t) + parseInt(b.substr(1 + i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  const top = mixc(TOP, "#8d8a55", dry * .6), und = mixc(UND, "#c4b98c", dry * .6);
+  const lv = leaves.filter(l => l.fall >= gone).map(l => `<path d="${leaf}" transform="translate(${r1(l.x)} ${r1(l.y)}) rotate(${r1(l.ang + l.fall * 30 * d)}) scale(${r1(l.s * (1 - .2 * dry))})" fill="${l.under ? und : top}"/>`).join("");
+  // olive: mature scure e qualcuna ancora verde; da appassito cadono quasi tutte
+  const OL = [[46.3, 25.6, 1, .9], [70.5, 37, 1, .5], [33.5, 55.5, 0, .3], [88, 50, 1, .7], [52.5, 36, 0, .2]];
+  const ol = OL.filter(o => o[3] >= d * .9).map(([x, y, ripe]) => `<path d="M${x} ${y - 4}v1.6" stroke="#6e6257" stroke-width=".7"/><ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.1" fill="${ripe ? "#3e2c44" : "#8c9a4e"}"/><ellipse cx="${x - .8}" cy="${y - 1.1}" rx=".7" ry="1" fill="${ripe ? "#6b5470" : "#b3bf78"}"/>`).join("");
+  // foglie cadute sul terriccio
+  const fallen = d > .5 ? [[44, 82.6, -8], [70, 83.2, 172], [55, 83.4, 10]].slice(0, Math.round((d - .4) * 5)).map(([x, y, a]) => `<path d="${leaf}" transform="translate(${x} ${y}) rotate(${a}) scale(.7 .45)" fill="${und}"/>`).join("") : "";
+  return wood + lv + ol + fallen;
+}
+
 const FLORA = {
   basilico: { draw: basilSVG },
   spatifillo: { draw: spathSVG },
   monstera: { draw: monsteraSVG },
   lavanda: { draw: lavenderSVG },
+  olivo: { draw: oliveSVG },
   // Pothos da Recraft (stile della menta), ricolorato come un pothos dorato vero: verde pieno e venature giallo oro.
   // Le liane ricadono davanti al vaso, quindi qui la base non viene schiacciata.
   // Allineato più in basso della menta: nel disegno di Recraft i fusti finiscono nella terra dietro il bordo,
