@@ -345,7 +345,7 @@ function renderOnboarding(i){
 function renderPath(){
   tickWeeds();   // erbacce spuntate dall'ultima visita (js/weeds.js)
   const cur = STEPS.findIndex(s => !S.done.includes(s.id));
-  const offsets = [0, 52, 70, 30, -40, -64, -20];
+  const offsets = PATH_OFFSETS;   // zig-zag delle caselle (definito in js/weeds.js, serve anche alle erbacce)
   return ZONES.map((z, zi) => {
     const steps = STEPS.map((s, i) => [s, i]).filter(([s]) => s.zone === z.id);
     const first = steps[0][1], open = cur === -1 || first <= cur;

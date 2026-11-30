@@ -4,7 +4,13 @@
    e ricevi 1 goccia (2 se era un cespuglio). Nessuna punizione: solo il premio e il piacere di tenere pulito.
    Stato salvato: S.weeds = [{ at, step, sp, dy, dx }], S.weedNext = quando spunta la prossima. */
 
-const WEED = { MAX: 6, MIN_H: 8, MAX_H: 12, STAGE_H: [12, 36], HOLD: 550 };
+const WEED = { MAX: 12, MIN_H: 8, MAX_H: 12, STAGE_H: [12, 36], HOLD: 550 };
+// Zig-zag delle caselle (spostamento orizzontale in px, ripetuto dentro ogni zona): lo usa anche renderPath
+const PATH_OFFSETS = [0, 52, 70, 30, -40, -64, -20];
+// Posti per le erbacce intorno a una casella: due per lato (row 0 all'altezza della casella, row 1 più in basso).
+// LIM = quanto lontano dal centro del percorso può stare un'erbaccia senza uscire da uno schermo di 360 punti;
+// MIN = distanza minima dal centro della casella, così non la tocca mai.
+const WSLOT = { DIST: 98, LIM: 136, MIN: 82, ROWS: [-12, 50] };   // le due file distano 62 px: più del cespuglio più grande (52)
 // Erbacce vere. f = nome femminile (per "estirpata/estirpato"). look = come si disegna.
 const WEEDS = [
   { name:"Acetosella", f:true,  look:"clover", c:"#8DBA4A", d:"#6E9A35", flower:"#F2C230" },
@@ -28,14 +34,30 @@ function tickWeeds(){
   }
   if (changed) save();
 }
-// Dove: accanto a una delle caselle vicine a quella in corso (le 4 prima e quella dopo), una erbaccia per casella
+// Spostamento nello zig-zag della casella i (dipende dalla sua posizione dentro la zona)
+const offOf = i => PATH_OFFSETS[STEPS.filter(s => s.zone === STEPS[i].zone).indexOf(STEPS[i]) % PATH_OFFSETS.length];
+// Posizione orizzontale dell'erbaccia rispetto alla casella: tenuta dentro lo schermo; null se lì non c'è spazio
+function slotX(off, side, dx){
+  const abs = Math.max(-WSLOT.LIM, Math.min(WSLOT.LIM, off + side * (WSLOT.DIST + dx)));
+  return Math.abs(abs - off) >= WSLOT.MIN ? abs - off : null;
+}
+// Vecchi salvataggi: le erbacce senza lato stavano dal lato opposto allo zig-zag
+const sideOf = (w, off) => w.side || (off > 0 ? -1 : off < 0 ? 1 : (w.sp % 2 ? 1 : -1));
+// Dove: in un posto libero accanto alle caselle vicine a quella in corso (le 4 prima e quella dopo)
 function spawnWeed(at){
   const cur = STEPS.findIndex(s => !S.done.includes(s.id)), last = cur === -1 ? STEPS.length - 1 : cur;
-  const near = [];
-  for (let i = Math.max(0, last - 4); i <= Math.min(STEPS.length - 1, last + 1); i++) if (!S.weeds.some(w => w.step === i)) near.push(i);
-  if (!near.length) return null;
-  return { at, step: near[Math.floor(Math.random() * near.length)], sp: Math.floor(Math.random() * WEEDS.length),
-    dy: Math.round(Math.random() * 28 - 8), dx: Math.round(Math.random() * 18) };
+  const free = [], dx = Math.round(Math.random() * 14);
+  for (let i = Math.max(0, last - 4); i <= Math.min(STEPS.length - 1, last + 1); i++) {
+    const off = offOf(i);
+    [-1, 1].forEach(side => [0, 1].forEach(row => {
+      if (slotX(off, side, dx) === null) return;
+      if (S.weeds.some(w => w.step === i && sideOf(w, off) === side && (w.row || 0) === row)) return;
+      free.push({ step: i, side, row });
+    }));
+  }
+  if (!free.length) return null;
+  const f = free[Math.floor(Math.random() * free.length)];
+  return { at, ...f, sp: Math.floor(Math.random() * WEEDS.length), dx, dy: 0 };
 }
 
 // Le erbacce accanto alla casella i. off = spostamento orizzontale della casella nello zig-zag:
@@ -44,8 +66,8 @@ function weedsAt(i, off){
   if (!Array.isArray(S.weeds)) return "";
   return S.weeds.map((w, k) => [w, k]).filter(([w]) => w.step === i).map(([w, k]) => {
     const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0];
-    const side = off > 0 ? -1 : off < 0 ? 1 : (w.sp % 2 ? 1 : -1), x = side * (96 + w.dx);
-    return `<button class="weed st${st}" data-weed="${k}" style="left:calc(50% + ${x}px);top:${35 + w.dy}px" aria-label="Erbaccia: ${sp.name.toLowerCase()}. Tieni premuto per estirparla">${weedSVG(sp, st)}</button>`;
+    const x = slotX(off, sideOf(w, off), w.dx) ?? sideOf(w, off) * WSLOT.MIN, y = 35 + (w.row === undefined ? w.dy : WSLOT.ROWS[w.row] + (w.dy || 0));
+    return `<button class="weed st${st}" data-weed="${k}" style="left:calc(50% + ${x}px);top:${y}px" aria-label="Erbaccia: ${sp.name.toLowerCase()}. Tieni premuto per estirparla">${weedSVG(sp, st)}</button>`;
   }).join("");
 }
 
