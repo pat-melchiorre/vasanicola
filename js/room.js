@@ -48,13 +48,21 @@ const ROOMS = {
 let roomArea = "casa", sheetPlant = null, sheetFresh = false, pickSpot = null, roomDrag = null, roomNoClick = false;
 const pct = (v, of) => (v / of * 100).toFixed(2) + "%";
 
-// Ogni pianta della zona ha un posto suo (g.spot): chi non ce l'ha (piante vecchie o appena piantate) prende il primo libero
+// Ogni pianta della zona ha un posto suo (g.spot): chi non ce l'ha (piante vecchie o appena piantate) prende il primo libero.
+// I ganci (posti con "hang") sono solo per le piante nel vaso appeso. Chi ha il vaso appeso va su un gancio libero, se c'è.
+const hangs = g => g.pot === "appeso";
+const spotOk = (g, sp) => !!sp && (!sp.hang || hangs(g));
 function ensureSpots(a){
-  const n = ROOMS[a].spots.length, used = new Set();
+  const R = ROOMS[a], used = new Set();
   S.garden.forEach(g => { if (g.area !== a) return;
-    if (Number.isInteger(g.spot) && g.spot < n && !used.has(g.spot)) used.add(g.spot); else g.spot = null; });
+    if (Number.isInteger(g.spot) && spotOk(g, R.spots[g.spot]) && !used.has(g.spot)) used.add(g.spot); else g.spot = null; });
+  // vaso appeso appoggiato su una mensola, con un gancio libero: lo appendiamo
+  S.garden.forEach(g => { if (g.area !== a || g.spot === null || !hangs(g) || R.spots[g.spot].hang) return;
+    const k = R.order.find(k => R.spots[k].hang && !used.has(k)); if (k !== undefined) { used.delete(g.spot); g.spot = k; used.add(k); } });
   S.garden.forEach(g => { if (g.area !== a || g.spot !== null) return;
-    const k = ROOMS[a].order.find(k => !used.has(k)); if (k !== undefined) { g.spot = k; used.add(k); } });
+    const free = R.order.filter(k => !used.has(k) && spotOk(g, R.spots[k]));
+    const k = hangs(g) ? (free.find(k => R.spots[k].hang) ?? free[0]) : free[0];
+    if (k !== undefined) { g.spot = k; used.add(k); } });
 }
 
 function roomPot(g, i, sp, H){
@@ -68,19 +76,22 @@ function renderRoom(){
   const a = roomArea, R = ROOMS[a];
   const open = a === "casa" || balconyOpen();
   if (open) ensureSpots(a);
-  const busy = new Map(); S.garden.forEach((g, i) => { if (g.area === a) busy.set(g.spot, i); });
+  const busy = new Map(); S.garden.forEach((g, i) => { if (g.area === a && Number.isInteger(g.spot) && R.spots[g.spot]) busy.set(g.spot, i); });
   // il "+" compare solo su tanti posti quanti sono i posti ancora piantabili, nell'ordine preferito
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
-  const plusAt = new Set(R.order.filter(k => !busy.has(k)).slice(0, nFree));
+  const plusAt = new Set(R.order.filter(k => !busy.has(k) && !R.spots[k].hang).slice(0, nFree));
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
   const marks = R.spots.map((sp, k) => { const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
     return `<span class="rspot${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
+  // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
-    const rim = sp.y - sp.w * .375, dx = sp.w * .26;
-    return `<path d="M${sp.x} ${sp.hang}L${sp.x - dx} ${rim}M${sp.x} ${sp.hang}L${sp.x + dx} ${rim}M${sp.x} ${sp.hang}L${sp.x} ${rim}" stroke="#A8784F" stroke-width="1.2" fill="none"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2.2" fill="#A8784F"/>`; }).join("") : "";
+    const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
+    return `<path d="M${sp.x} ${sp.hang}V${top.toFixed(1)}" stroke="#b08968" stroke-width="1.2"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2" fill="#b08968"/>`; }).join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   const nx = nextSlotLevel(a);
-  const note = !open ? "" : `<p class="rnote">${inArea(a)} di ${slotsOf(a)} posti usati.${nx ? ` Il prossimo si apre al livello ${nx.n}.` : ""}${inArea(a) ? " Tieni premuto un vaso per spostarlo." : ""}</p>`;
+  const freeHook = R.spots.some((sp, k) => sp.hang && !busy.has(k)), anyHang = S.garden.some(g => g.area === a && hangs(g));
+  const hookNote = open && freeHook && !anyHang ? " I ganci aspettano un vaso appeso: lo trovi nel negozio, per le piante ricadenti." : "";
+  const note = !open ? "" : `<p class="rnote">${inArea(a)} di ${slotsOf(a)} posti usati.${nx ? ` Il prossimo si apre al livello ${nx.n}.` : ""}${inArea(a) ? " Tieni premuto un vaso per spostarlo." : ""}${hookNote}</p>`;
   const lock = open ? "" : `<div class="rlock">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Balcone chiuso</b><span>Si apre finendo la zona Casa tua, insieme al Mediterraneo.</span></div>`;
   return `<div class="rtabs" role="tablist">${["casa", "balcone"].map(z => `<button role="tab" aria-selected="${z === a}" data-room="${z}">${AREAS[z].title}</button>`).join("")}</div>
     <div class="room${open ? "" : " closed"}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${R.art}${strings}</svg>${open ? marks : ""}${pots}${lock}</div>${note}
@@ -124,7 +135,8 @@ roomRoot.addEventListener("pointermove", e => {
   roomDrag.el.style.left = pct(x, ROOM_W); roomDrag.el.style.top = pct(y, ROOMS[roomArea].h);
   // il posto più vicino al punto d'appoggio del vaso, se abbastanza vicino
   let best = null, bd = 60;
-  ROOMS[roomArea].spots.forEach((sp, k) => { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (d < bd) { bd = d; best = k; } });
+  const dg = S.garden[roomDrag.i];
+  ROOMS[roomArea].spots.forEach((sp, k) => { if (!spotOk(dg, sp)) return; const d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (d < bd) { bd = d; best = k; } });
   roomDrag.target = best;
   roomDrag.room.querySelectorAll(".rspot").forEach(s => s.classList.toggle("over", +s.dataset.spot === best));
 });
@@ -136,6 +148,7 @@ const roomDrop = () => {
   const g = S.garden[d.i];
   if (d.target !== null && d.target !== g.spot) {
     const other = S.garden.find(o => o !== g && o.area === g.area && o.spot === d.target);
+    if (other && !spotOk(other, ROOMS[roomArea].spots[g.spot])) { render(); toast(`Sui ganci vanno solo i vasi appesi: ${nameOf(other)} resta dov’è.`); return; }
     if (other) other.spot = g.spot;   // posto occupato: si scambiano
     g.spot = d.target; save();
   }
