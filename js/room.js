@@ -81,7 +81,11 @@ function renderRoom(){
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
   const plusAt = new Set(R.order.filter(k => !busy.has(k) && !R.spots[k].hang).slice(0, nFree));
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
-  const marks = R.spots.map((sp, k) => { const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
+  // I posti appesi si segnano con un cerchio tratteggiato sopra il gancio (non all'altezza del vaso): visibile quando il gancio è libero
+  const HOOK_D = 28, hookY = sp => sp.hang - 8;
+  const marks = R.spots.map((sp, k) => {
+    if (sp.hang) return `<span class="rspot hook${busy.has(k) ? " taken" : ""}" data-spot="${k}" style="left:${pct(sp.x, ROOM_W)};top:${pct(hookY(sp), R.h)};width:${pct(HOOK_D, ROOM_W)};height:0;padding-bottom:${pct(HOOK_D, ROOM_W)}"></span>`;
+    const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
     return `<span class="rspot${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
   // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
@@ -136,7 +140,9 @@ roomRoot.addEventListener("pointermove", e => {
   // il posto più vicino al punto d'appoggio del vaso, se abbastanza vicino
   let best = null, bd = 60;
   const dg = S.garden[roomDrag.i];
-  ROOMS[roomArea].spots.forEach((sp, k) => { if (!spotOk(dg, sp)) return; const d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (d < bd) { bd = d; best = k; } });
+  ROOMS[roomArea].spots.forEach((sp, k) => { if (!spotOk(dg, sp)) return;
+    let d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (sp.hang) d = Math.min(d, Math.hypot(sp.x - x, sp.hang - 8 - (y - 20)));
+    if (d < bd) { bd = d; best = k; } });
   roomDrag.target = best;
   roomDrag.room.querySelectorAll(".rspot").forEach(s => s.classList.toggle("over", +s.dataset.spot === best));
 });

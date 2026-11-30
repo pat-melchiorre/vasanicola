@@ -649,6 +649,11 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rplus:active{transform:translate(-50%,2px);box-shadow:0 1px 0 var(--leaf-shadow)}
 .room.dragging .rspot{opacity:1;background:rgba(255,255,255,.45);border:2px dashed rgba(0,0,0,.2)}
 .room.dragging .rspot.over{background:rgba(94,200,106,.45);border-color:var(--leaf)}
+/* Ganci: cerchio trasparente tratteggiato sopra il gancio, solo se libero (durante il trascinamento resta trasparente, verde se ci sei sopra) */
+.rspot.hook{opacity:1;background:transparent;border:2px dashed rgba(23,59,38,.4)}
+.rspot.hook.taken{opacity:0}
+.room.dragging .rspot.hook{background:transparent;border:2px dashed rgba(23,59,38,.4)}
+.room.dragging .rspot.hook.over{opacity:1;background:rgba(94,200,106,.3);border-color:var(--leaf)}
 .room.dragging .rplus{display:none}
 .rnote{font-size:14px;color:var(--ink-2);font-weight:700;margin:10px 2px 0}
 .room.closed .rart{filter:grayscale(.5) opacity(.55)}
