@@ -24,19 +24,36 @@ let tab = "path";
 const authored = st => [{ title:"Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
 const lessonCount = st => authored(st).length + 1;
 const lessonTitle = (st, li) => li < authored(st).length ? authored(st)[li].title : (st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento");
-// Chiave di una domanda (il testo), per ricordare quelle viste da poco
+// Chiave di una domanda (il testo), per ricordare quelle viste
 const qKey = it => it.q || it.title || "";
-const RECENT_MAX = 80;
-function markSeen(it){ const k = qKey(it); if (!k) return; S.recent = [k, ...(S.recent || []).filter(x => x !== k)].slice(0, RECENT_MAX); }
+// Storico delle domande viste: sta in una chiave a parte, così "Ricomincia da zero" non lo cancella
+// e chi riparte da capo trova prima le domande che non ha mai visto.
+const SEEN_KEY = "vasanicola.seen";
+let SEEN = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch (e) { return null; } })();
+if (!SEEN) { SEEN = { n:0, q:{} }; (S.recent || []).slice().reverse().forEach(k => SEEN.q[k] = ++SEEN.n); }   // eredita il vecchio elenco
+const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {} };
+function markSeen(it){ const k = qKey(it); if (!k) return; SEEN.q[k] = ++SEEN.n; saveSeen(); }
+// Sceglie n domande dal mazzo: prima le mai viste (in ordine casuale), poi le viste da più tempo.
+// Un pizzico di caso evita che due giri con lo stesso storico escano identici.
+function pick(pool, n){
+  const uniq = [...new Map(pool.map(it => [qKey(it), it])).values()];
+  const score = it => { const t = SEEN.q[qKey(it)]; return (t ? SEEN.n - t : 1e6) + Math.random() * 6; };
+  return uniq.map(it => [it, score(it)]).sort((x, y) => y[1] - x[1]).slice(0, n).map(x => x[0]);
+}
+// Il mazzo di una lezione: le domande scritte per lei più quelle della banca (js/domande.js) dello stesso livello.
+// Il ripasso di zona (stella) pesca da tutte le lezioni delle caselle della sua zona.
+const bankOf = (st, li) => ((typeof BANK !== "undefined" && BANK[st.id]) || [])[li] || [];
+function lessonPool(st, li){
+  if (st.icon === "star") return [...st.items, ...STEPS.filter(x => x.zone === st.zone && x !== st).flatMap(x => authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]))];
+  return [...authored(st)[li].items, ...bankOf(st, li)];
+}
 function practiceItems(st){
   const nodes = st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];
-  const pool = nodes.flatMap(x => [...authored(x).flatMap(l => l.items), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
-  // Punteggio: le mai viste (o dimenticate) vincono; tra le altre, più è vecchia più sale.
-  // Un pizzico di caso (fino a 8 posizioni) evita che i giri si ripetano sempre identici.
-  const score = it => { const r = (S.recent || []).indexOf(qKey(it)); return (r < 0 ? RECENT_MAX : r) + Math.random() * 8; };
-  return pool.map(it => [it, score(it)]).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
+  const pool = nodes.flatMap(x => [...authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
+  return pick(pool, 6);
 }
-const lessonItems = (st, li) => li < authored(st).length ? authored(st)[li].items : practiceItems(st);
+// Ogni lezione scritta ora pesca dal suo mazzo lo stesso numero di domande che aveva prima
+const lessonItems = (st, li) => li < authored(st).length ? pick(lessonPool(st, li), authored(st)[li].items.length) : practiceItems(st);
 const progOf = st => S.prog[st.id] || (S.done.includes(st.id) ? lessonCount(st) : 0);
 const stepDone = st => progOf(st) >= lessonCount(st);
 
@@ -380,6 +397,8 @@ function startLesson(i, li){
     replay: review || li < progOf(step), title: review ? "Ripasso a sorpresa" : lessonTitle(step, li) };
   showItem();
 }
+// Opzioni in ordine casuale: la risposta giusta non sta sempre nello stesso posto (data-k resta l'indice vero)
+const mixOpts = o => shuffle(o.map((x, k) => [x, k])).map(([x, k]) => `<button class="opt" data-k="${k}" aria-pressed="false">${esc(x)}</button>`).join("");
 function shuffle(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 /* --- Parole colorate: i termini del glossario si colorano le prime volte e, toccati, si spiegano --- */
 const TERM_SHOWS = 3;   // dopo 3 volte che l'hai vista colorata, la parola torna normale
@@ -442,10 +461,10 @@ function showItem(){
   const it = L.items[L.idx];
   const pct = Math.round(L.idx / L.items.length * 100);
   let inner = "", kind = "";
-  if (it.t === "mc") { kind = "Scegli la risposta"; inner = `<div class="q">${qText(it)}</div><div class="opts">${it.o.map((o, k) => `<button class="opt" data-k="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`; }
+  if (it.t === "mc") { kind = "Scegli la risposta"; inner = `<div class="q">${qText(it)}</div><div class="opts">${mixOpts(it.o)}</div>`; }
   if (it.t === "tf") { kind = "Vero o falso?"; inner = `<div class="q">${qText(it)}</div><div class="tf"><button class="opt" data-k="true" aria-pressed="false">Vero</button><button class="opt" data-k="false" aria-pressed="false">Falso</button></div>`; }
   if (it.t === "id") { kind = it.isNew ? "Pianta nuova" : "Riconosci la pianta"; inner = `<div class="q">${qText(it, it.isNew ? "p:" + it.a : null)}</div><div class="ids">${it.o.map(p => `<button class="opt" data-k="${p}" aria-pressed="false" aria-label="Pianta ${["A","B","C","D"][it.o.indexOf(p)]}">${plantSVG(p, 92)}</button>`).join("")}</div>`; }
-  if (it.t === "err") { kind = "Trova l’errore"; inner = `<div class="q">${qText(it)}</div><div class="opts">${it.o.map((o, k) => `<button class="opt" data-k="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`; }
+  if (it.t === "err") { kind = "Trova l’errore"; inner = `<div class="q">${qText(it)}</div><div class="opts">${mixOpts(it.o)}</div>`; }
   if (it.t === "order") { kind = "Metti in ordine"; let mix; do { mix = shuffle(it.steps.map((_, k) => k)); } while (mix.every((v, k) => v === k));
     inner = `<div class="q">${qText(it)}</div><ol class="ordans" aria-label="La tua sequenza"></ol><div class="opts ordpool">${mix.map(k => `<button class="opt" data-o="${k}">${esc(it.steps[k])}</button>`).join("")}</div>`; }
   markSeen(it);
@@ -912,8 +931,8 @@ function expertBox(id){
 }
 // Allenamento su una sola pianta: prima le domande medie e difficili (quelle che fanno salire il titolo)
 function startPlantPractice(id){
-  const all = STEPS.flatMap(st => authored(st).flatMap(l => l.items)).filter(it => it.plant === id && it.t !== "card");
-  const hard = shuffle(all.filter(it => (it.lv || 1) >= 2)), easy = shuffle(all.filter(it => (it.lv || 1) < 2));
+  const all = STEPS.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.plant === id && it.t !== "card");
+  const hard = pick(all.filter(it => (it.lv || 1) >= 2), 6), easy = pick(all.filter(it => (it.lv || 1) < 2), 6);
   L = { i:-1, li:0, step:{ id:"pp-" + id, title: PLANTS[id].name, zone:null, items:[] }, items: hard.concat(easy).slice(0, 6), idx:0, mistakes:0,
     gained:{}, before:{}, seen:[], replay:true, title:"Allenamento", from:"erbario" };
   showItem();
