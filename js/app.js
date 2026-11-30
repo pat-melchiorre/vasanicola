@@ -343,6 +343,7 @@ function renderOnboarding(i){
 
 /* --- Percorso --- */
 function renderPath(){
+  tickWeeds();   // erbacce spuntate dall'ultima visita (js/weeds.js)
   const cur = STEPS.findIndex(s => !S.done.includes(s.id));
   const offsets = [0, 52, 70, 30, -40, -64, -20];
   return ZONES.map((z, zi) => {
@@ -357,7 +358,7 @@ function renderPath(){
       const ring = (current || partial) ? stepperRing(pr, n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
-        <div class="nodelabel">${esc(s.title)}</div></div>`;
+        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}</div>`;
     }).join("");
     return `<section class="zsec" style="--z:${z.color};--zs:${z.shade}">
       <div class="zhead"><div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
@@ -817,7 +818,7 @@ function testTools(){
   if (!DEV) return "";
   const b = (attr, label) => `<button class="btn small ghost" ${attr}>${label}</button>`;
   return `<div class="test"><b>Strumenti per il test</b>Salta il tempo, sblocca le zone, fai cassa. Solo per te: i tester non li vedono.
-    <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}</div>
+    <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
     <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
     <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="reset"', "Ricomincia da zero")}</div></div>`;
 }
@@ -981,6 +982,7 @@ app.addEventListener("click", e => {
   if (t.dataset.buy) { return; if (a === "casa") S.slots++; else S.balcSlots++; render(); bump("#pXp"); toast("Nuovo posto in serra. Più spazio, più occasioni di fallire."); return; }
   if (t.dataset.plantHere) { pickSpot = null; return openPicker(t.dataset.plantHere); }
   if (t.dataset.skip) { felt = new WeakMap(); S.offset += +t.dataset.skip * DAY; render(); toast(`Sono passati ${t.dataset.skip} giorni. Le piante hanno preso appunti.`); return; }
+  if (t.id === "forceWeed") { S.weedNext = now(); render(); return; }
   if (t.id === "reset") return ask("Ricominciare da zero?", "Si perde tutto: piante, gocce, esperienza. Anche la dignità.", "Ricomincia", () => { S = fresh(); tab = "path"; render(); }, "Annulla");
   if (t.dataset.card) return openCard(t.dataset.card);
 });

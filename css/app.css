@@ -682,3 +682,18 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .top{box-shadow:0 -60px 0 0 var(--bg),0 2px 0 0 var(--bg)}
 .zhead{background:transparent}
 .zhead::before{content:"";position:absolute;left:0;right:0;top:0;bottom:50%;background:var(--bg);z-index:-1}
+
+/* ===== Erbacce sul percorso (js/weeds.js) ===== */
+.nodewrap{position:relative}
+.weed{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border:0;padding:0;background:none;cursor:pointer;z-index:2;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
+.weed svg{display:block;overflow:visible;transform-origin:50% 90%}
+.weed.st0 svg{width:34px;height:34px}.weed.st1 svg{width:44px;height:44px}.weed.st2 svg{width:52px;height:52px}
+/* mentre tieni premuto: l'erbaccia si agita e un anello si chiude intorno */
+.weed::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--leaf);opacity:0;transform:scale(.6)}
+.weed.pulling::before{animation:weedRing .55s linear forwards}
+.weed.pulling svg{animation:weedShake .1s linear infinite alternate}
+.weed.gone svg{animation:weedOut .32s ease-in forwards}
+@keyframes weedRing{from{opacity:.2;transform:scale(1.25)}to{opacity:.9;transform:scale(.95)}}
+@keyframes weedShake{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-1px)}}
+@keyframes weedOut{to{transform:translateY(-26px) rotate(-14deg) scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.weed.pulling svg,.weed.gone svg{animation:none}.weed.pulling::before{animation:none;opacity:.8;transform:none}}
