@@ -38,10 +38,10 @@ function potDrawing(id, model, color, wet){
   if (model === "autoirrigante") return { back:"", front: body("#e8eef2") + `<rect x="42" y="112" width="36" height="10" rx="3" fill="#8fcaff"/><rect x="80" y="98" width="4" height="18" rx="2" fill="#5aa9e6"/>` + soil() };
   if (model === "appeso") return { back:'<path d="M30 86L60 2M90 86L60 2" stroke="#b08968" stroke-width="1.6"/>', front:`<path d="M26 88h68c0 22-15 38-34 38S26 110 26 88z" fill="#efe6d8"/><rect x="24" y="82" width="72" height="9" rx="4" fill="#e0d2bd"/>` + soil(32) };
   if (model === "balconiera") return { back:"", front:`<rect x="12" y="86" width="96" height="40" rx="4" fill="#b07a4a"/><path d="M12 99h96M12 112h96" stroke="#8b5a32" stroke-width="2"/><rect x="10" y="82" width="100" height="8" rx="3" fill="#9c6a3e"/>` + soil(46) };
-  // Coprivaso dell'ex: ceramica rosa con un cuore spezzato, riparato con una crepa dorata (kintsugi)
+  // Coprivaso dell'ex: ceramica rosa con un cuore
   if (model === "coprivasoex") return { back:"", front: body("#F5D3D9") + `<rect x="26" y="88" width="68" height="3" fill="#E7A9B4"/>` +
     `<path d="M60 118c-8-5.6-12.5-9.4-12.5-14.2a5.6 5.6 0 0 1 12.5-2.8a5.6 5.6 0 0 1 12.5 2.8c0 4.8-4.5 8.6-12.5 14.2z" fill="#D9534F"/>` +
-    `<path d="M61.5 91.5l-2.2 5.5 2.6 3.6-2.8 4.6 2.4 4.2-2.2 5.4 1.6 4.6-1.4 6.6" stroke="#D4A62A" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` + soil() };
+    soil() };
   if (model === "coprivaso") return { back:"", front: body("#f7f4ee") + `<rect x="26" y="88" width="68" height="3" fill="#3b6ea5"/>` +
     [[46,108],[60,112],[74,108]].map(([x, y]) => [0,72,144,216,288].map(r => `<ellipse cx="${x}" cy="${y - 3}" rx="1.8" ry="3" transform="rotate(${r} ${x} ${y})" fill="#3b6ea5"/>`).join("") + `<circle cx="${x}" cy="${y}" r="1.4" fill="#f2c230"/>`).join("") + soil() };
   return { back:"", front: floraPot(color, wet) };
