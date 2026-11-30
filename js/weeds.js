@@ -1,10 +1,12 @@
 /* ===================== ERBACCE SUL PERCORSO =====================
    Col passare del tempo spuntano erbacce accanto alle caselle vicine a quella in corso.
    Crescono in tre stadi (germoglio, ciuffo, cespuglio). Tenendo premuto su un'erbaccia la estirpi
-   e ricevi 1 goccia (2 se era un cespuglio). Nessuna punizione: solo il premio e il piacere di tenere pulito.
+   e a volte ricevi una goccia (raramente due). Nessuna punizione: solo il premio e il piacere di tenere pulito.
    Stato salvato: S.weeds = [{ at, step, sp, dy, dx }], S.weedNext = quando spunta la prossima. */
 
 const WEED = { MAX: 12, MIN_H: 8, MAX_H: 12, STAGE_H: [12, 36], HOLD: 550 };
+// Premio per erbaccia, uguale per ogni stadio: 0 gocce nel 45% dei casi, 1 nel 45%, 2 nel 10% (in media 0,65)
+const WEED_PRIZE = [[.45, 0], [.9, 1], [1, 2]];
 // Zig-zag delle caselle (spostamento orizzontale in px, ripetuto dentro ogni zona): lo usa anche renderPath
 const PATH_OFFSETS = [0, 52, 70, 30, -40, -64, -20];
 // Posti per le erbacce intorno a una casella: due per lato (row 0 all'altezza della casella, row 1 più in basso).
@@ -106,12 +108,12 @@ function weedSVG(sp, st){
 // Estirpa: premio, piccola animazione, etichetta breve
 function pullWeed(k, el){
   const w = S.weeds[k]; if (!w) return;
-  const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0], gain = st === 2 ? 2 : 1, o = sp.f ? "a" : "o";
+  const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0], r = Math.random(), gain = WEED_PRIZE.find(([p]) => r < p)[1], o = sp.f ? "a" : "o";
   S.weeds.splice(k, 1); S.gocce += gain; save();
   const line = st === 0 ? `${sp.name} estirpat${o} sul nascere.` : st === 1 ? `${sp.name} estirpat${o}, appena in tempo!` : `${sp.name} estirpat${o}. Era diventat${o} un cespuglio!`;
   el?.classList.add("gone");
   navigator.vibrate?.(15);
-  setTimeout(() => { render(); toast(`${line} <b>+${gain}</b> ${ILL.drop}`, true); }, el ? 320 : 0);
+  setTimeout(() => { render(); toast(gain ? `${line} <b>+${gain}</b> ${ILL.drop}` : line, !!gain); }, el ? 320 : 0);
 }
 
 /* Tieni premuto per estirpare. Se il dito si muove è uno scorrimento del percorso, e la presa si annulla. */
