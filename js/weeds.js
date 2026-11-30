@@ -18,8 +18,23 @@ const WEEDS = [
   { name:"Acetosella", f:true,  look:"clover", c:"#8DBA4A", d:"#6E9A35", flower:"#F2C230" },
   { name:"Trifoglio",  f:false, look:"clover", c:"#5E9E45", d:"#4A8236", flower:"#F4F0E6" },
   { name:"Tarassaco",  f:false, look:"rosette", c:"#7FA843", d:"#638A30", flower:"#F2C230" },
-  { name:"Gramigna",   f:true,  look:"grass",  c:"#9AB552", d:"#7A9638", flower:"#C9B77A" }
+  { name:"Gramigna",   f:true,  look:"grass",  c:"#9AB552", d:"#7A9638", flower:"#C9B77A" },
+  { name:"Muschio",    f:false, look:"moss",   c:"#7FA53F", d:"#5E842E", flower:"#A0703C" },
+  { name:"Marchanzia", f:true,  look:"liver",  c:"#6E9C52", d:"#4F7A3B", flower:"#5E8743" },
+  { name:"Portulaca",  f:true,  look:"succ",   c:"#7DA548", d:"#5E8A35", flower:"#F2C230" },
+  { name:"Cardamine",  f:true,  look:"cress",  c:"#86B04A", d:"#648C35", flower:"#FFFFFF" }
 ];
+// Erbacce tipiche di ogni zona (indici in WEEDS): ognuna cresce dove troverebbe le sue condizioni
+const ZONE_WEEDS = {
+  z1:[0, 4, 7],   // Casa tua: acetosella, muschio, cardamine
+  z2:[6, 2, 3],   // Mediterraneo: portulaca, tarassaco, gramigna
+  z3:[4, 0, 7],   // Giungla in salotto: muschio, acetosella, cardamine
+  z4:[1, 2, 6],   // Fiori da balcone: trifoglio, tarassaco, portulaca
+  z5:[5, 4, 0],   // Piante carnivore: marchanzia, muschio, acetosella
+  z6:[7, 0, 4],   // Le dive di casa: cardamine, acetosella, muschio
+  z7:[6, 3, 2],   // Sassi viventi e grasse: portulaca, gramigna, tarassaco
+  z8:[5, 7, 1]    // Collezione rara: marchanzia, cardamine, trifoglio
+};
 const HOUR = 3600000;
 const weedStage = w => { const h = (now() - w.at) / HOUR; return h < WEED.STAGE_H[0] ? 0 : h < WEED.STAGE_H[1] ? 1 : 2; };
 
@@ -58,8 +73,8 @@ function spawnWeed(at){
     }));
   }
   if (!free.length) return null;
-  const f = free[Math.floor(Math.random() * free.length)];
-  return { at, ...f, sp: Math.floor(Math.random() * WEEDS.length), dx, dy: 0 };
+  const f = free[Math.floor(Math.random() * free.length)], pool = ZONE_WEEDS[STEPS[f.step].zone] || WEEDS.map((_, k) => k);
+  return { at, ...f, sp: pool[Math.floor(Math.random() * pool.length)], dx, dy: 0 };
 }
 
 // Le erbacce accanto alla casella i. off = spostamento orizzontale della casella nello zig-zag:
@@ -92,6 +107,30 @@ function weedSVG(sp, st){
       g += `<path d="M0 0C${-2.5} ${-len * .3} ${-3.5} ${-len * .6} 0 ${-len}C1.5 ${-len * .8} 3 ${-len * .7} 2 ${-len * .55}C3.6 ${-len * .45} 3.4 ${-len * .3} 0 0Z" transform="translate(20 35) rotate(${a})" fill="${k % 2 ? c : d}"/>`;
     });
     if (st === 2) g += `<path d="M20 35V14" stroke="${d}" stroke-width="1.6"/><circle cx="20" cy="12" r="5.2" fill="${sp.flower}"/><circle cx="20" cy="12" r="2.2" fill="#E0A820"/>`;
+  } else if (sp.look === "moss") {
+    // cuscinetti di muschio; da cespuglio, le capsule su stelo
+    const pads = [[20, 33, 7], [12, 34, 5], [28, 34, 5.5]].slice(0, n);
+    pads.forEach(([x, y, r], k) => { g += `<path d="M${x - r} ${y + 3}a${r} ${r * .8} 0 0 1 ${r * 2} 0z" fill="${k % 2 ? c : d}"/>`;
+      [-.5, 0, .5].forEach(t => g += `<circle cx="${(x + t * r).toFixed(1)}" cy="${(y - r * .35 + Math.abs(t) * r * .3).toFixed(1)}" r="${(r * .28).toFixed(1)}" fill="${k % 2 ? d : c}"/>`); });
+    if (st === 2) [[17, 14], [23, 12], [29, 18]].forEach(([x, y]) => g += `<path d="M${x} 32L${x} ${y + 3}" stroke="${sp.flower}" stroke-width="1"/><ellipse cx="${x}" cy="${y}" rx="1.4" ry="2.6" fill="${sp.flower}"/>`);
+  } else if (sp.look === "liver") {
+    // marchanzia: lamine piatte che si biforcano, sdraiate sulla terra; da cespuglio, gli ombrellini
+    const lobes = [[0], [-35, 35], [-35, 35, -70, 70]][st], L = 9 + st * 2;
+    lobes.forEach((a, k) => g += `<path d="M0 0C-4 -2 -5 ${-L * .7} -2 ${-L}C-1 ${-L * .8} 1 ${-L * .8} 2 ${-L}C5 ${-L * .7} 4 -2 0 0Z" transform="translate(20 35) rotate(${a}) scale(1 .7)" fill="${k % 2 ? c : d}"/>`);
+    if (st === 2) [[15, 16], [25, 14]].forEach(([x, y]) => g += `<path d="M${x} 33V${y + 2}" stroke="${sp.flower}" stroke-width="1.2"/><path d="M${x - 4.5} ${y + 2}l2 -2.6 2.5 1.2 2.5 -1.2 2 2.6z" fill="${sp.flower}"/>`);
+  } else if (sp.look === "succ") {
+    // portulaca: fusti rossicci sdraiati con foglie carnose a paletta; da cespuglio, il fiore giallo
+    const arms = [[-60], [-60, 60], [-60, 60, -25, 25]][st], L = 9 + st * 2.5;
+    arms.forEach(a => { const r = a * Math.PI / 180, ex = 20 + Math.sin(r) * L, ey = 35 - Math.cos(r) * L * .75;
+      g += `<path d="M20 35L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#B5584A" stroke-width="1.6" stroke-linecap="round"/>`;
+      [.55, 1].forEach(t => { const x = 20 + (ex - 20) * t, y = 35 + (ey - 35) * t; g += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.2" ry="3.4" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${t === 1 ? c : d}"/>`; }); });
+    if (st === 2) g += `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="20" cy="22.4" rx="1.8" ry="2.6" transform="rotate(${a} 20 25)" fill="${sp.flower}"/>`).join("")}<circle cx="20" cy="25" r="1.4" fill="#E0A820"/>`;
+  } else if (sp.look === "cress") {
+    // cardamine: rosetta di foglioline tonde su piccioli; da cespuglio, steli sottili con fiorellini bianchi
+    const leaves = [[-55, 0], [55, 0], [-20, 1], [20, 1], [-85, 1], [85, 1]].slice(0, 2 + st * 2), L = 7 + st * 2;
+    leaves.forEach(([a, k]) => { const r = a * Math.PI / 180, ex = 20 + Math.sin(r) * L, ey = 35 - Math.cos(r) * L * .8;
+      g += `<path d="M20 35L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${d}" stroke-width="1.1"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.6" fill="${k ? c : d}"/>`; });
+    if (st === 2) [[16, 12], [22, 10], [27, 15]].forEach(([x, y]) => g += `<path d="M20 34Q${(20 + x) / 2} ${(34 + y) / 2} ${x} ${y + 2}" stroke="${d}" stroke-width=".9" fill="none"/><circle cx="${x}" cy="${y}" r="2.9" fill="#D9D3C4"/><circle cx="${x}" cy="${y}" r="2.2" fill="${sp.flower}"/><circle cx="${x}" cy="${y}" r=".8" fill="#E8C95A"/>`);
   } else {
     const blades = [[20, 0], [16, -14], [24, 14], [13, -26], [27, 26]].slice(0, 1 + st * 2), h = 14 + st * 6;
     blades.forEach(([x, a], k) => {
