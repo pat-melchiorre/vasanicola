@@ -6,34 +6,26 @@
    Tutto è dietro all'interruttore Stanza/Elenco: la serra a elenco resta intatta.
    Coordinate: ogni scena è un riquadro 360x480; un posto è {x: centro, y: piano d'appoggio, w: larghezza del vaso}. */
 
-const ROOM_W = 360, ROOM_H = 480;
+const ROOM_W = 360;   // ogni scena ha la sua altezza (h): casa 540, balcone 480
 const ROOMS = {
   casa: {
+    h: 540,
+    // hang: altezza del gancio. Il vaso pende con tre cordini dal gancio al bordo del vaso.
     spots: [
-      { x:64,  y:198, w:80 }, { x:146, y:198, w:80 },                    // davanzale
-      { x:238, y:160, w:68 }, { x:310, y:160, w:68 },                    // mensola alta
-      { x:238, y:292, w:68 }, { x:310, y:292, w:68 },                    // mensola bassa
-      { x:64,  y:466, w:100 }, { x:180, y:466, w:100 }, { x:296, y:466, w:100 }   // pavimento
+      { x:78,  y:120, w:56, hang:43 }, { x:162, y:120, w:56, hang:43 }, { x:246, y:120, w:56, hang:43 },   // appesi
+      { x:52,  y:277, w:74 }, { x:141, y:277, w:74 },                    // davanzale
+      { x:216, y:185, w:50 }, { x:271, y:185, w:50 },                    // mensola alta
+      { x:216, y:256, w:50 }, { x:271, y:256, w:50 },                    // mensola bassa
+      { x:180, y:345, w:64 },                                            // sgabello
+      { x:62,  y:500, w:96 }, { x:298, y:500, w:96 }                     // pavimento, ai lati dello sgabello
     ],
-    // in che ordine proporre i posti per piantare (prima i più belli: davanzale e pavimento al centro)
-    order: [0, 1, 7, 2, 4, 6, 8, 3, 5],
-    art: `<rect width="360" height="384" fill="#F7EBD9"/>
-      <path d="M0 0h360v14H0z" fill="#EFDFC8"/>
-      <rect y="372" width="360" height="12" fill="#E6D2B5"/>
-      <rect y="384" width="360" height="96" fill="#DDA56B"/>
-      <path d="M0 414h360M0 448h360" stroke="#CB9158" stroke-width="2"/><path d="M90 384v30M250 384v30M40 414v34M180 414v34M310 414v34M120 448v32M270 448v32" stroke="#CB9158" stroke-width="2"/>
-      <ellipse cx="180" cy="462" rx="164" ry="16" fill="#E9B08D"/>
-      <rect x="20" y="24" width="168" height="168" rx="8" fill="#FFFFFF"/>
-      <rect x="30" y="34" width="148" height="148" rx="4" fill="#BFE7F7"/>
-      <ellipse cx="70" cy="64" rx="18" ry="7" fill="#fff"/><ellipse cx="134" cy="86" rx="14" ry="6" fill="#fff"/>
-      <path d="M30 156c22-16 46-16 70-4 20-12 50-14 78 2v28H30z" fill="#9AD58A"/><path d="M30 170c32-10 76-10 148 0v12H30z" fill="#7CC36E"/>
-      <rect x="100" y="34" width="8" height="148" fill="#FFFFFF"/><rect x="30" y="104" width="148" height="8" fill="#FFFFFF"/>
-      <rect x="10" y="192" width="188" height="12" rx="3" fill="#EFEFEF"/><rect x="10" y="200" width="188" height="4" fill="#DADADA"/>
-      <circle cx="302" cy="52" r="22" fill="#E0773A"/><circle cx="302" cy="52" r="17" fill="#FFF6E5"/><path d="M302 41v11l7 5" stroke="#173b26" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <rect x="200" y="160" width="148" height="9" rx="2" fill="#C98B52"/><path d="M214 169v14l10-14zM334 169v14l-10-14z" fill="#B57A44"/>
-      <rect x="200" y="292" width="148" height="9" rx="2" fill="#C98B52"/><path d="M214 301v14l10-14zM334 301v14l-10-14z" fill="#B57A44"/>`
+    // in che ordine proporre i posti per piantare (prima i più belli)
+    order: [3, 9, 10, 5, 1, 4, 11, 6, 0, 7, 2, 8],
+    // Disegnata a partire dall'illustrazione di ChatGPT, ridisegnata in vettoriale (coordinate 1024x1536 scalate a 360x540)
+    art: `<g transform="scale(.3515625)"><rect x="0" y="0" width="1024" height="1536" fill="#F7E5CC"/><rect x="60" y="59" width="905" height="22" rx="11" fill="#D08F52"/><rect x="66" y="73" width="893" height="8" rx="4" fill="#AF7341"/><rect x="40" y="47" width="26" height="48" rx="11" fill="#C5844E"/><rect x="958" y="47" width="26" height="48" rx="11" fill="#C5844E"/><path d="M222 70V112a13 13 0 0 1-26 0v-6" fill="none" stroke="#AA6D3B" stroke-width="8" stroke-linecap="round"/><path d="M461 70V112a13 13 0 0 1-26 0v-6" fill="none" stroke="#AA6D3B" stroke-width="8" stroke-linecap="round"/><path d="M700 70V112a13 13 0 0 1-26 0v-6" fill="none" stroke="#AA6D3B" stroke-width="8" stroke-linecap="round"/><rect x="40" y="240" width="470" height="550" fill="#FDF5E9"/><rect x="68" y="268" width="414" height="510" fill="#E4D8C9"/><rect x="80" y="282" width="390" height="493" fill="#FDF4EA"/><rect x="93" y="295" width="365" height="468" fill="#B2DFF0"/><circle cx="168" cy="503" r="48" fill="#F6EEE3"/><circle cx="232" cy="524" r="28" fill="#F6EEE3"/><circle cx="122" cy="524" r="28" fill="#F6EEE3"/><rect x="93" y="520" width="173" height="32" fill="#F6EEE3"/><circle cx="266" cy="537" r="15" fill="#F6EEE3"/><circle cx="380" cy="410" r="28" fill="#F6EEE3"/><circle cx="347" cy="420" r="16" fill="#F6EEE3"/><circle cx="415" cy="420" r="18" fill="#F6EEE3"/><rect x="321" y="418" width="119" height="15" rx="7" fill="#F6EEE3"/><circle cx="430" cy="645" r="28" fill="#F6EEE3"/><circle cx="390" cy="660" r="15" fill="#F6EEE3"/><rect x="355" y="655" width="103" height="22" rx="11" fill="#F6EEE3"/><rect x="370" y="655" width="88" height="22" fill="#F6EEE3"/><path d="M35 838L530 838L505 890L60 890Z" fill="#E6D1B8"/><path d="M35 838L530 838L518 862L47 862Z" fill="#D9C2A6"/><rect x="18" y="787" width="515" height="27" rx="4" fill="#FEF6EC"/><rect x="18" y="810" width="515" height="28" rx="3" fill="#F5EADD"/><circle cx="887" cy="312" r="100" fill="#EFD8BC"/><circle cx="877" cy="298" r="100" fill="#D99757"/><circle cx="877" cy="298" r="86" fill="#F6E5CF"/><path d="M877.0 240.0L877.0 222.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M908.0 244.3L915.0 232.2" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M930.7 267.0L942.8 260.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M935.0 298.0L953.0 298.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M930.7 329.0L942.8 336.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M908.0 351.7L915.0 363.8" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M877.0 356.0L877.0 374.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M846.0 351.7L839.0 363.8" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M823.3 329.0L811.2 336.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M819.0 298.0L801.0 298.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M823.3 267.0L811.2 260.0" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M846.0 244.3L839.0 232.2" stroke="#C99B74" stroke-width="4" stroke-linecap="round"/><path d="M877 298L842 266M877 298L917 265" stroke="#6D5E51" stroke-width="8" stroke-linecap="round"/><circle cx="877" cy="298" r="8" fill="#6D5E51"/><rect x="878" y="630" width="125" height="7" fill="#EBD3B6"/><rect x="878" y="457" width="125" height="173" fill="#B3794C"/><rect x="889" y="468" width="103" height="151" fill="#FDF5E9"/><rect x="900" y="482" width="81" height="120" fill="#DFD2B9"/><circle cx="955" cy="512" r="14" fill="#F9E3C3"/><path d="M900 570L932 540L962 563L981 550L981 602L900 602Z" fill="#A9AF97"/><path d="M900 588L938 560L981 590L981 602L900 602Z" fill="#8C927C"/><path d="M545 565L840 565L825 590L560 590Z" fill="#EAD2B6"/><rect x="535" y="527" width="315" height="22" rx="4" fill="#D99757"/><path d="M537 548L848 548L840 565L545 565Z" fill="#B27643"/><path d="M545 765L840 765L825 790L560 790Z" fill="#EAD2B6"/><rect x="535" y="727" width="315" height="22" rx="4" fill="#D99757"/><path d="M537 748L848 748L840 765L545 765Z" fill="#B27643"/><rect x="945" y="752" width="52" height="70" rx="6" fill="#E8D6C0"/><rect x="945" y="746" width="52" height="70" rx="6" fill="#FBF1E5"/><rect x="962" y="762" width="18" height="38" rx="3" fill="#EADFD0"/><rect x="965" y="765" width="12" height="32" rx="2" fill="#FDF8F1"/><rect x="0" y="1150" width="1024" height="45" fill="#F5E9D9"/><rect x="0" y="1150" width="1024" height="5" fill="#FBF4EA"/><rect x="0" y="1188" width="1024" height="7" fill="#E8D6C0"/><rect x="0" y="1195" width="1024" height="341" fill="#E1A263"/><rect x="0" y="1195" width="1024" height="5" fill="#C98650"/><path d="M0 1232H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1269H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1306H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1343H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1380H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1417H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1454H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1491H1024" stroke="#CB9158" stroke-width="3"/><path d="M0 1528H1024" stroke="#CB9158" stroke-width="3"/><path d="M92 1195L78 1232M935 1232L950 1269M300 1269L296 1306M700 1306L705 1343M150 1380L145 1417M860 1417L866 1454M420 1454L417 1491" stroke="#CB9158" stroke-width="3"/><path d="M78 1292L945 1292L998 1446L26 1446Z" fill="#CD765B"/><path d="M100 1304L924 1304L964 1428L62 1428Z" fill="#DE8467"/><path d="M452 1020L572 1020L590 1150L434 1150Z" fill="#E9D2B5"/><ellipse cx="512" cy="1212" rx="125" ry="7" fill="#C98650"/><path d="M447 1020L459 1020L438 1196L426 1196Z" fill="#B57A44"/><path d="M565 1020L577 1020L598 1196L586 1196Z" fill="#B57A44"/><rect x="432" y="1116" width="164" height="22" rx="3" fill="#C98B52"/><path d="M418 1020L452 1020L426 1215L390 1215Z" fill="#D18F52"/><path d="M572 1020L606 1020L636 1215L600 1215Z" fill="#D18F52"/><path d="M412 980H612L628 995V1006H396V995Z" fill="#E3A466"/><rect x="396" y="1003" width="232" height="19" rx="4" fill="#D18F52"/></g>`
   },
   balcone: {
+    h: 480,
     spots: [
       { x:72,  y:290, w:70 }, { x:180, y:290, w:70 }, { x:288, y:290, w:70 },   // sul corrimano
       { x:64,  y:466, w:100 }, { x:180, y:466, w:100 }, { x:296, y:466, w:100 }   // pavimento
@@ -65,11 +57,11 @@ function ensureSpots(a){
     const k = ROOMS[a].order.find(k => !used.has(k)); if (k !== undefined) { g.spot = k; used.add(k); } });
 }
 
-function roomPot(g, i, sp){
+function roomPot(g, i, sp, H){
   const st = plantState(g);
   const flag = !g.dead && g.em ? `<span class="rflag em" aria-hidden="true">!</span>`
     : !g.dead && (st === "assetata" || st === "appassita") ? `<span class="rflag dry" aria-hidden="true">${ILL.drop}</span>` : "";
-  return `<button class="rpot" data-rp="${i}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, ROOM_H)};width:${pct(sp.w, ROOM_W)}" aria-label="${esc(nameOf(g))}, ${g.dead ? "morta" : st}">${plantSVG(g.plant, 100, st, g.dead ? "adulta" : stageOf(g), g.pot)}${flag}</button>`;
+  return `<button class="rpot" data-rp="${i}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, H)};width:${pct(sp.w, ROOM_W)}" aria-label="${esc(nameOf(g))}, ${g.dead ? "morta" : st}">${plantSVG(g.plant, 100, st, g.dead ? "adulta" : stageOf(g), g.pot)}${flag}</button>`;
 }
 
 function renderRoom(){
@@ -81,14 +73,17 @@ function renderRoom(){
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
   const plusAt = new Set(R.order.filter(k => !busy.has(k)).slice(0, nFree));
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
-  const marks = R.spots.map((sp, k) => { const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, ROOM_H)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
+  const marks = R.spots.map((sp, k) => { const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
     return `<span class="rspot${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
-  const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k])).join("") : "";
+  const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
+    const rim = sp.y - sp.w * .375, dx = sp.w * .26;
+    return `<path d="M${sp.x} ${sp.hang}L${sp.x - dx} ${rim}M${sp.x} ${sp.hang}L${sp.x + dx} ${rim}M${sp.x} ${sp.hang}L${sp.x} ${rim}" stroke="#A8784F" stroke-width="1.2" fill="none"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2.2" fill="#A8784F"/>`; }).join("") : "";
+  const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   const nx = nextSlotLevel(a);
   const note = !open ? "" : `<p class="rnote">${inArea(a)} di ${slotsOf(a)} posti usati.${nx ? ` Il prossimo si apre al livello ${nx.n}.` : ""}${inArea(a) ? " Tieni premuto un vaso per spostarlo." : ""}</p>`;
   const lock = open ? "" : `<div class="rlock">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Balcone chiuso</b><span>Si apre finendo la zona Casa tua, insieme al Mediterraneo.</span></div>`;
   return `<div class="rtabs" role="tablist">${["casa", "balcone"].map(z => `<button role="tab" aria-selected="${z === a}" data-room="${z}">${AREAS[z].title}</button>`).join("")}</div>
-    <div class="room${open ? "" : " closed"}" id="room" data-area="${a}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${ROOM_H}" preserveAspectRatio="none" aria-hidden="true">${R.art}</svg>${open ? marks : ""}${pots}${lock}</div>${note}
+    <div class="room${open ? "" : " closed"}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${R.art}${strings}</svg>${open ? marks : ""}${pots}${lock}</div>${note}
     ${sheetHTML()}`;
 }
 
@@ -125,8 +120,8 @@ roomRoot.addEventListener("pointermove", e => {
   if (!roomDrag) return;
   if (!roomDrag.on) { if (Math.hypot(e.clientX - roomDrag.x0, e.clientY - roomDrag.y0) > 8) { clearTimeout(roomDrag.t); roomDrag = null; } return; }
   e.preventDefault();
-  const r = roomDrag.room.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * ROOM_W, y = (e.clientY - r.top) / r.height * ROOM_H + 20;
-  roomDrag.el.style.left = pct(x, ROOM_W); roomDrag.el.style.top = pct(y, ROOM_H);
+  const r = roomDrag.room.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * ROOM_W, y = (e.clientY - r.top) / r.height * ROOMS[roomArea].h + 20;
+  roomDrag.el.style.left = pct(x, ROOM_W); roomDrag.el.style.top = pct(y, ROOMS[roomArea].h);
   // il posto più vicino al punto d'appoggio del vaso, se abbastanza vicino
   let best = null, bd = 60;
   ROOMS[roomArea].spots.forEach((sp, k) => { const d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (d < bd) { bd = d; best = k; } });
