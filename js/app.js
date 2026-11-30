@@ -69,6 +69,9 @@ const POT_SHOP = {
   coprivaso:{ name:"Coprivaso della nonna", cost:80, show:"spatifillo", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Ceramica a fiorellini sopra il solito vaso col foro. La nonna approva.",
     fits: id => PLANTS[id].indoor, why:"È un vaso da interno: fuori si riempie di pioggia e diventa una piscina." },
+  coprivasoex:{ name:"Coprivaso dell’ex", cost:70, show:"sansevieria", effect:"Solo estetico.", tag:"Solo bellezza",
+    desc:"Regalo di una storia finita. Buttarlo sembrava esagerato, usarlo è terapia.",
+    fits: id => PLANTS[id].indoor, why:"È un coprivaso da interno: fuori si riempie di pioggia, e non è il caso di aggiungere altre lacrime." },
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
     fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
@@ -847,7 +850,7 @@ function renderNegozio(){
   const lid = `<div class="shopcard${full ? " owned" : ""}"><div class="sart">${sprayerSVG(80)}</div><div class="t"><h3>Spruzzino</h3><span class="tag ptag study">Salva il fagiolo</span><p>Se salti un giorno, tiene umido il cotone e i giorni di fila non si perdono. Si usa da solo.</p>
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
   return `<section class="sec"><div class="sechead"><h1>Negozio</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><p class="lead">Spruzzini per i giorni no, vasi per sempre.</p>
-    <h2 class="shoph">Giorni di fila</h2><div class="shop">${lid}</div>
+    <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
     <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:-4px 0 12px">Si comprano una volta e valgono per sempre. Ma non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
 }
 // Serra: due viste. "stanza" è la prova nuova (js/room.js), "elenco" quella di sempre. Si cambia con l'interruttore.
