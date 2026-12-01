@@ -218,8 +218,10 @@ const SANSE = {
   ]
 };
 function sansevieriaSVG(droop, state){
-  const wet = state === "zuppa" || state === "fradicia";
-  const f = wet ? Math.min(1, droop / .6) : 0, t = wet ? 0 : droop;   // f: quanto cade (acqua), t: quanto è assetata
+  const wet = state === "zuppa" || state === "fradicia", dead = state === "secca";
+  // f: quanto cade (acqua), t: quanto è assetata. Secca: raggrinzita del tutto e mezza crollata
+  const f = dead ? .5 : wet ? Math.min(1, droop / .6) : 0, t = dead ? 1.25 : wet ? 0 : droop;
+  const C = dead ? ["#c9ad74", "#8f6f3e", "#a98a52"] : ["#d4da8e", "#429f56", "#7ac67a"];   // bordo, foglia, bande
   const SC = .0365, X = x => 60 + (x - 2177.5) * SC, Y = y => 83.4 + (y - 2582) * SC, M = 38 * SC;
   const lerp = (a, b, u) => a + (b - a) * u, deg = Math.PI / 180;
   const prof = s => { const P = SANSE.prof; for (let i = 1; i < P.length; i++) if (s <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (s - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 0; };
@@ -260,7 +262,7 @@ function sansevieriaSVG(droop, state){
     // bordo giallo = foglia intera; verde = la stessa foglia più stretta del bordo, con la punta un po' più in basso
     const wo = s => W * prof(s), win = s => Math.max(.01, W * prof(s) - M);
     let sTip = 1; for (let s = 1; s > .8; s -= .002) if (W * prof(s) >= M * 1.15) { sTip = s + .012; break; }
-    out += `<path d="${outline(wo, 1)}" fill="#d4da8e"/><path d="${outline(win, sTip)}" fill="#429f56"/>`;
+    out += `<path d="${outline(wo, 1)}" fill="${C[0]}"/><path d="${outline(win, sTip)}" fill="${C[1]}"/>`;
     // bande chiare ondulate, sempre dentro il bordo giallo
     // spessore e onda in proporzione alla foglia; l'onda ha una lunghezza fissa, così dove la foglia è stretta le onde sono meno
     const lenSrc = len / SC, BH = 116 / lenSrc, amp = 24 / lenSrc;
@@ -269,14 +271,14 @@ function sansevieriaSVG(droop, state){
       for (let j = 0; j <= K; j++) { const u = lerp(-1, 1, j / K), wv = s => Math.cos(u * win(s) / SC / 172 * 2 * Math.PI) * amp;
         const sT = c + BH, sB = c - BH; top.push(pt(sT + wv(sT), u * win(sT + wv(sT)))); bot.push(pt(sB + wv(sB), u * win(sB + wv(sB)))); }
       bot.reverse();
-      out += `<path d="M${r1(top[0][0])} ${r1(top[0][1])}${smooth(top)}L${r1(bot[0][0])} ${r1(bot[0][1])}${smooth(bot)}Z" fill="#7ac67a"/>`;
+      out += `<path d="M${r1(top[0][0])} ${r1(top[0][1])}${smooth(top)}L${r1(bot[0][0])} ${r1(bot[0][1])}${smooth(bot)}Z" fill="${C[2]}"/>`;
     }
   }
   return out;
 }
 
 const FLORA = {
-  sansevieria: { draw: sansevieriaSVG },
+  sansevieria: { draw: sansevieriaSVG, dry: true },
   basilico: { draw: basilSVG },
   spatifillo: { draw: spathSVG },
   monstera: { draw: monsteraSVG },

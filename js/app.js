@@ -69,7 +69,7 @@ const POT_SHOP = {
   coprivaso:{ name:"Coprivaso della nonna", cost:80, show:"spatifillo", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Ceramica a fiorellini sopra il solito vaso col foro. La nonna approva.",
     fits: id => PLANTS[id].indoor, why:"È un vaso da interno: fuori si riempie di pioggia e diventa una piscina." },
-  coprivasoex:{ name:"Coprivaso dell’ex", cost:80, show:"sansevieria", showState:"appassita", effect:"Solo estetico.", tag:"Solo bellezza",
+  coprivasoex:{ name:"Coprivaso dell’ex", cost:80, show:"sansevieria", showState:"secca", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"L’unica cosa buona che ti ha lasciato.",
     fits: id => PLANTS[id].indoor, why:"È un coprivaso da interno: fuori si riempie di pioggia, e non è il caso di aggiungere altre lacrime." },
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
