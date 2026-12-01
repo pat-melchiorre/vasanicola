@@ -203,7 +203,80 @@ function oliveSVG(droop){
   return wood + lv + ol + fallen;
 }
 
+// Sansevieria (da Recraft): cinque foglie a spada ridisegnate come curve, così ognuna si piega da sola.
+// Ogni foglia: base e punta (coordinate dell'immagine originale, 4358), due controlli della linea centrale,
+// larghezza massima, posizione delle bande chiare (frazione della lunghezza) e lato verso cui cade.
+const SANSE = {
+  // profilo della larghezza lungo la foglia (0 = terra, 1 = punta): stretta alla base, piena a metà, punta affilata
+  prof: [[0,.45],[.18,.51],[.3,.61],[.41,.76],[.52,.93],[.63,1],[.71,.92],[.79,.8],[.86,.645],[.9,.53],[.94,.39],[.976,.18],[1,0]],
+  leaves: [ // ordine di disegno: dalla foglia più dietro a quella più davanti
+    { B:[2177,2582], C1:[2180,1900], C2:[2183,1100], T:[2181,470], W:251, bands:[.22,.46,.66], side:-1, A:10, K:24 },
+    { B:[2010,2582], C1:[1950,2150], C2:[1800,1600], T:[1795,1137], W:190, bands:[.17,.5], side:-1, A:22, K:34 },
+    { B:[2345,2582], C1:[2405,2150], C2:[2555,1600], T:[2560,1137], W:190, bands:[.17,.5], side:1, A:22, K:34 },
+    { B:[1866,2582], C1:[1700,2300], C2:[1420,1950], T:[1350,1673], W:185, bands:[.24,.6], side:-1, A:36, K:40 },
+    { B:[2489,2582], C1:[2655,2300], C2:[2935,1950], T:[3005,1673], W:185, bands:[.24,.6], side:1, A:36, K:40 }
+  ]
+};
+function sansevieriaSVG(droop, state){
+  const wet = state === "zuppa" || state === "fradicia";
+  const f = wet ? Math.min(1, droop / .6) : 0, t = wet ? 0 : droop;   // f: quanto cade (acqua), t: quanto è assetata
+  const SC = .0365, X = x => 60 + (x - 2177.5) * SC, Y = y => 83.4 + (y - 2582) * SC, M = 38 * SC;
+  const lerp = (a, b, u) => a + (b - a) * u, deg = Math.PI / 180;
+  const prof = s => { const P = SANSE.prof; for (let i = 1; i < P.length; i++) if (s <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (s - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 0; };
+  // Catmull-Rom -> curve di Bézier: pochi punti, contorno morbido
+  const smooth = pts => { let d = ""; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += `C${r1(p1[0] + (p2[0] - p0[0]) / 6)} ${r1(p1[1] + (p2[1] - p0[1]) / 6)} ${r1(p2[0] - (p3[0] - p1[0]) / 6)} ${r1(p2[1] - (p3[1] - p1[1]) / 6)} ${r1(p2[0])} ${r1(p2[1])}`; } return d; };
+  const N = 24;
+  let out = "";
+  for (const L of SANSE.leaves) {
+    // linea centrale originale (in coordinate dell'app), campionata e poi ricostruita a pezzi con gli angoli deformati
+    const bez = u => [0, 1].map(k => { const v = 1 - u; return v * v * v * L.B[k] + 3 * v * v * u * L.C1[k] + 3 * v * u * u * L.C2[k] + u * u * u * L.T[k]; });
+    const raw = Array.from({ length: 61 }, (_, i) => { const p = bez(i / 60); return [X(p[0]), Y(p[1])]; });
+    const cum = [0]; for (let i = 1; i < raw.length; i++) cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+    const len = cum[60], at = s => { const g = s * len; let i = 1; while (i < 60 && cum[i] < g) i++; const u = (g - cum[i - 1]) / (cum[i] - cum[i - 1] || 1); return [lerp(raw[i - 1][0], raw[i][0], u), lerp(raw[i - 1][1], raw[i][1], u)]; };
+    const base = at(0), sp = [base], ang = [];
+    // assetata: la foglia si ripiega su se stessa (più stretta) e la punta si arriccia un po' in fuori, restando in piedi.
+    // troppa acqua: marcisce alla base, quindi cede proprio da lì e la foglia cade in fuori piegandosi verso il basso.
+    let prev = 0;
+    for (let i = 1; i <= N; i++) {
+      const s0 = (i - 1) / N, s1 = i / N, a = at(s0), b = at(s1), sm = (s0 + s1) / 2;
+      const th = Math.atan2(b[1] - a[1], b[0] - a[0]) + L.side * deg * (f * (L.A + L.K * sm) + t * (3 + 16 * sm * sm));
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) * (1 - .04 * t);
+      prev = sp[i - 1]; sp.push([prev[0] + Math.cos(th) * l, prev[1] + Math.sin(th) * l]); ang.push(th);
+    }
+    // punto della linea centrale e normale per una s qualsiasi
+    const frame = s => { const g = Math.min(N - 1e-6, s * N), i = Math.floor(g), u = g - i, th = ang[i];
+      return { p: [lerp(sp[i][0], sp[i + 1][0], u), lerp(sp[i][1], sp[i + 1][1], u)], n: [-Math.sin(th), Math.cos(th)], th }; };
+    const kw = 1 - .26 * t, W = L.W * SC * kw;
+    const pt = (s, n) => { const F = frame(s); return [F.p[0] + F.n[0] * n, F.p[1] + F.n[1] * n]; };
+    // contorno: lato sinistro dalla base alla punta, lato destro dalla punta alla base; la base è tagliata dritta sulla terra
+    const outline = (w, sMax) => {
+      const S = [0, .06, .14, .24, .36, .48, .6, .7, .79, .86, .91, .95, .98].map(s => s * sMax);
+      const left = S.map(s => pt(s, -w(s))), right = S.map(s => pt(s, w(s))).reverse(), tip = pt(sMax, 0);
+      const F0 = frame(0), c = Math.abs(Math.cos(F0.th + Math.PI / 2)) || 1, yb = Math.max(base[1], 83.4);
+      left[0] = [base[0] - w(0) / Math.max(c, .5), yb]; right[right.length - 1] = [base[0] + w(0) / Math.max(c, .5), yb];
+      return `M${r1(left[0][0])} ${r1(left[0][1])}` + smooth([...left, tip]) + smooth([tip, ...right]) + "Z";
+    };
+    // bordo giallo = foglia intera; verde = la stessa foglia più stretta del bordo, con la punta un po' più in basso
+    const wo = s => W * prof(s), win = s => Math.max(.01, W * prof(s) - M);
+    let sTip = 1; for (let s = 1; s > .8; s -= .002) if (W * prof(s) >= M * 1.15) { sTip = s + .012; break; }
+    out += `<path d="${outline(wo, 1)}" fill="#d4da8e"/><path d="${outline(win, sTip)}" fill="#429f56"/>`;
+    // bande chiare ondulate, sempre dentro il bordo giallo
+    // spessore e onda in proporzione alla foglia; l'onda ha una lunghezza fissa, così dove la foglia è stretta le onde sono meno
+    const lenSrc = len / SC, BH = 116 / lenSrc, amp = 24 / lenSrc;
+    for (const c of L.bands) {
+      const top = [], bot = [], K = 18;
+      for (let j = 0; j <= K; j++) { const u = lerp(-1, 1, j / K), wv = s => Math.cos(u * win(s) / SC / 172 * 2 * Math.PI) * amp;
+        const sT = c + BH, sB = c - BH; top.push(pt(sT + wv(sT), u * win(sT + wv(sT)))); bot.push(pt(sB + wv(sB), u * win(sB + wv(sB)))); }
+      bot.reverse();
+      out += `<path d="M${r1(top[0][0])} ${r1(top[0][1])}${smooth(top)}L${r1(bot[0][0])} ${r1(bot[0][1])}${smooth(bot)}Z" fill="#7ac67a"/>`;
+    }
+  }
+  return out;
+}
+
 const FLORA = {
+  sansevieria: { draw: sansevieriaSVG },
   basilico: { draw: basilSVG },
   spatifillo: { draw: spathSVG },
   monstera: { draw: monsteraSVG },
