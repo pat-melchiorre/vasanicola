@@ -69,7 +69,7 @@ const POT_SHOP = {
   coprivaso:{ name:"Coprivaso della nonna", cost:80, show:"spatifillo", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Ceramica a fiorellini sopra il solito vaso col foro. La nonna approva.",
     fits: id => PLANTS[id].indoor, why:"È un vaso da interno: fuori si riempie di pioggia e diventa una piscina." },
-  coprivasoex:{ name:"Coprivaso dell’ex", cost:80, show:"sansevieria", effect:"Solo estetico.", tag:"Solo bellezza",
+  coprivasoex:{ name:"Coprivaso dell’ex", cost:80, show:"sansevieria", showState:"appassita", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"L’unica cosa buona che ti ha lasciato.",
     fits: id => PLANTS[id].indoor, why:"È un coprivaso da interno: fuori si riempie di pioggia, e non è il caso di aggiungere altre lacrime." },
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
@@ -843,7 +843,7 @@ function renderNegozio(){
     const owned = S.pots.includes(mo);
     const ok = Object.keys(PLANTS).filter(id => potFits(mo, id)), known = ok.filter(id => S.discovered.includes(id));
     // Solo i nomi delle piante già incontrate (massimo 3), il resto è un numero: niente liste chilometriche
-    return `<div class="shopcard${owned ? " owned" : ""}"><div class="sart">${plantSVG(P.show, 96, "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
+    return `<div class="shopcard${owned ? " owned" : ""}"><div class="sart">${plantSVG(P.show, 96, P.showState || "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
       ${owned ? '<span class="tag planted">Tuo. Lo cambi dalla serra</span>' : ""}</div>${owned ? "" : `<button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>Compra ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
   }).join("");
   const lids = S.streak.lids, full = lids >= SPRAY.max;
