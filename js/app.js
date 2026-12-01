@@ -1132,6 +1132,20 @@ document.addEventListener("click", e => {
   toast(id === "basilico" ? "Seme di basilico piantato. Stavolta va diversamente. (Diciamo sempre così.)" : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
 });
 render();
+/* --- All'apertura il percorso parte dalla casella in corso, non dall'inizio della prima zona ---
+   Il browser di suo prova a rimettere la pagina dove l'avevi lasciata (e lo fa male): lo spegniamo e decidiamo noi.
+   Succede sotto lo splash, quindi lo scorrimento non si vede: quando lo splash sparisce sei già lì. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function centerCurrent(){
+  if (tab !== "path") return;
+  const nodes = document.querySelectorAll(".node"), el = document.querySelector(".node.current") || nodes[nodes.length - 1];
+  if (!el) return;
+  const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toph")) || 62;
+  const nav = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
+  const r = el.getBoundingClientRect(), mid = bar + (innerHeight - bar - nav) / 2;   // centro dello spazio tra barra in alto e menu in basso
+  scrollTo(0, Math.max(0, r.top + scrollY + r.height / 2 - mid));
+}
+requestAnimationFrame(() => requestAnimationFrame(centerCurrent));
 /* --- Aggiornamenti: quando l'app torna in primo piano, controlla se online c'è una versione nuova ---
    L'app installata sulla Home a volte resta "congelata" in memoria e non ricarica la pagina:
    così se ne accorge da sola e propone di aggiornare (senza interrompere una lezione a metà). */
