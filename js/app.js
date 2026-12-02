@@ -282,6 +282,7 @@ function render(){
   app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}">${body}</main>` + tabbar();
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
+  if (tab === "serra") fitRoom();
 }
 
 /* --- Bentornato: si vede una volta a ogni apertura, dopo l’onboarding --- */
@@ -859,8 +860,7 @@ const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
   return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><p class="lead">${empty ? "È vuota. Silenzio. Pace. Nessuna vittima. Studia il basilico nel primo step del percorso e rovina tutto." : "Le gocce le tengono in vita, l’esperienza fa spazio. Il resto è ansia."}</p>
-    <div class="vtoggle" role="group" aria-label="Vista della serra">${[["stanza", "Stanza"], ["elenco", "Elenco"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${serraView() === v}">${l}</button>`).join("")}</div>
-    ${serraView() === "stanza" ? renderRoom() : renderArea("casa") + renderArea("balcone")}</section>
+    ${renderRoom()}</section>
     ${testTools()}`;
 }
 let pickArea = "casa";
@@ -882,15 +882,16 @@ function ask(title, text, okLabel, onOk, cancelLabel){
 function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
   // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
-  const prevM = document.querySelector(".modal"), prevSheet = sheetPlant;
+  const prevM = document.querySelector(".modal"), prevSheet = sheetPlant, prevList = listOpen;
   document.querySelectorAll(".modal, .hint").forEach(x => x.remove());
-  if (sheetPlant !== null) { sheetPlant = null; document.querySelectorAll(".rsheet, .rsheet-bg").forEach(x => x.remove()); }
+  if (sheetPlant !== null || listOpen) { sheetPlant = null; listOpen = false; document.querySelectorAll(".rsheet, .rsheet-bg").forEach(x => x.remove()); }
   // ...però si ricorda da dove arrivi: se chiudi senza fare niente (Annulla, Ci penso dopo, tocco fuori, trascini giù)
   // torni lì. La scheda della pianta si ridisegna da capo, quindi è sempre aggiornata. Una modale precedente invece
   // torna così com'era, quindi lo fanno solo le conferme (ask), che sono una domanda "in mezzo" e non un passo avanti.
   let back = null;
   if (prevM && opt.back) back = () => { document.body.appendChild(prevM); prevM._fit?.(); };
   else if (prevSheet !== null) back = () => { sheetPlant = prevSheet; sheetFresh = true; render(); };
+  else if (prevList) back = () => { listOpen = true; listFresh = true; render(); };
   const m = document.createElement("div"); m.className = "modal";
   // Chiusura "indietro". Chi va avanti (es. il tasto Conferma) usa m.remove() e non torna da nessuna parte.
   m.cancel = () => { m.remove(); if (back && !document.querySelector(".modal")) back(); };
@@ -1106,7 +1107,7 @@ function openEmergency(g){
       ? `<div class="card" style="margin-top:14px;font-size:15px"><b style="color:var(--leaf-dark)">Salvata.</b> ${esc(e.why)} <b style="color:var(--water)">+${EM.cureGocce} gocce</b>, e un po’ di esperienza.</div>`
       : `<div class="card" style="margin-top:14px;font-size:15px;background:var(--bad-bg);border-color:var(--bad)"><b style="color:var(--bad)">Non era la cura giusta.</b> Riprova domani, oppure ripassa lo step “${esc(step.title)}” e riprova subito.</div>`;
     m.querySelector(".btn[data-close]").textContent = "Torna alla serra";
-    m.addEventListener("click", ev => { if ((ev.target.closest("[data-close]") || ev.target === m) && sheetPlant === null) render(); });   // se si torna alla scheda, l'ha già ridisegnata lei
+    m.addEventListener("click", ev => { if ((ev.target.closest("[data-close]") || ev.target === m) && sheetPlant === null && !listOpen) render(); });   // se si torna alla scheda, l'ha già ridisegnata lei
   });
 }
 function openPotPicker(i){

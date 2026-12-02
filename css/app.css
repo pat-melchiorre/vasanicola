@@ -633,7 +633,7 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rtabs button{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px;font:inherit;font-weight:900;font-size:16px;color:var(--ink-2);box-shadow:0 3px 0 var(--line);cursor:pointer}
 .rtabs button span{font-weight:700;font-size:13px;opacity:.75;margin-left:2px}
 .rtabs button[aria-selected="true"]{border-color:var(--leaf);color:var(--leaf-dark,var(--ink));box-shadow:0 3px 0 var(--leaf-shadow);background:var(--leaf-bg,#eaf7e6)}
-.room{position:relative;width:100%;aspect-ratio:360/480;border-radius:22px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.room{position:relative;width:100%;aspect-ratio:360/480;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .rart{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rpot{position:absolute;transform:translate(-50%,-96.2%);border:0;background:none;padding:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;transition:transform .15s ease-out}
 .rpot svg{width:100%;height:auto;display:block;overflow:visible}
@@ -714,3 +714,18 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rflash{opacity:0;animation:rflash 9s linear infinite}
 @keyframes rflash{0%,90%,92.5%,100%{opacity:0}91%{opacity:.6}94%{opacity:.35}95.5%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw,.rrain,.rsnow,.rsway,.rflash{animation:none}}
+
+/* Serra: stanza a tutta altezza con due bottoni flottanti (taccuino in alto a destra, porta in basso a destra) */
+.rwrap{position:relative;border-radius:22px;overflow:hidden;background:#E6AF76;touch-action:pan-y}
+.rfab{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:900;-webkit-tap-highlight-color:transparent}
+.rbook{top:12px;right:12px;width:48px;height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(23,59,38,.18)}
+.rdoor{bottom:14px;right:12px;height:48px;padding:0 18px 0 14px;border-radius:16px;background:var(--leaf);color:#fff;font-size:16px;box-shadow:0 4px 0 var(--leaf-shadow)}
+.rfab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,59,38,.18)}
+.rdoor:active{box-shadow:0 1px 0 var(--leaf-shadow)}
+.rfab:focus-visible{outline:3px solid var(--water,#3da5ec);outline-offset:2px}
+.room.dragging ~ .rfab{opacity:.3;pointer-events:none}
+.rsheet.list{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.rsheet.list .lhead{font-size:22px;margin:4px 4px 6px}
+.room.closed{background:var(--bg)}
+.rwrap.closed::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.5}
+.rwrap .room{z-index:1}
