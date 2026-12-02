@@ -878,7 +878,12 @@ function ask(title, text, okLabel, onOk, cancelLabel){
   const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:8px 0 18px">${text}</p><div style="display:flex;flex-direction:column;gap:12px"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`);
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
 }
-function modal(html){ const m = document.createElement("div"); m.className = "modal";
+function modal(html){
+  // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
+  // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
+  document.querySelectorAll(".modal, .hint").forEach(x => x.remove());
+  if (sheetPlant !== null) { sheetPlant = null; document.querySelectorAll(".rsheet, .rsheet-bg").forEach(x => x.remove()); }
+  const m = document.createElement("div"); m.className = "modal";
   // Su iPhone la tastiera copre la pagina senza rimpicciolirla: con visualViewport la finestra
   // si adatta allo spazio che resta sopra la tastiera
   const vv = window.visualViewport;
