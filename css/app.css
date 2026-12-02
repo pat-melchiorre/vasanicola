@@ -704,4 +704,13 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rstar.tw{animation:rtwinkle 3.2s ease-in-out infinite}
 .rstar.tw:nth-of-type(2n){animation-delay:-1.6s}
 @keyframes rtwinkle{50%{opacity:.35}}
-@media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw{animation:none}}
+.rrain{animation:rrainFall .9s linear infinite}
+.rrain.fast{animation-duration:.6s}
+@keyframes rrainFall{from{transform:translate(0,0)}to{transform:translate(-295px,1475px)}}
+.rsnow{animation:rsnowFall 16s linear infinite}
+.rsway{animation:rsway 3.5s ease-in-out infinite alternate}
+@keyframes rsnowFall{from{transform:translateY(0)}to{transform:translateY(1475px)}}
+@keyframes rsway{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.rflash{opacity:0;animation:rflash 9s linear infinite}
+@keyframes rflash{0%,90%,92.5%,100%{opacity:0}91%{opacity:.6}94%{opacity:.35}95.5%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw,.rrain,.rsnow,.rsway,.rflash{animation:none}}

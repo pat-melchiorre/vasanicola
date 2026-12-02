@@ -822,6 +822,7 @@ function testTools(){
   const b = (attr, label) => `<button class="btn small ghost" ${attr}>${label}</button>`;
   return `<div class="test"><b>Strumenti per il test</b>Salta il tempo, sblocca le zone, fai cassa. Solo per te: i tester non li vedono.
     <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
+    <div class="row" style="margin-top:8px">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
     <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="reset"', "Ricomincia da zero")}</div></div>`;
 }
@@ -1000,6 +1001,7 @@ app.addEventListener("click", e => {
   if (t.dataset.buy) { return; if (a === "casa") S.slots++; else S.balcSlots++; render(); bump("#pXp"); toast("Nuovo posto in serra. Più spazio, più occasioni di fallire."); return; }
   if (t.dataset.plantHere) { pickSpot = null; return openPicker(t.dataset.plantHere); }
   if (t.dataset.skip) { felt = new WeakMap(); S.offset += +t.dataset.skip * DAY; render(); toast(`Sono passati ${t.dataset.skip} giorni. Le piante hanno preso appunti.`); return; }
+  if (t.dataset.weather) { S.weatherForce = t.dataset.weather === "auto" ? null : t.dataset.weather; save(); toast(`Meteo: ${weatherNow()}.`); render(); return; }
   if (t.id === "forceWeed") { S.weedNext = now(); render(); return; }
   if (t.id === "reset") return ask("Ricominciare da zero?", "Si perde tutto: piante, gocce, esperienza. Anche la dignità.", "Ricomincia", () => { S = fresh(); tab = "path"; render(); }, "Annulla");
   if (t.dataset.card) return openCard(t.dataset.card);
