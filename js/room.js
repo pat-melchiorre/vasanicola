@@ -232,8 +232,8 @@ let listOpen = false, listFresh = false;
 function listSheetHTML(){
   if (!listOpen) return "";
   const anim = listFresh ? " fresh" : ""; listFresh = false;
-  return `<div class="rsheet-bg${anim}" data-sheetclose="1"></div><div class="rsheet list${anim}" role="dialog" aria-modal="true" aria-label="Le tue piante"><button class="grab" data-sheetclose="1" aria-label="Chiudi"></button>
-    <h2 class="lhead">Le tue piante</h2>${renderArea("casa")}${renderArea("balcone")}</div>`;
+  return `<div class="rsheet-bg${anim}" data-sheetclose="1"></div><div class="rsheet list${anim}" role="dialog" aria-modal="true" aria-label="Le tue piante">
+    <div class="lbar"><button class="grab" data-sheetclose="1" aria-label="Chiudi" tabindex="-1"></button><h2 class="lhead">Le tue piante</h2><button class="lx" data-sheetclose="1" aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${renderArea("casa")}${renderArea("balcone")}</div>`;
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
@@ -250,6 +250,20 @@ function fitRoom(){
   w.style.backgroundPosition = `0 ${(rh + 12.3 * k).toFixed(1)}px`;
 }
 addEventListener("resize", () => fitRoom());
+// Fogli dal basso (scheda pianta ed elenco): se sei già in cima e tiri giù, il foglio scende col dito;
+// oltre 90 px si chiude, altrimenti torna su. Se parti da metà lista, prima scorre la lista come sempre.
+let shDrag = null;
+document.addEventListener("touchstart", e => { const sh = e.target.closest(".rsheet"); shDrag = null;
+  if (sh && sh.scrollTop <= 0) shDrag = { sh, y0: e.touches[0].clientY, x0: e.touches[0].clientX, dy: 0, on: false }; }, { passive: true });
+document.addEventListener("touchmove", e => { if (!shDrag) return;
+  const d = shDrag, dy = e.touches[0].clientY - d.y0;
+  if (!d.on && Math.abs(e.touches[0].clientX - d.x0) > Math.abs(dy)) { shDrag = null; return; }
+  if (dy > 0 && d.sh.scrollTop <= 0) { e.preventDefault(); d.on = true; d.dy = dy; d.sh.classList.add("drag"); d.sh.style.transform = `translateY(${dy}px)`; }
+  else if (!d.on) shDrag = null; }, { passive: false });
+document.addEventListener("touchend", () => { const d = shDrag; shDrag = null; if (!d || !d.on) return;
+  d.sh.classList.remove("drag");
+  if (d.dy > 90) { sheetPlant = null; listOpen = false; render(); return; }
+  d.sh.classList.add("back"); d.sh.style.transform = ""; setTimeout(() => d.sh.classList.remove("back"), 220); });
 
 // Scheda dal basso: è la card della serra a elenco, dentro un pannello. Vive dentro #app,
 // così tutte le azioni (dito, annaffia con pressione lunga, emergenze) funzionano come sempre.
