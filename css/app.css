@@ -252,7 +252,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .sil{width:46px;display:grid;place-items:center}.sil svg{filter:brightness(0);opacity:.3}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sil svg{filter:brightness(0) invert(1);opacity:.25} }
 :root[data-theme="dark"] .sil svg{filter:brightness(0) invert(1);opacity:.25}
-.modal{position:fixed;top:0;left:0;right:0;height:100%;background:rgba(10,30,15,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s;overscroll-behavior:contain}
+.modal{position:fixed;inset:0;box-sizing:border-box;background:rgba(10,30,15,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s;overscroll-behavior:contain}
 @keyframes fade{from{opacity:0}}
 .panel{width:100%;max-width:460px;max-height:92%;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease;overscroll-behavior:contain;position:relative}
 .potempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:18px 0 14px;padding:18px 16px;border:2px dashed var(--line);border-radius:18px}

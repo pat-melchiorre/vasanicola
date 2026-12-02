@@ -239,13 +239,17 @@ function listSheetHTML(){
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
+let lastFitH = 0;
 function fitRoom(){
   const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
   // Niente scroll nella serra: lo spazio sotto il contenuto diventa giusto quello del menu (+12 px di respiro),
   // e la stanza prende esattamente l'altezza che resta.
   const navH = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0, main = w.closest("main");
   if (main) main.style.paddingBottom = (navH + 12) + "px";
-  const top = w.getBoundingClientRect().top + scrollY, H = Math.max(200, innerHeight - navH - 12 - top);
+  // Mentre si scrive (tastiera aperta) l'altezza dello schermo "finta" non conta: si tiene l'ultima misura buona.
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
+  const top = w.getBoundingClientRect().top + scrollY, H = typing && lastFitH ? lastFitH : Math.max(200, innerHeight - navH - 12 - top);
+  if (!typing) lastFitH = H;
   w.style.height = H + "px";
   if (!room) return;
   // Il disegno resta in proporzione e appoggiato in alto. Se avanza spazio, sotto continua il pavimento.
@@ -259,6 +263,8 @@ function fitRoom(){
   w.style.backgroundPosition = `0 ${(rh + 12.3 * k).toFixed(1)}px`;
 }
 addEventListener("resize", () => fitRoom());
+// quando la tastiera si chiude, rimisura con calma (iOS cambia le misure in più passaggi)
+addEventListener("focusout", () => [100, 400].forEach(t => setTimeout(fitRoom, t)));
 // Fogli dal basso (scheda pianta ed elenco): se sei già in cima e tiri giù con decisione, il foglio si chiude
 // scivolando via. Niente effetto elastico e niente foglio che segue il dito: o si chiude o resta fermo.
 // Se parti da metà lista, prima scorre la lista come sempre.

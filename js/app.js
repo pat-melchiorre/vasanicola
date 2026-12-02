@@ -897,9 +897,16 @@ function modal(html, opt = {}){
   // Su iPhone la tastiera copre la pagina senza rimpicciolirla: con visualViewport la finestra
   // si adatta allo spazio che resta sopra la tastiera
   const vv = window.visualViewport;
+  // La modale (con il velo scuro) copre SEMPRE tutto lo schermo: si sposta solo il pannello, che appoggia sulla tastiera.
+  // Prima spostavamo e accorciavamo tutta la modale: se iOS mandava le misure in ritardo (succede alla prima apertura)
+  // restava una striscia scoperta tra pannello e tastiera, da cui si vedeva la serra.
   m._fit = () => { if (!vv) return; const fit = () => { if (!m.isConnected) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); return; }
-      m.style.top = vv.offsetTop + "px"; m.style.height = vv.height + "px"; };
-    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit); };
+      const kb = Math.max(0, innerHeight - vv.offsetTop - vv.height);   // quanto copre la tastiera, in fondo allo schermo
+      m.style.paddingBottom = kb + "px";
+      const p = m.querySelector(".panel"); if (p) p.style.maxHeight = (vv.height * .92) + "px"; };
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit);
+    // la prima volta iOS a volte non manda l'ultimo "resize" a tastiera aperta: ricontrolliamo anche noi
+    m.addEventListener("focusin", () => [80, 250, 500, 900].forEach(t => setTimeout(fit, t))); };
   m._fit(); m.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><button class="grab" data-close="1" aria-label="Chiudi"></button><div class="mbody">${html}</div><div class="mfoot"></div></div>`;
   // Regola: i bottoni finali (le CTA) stanno sempre visibili in fondo, fuori dalla parte che scorre
   const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
