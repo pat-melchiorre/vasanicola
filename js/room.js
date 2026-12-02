@@ -235,7 +235,7 @@ function listSheetHTML(){
   if (!listOpen) return "";
   const anim = listFresh ? " fresh" : ""; listFresh = false;
   return `<div class="rsheet-bg${anim}" data-sheetclose="1"></div><div class="rsheet list${anim}" role="dialog" aria-modal="true" aria-label="Le tue piante">
-    <div class="lbar"><button class="grab" data-sheetclose="1" aria-label="Chiudi" tabindex="-1"></button><button class="lx" data-sheetclose="1" aria-label="Chiudi"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${renderArea("casa")}${renderArea("balcone")}</div>`;
+    <div class="lbar"><button class="grab" data-sheetclose="1" aria-label="Chiudi" tabindex="-1"></button></div>${renderArea("casa")}${renderArea("balcone")}</div>`;
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.

@@ -729,10 +729,8 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 /* Elenco delle piante: foglio alto il 90% dello schermo, con intestazione fissa (barretta, titolo e X) */
 .rsheet.list{height:95vh;height:95dvh;max-height:none;padding-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .rsheet.list .lbar{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -14px;padding:6px 0 2px}
-.rsheet.list .lx{position:absolute;top:8px;right:10px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9AA39C;background:none}
 .rsheet.list .area:first-of-type{margin-top:4px}
 .rsheet.list .grid{gap:36px}
-.rsheet.list .lx:focus-visible{outline:3px solid var(--water,#3da5ec);outline-offset:2px}
 .rwrap.building{background:none;display:flex}
 .rwrap.building .slot.locked{flex:1;margin:0;border-radius:22px;padding:30px}
 .rwrap .room{z-index:1}
