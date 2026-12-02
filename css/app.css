@@ -650,7 +650,7 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .room.dragging .rspot{opacity:1;background:rgba(255,255,255,.45);border:2px dashed rgba(0,0,0,.2)}
 .room.dragging .rspot.over{background:rgba(94,200,106,.45);border-color:var(--leaf)}
 /* Ganci: cerchio trasparente tratteggiato sopra il gancio, solo se libero (durante il trascinamento resta trasparente, verde se ci sei sopra) */
-.rspot.hook{opacity:1;background:transparent;border:2px dashed rgba(23,59,38,.4);aspect-ratio:1/1;height:auto;box-sizing:border-box}
+.rspot.hook{background:transparent;border:2px dashed rgba(23,59,38,.4);aspect-ratio:1/1;height:auto;box-sizing:border-box}
 .rspot.hook.taken{opacity:0}
 .room.dragging .rspot.hook{background:transparent;border:2px dashed rgba(23,59,38,.4)}
 .room.dragging .rspot.hook.over{opacity:1;background:rgba(94,200,106,.3);border-color:var(--leaf)}
@@ -719,13 +719,12 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rwrap{position:relative;border-radius:22px;overflow:hidden;background:#E6AF76;touch-action:pan-y}
 .rfab{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:900;-webkit-tap-highlight-color:transparent}
 .rbook{top:12px;right:12px;width:48px;height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(23,59,38,.18)}
-.rdoor{bottom:14px;right:12px;height:48px;padding:0 18px 0 14px;border-radius:16px;background:var(--leaf);color:#fff;font-size:16px;box-shadow:0 4px 0 var(--leaf-shadow)}
+.rdoor{bottom:14px;right:12px;width:48px;height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(23,59,38,.18)}
 .rfab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,59,38,.18)}
-.rdoor:active{box-shadow:0 1px 0 var(--leaf-shadow)}
 .rfab:focus-visible{outline:3px solid var(--water,#3da5ec);outline-offset:2px}
 .room.dragging ~ .rfab{opacity:.3;pointer-events:none}
 .rsheet.list{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .rsheet.list .lhead{font-size:22px;margin:4px 4px 6px}
-.room.closed{background:var(--bg)}
-.rwrap.closed::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.5}
+.rwrap.building{background:none;display:flex}
+.rwrap.building .slot.locked{flex:1;margin:0;border-radius:22px;padding:30px}
 .rwrap .room{z-index:1}

@@ -213,15 +213,19 @@ function renderRoom(){
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   // Due bottoni flottanti sull'illustrazione: in alto a destra il taccuino (elenco delle piante, in un foglio dal basso),
   // in basso a destra la porta per passare dall'altra zona ("Esci in balcone" / "Rientra in casa")
-  const lock = open ? "" : `<div class="rlock">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Balcone chiuso</b><span>Si apre finendo la zona Casa tua, insieme al Mediterraneo.</span></div>`;
   const go = a === "casa" ? ["balcone", "Esci in balcone"] : ["casa", "Rientra in casa"];
-  return `<div class="rwrap${open ? "" : " closed"}" id="rwrap"><div class="room${open ? "" : " closed"}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${open ? marks : ""}${pots}${lock}</div>
-      <button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
-      <button class="rfab rdoor" data-room="${go[0]}">${DOOR}<span>${go[1]}</span></button></div>
+  const fabs = `<button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
+      <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${DOOR}</button>`;
+  // Balcone non ancora sbloccato: al posto dell'illustrazione, la stessa scheda "chiusa" dell'elenco
+  if (!open) return `<div class="rwrap building" id="rwrap">${BUILDING}${fabs}</div>
+    ${sheetHTML()}${listSheetHTML()}`;
+  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${marks}${pots}</div>
+      ${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
 }
 const NOTEBOOK = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#E9A35E"/><rect x="5" y="3" width="4" height="18" rx="2" fill="#C97F3E"/><rect x="11" y="8" width="6" height="2" rx="1" fill="#fff"/><rect x="11" y="12" width="5" height="2" rx="1" fill="#fff" opacity=".8"/><circle cx="4.5" cy="7.5" r="1.4" fill="#173B26"/><circle cx="4.5" cy="12" r="1.4" fill="#173B26"/><circle cx="4.5" cy="16.5" r="1.4" fill="#173B26"/></svg>`;
-const DOOR = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8A1.5 1.5 0 0 1 16 4.5V21z" fill="#8FD19E"/><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3H12l-1 18z" fill="#fff" opacity=".35"/><circle cx="13" cy="12.5" r="1.2" fill="#173B26"/><path d="M3 21h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M18 9l3 3-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BUILDING = `<div class="slot locked wide">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Il balcone è in costruzione</b><span class="line">Ci stanno lavorando. Lo finiscono quando completi la zona Casa tua, insieme al Mediterraneo.</span></div>`;
+const DOOR = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4.5A1.5 1.5 0 0 1 5.5 3h9A1.5 1.5 0 0 1 16 4.5V21z" fill="#58B86A"/><path d="M4 21V4.5A1.5 1.5 0 0 1 5.5 3H11l-1 18z" fill="#7DD08D"/><circle cx="12.6" cy="12.5" r="1.3" fill="#173B26"/><path d="M2.5 21h15" stroke="#C97F3E" stroke-width="2.2" stroke-linecap="round"/><path d="M18 8.5l3.5 3.5-3.5 3.5" fill="none" stroke="#173B26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // L'elenco delle piante (la vecchia vista "Elenco") vive in un foglio che sale dal basso, come la scheda della pianta.
 // È disegnato insieme alla serra, così dopo ogni azione (annaffiare, curare...) si aggiorna da solo.
 let listOpen = false, listFresh = false;
@@ -234,10 +238,11 @@ function listSheetHTML(){
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
 function fitRoom(){
-  const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w || !room) return;
+  const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
   const nav = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
-  const top = w.getBoundingClientRect().top + scrollY, rh = room.getBoundingClientRect().height;
+  const top = w.getBoundingClientRect().top + scrollY, rh = room ? room.getBoundingClientRect().height : 0;
   w.style.height = Math.max(rh, innerHeight - nav - top - 12) + "px";
+  if (!room) return;
   // le assi del pavimento proseguono sotto il disegno con lo stesso passo (28 unità su 360 di larghezza)
   const k = room.getBoundingClientRect().width / ROOM_W, p = 28 * k, [f, l] = ROOMS[roomArea].floor || ["#E6AF76", "#DF9E65"];
   w.style.backgroundColor = f;
