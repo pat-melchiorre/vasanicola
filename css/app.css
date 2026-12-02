@@ -697,3 +697,8 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 @keyframes weedShake{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-1px)}}
 @keyframes weedOut{to{transform:translateY(-26px) rotate(-14deg) scale(.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.weed.pulling svg,.weed.gone svg{animation:none}.weed.pulling::before{animation:none;opacity:.8;transform:none}}
+
+/* Nuvole della finestra in Casa: scorrono piano verso destra, in loop (CLOUD_LOOP in room.js) */
+.rclouds{animation:rcloudDrift 150s linear infinite}
+@keyframes rcloudDrift{from{transform:translateX(0)}to{transform:translateX(1700px)}}
+@media (prefers-reduced-motion: reduce){.rclouds{animation:none}}
