@@ -901,14 +901,18 @@ function modal(html, opt = {}){
   // Prima spostavamo e accorciavamo tutta la modale: se iOS mandava le misure in ritardo (succede alla prima apertura)
   // restava una striscia scoperta tra pannello e tastiera, da cui si vedeva la serra.
   m._fit = () => { if (!vv) return; const fit = () => { if (!m.isConnected) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); return; }
-      const kb = Math.max(0, innerHeight - vv.offsetTop - vv.height);   // quanto copre la tastiera, in fondo allo schermo
+      // quanto copre la tastiera, in fondo allo schermo. Conta SOLO se stai davvero scrivendo in questa modale:
+      // all'avvio o col cambio delle barre di Safari le misure possono essere sballate anche senza tastiera.
+      const typing = m.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+      const kb = typing ? Math.min(Math.max(0, innerHeight - vv.offsetTop - vv.height), innerHeight * .6) : 0;
       m.style.paddingBottom = kb + "px";
       // La tastiera di iOS è semitrasparente (vetro): dietro si vedrebbe il velo scuro. Come nelle app native,
       // il bianco del pannello continua sotto la tastiera (un'ombra piena, spostata in giù di quanto è alta la tastiera).
-      const p = m.querySelector(".panel"); if (p) { p.style.maxHeight = (vv.height * .92) + "px"; p.style.boxShadow = kb ? `0 ${kb}px 0 ${Math.max(0, kb - 30)}px var(--bg)` : "";   // allargata: copre anche quando la tastiera è più alta del pannello } };
+      const p = m.querySelector(".panel"); if (p) { p.style.maxHeight = (vv.height * .92) + "px"; p.style.boxShadow = kb ? `0 ${kb}px 0 ${Math.max(0, kb - 30)}px var(--bg)` : ""; } };   /* ombra allargata: copre anche quando la tastiera è più alta del pannello */
     vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit);
     // la prima volta iOS a volte non manda l'ultimo "resize" a tastiera aperta: ricontrolliamo anche noi
-    m.addEventListener("focusin", () => [80, 250, 500, 900].forEach(t => setTimeout(fit, t))); };
+    m.addEventListener("focusin", () => [80, 250, 500, 900].forEach(t => setTimeout(fit, t)));
+    m.addEventListener("focusout", () => [80, 400].forEach(t => setTimeout(fit, t))); };
   m._fit(); m.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><button class="grab" data-close="1" aria-label="Chiudi"></button><div class="mbody">${html}</div><div class="mfoot"></div></div>`;
   // Regola: i bottoni finali (le CTA) stanno sempre visibili in fondo, fuori dalla parte che scorre
   const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
