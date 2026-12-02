@@ -108,6 +108,9 @@ function renderRoom(){
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
     const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
     return `<path d="M${sp.x} ${sp.hang}V${top.toFixed(1)}" stroke="#b08968" stroke-width="1.2"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2" fill="#b08968"/>`; }).join("") : "";
+  // Sul tappeto ogni vaso ha la sua ombra (solo dove c'è una pianta): la disegniamo sotto i vasi, dentro l'illustrazione
+  const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && R.spots[k].on === "tappeto").map(([k, i]) => { const sp = R.spots[k];
+    return `<ellipse class="rshadow" data-i="${i}" cx="${sp.x}" cy="${sp.y - 1}" rx="${(sp.w * .34).toFixed(1)}" ry="${(sp.w * .06).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   const nx = nextSlotLevel(a);
   const freeHook = R.spots.some((sp, k) => sp.hang && !busy.has(k)), anyHang = S.garden.some(g => g.area === a && hangs(g));
@@ -115,7 +118,7 @@ function renderRoom(){
   const note = !open ? "" : `<p class="rnote">${inArea(a)} di ${slotsOf(a)} posti usati.${nx ? ` Il prossimo si apre al livello ${nx.n}.` : ""}${inArea(a) ? " Tieni premuto un vaso per spostarlo." : ""}${hookNote}</p>`;
   const lock = open ? "" : `<div class="rlock">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Balcone chiuso</b><span>Si apre finendo la zona Casa tua, insieme al Mediterraneo.</span></div>`;
   return `<div class="rtabs" role="tablist">${["casa", "balcone"].map(z => `<button role="tab" aria-selected="${z === a}" data-room="${z}">${AREAS[z].title}</button>`).join("")}</div>
-    <div class="room${open ? "" : " closed"}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${strings}</svg>${open ? marks : ""}${pots}${lock}</div>${note}
+    <div class="room${open ? "" : " closed"}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${open ? marks : ""}${pots}${lock}</div>${note}
     ${sheetHTML()}`;
 }
 
@@ -145,7 +148,8 @@ roomRoot.addEventListener("pointerdown", e => {
   const el = e.target.closest(".rpot"); if (!el || e.button > 0) return;
   const room = el.closest(".room");
   roomDrag = { el, room, i: +el.dataset.rp, x0: e.clientX, y0: e.clientY, on: false, target: null, id: e.pointerId,
-    t: setTimeout(() => { if (!roomDrag) return; roomDrag.on = true; el.classList.add("lift"); room.classList.add("dragging");
+    t: setTimeout(() => { if (!roomDrag) return; roomDrag.on = true; el.classList.add("lift");
+      room.querySelector(`.rshadow[data-i="${roomDrag.i}"]`)?.setAttribute("opacity", "0");   // l'ombra resta a terra: mentre lo sposti, sparisce room.classList.add("dragging");
       try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); }, 400) };
 });
 roomRoot.addEventListener("pointermove", e => {
