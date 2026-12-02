@@ -734,3 +734,7 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rwrap.building{background:none;display:flex}
 .rwrap.building .slot.locked{flex:1;margin:0;border-radius:22px;padding:30px}
 .rwrap .room{z-index:1}
+/* Rete di sicurezza: il velo della modale continua anche sotto il bordo dello schermo, così se iOS sposta la pagina
+   mentre apre la tastiera non resta mai una striscia scoperta */
+.modal::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
+html:has(.modal){overflow:hidden}
