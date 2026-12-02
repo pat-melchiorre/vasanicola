@@ -875,25 +875,35 @@ function openPicker(a){
     <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai il primo step del percorso.</p>`}</div><button class="btn ghost" data-close="1">Chiudi</button>`);
 }
 function ask(title, text, okLabel, onOk, cancelLabel){
-  const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:8px 0 18px">${text}</p><div style="display:flex;flex-direction:column;gap:12px"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`);
+  const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:8px 0 18px">${text}</p><div style="display:flex;flex-direction:column;gap:12px"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`, { back: true });
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
 }
-function modal(html){
+function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
   // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
+  const prevM = document.querySelector(".modal"), prevSheet = sheetPlant;
   document.querySelectorAll(".modal, .hint").forEach(x => x.remove());
   if (sheetPlant !== null) { sheetPlant = null; document.querySelectorAll(".rsheet, .rsheet-bg").forEach(x => x.remove()); }
+  // ...però si ricorda da dove arrivi: se chiudi senza fare niente (Annulla, Ci penso dopo, tocco fuori, trascini giù)
+  // torni lì. La scheda della pianta si ridisegna da capo, quindi è sempre aggiornata. Una modale precedente invece
+  // torna così com'era, quindi lo fanno solo le conferme (ask), che sono una domanda "in mezzo" e non un passo avanti.
+  let back = null;
+  if (prevM && opt.back) back = () => { document.body.appendChild(prevM); prevM._fit?.(); };
+  else if (prevSheet !== null) back = () => { sheetPlant = prevSheet; sheetFresh = true; render(); };
   const m = document.createElement("div"); m.className = "modal";
+  // Chiusura "indietro". Chi va avanti (es. il tasto Conferma) usa m.remove() e non torna da nessuna parte.
+  m.cancel = () => { m.remove(); if (back && !document.querySelector(".modal")) back(); };
   // Su iPhone la tastiera copre la pagina senza rimpicciolirla: con visualViewport la finestra
   // si adatta allo spazio che resta sopra la tastiera
   const vv = window.visualViewport;
-  if (vv) { const fit = () => { if (!m.isConnected) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); return; }
+  m._fit = () => { if (!vv) return; const fit = () => { if (!m.isConnected) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); return; }
       m.style.top = vv.offsetTop + "px"; m.style.height = vv.height + "px"; };
-    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit); } m.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><button class="grab" data-close="1" aria-label="Chiudi"></button><div class="mbody">${html}</div><div class="mfoot"></div></div>`;
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit); };
+  m._fit(); m.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><button class="grab" data-close="1" aria-label="Chiudi"></button><div class="mbody">${html}</div><div class="mfoot"></div></div>`;
   // Regola: i bottoni finali (le CTA) stanno sempre visibili in fondo, fuori dalla parte che scorre
   const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
   const ctas = []; for (let el = body.lastElementChild; el && isCta(el); el = el.previousElementSibling) ctas.unshift(el);
-  ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) m.remove(); });
+  ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) m.cancel(); });
   // Trascina giù per chiudere: vale solo se il pannello è già in cima, altrimenti scorre normalmente
   const p = m.querySelector(".panel"); let y0 = null, x0 = 0, dy = 0;
   p.addEventListener("touchstart", e => { y0 = (p.querySelector(".mbody")?.scrollTop || 0) <= 0 && !e.target.closest(".fcar") ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, { passive: true });
@@ -901,7 +911,7 @@ function modal(html){
     if (!p.classList.contains("drag") && Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; return; }
     if (dy > 0) { e.preventDefault(); p.classList.add("drag"); p.style.transform = `translateY(${dy}px)`; } else y0 = null; }, { passive: false });
   p.addEventListener("touchend", () => { if (!p.classList.contains("drag")) { y0 = null; return; } y0 = null; p.classList.remove("drag");
-    if (dy > 90) { m.remove(); return; } p.classList.add("back"); p.style.transform = ""; setTimeout(() => p.classList.remove("back"), 220); });
+    if (dy > 90) { m.cancel(); return; } p.classList.add("back"); p.style.transform = ""; setTimeout(() => p.classList.remove("back"), 220); });
   return m; }
 // Finché c'è una finestra aperta, la pagina dietro non scorre
 new MutationObserver(() => document.documentElement.classList.toggle("locked", !!document.querySelector(".modal"))).observe(document.body, { childList: true });
@@ -1094,7 +1104,7 @@ function openEmergency(g){
       ? `<div class="card" style="margin-top:14px;font-size:15px"><b style="color:var(--leaf-dark)">Salvata.</b> ${esc(e.why)} <b style="color:var(--water)">+${EM.cureGocce} gocce</b>, e un po’ di esperienza.</div>`
       : `<div class="card" style="margin-top:14px;font-size:15px;background:var(--bad-bg);border-color:var(--bad)"><b style="color:var(--bad)">Non era la cura giusta.</b> Riprova domani, oppure ripassa lo step “${esc(step.title)}” e riprova subito.</div>`;
     m.querySelector(".btn[data-close]").textContent = "Torna alla serra";
-    m.addEventListener("click", ev => { if (ev.target.closest("[data-close]") || ev.target === m) render(); });
+    m.addEventListener("click", ev => { if ((ev.target.closest("[data-close]") || ev.target === m) && sheetPlant === null) render(); });   // se si torna alla scheda, l'ha già ridisegnata lei
   });
 }
 function openPotPicker(i){
