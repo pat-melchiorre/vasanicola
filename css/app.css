@@ -723,15 +723,15 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rfab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,59,38,.18)}
 .rfab:focus-visible{outline:3px solid var(--water,#3da5ec);outline-offset:2px}
 .room.dragging ~ .rfab{opacity:.3;pointer-events:none}
-.rsheet{overscroll-behavior:contain}
-.rsheet.drag{transition:none}
-.rsheet.back{transition:transform .2s ease}
+.rsheet{overscroll-behavior:none}
+.rsheet.leaving{transition:transform .2s ease-in;transform:translateY(100%)}
+.rsheet-bg.leaving{transition:opacity .2s;opacity:0}
 /* Elenco delle piante: foglio alto il 90% dello schermo, con intestazione fissa (barretta, titolo e X) */
-.rsheet.list{height:90vh;height:90dvh;max-height:none;padding-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-.rsheet.list .lbar{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 8px;margin:0 -14px;padding-left:18px;padding-right:12px;display:grid;grid-template-columns:1fr auto;align-items:center}
-.rsheet.list .lbar .grab{grid-column:1/-1}
-.rsheet.list .lhead{font-size:22px;margin:0}
-.rsheet.list .lx{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink-2);background:var(--surface,#f1f5ee)}
+.rsheet.list{height:95vh;height:95dvh;max-height:none;padding-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.rsheet.list .lbar{position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -14px;padding:6px 0 2px}
+.rsheet.list .lx{position:absolute;top:8px;right:10px;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9AA39C;background:none}
+.rsheet.list .area:first-of-type{margin-top:4px}
+.rsheet.list .grid{gap:36px}
 .rsheet.list .lx:focus-visible{outline:3px solid var(--water,#3da5ec);outline-offset:2px}
 .rwrap.building{background:none;display:flex}
 .rwrap.building .slot.locked{flex:1;margin:0;border-radius:22px;padding:30px}

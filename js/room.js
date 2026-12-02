@@ -215,7 +215,7 @@ function renderRoom(){
   // in basso a destra la porta per passare dall'altra zona ("Esci in balcone" / "Rientra in casa")
   const go = a === "casa" ? ["balcone", "Esci in balcone"] : ["casa", "Rientra in casa"];
   const fabs = `<button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
-      <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${DOOR}</button>`;
+      <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${a === "casa" ? DOOR : DOOR_OPEN}</button>`;
   // Balcone non ancora sbloccato: al posto dell'illustrazione, la stessa scheda "chiusa" dell'elenco
   if (!open) return `<div class="rwrap building" id="rwrap">${BUILDING}${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
@@ -225,6 +225,8 @@ function renderRoom(){
 }
 const NOTEBOOK = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#E9A35E"/><rect x="5" y="3" width="4" height="18" rx="2" fill="#C97F3E"/><rect x="11" y="8" width="6" height="2" rx="1" fill="#fff"/><rect x="11" y="12" width="5" height="2" rx="1" fill="#fff" opacity=".8"/><circle cx="4.5" cy="7.5" r="1.4" fill="#173B26"/><circle cx="4.5" cy="12" r="1.4" fill="#173B26"/><circle cx="4.5" cy="16.5" r="1.4" fill="#173B26"/></svg>`;
 const BUILDING = `<div class="slot locked wide">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Il balcone è in costruzione</b><span class="line">Ci stanno lavorando. Lo finiscono quando completi la zona Casa tua, insieme al Mediterraneo.</span></div>`;
+// Porta aperta: sei uscito, il battente è girato verso di te e dentro si vede la stanza (scura)
+const DOOR_OPEN = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21z" fill="#3C5A45"/><path d="M6 21V3.6L12.5 5.5V22.4z" fill="#58B86A"/><path d="M6 21V3.6L9 4.5V21.9z" fill="#7DD08D"/><circle cx="11" cy="13" r="1.2" fill="#173B26"/><path d="M4.5 21h15" stroke="#C97F3E" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const DOOR = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21z" fill="#58B86A"/><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3H13l-1 18z" fill="#7DD08D"/><circle cx="14.6" cy="12.5" r="1.3" fill="#173B26"/><path d="M4.5 21h15" stroke="#C97F3E" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 // L'elenco delle piante (la vecchia vista "Elenco") vive in un foglio che sale dal basso, come la scheda della pianta.
 // È disegnato insieme alla serra, così dopo ogni azione (annaffiare, curare...) si aggiorna da solo.
@@ -233,37 +235,48 @@ function listSheetHTML(){
   if (!listOpen) return "";
   const anim = listFresh ? " fresh" : ""; listFresh = false;
   return `<div class="rsheet-bg${anim}" data-sheetclose="1"></div><div class="rsheet list${anim}" role="dialog" aria-modal="true" aria-label="Le tue piante">
-    <div class="lbar"><button class="grab" data-sheetclose="1" aria-label="Chiudi" tabindex="-1"></button><h2 class="lhead">Le tue piante</h2><button class="lx" data-sheetclose="1" aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${renderArea("casa")}${renderArea("balcone")}</div>`;
+    <div class="lbar"><button class="grab" data-sheetclose="1" aria-label="Chiudi" tabindex="-1"></button><button class="lx" data-sheetclose="1" aria-label="Chiudi"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>${renderArea("casa")}${renderArea("balcone")}</div>`;
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
 function fitRoom(){
   const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
-  const nav = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
-  const top = w.getBoundingClientRect().top + scrollY, rh = room ? room.getBoundingClientRect().height : 0;
-  w.style.height = Math.max(rh, innerHeight - nav - top - 12) + "px";
+  // Niente scroll nella serra: lo spazio sotto il contenuto diventa giusto quello del menu (+12 px di respiro),
+  // e la stanza prende esattamente l'altezza che resta.
+  const navH = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0, main = w.closest("main");
+  if (main) main.style.paddingBottom = (navH + 12) + "px";
+  const top = w.getBoundingClientRect().top + scrollY, H = Math.max(200, innerHeight - navH - 12 - top);
+  w.style.height = H + "px";
   if (!room) return;
-  // le assi del pavimento proseguono sotto il disegno con lo stesso passo (28 unità su 360 di larghezza)
-  const k = room.getBoundingClientRect().width / ROOM_W, p = 28 * k, [f, l] = ROOMS[roomArea].floor || ["#E6AF76", "#DF9E65"];
+  // Il disegno resta in proporzione e appoggiato in alto. Se avanza spazio, sotto continua il pavimento.
+  // Se ne manca, si taglia prima il pezzo di pavimento sotto il tappeto (fino a y 490); solo oltre si rimpicciolisce.
+  const W = w.clientWidth, R = ROOMS[roomArea], need = W * 490 / ROOM_W;
+  room.style.width = H < need ? (H * ROOM_W / 490) + "px" : "";
+  room.style.margin = H < need ? "0 auto" : "";
+  const k = room.getBoundingClientRect().width / ROOM_W, rh = R.h * k, p = 28 * k, [f, l] = R.floor || ["#E6AF76", "#DF9E65"];
   w.style.backgroundColor = f;
   w.style.backgroundImage = `repeating-linear-gradient(to bottom, ${f} 0 ${(p - 1.3 * k).toFixed(1)}px, ${l} ${(p - 1.3 * k).toFixed(1)}px ${p.toFixed(1)}px)`;
   w.style.backgroundPosition = `0 ${(rh + 12.3 * k).toFixed(1)}px`;
 }
 addEventListener("resize", () => fitRoom());
-// Fogli dal basso (scheda pianta ed elenco): se sei già in cima e tiri giù, il foglio scende col dito;
-// oltre 90 px si chiude, altrimenti torna su. Se parti da metà lista, prima scorre la lista come sempre.
+// Fogli dal basso (scheda pianta ed elenco): se sei già in cima e tiri giù con decisione, il foglio si chiude
+// scivolando via. Niente effetto elastico e niente foglio che segue il dito: o si chiude o resta fermo.
+// Se parti da metà lista, prima scorre la lista come sempre.
 let shDrag = null;
 document.addEventListener("touchstart", e => { const sh = e.target.closest(".rsheet"); shDrag = null;
-  if (sh && sh.scrollTop <= 0) shDrag = { sh, y0: e.touches[0].clientY, x0: e.touches[0].clientX, dy: 0, on: false }; }, { passive: true });
+  if (sh && sh.scrollTop <= 0) shDrag = { sh, y0: e.touches[0].clientY, x0: e.touches[0].clientX, t0: Date.now(), dy: 0, on: false }; }, { passive: true });
 document.addEventListener("touchmove", e => { if (!shDrag) return;
   const d = shDrag, dy = e.touches[0].clientY - d.y0;
   if (!d.on && Math.abs(e.touches[0].clientX - d.x0) > Math.abs(dy)) { shDrag = null; return; }
-  if (dy > 0 && d.sh.scrollTop <= 0) { e.preventDefault(); d.on = true; d.dy = dy; d.sh.classList.add("drag"); d.sh.style.transform = `translateY(${dy}px)`; }
+  if (dy > 0 && d.sh.scrollTop <= 0) { e.preventDefault(); d.on = true; d.dy = dy; }   // blocca il rimbalzo di Safari
   else if (!d.on) shDrag = null; }, { passive: false });
 document.addEventListener("touchend", () => { const d = shDrag; shDrag = null; if (!d || !d.on) return;
-  d.sh.classList.remove("drag");
-  if (d.dy > 90) { sheetPlant = null; listOpen = false; render(); return; }
-  d.sh.classList.add("back"); d.sh.style.transform = ""; setTimeout(() => d.sh.classList.remove("back"), 220); });
+  const fast = d.dy / Math.max(1, Date.now() - d.t0) > .5;   // più di mezzo pixel al millisecondo: è uno scatto
+  if (d.dy > 110 || (fast && d.dy > 40)) closeSheet(d.sh); });
+function closeSheet(sh){
+  sh.classList.add("leaving"); document.querySelector(".rsheet-bg")?.classList.add("leaving");
+  setTimeout(() => { sheetPlant = null; listOpen = false; render(); }, 200);
+}
 
 // Scheda dal basso: è la card della serra a elenco, dentro un pannello. Vive dentro #app,
 // così tutte le azioni (dito, annaffia con pressione lunga, emergenze) funzionano come sempre.

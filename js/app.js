@@ -860,8 +860,7 @@ const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
   return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><p class="lead">${empty ? "È vuota. Silenzio. Pace. Nessuna vittima. Studia il basilico nel primo step del percorso e rovina tutto." : "Le gocce le tengono in vita, l’esperienza fa spazio. Il resto è ansia."}</p>
-    ${renderRoom()}</section>
-    ${testTools()}`;
+    ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
 function openPicker(a){
