@@ -701,4 +701,7 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 /* Nuvole della finestra in Casa: scorrono piano verso destra, in loop (CLOUD_LOOP in room.js) */
 .rclouds{animation:rcloudDrift 150s linear infinite}
 @keyframes rcloudDrift{from{transform:translateX(0)}to{transform:translateX(1700px)}}
-@media (prefers-reduced-motion: reduce){.rclouds{animation:none}}
+.rstar.tw{animation:rtwinkle 3.2s ease-in-out infinite}
+.rstar.tw:nth-of-type(2n){animation-delay:-1.6s}
+@keyframes rtwinkle{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw{animation:none}}
