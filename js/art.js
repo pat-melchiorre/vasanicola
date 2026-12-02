@@ -278,13 +278,26 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   const roots = id === "orchidea" ? `<path d="M44 100c4 8 2 16 6 24M56 98c-2 10 4 16 2 26M68 98c4 8 0 16 4 24M78 100c-4 8-2 14-6 22" stroke="#b8cbb0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>` : "";
   return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}${own}">${potBack}<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 86) scale(.55) translate(-60 -86)">${leaves}</g>` : leaves)}</g>${potSvg}${roots}<g class="leaves">${stage === "piantina" ? "" : over}</g>${tray}</svg>`;
 }
+// La mascotte: un germoglio con la faccia, nel vaso di terracotta delle piante (floraPot). Stesso stile delle piante
+// da Recraft: forme piene, ogni pezzo in due toni (metà chiara e metà scura), venatura con tratto uniforme, niente contorni.
 const mascot = (size = 150, mood = "happy") => {
-  const mouth = mood === "sad" ? '<path d="M50 72q10-8 20 0" stroke="#173b26" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path d="M48 68q12 12 24 0" stroke="#173b26" stroke-width="3.5" fill="#173b26" stroke-linecap="round"/>';
+  const sad = mood === "sad";
+  const leaf = (x, y, r, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C6-13 23-15 32-4C23 7 8 8 0 0z" fill="#6ED173"/><path d="M0 0C8 3 23 4 32-4C23 7 8 8 0 0z" fill="#49AE5A"/><path d="M2-.5C11-2 20-3 28-4" stroke="#9DE9AA" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>`;
+  const mouth = sad
+    ? '<path d="M52 77q8-7 16 0" stroke="#173B26" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    : '<path d="M50.5 71.5q9.5 11 19 0z" fill="#173B26"/><path d="M55 76.5q5-3 10 0q-5 3.6-10 0z" fill="#F08A8A"/>';
+  const brows = sad ? '<path d="M41 51l9-4M79 51l-9-4" stroke="#2F7232" stroke-width="2.6" stroke-linecap="round"/>' : "";
   return `<svg class="mascot" width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">
-  <ellipse cx="38" cy="30" rx="12" ry="18" transform="rotate(-30 38 30)" fill="#43b05c"/><ellipse cx="82" cy="30" rx="12" ry="18" transform="rotate(30 82 30)" fill="#43b05c"/><ellipse cx="60" cy="20" rx="11" ry="17" fill="#4fc06a"/>
-  <ellipse cx="60" cy="62" rx="38" ry="34" fill="#43b05c"/><ellipse cx="60" cy="56" rx="30" ry="22" fill="#5cc875" opacity=".6"/>
-  <g class="eyes"><circle cx="47" cy="56" r="7" fill="#fff"/><circle cx="73" cy="56" r="7" fill="#fff"/><circle cx="48" cy="57" r="3.5" fill="#173b26"/><circle cx="72" cy="57" r="3.5" fill="#173b26"/></g>${mouth}
-  <path d="M28 98h64l-6 30H34z" fill="#e0773a"/><rect x="24" y="90" width="72" height="12" rx="4" fill="#e0773a"/></svg>`;
+  <path d="M60 36C58.5 32 58.5 29 60 25" stroke="#3F873B" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+  ${leaf(59, 27, sad ? 200 : 212, .8)}${leaf(61, 27, sad ? -22 : -36, .95)}
+  <path d="M60 33C83 33 95 49 95 67C95 78 91 86 87 92H33C29 86 25 78 25 67C25 49 37 33 60 33z" fill="#58C064"/>
+  <path d="M60 33C83 33 95 49 95 67C95 78 91 86 87 92H60z" fill="#49AE5A"/>
+  <ellipse cx="41" cy="47" rx="7" ry="4.5" transform="rotate(-35 41 47)" fill="#fff" opacity=".28"/>
+  <ellipse cx="38.5" cy="72" rx="6" ry="3.6" fill="#F6A6A0"/><ellipse cx="81.5" cy="72" rx="6" ry="3.6" fill="#F6A6A0"/>
+  <g class="eyes"><ellipse cx="47" cy="60" rx="7.2" ry="8.2" fill="#fff"/><ellipse cx="73" cy="60" rx="7.2" ry="8.2" fill="#fff"/>
+  <circle cx="${sad ? 47 : 48.5}" cy="${sad ? 62.5 : 61}" r="4.2" fill="#173B26"/><circle cx="${sad ? 73 : 74.5}" cy="${sad ? 62.5 : 61}" r="4.2" fill="#173B26"/>
+  <circle cx="${sad ? 48.4 : 49.9}" cy="${sad ? 61 : 59.5}" r="1.4" fill="#fff"/><circle cx="${sad ? 74.4 : 75.9}" cy="${sad ? 61 : 59.5}" r="1.4" fill="#fff"/></g>
+  ${brows}${mouth}${floraPot("#E0773A")}</svg>`;
 };
 
 /* ---- Il fagiolo nel cotone (giorni di fila): 8 fasi, più la versione secca ---- */
