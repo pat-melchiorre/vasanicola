@@ -905,7 +905,7 @@ function modal(html, opt = {}){
       m.style.paddingBottom = kb + "px";
       // La tastiera di iOS è semitrasparente (vetro): dietro si vedrebbe il velo scuro. Come nelle app native,
       // il bianco del pannello continua sotto la tastiera (un'ombra piena, spostata in giù di quanto è alta la tastiera).
-      const p = m.querySelector(".panel"); if (p) { p.style.maxHeight = (vv.height * .92) + "px"; p.style.boxShadow = kb ? `0 ${kb}px 0 0 var(--bg)` : ""; } };
+      const p = m.querySelector(".panel"); if (p) { p.style.maxHeight = (vv.height * .92) + "px"; p.style.boxShadow = kb ? `0 ${kb}px 0 ${Math.max(0, kb - 30)}px var(--bg)` : "";   // allargata: copre anche quando la tastiera è più alta del pannello } };
     vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); requestAnimationFrame(fit);
     // la prima volta iOS a volte non manda l'ultimo "resize" a tastiera aperta: ricontrolliamo anche noi
     m.addEventListener("focusin", () => [80, 250, 500, 900].forEach(t => setTimeout(fit, t))); };
