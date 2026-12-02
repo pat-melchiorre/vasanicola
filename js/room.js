@@ -110,7 +110,7 @@ function renderRoom(){
     return `<path d="M${sp.x} ${sp.hang}V${top.toFixed(1)}" stroke="#b08968" stroke-width="1.2"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2" fill="#b08968"/>`; }).join("") : "";
   // Sul tappeto ogni vaso ha la sua ombra (solo dove c'è una pianta): la disegniamo sotto i vasi, dentro l'illustrazione
   const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && R.spots[k].on === "tappeto").map(([k, i]) => { const sp = R.spots[k];
-    return `<ellipse class="rshadow" data-i="${i}" cx="${(sp.x + sp.w * .1).toFixed(1)}" cy="${(sp.y + 1).toFixed(1)}" rx="${(sp.w * .42).toFixed(1)}" ry="${(sp.w * .085).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
+    return `<ellipse class="rshadow" data-i="${i}" cx="${sp.x}" cy="${sp.y - 1}" rx="${(sp.w * .34).toFixed(1)}" ry="${(sp.w * .09).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   const nx = nextSlotLevel(a);
   const freeHook = R.spots.some((sp, k) => sp.hang && !busy.has(k)), anyHang = S.garden.some(g => g.area === a && hangs(g));
