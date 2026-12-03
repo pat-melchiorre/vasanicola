@@ -647,13 +647,12 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rspot.plus{opacity:1;background:rgba(0,0,0,.08)}
 .rplus{position:absolute;left:50%;bottom:40%;transform:translateX(-50%);width:36px;height:36px;min-width:36px;min-height:36px;aspect-ratio:1/1;box-sizing:border-box;flex:none;-webkit-appearance:none;appearance:none;border-radius:50%;border:0;padding:0;margin:0;background:var(--leaf);color:#fff;font-family:inherit;font-weight:900;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 0 var(--leaf-shadow);pointer-events:auto;cursor:pointer}
 .rplus:active{transform:translate(-50%,2px);box-shadow:0 1px 0 var(--leaf-shadow)}
-.room.dragging .rspot{opacity:1;background:rgba(255,255,255,.45);border:2px dashed rgba(0,0,0,.2)}
-.room.dragging .rspot.over{background:rgba(94,200,106,.45);border-color:var(--leaf)}
+.rspot.rect{border-radius:7px}
+.room.dragging .rspot{opacity:0}
+.room.dragging .rspot.ok{opacity:1;background:rgba(255,255,255,.5);border:2px dashed rgba(23,59,38,.28);box-sizing:border-box}
+.room.dragging .rspot.ok.over{background:rgba(94,200,106,.5);border-color:var(--leaf)}
 /* Ganci: cerchio trasparente tratteggiato sopra il gancio, solo se libero (durante il trascinamento resta trasparente, verde se ci sei sopra) */
-.rspot.hook{background:transparent;border:2px dashed rgba(23,59,38,.4);aspect-ratio:1/1;height:auto;box-sizing:border-box}
-.rspot.hook.taken{opacity:0}
-.room.dragging .rspot.hook{background:transparent;border:2px dashed rgba(23,59,38,.4)}
-.room.dragging .rspot.hook.over{opacity:1;background:rgba(94,200,106,.3);border-color:var(--leaf)}
+.rspot.hook{aspect-ratio:1/1;height:auto;box-sizing:border-box}
 .room.dragging .rplus{display:none}
 .rnote{font-size:14px;color:var(--ink-2);font-weight:700;margin:10px 2px 0}
 .room.closed .rart{filter:grayscale(.5) opacity(.55)}

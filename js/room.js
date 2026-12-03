@@ -201,8 +201,10 @@ function renderRoom(){
   const HOOK_D = 28, hookY = sp => sp.hang - 8;
   const marks = R.spots.map((sp, k) => {
     if (sp.hang) return `<span class="rspot hook${busy.has(k) ? " taken" : ""}" data-spot="${k}" style="left:${pct(sp.x, ROOM_W)};top:${pct(hookY(sp), R.h)};width:${pct(HOOK_D, ROOM_W)}"></span>`;
+    // forma: ellisse a terra (tappeto, pavimento, sgabello), rettangolo su davanzale e mensole; i ganci sono cerchi
+    const shape = sp.on ? (sp.on === "tappeto" || sp.on === "sgabello" ? "ell" : "rect") : (sp.y > R.h * .85 ? "ell" : "rect");
     const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
-    return `<span class="rspot${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
+    return `<span class="rspot ${shape}${busy.has(k) ? " taken" : ""}${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
   // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
     const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
@@ -312,7 +314,14 @@ roomRoot.addEventListener("pointerdown", e => {
   const room = el.closest(".room");
   roomDrag = { el, room, i: +el.dataset.rp, x0: e.clientX, y0: e.clientY, on: false, target: null, id: e.pointerId,
     t: setTimeout(() => { if (!roomDrag) return; roomDrag.on = true; el.classList.add("lift");
-      room.querySelector(`.rshadow[data-i="${roomDrag.i}"]`)?.setAttribute("opacity", "0");   // l'ombra resta a terra: mentre lo sposti, sparisce room.classList.add("dragging");
+      room.querySelector(`.rshadow[data-i="${roomDrag.i}"]`)?.setAttribute("opacity", "0");   // l'ombra resta a terra: mentre lo sposti, sparisce
+      // Segnaposto: si accendono solo i posti dove questo vaso può andare davvero
+      // (i ganci solo per i vasi appesi; un posto occupato solo se l'altra pianta può prendere il posto di questa)
+      const g = S.garden[roomDrag.i], R = ROOMS[roomArea];
+      room.querySelectorAll(".rspot").forEach(s => { const k = +s.dataset.spot, sp = R.spots[k];
+        const other = S.garden.find(o => o !== g && o.area === g.area && o.spot === k);
+        s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && (!other || spotOk(other, R.spots[g.spot]))); });
+      room.classList.add("dragging");
       try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); }, 400) };
 });
 roomRoot.addEventListener("pointermove", e => {
@@ -324,7 +333,7 @@ roomRoot.addEventListener("pointermove", e => {
   // il posto più vicino al punto d'appoggio del vaso, se abbastanza vicino
   let best = null, bd = 60;
   const dg = S.garden[roomDrag.i];
-  ROOMS[roomArea].spots.forEach((sp, k) => { if (!spotOk(dg, sp)) return;
+  ROOMS[roomArea].spots.forEach((sp, k) => { if (!roomDrag.room.querySelector(`.rspot[data-spot="${k}"]`)?.classList.contains("ok")) return;
     let d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (sp.hang) d = Math.min(d, Math.hypot(sp.x - x, sp.hang - 8 - (y - 20)));
     if (d < bd) { bd = d; best = k; } });
   roomDrag.target = best;
