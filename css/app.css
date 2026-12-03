@@ -637,7 +637,13 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rart{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rpot{position:absolute;transform:translate(-50%,-96.2%);border:0;background:none;padding:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;transition:transform .15s ease-out}
 .rpot svg{width:100%;height:auto;display:block;overflow:visible}
-.rpot.lift{z-index:5;transform:translate(-50%,-96.2%) scale(1.12);transition:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.22))}
+/* in mano: niente ombra e niente zoom (sembrava un adesivo); il dondolio lo fa il codice (swayStart), il perno è dove lo tieni */
+.rpot.lift{z-index:5;transition:none;transform-origin:50% 88%}
+/* appoggiato: si assesta e le foglie fanno un'ultima oscillazione */
+.rpot.settle{animation:potSettle .45s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 96%}
+.rpot.settle .leaves{animation:leafSettle .7s ease-out;transform-box:view-box;transform-origin:60px 82px}
+@keyframes potSettle{0%{transform:translate(-50%,-96.2%) scale(1.05,.93)}55%{transform:translate(-50%,-96.2%) scale(.98,1.03)}100%{transform:translate(-50%,-96.2%)}}
+@keyframes leafSettle{0%{transform:skewX(7deg)}35%{transform:skewX(-4deg)}70%{transform:skewX(1.5deg)}100%{transform:none}}
 .rflag{position:absolute;top:2%;right:-4%;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .rflag.em{background:var(--bad)}
 .rflag.dry{background:#fff}
@@ -649,8 +655,18 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 .rplus:active{transform:translate(-50%,2px);box-shadow:0 1px 0 var(--leaf-shadow)}
 .rspot.rect{border-radius:7px}
 .room.dragging .rspot{opacity:0}
-.room.dragging .rspot.ok{opacity:1;background:rgba(255,255,255,.5);border:2px dashed rgba(23,59,38,.28);box-sizing:border-box}
-.room.dragging .rspot.ok.over{background:rgba(94,200,106,.5);border-color:var(--leaf)}
+/* Segnaposto del trascinamento: la sagoma della pianta che ci andrebbe, tratteggiata, in piedi sul suo piano.
+   shelf = davanzale e mensole; floor = a terra, con l'impronta; hang = appesa al gancio con il cordino */
+.rghost{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;aspect-ratio:78/102;box-sizing:border-box;border-radius:26%/20%;background:rgba(120,128,104,.16);border:3px dashed rgba(110,118,92,.38);opacity:0;pointer-events:none;transition:opacity .18s,transform .3s cubic-bezier(.34,1.56,.64,1),background-color .2s,border-color .2s}
+.rghost.hang{transform-origin:50% 0}
+.rghost.floor::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-10%;height:18%;border-radius:50%;background:rgba(110,118,92,.2)}
+.rghost.hang::before{content:"";position:absolute;left:50%;bottom:100%;height:var(--str);margin-left:-1px;border-left:2px dashed rgba(110,118,92,.5)}
+.room.dragging .rghost.ok{opacity:1}
+/* ci entri con la pianta: la sagoma si gonfia un po', si schiarisce, il bordo diventa verde pieno e respira */
+.room.dragging .rghost.ok.over{transform:translate(-50%,-100%) scale(1.08);background:rgba(255,255,255,.55);border-style:solid;border-color:var(--leaf);animation:ghostPulse 1.2s ease-in-out .3s infinite}
+.room.dragging .rghost.ok.over.floor::after{background:rgba(94,200,106,.28)}
+@keyframes ghostPulse{50%{box-shadow:0 0 0 7px rgba(94,200,106,.2)}}
+@media (prefers-reduced-motion: reduce){.rghost{transition:opacity .18s}.room.dragging .rghost.ok.over{transform:translate(-50%,-100%);animation:none}.rpot.settle,.rpot.settle .leaves{animation:none}}
 /* Ganci: cerchio trasparente tratteggiato sopra il gancio, solo se libero (durante il trascinamento resta trasparente, verde se ci sei sopra) */
 .rspot.hook{aspect-ratio:1/1;height:auto;box-sizing:border-box}
 .room.dragging .rplus{display:none}

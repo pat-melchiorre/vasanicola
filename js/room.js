@@ -213,6 +213,13 @@ function renderRoom(){
   const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && R.spots[k].on === "tappeto").map(([k, i]) => { const sp = R.spots[k];
     return `<ellipse class="rshadow" data-i="${i}" cx="${sp.x}" cy="${sp.y - 1}" rx="${(sp.w * .34).toFixed(1)}" ry="${(sp.w * .09).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
+  // Segnaposto del trascinamento: la sagoma della pianta che ci starebbe, in piedi sul suo piano.
+  // Tre tipi: sul davanzale e sulle mensole poggia e basta, a terra (tappeto, sgabello, pavimento) ha anche un'impronta,
+  // sul gancio è appesa con un cordino. Il cordino è lungo quanto serve per arrivare al gancio (--str, in % dell'altezza della sagoma).
+  const ghosts = open ? R.spots.map((sp, k) => {
+    const kind = sp.hang ? "hang" : (sp.on === "tappeto" || sp.on === "sgabello" || (!sp.on && sp.y > R.h * .85)) ? "floor" : "shelf";
+    const gh = sp.w * 1.02, str = sp.hang ? Math.max(0, sp.y - gh - sp.hang) / gh * 100 : 0;
+    return `<span class="rghost ${kind}" data-spot="${k}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .78, ROOM_W)}${sp.hang ? `;--str:${str.toFixed(1)}%` : ""}"></span>`; }).join("") : "";
   // Due bottoni flottanti sull'illustrazione: in alto a destra il taccuino (elenco delle piante, in un foglio dal basso),
   // in basso a destra la porta per passare dall'altra zona ("Esci in balcone" / "Rientra in casa")
   const go = a === "casa" ? ["balcone", "Esci in balcone"] : ["casa", "Rientra in casa"];
@@ -221,7 +228,7 @@ function renderRoom(){
   // Balcone non ancora sbloccato: al posto dell'illustrazione, la stessa scheda "chiusa" dell'elenco
   if (!open) return `<div class="rwrap building" id="rwrap">${BUILDING}${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
-  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${marks}${pots}</div>
+  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${ghosts}${marks}${pots}</div>
       ${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
 }
@@ -321,13 +328,18 @@ roomRoot.addEventListener("pointerdown", e => {
       room.querySelectorAll(".rspot").forEach(s => { const k = +s.dataset.spot, sp = R.spots[k];
         const other = S.garden.find(o => o !== g && o.area === g.area && o.spot === k);
         s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && (!other || spotOk(other, R.spots[g.spot]))); });
+      room.querySelectorAll(".rghost").forEach(gh => gh.classList.toggle("ok", !!room.querySelector(`.rspot.ok[data-spot="${gh.dataset.spot}"]`)));
       room.classList.add("dragging");
-      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); }, 400) };
+      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); swayStart(roomDrag); }, 400) };
 });
 roomRoot.addEventListener("pointermove", e => {
   if (!roomDrag) return;
   if (!roomDrag.on) { if (Math.hypot(e.clientX - roomDrag.x0, e.clientY - roomDrag.y0) > 8) { clearTimeout(roomDrag.t); roomDrag = null; } return; }
   e.preventDefault();
+  // velocità del dito (px/ms), un po' smussata: la usa swayStart per far dondolare vaso e foglie
+  const d0 = roomDrag, tn = performance.now();
+  if (d0.lt) { const dt = Math.max(8, tn - d0.lt); d0.vx = d0.vx * .5 + (e.clientX - d0.lx) / dt * .5; d0.vy = d0.vy * .5 + (e.clientY - d0.ly) / dt * .5; }
+  d0.lx = e.clientX; d0.ly = e.clientY; d0.lt = tn;
   const r = roomDrag.room.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * ROOM_W, y = (e.clientY - r.top) / r.height * ROOMS[roomArea].h + 20;
   roomDrag.el.style.left = pct(x, ROOM_W); roomDrag.el.style.top = pct(y, ROOMS[roomArea].h);
   // il posto più vicino al punto d'appoggio del vaso, se abbastanza vicino
@@ -336,8 +348,9 @@ roomRoot.addEventListener("pointermove", e => {
   ROOMS[roomArea].spots.forEach((sp, k) => { if (!roomDrag.room.querySelector(`.rspot[data-spot="${k}"]`)?.classList.contains("ok")) return;
     let d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (sp.hang) d = Math.min(d, Math.hypot(sp.x - x, sp.hang - 8 - (y - 20)));
     if (d < bd) { bd = d; best = k; } });
+  if (best !== roomDrag.target && best !== null) navigator.vibrate?.(8);   // entri in un posto: un piccolo tic
   roomDrag.target = best;
-  roomDrag.room.querySelectorAll(".rspot").forEach(s => s.classList.toggle("over", +s.dataset.spot === best));
+  roomDrag.room.querySelectorAll(".rspot, .rghost").forEach(s => s.classList.toggle("over", +s.dataset.spot === best));
 });
 const roomDrop = () => {
   if (!roomDrag) return; clearTimeout(roomDrag.t);
@@ -352,7 +365,34 @@ const roomDrop = () => {
     g.spot = d.target; save();
   }
   render();
+  // appoggiato: il vaso si assesta (un piccolo schiacciamento) e le foglie oscillano un'ultima volta
+  document.querySelector(`#room .rpot[data-rp="${d.i}"]`)?.classList.add("settle");
 };
+
+/* Il vaso in mano non è un adesivo: dondola per inerzia e le foglie lo seguono in ritardo.
+   Due molle smorzate: una fa ruotare il vaso (il punto fisso è dove lo tieni), l'altra, più morbida, piega le foglie
+   dalla parte opposta al movimento (skewX dalla terra in su, come fa il vento) e le allunga o schiaccia un filo in verticale. */
+function swayStart(d){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const leaves = d.el.querySelector(".leaves");
+  // le piante assetate o fradice hanno già le foglie piegate dal CSS: partiamo da lì e ci aggiungiamo il movimento
+  const base = leaves ? getComputedStyle(leaves).transform : "none";
+  if (leaves) { leaves.style.transformBox = "view-box"; leaves.style.transformOrigin = "60px 82px"; }
+  Object.assign(d, { vx: 0, vy: 0, a: 0, va: 0, s: 0, vs: 0 });
+  const lim = (v, m) => Math.max(-m, Math.min(m, v));
+  let last = performance.now();
+  const step = t => {
+    if (roomDrag !== d) return;
+    const k = Math.min(32, t - last) / 16.7; last = t;
+    if (t - (d.lt || 0) > 60) { d.vx *= Math.pow(.8, k); d.vy *= Math.pow(.8, k); }   // dito fermo: la spinta si spegne
+    d.va += ((lim(-d.vx * 14, 16) - d.a) * .12 - d.va * .16) * k; d.a += d.va * k;
+    d.vs += ((lim(d.vx * 24, 24) - d.s) * .07 - d.vs * .11) * k; d.s += d.vs * k;
+    d.el.style.transform = `translate(-50%,-96.2%) rotate(${d.a.toFixed(2)}deg)`;
+    if (leaves) leaves.style.transform = `${base === "none" ? "" : base + " "}skewX(${d.s.toFixed(2)}deg) scaleY(${(1 + lim(d.vy * .05, .06)).toFixed(3)})`;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 roomRoot.addEventListener("pointerup", roomDrop);
 roomRoot.addEventListener("pointercancel", roomDrop);
 roomRoot.addEventListener("contextmenu", e => { if (e.target.closest(".rpot")) e.preventDefault(); });
