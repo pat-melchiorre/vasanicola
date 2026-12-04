@@ -111,11 +111,32 @@ function genOdd(st){
   return { t:"odd", ...v, o: shuffleArr(v.o), gen:true };
 }
 
+// --- Dove la metto? Quattro posti della casa; per ogni pianta quelli dove sta bene (anche più d'uno) ---
+const SPOTS = {
+  sole:  { t:"Al sole", s:"Davanzale a sud, balcone", ic:`<circle cx="16" cy="16" r="6" fill="#F2C230"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3" stroke="#F2C230" stroke-width="2.6" stroke-linecap="round"/>` },
+  luce:  { t:"Luce senza sole", s:"Vicino a una finestra a est", ic:`<rect x="5" y="4" width="22" height="24" rx="3" fill="#BFE3F5" stroke="#8A6A48" stroke-width="2.4"/><path d="M16 4v24M5 16h22" stroke="#8A6A48" stroke-width="2.4"/><circle cx="23" cy="9" r="3" fill="#fff"/>` },
+  bagno: { t:"Bagno luminoso", s:"Caldo e umido, con finestra", ic:`<path d="M5 17h22v3a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z" fill="#8FC9EA"/><path d="M8 17V8a3 3 0 0 1 6 0" fill="none" stroke="#7A8A96" stroke-width="2.4" stroke-linecap="round"/><path d="M19 6q2 3 0 6M23 5q2 3 0 6" stroke="#8FC9EA" stroke-width="2" fill="none" stroke-linecap="round"/>` },
+  ombra: { t:"Angolo in penombra", s:"Lontano dalle finestre", ic:`<path d="M6 27V6l10 5v16z" fill="#9A8C7A"/><path d="M16 11l10-5v21H16z" fill="#7C705F"/><circle cx="24" cy="9" r="3.5" fill="#5C6A7A"/>` }
+};
+const PLACE = {
+  basilico:["sole"], menta:["sole","luce"], rosmarino:["sole"], lavanda:["sole"], olivo:["sole"], limone:["sole"], salvia:["sole"], kumquat:["sole"],
+  geranio:["sole"], petunia:["sole"], bouganville:["sole"], ficodindia:["sole"], echeveria:["sole"], dionea:["sole"], sarracenia:["sole"],
+  pothos:["luce","ombra"], monstera:["luce"], ficus:["luce"], spatifillo:["luce","bagno"], alocasia:["luce"], begonia:["luce"], haworthia:["luce"],
+  zamioculcas:["luce","ombra"], sansevieria:["luce","ombra"], gardenia:["luce"], ortensia:["luce"], orchidea:["luce","bagno"],
+  calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno"], nepenthes:["bagno"], tillandsia:["bagno"]
+};
+function genPlace(st){
+  const pool = stepPlants(st).filter(p => PLACE[p]); if (!pool.length) return null;
+  const id = exPick(pool), ok = PLACE[id], n = PLANTS[id].name;
+  const where = ok.map(k => ({ sole:"al sole", luce:"vicino a una finestra, senza sole diretto", bagno:"in un bagno luminoso e umido", ombra:"anche in un angolo in penombra" })[k]).join(", oppure ");
+  return { t:"place", plant:id, a:ok, q:`${n}: dove la metti?`, why:`${n} sta bene ${where}.`, gen:true };
+}
+
 // Mescola una lezione: al massimo un vero/falso, e 1-2 domande generate al posto delle altre in eccesso
 function mixLesson(st, items){
   const out = items.slice(), gens = [];
   const want = items.length >= 4 ? 2 : 1;
-  const makers = [genWater, genSlider, genOdd].sort(() => Math.random() - .5);
+  const makers = [genWater, genSlider, genOdd, genPlace].sort(() => Math.random() - .5);
   for (const mk of makers) { if (gens.length >= want) break; const g = mk(st); if (g) gens.push(g); }
   // posti da liberare: prima i vero/falso oltre il primo, poi altri vero/falso, poi scelte multiple
   const tf = out.map((it, k) => it.t === "tf" ? k : -1).filter(k => k >= 0), mc = out.map((it, k) => it.t === "mc" ? k : -1).filter(k => k >= 0);
@@ -141,6 +162,10 @@ const EXTYPES = {
       // si parte da un punto lontano dalla risposta, sennò basterebbe premere "Controlla"
       let v = it.min + Math.round((it.max - it.min) * (Math.random() < .5 ? .2 : .8)); if (Math.abs(v - it.a) <= it.tol * 2) v = it.a > (it.min + it.max) / 2 ? it.min + 1 : it.max - 1;
       return `<div class="qfill sl"><div class="slnum"><b id="slv">${v}</b><span>giorni</span></div><div class="slwrap"><div class="slband" hidden></div><input type="range" id="slr" min="${it.min}" max="${it.max}" value="${v}" aria-label="Giorni"><div class="slticks"><span>${it.min}</span><span>${Math.round((it.min + it.max) / 2)}</span><span>${it.max}</span></div></div></div>`; } },
+  place: { kind:"Dove la metto?", custom:true,
+    q: it => qText(it),
+    body: it => `<div class="qfill plwrap"><div class="plroom">${Object.entries(SPOTS).map(([k, sp]) => `<button class="opt plspot" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">${sp.ic}</svg><b>${sp.t}</b><small>${sp.s}</small></button>`).join("")}</div>
+      <div class="pltoken" aria-hidden="true">${plantSVG(it.plant, 84)}<span>Trascinala (o tocca un posto)</span></div></div>` },
   odd: { kind:"Trova l’intrusa",
     q: it => esc(it.q),
     body: it => `<div class="ids odd">${it.o.map(p => `<button class="opt" data-k="${p}" aria-pressed="false">${plantSVG(p, 80)}<span>${PLANTS[p].name}</span></button>`).join("")}</div>` }
@@ -154,11 +179,36 @@ function setupSlider(it, check){
   const paint = () => { out.textContent = r.value; r.style.setProperty("--p", ((r.value - it.min) / (it.max - it.min) * 100) + "%"); };
   r.oninput = paint; paint();
   check.onclick = () => {
-    const v = +r.value, ok = Math.abs(v - it.a) <= it.tol;
+    const v = +r.value, ok = Math.abs(v - it.a) <= it.tol; it._v = v;
     r.disabled = true; check.disabled = true;
     const band = app.querySelector(".slband"), pos = x => ((x - it.min) / (it.max - it.min) * 100);
     band.style.left = pos(Math.max(it.min, it.a - it.tol)) + "%"; band.style.right = (100 - pos(Math.min(it.max, it.a + it.tol))) + "%"; band.hidden = false;
     app.querySelector(".slnum").classList.add(ok ? "ok" : "ko");
     feedback(ok, `${ok ? "" : `Hai detto ${v}. `}${it.why}`, it.plant, it.lv || 1);
   };
+}
+
+// Dove la metto: si trascina la pianta su un posto, oppure si tocca il posto (più comodo e accessibile)
+function setupPlace(it, check){
+  check.closest(".lfoot").hidden = true;
+  let done = false;
+  const spots = [...app.querySelectorAll(".plspot")], tok = app.querySelector(".pltoken");
+  const choose = k => { if (done) return; done = true;
+    const ok = it.a.includes(k);
+    spots.forEach(b => { b.disabled = true; if (it.a.includes(b.dataset.k)) b.classList.add("ok"); else if (b.dataset.k === k) b.classList.add("ko"); });
+    const target = spots.find(b => b.dataset.k === k);
+    if (target) { const r = target.getBoundingClientRect(), t = tok.getBoundingClientRect(); tok.classList.add("placed");
+      tok.style.transform = `translate(${r.left + r.width / 2 - (t.left + t.width / 2)}px, ${r.top + r.height / 2 - (t.top + t.height / 2)}px) scale(.55)`; }
+    feedback(ok, it.why, it.plant, it.lv || 1);
+  };
+  spots.forEach(b => b.onclick = () => choose(b.dataset.k));
+  // trascinamento
+  let d = null;
+  const under = (x, y) => spots.find(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  tok.addEventListener("pointerdown", e => { if (done) return; d = { x: e.clientX, y: e.clientY }; tok.setPointerCapture(e.pointerId); tok.classList.add("drag"); });
+  tok.addEventListener("pointermove", e => { if (!d) return; tok.style.transform = `translate(${e.clientX - d.x}px, ${e.clientY - d.y}px) rotate(${Math.max(-12, Math.min(12, (e.clientX - d.x) / 8))}deg)`;
+    const u = under(e.clientX, e.clientY); spots.forEach(b => b.classList.toggle("over", b === u)); });
+  const up = e => { if (!d) return; d = null; tok.classList.remove("drag"); const u = under(e.clientX, e.clientY); spots.forEach(b => b.classList.remove("over"));
+    if (u) choose(u.dataset.k); else tok.style.transform = ""; };
+  tok.addEventListener("pointerup", up); tok.addEventListener("pointercancel", up);
 }

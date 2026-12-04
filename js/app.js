@@ -365,7 +365,7 @@ function renderPath(){
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
     }).join("");
     return `<section class="zsec" style="--z:${z.color};--zs:${z.shade}">
-      <div class="zhead">${open ? sfidaBox() : ""}<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
+      <div class="zhead">${open ? sfidaBox() + allenaBox() : ""}<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
       <div class="path">${nodes}</div></section>`;
   }).join("") + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
@@ -497,6 +497,7 @@ function showItem(){
   if (it.t === "match") return setupMatch(it, check);
   if (it.t === "order") return setupOrder(it, check);
   if (it.t === "slider") return setupSlider(it, check);
+  if (it.t === "place") return setupPlace(it, check);
   let sel = null;
   // Vero/falso, scelta multipla, trova l'errore, riconosci: il tocco sulla risposta è già la risposta (niente "Controlla")
   check.closest(".lfoot").hidden = true;
@@ -563,6 +564,7 @@ const KO_TITLES = ["Ehm, no.","Quasi. (Non proprio.)","La pianta ha visto tutto.
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
+  if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta
   let discovery = "";
   if (ok && plant) {
@@ -588,7 +590,14 @@ function feedback(ok, why, plant, lvl = 1){
   const hot = ok && L.streak >= 5 && L.streak % 5 === 0;   // ogni 5 di fila, una piccola festa
   const title = hot ? `${L.streak} di fila!` : (ok ? OK_TITLES : KO_TITLES)[Math.floor(Math.random() * 4)];
   if (hot) sh.classList.add("hot");
-  sh.innerHTML = `<div class="shead"><div class="smascot">${mascot(52, ok ? "happy" : "sad")}</div><h3>${title}</h3></div><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
+  // Nel riquadro c'è la pianta della domanda: sana e contenta se hai risposto giusto, morta se hai sbagliato.
+  // (disegni "fradicia" e "appassita": la pianta morta del tutto è solo un vaso col seme, qui non si capirebbe)
+  // Marcita o secca a seconda dell'errore (se hai annaffiato o stimato troppo spesso: marcita), altrimenti a caso ma sempre uguale per quella domanda.
+  const cur = L.items[L.idx] || {};
+  const dead = cur.t === "water" ? (cur.a === "aspetta" ? "marcita" : "secca") : cur.t === "slider" && cur._v !== undefined ? (cur._v < cur.a ? "marcita" : "secca")
+    : [...qKey(cur)].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 2 ? "marcita" : "secca";
+  const face = plant && PLANTS[plant] ? `<div class="splant ${ok ? "yay" : "nay"}">${plantSVG(plant, 64, ok ? "sana" : dead === "marcita" ? "fradicia" : "appassita")}</div>` : `<div class="smascot">${mascot(52, ok ? "happy" : "sad")}</div>`;
+  sh.innerHTML = `<div class="shead">${face}<h3>${title}</h3></div><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
   requestAnimationFrame(() => sh.classList.add("show"));
   setTimeout(() => sh.querySelectorAll(".disc .bar i").forEach(i => i.style.width = i.dataset.to + "%"), 300);
   document.getElementById("check").style.visibility = "hidden";

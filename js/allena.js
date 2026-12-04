@@ -1,0 +1,121 @@
+/* ===================== ALLENATI: RIPASSO DEGLI ERRORI e MITO O VERITÀ =====================
+   Un secondo riquadro sotto "Sfida", nell'intestazione della zona. Apre due modi di allenarsi:
+
+   1. Ripasso degli errori. Ogni domanda sbagliata (nel percorso o in Mito o verità) finisce in una lista.
+      Torna da ripassare il giorno dopo. Se la indovini, torna dopo 3 giorni; se la indovini di nuovo, esce dalla lista.
+      Se la sbagli, riparte da capo (domani). È il "ripasso a intervalli": si ricorda meglio ciò che si recupera
+      proprio quando lo si sta per dimenticare.
+   2. Mito o verità. 60 secondi di carte vero/falso prese dalle caselle già aperte: le fai scorrere a destra (vero)
+      o a sinistra (falso), oppure usi i bottoni. Niente spiegazioni (quelle sono nel ripasso): solo ritmo e record.
+   Si carica prima di app.js: le cose di app.js qui si usano solo dopo un tocco. */
+
+const DAYMS = 864e5;
+const wrongs = () => (S.wrong = S.wrong || []);
+const dueWrongs = () => wrongs().filter(w => w.due <= now());
+
+// Chiamata da feedback() a ogni risposta. rev = siamo nel ripasso degli errori.
+function noteAnswer(ok, it, rev){
+  if (!it || it.isNew || it.t === "card") return;
+  const k = qKey(it), list = wrongs(), w = list.find(x => x.k === k);
+  if (rev && w) {
+    if (ok) { w.box++; if (w.box >= 2) list.splice(list.indexOf(w), 1); else w.due = now() + 3 * DAYMS; }
+    else { w.box = 0; w.due = now() + DAYMS; }
+  } else if (!ok) {
+    if (w) { w.box = 0; w.due = now() + DAYMS; }
+    else { const { _v, ...item } = it; list.push({ k, item, box: 0, due: now() + DAYMS }); if (list.length > 60) list.shift(); }
+  }
+  save();
+}
+
+const AL_IC = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 22a11 11 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 22l6-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="2.6" fill="#fff"/></svg>`;
+const allenaBox = () => { const n = typeof S === "object" && S.wrong ? dueWrongs().length : 0;
+  return `<button class="sfbox albox" data-allena="1" aria-label="Allenati${n ? `: ${n} errori da ripassare` : ""}">${n ? `<span class="albadge">${n}</span>` : ""}<span class="sfico">${AL_IC}</span><span>Allenati</span></button>`; };
+
+const curZone = () => { const cur = STEPS.findIndex(s => !S.done.includes(s.id)); return (STEPS[cur === -1 ? STEPS.length - 1 : cur] || STEPS[0]).zone; };
+
+function openAllena(){
+  const due = dueWrongs().length, later = wrongs().length - due, rec = S.lampoBest || 0;
+  const m = modal(`<h2>Allenati</h2>
+    <button class="alcard" id="alRev" ${due ? "" : "disabled"}><span class="alic rev">${ICON.x.replace("<svg", '<svg width="26" height="26"')}</span><span><b>Ripassa gli errori</b>
+      <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare. Sospetto."}</small></span></button>
+    <button class="alcard" id="alLampo"><span class="alic lampo">${AL_LAMPO}</span><span><b>Mito o verità</b><small>60 secondi di vero o falso a raffica.${rec ? ` Record: ${rec}.` : ""}</small></span></button>
+    <button class="btn ghost" data-close="1">Chiudi</button>`);
+  m.querySelector("#alRev").onclick = () => { m.remove(); startReview(); };
+  m.querySelector("#alLampo").onclick = () => { m.remove(); startLampo(); };
+}
+const AL_LAMPO = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg>`;
+
+function startReview(){
+  const items = dueWrongs().sort((a, b) => a.due - b.due).slice(0, 8).map(w => w.item);
+  if (!items.length) return;
+  L = { i:-1, li:0, step:{ id:"rev", title:"Ripasso", zone: curZone(), items:[] }, items, idx:0, mistakes:0, gained:{}, before:{}, seen:[], replay:true, title:"I tuoi errori", rev:true };
+  showItem();
+}
+
+/* --- Mito o verità --- */
+const LAMPO_S = 60;
+let LM = null;
+function lampoPool(){
+  const cur = STEPS.findIndex(s => !S.done.includes(s.id)), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1);
+  return open.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.t === "tf");
+}
+function startLampo(){
+  const pool = shuffle(lampoPool());
+  if (pool.length < 5) { toast("Servono più caselle aperte per giocare. Studia ancora un po’."); return; }
+  LM = { pool, i: 0, score: 0, wrong: 0, t0: performance.now(), busy: false, over: false };
+  const z = ZONES.find(x => x.id === curZone()) || ZONES[0];
+  app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
+    <div class="lmdeck"></div>
+    <div class="lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>
+    <p class="lmhint">Scorri a destra se è vero, a sinistra se è falso</p></section>`;
+  document.getElementById("quit").onclick = () => { LM.over = true; LM = null; render(); };
+  app.querySelectorAll(".lmbtns .opt").forEach(b => b.onclick = () => lampoAnswer(b.dataset.v === "true"));
+  lampoCard(); lampoLoop();
+}
+function lampoLoop(){
+  if (!LM || LM.over) return;
+  const left = Math.max(0, LAMPO_S - (performance.now() - LM.t0) / 1000), bar = app.querySelector(".sftime i"), txt = app.querySelector(".sftime b");
+  if (bar) { bar.style.width = (left / LAMPO_S * 100) + "%"; bar.parentElement.classList.toggle("low", left < 10); }
+  if (txt) txt.textContent = Math.ceil(left);
+  if (left <= 0) return lampoEnd();
+  requestAnimationFrame(lampoLoop);
+}
+function lampoCard(){
+  const it = LM.pool[LM.i % LM.pool.length], deck = app.querySelector(".lmdeck");
+  deck.innerHTML = `<div class="lmcard" tabindex="-1"><span class="lmstamp yes">Vero</span><span class="lmstamp no">Falso</span><p>${esc(it.q)}</p></div>`;
+  const card = deck.firstElementChild;
+  // Trascina la carta: oltre 90 px a destra = vero, a sinistra = falso. Mentre la sposti compare il timbro.
+  let d = null;
+  card.addEventListener("pointerdown", e => { if (LM.busy) return; d = { x: e.clientX }; card.setPointerCapture(e.pointerId); card.classList.add("drag"); });
+  card.addEventListener("pointermove", e => { if (!d) return; const dx = e.clientX - d.x; card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; card.style.setProperty("--yes", Math.max(0, Math.min(1, dx / 90))); card.style.setProperty("--no", Math.max(0, Math.min(1, -dx / 90))); });
+  const up = e => { if (!d) return; const dx = e.clientX - d.x; d = null; card.classList.remove("drag");
+    if (Math.abs(dx) > 90) lampoAnswer(dx > 0); else { card.style.transform = ""; card.style.setProperty("--yes", 0); card.style.setProperty("--no", 0); } };
+  card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up);
+}
+function lampoAnswer(v){
+  if (!LM || LM.busy || LM.over) return; LM.busy = true;
+  const it = LM.pool[LM.i % LM.pool.length], ok = v === it.a, card = app.querySelector(".lmcard");
+  if (ok) LM.score++; else LM.wrong++;
+  noteAnswer(ok, it, false);
+  document.getElementById("lmSc").textContent = LM.score;
+  card.classList.add(ok ? "ok" : "ko");
+  card.style.transform = `translateX(${v ? 420 : -420}px) rotate(${v ? 24 : -24}deg)`;
+  if (!ok) card.insertAdjacentHTML("beforeend", `<span class="lmwas">Era ${it.a ? "vero" : "falso"}</span>`);
+  navigator.vibrate?.(ok ? 8 : [20, 40, 20]);
+  setTimeout(() => { if (!LM || LM.over) return; LM.busy = false; LM.i++; lampoCard(); }, ok ? 260 : 750);
+}
+function lampoEnd(){
+  LM.over = true;
+  const sc = LM.score, wr = LM.wrong, best = S.lampoBest || 0, rec = sc > best; if (rec) { S.lampoBest = sc; save(); }
+  LM = null;
+  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
+    <h2>Tempo!</h2><p class="sfscore"><b>${sc}</b> giuste</p>
+    <p class="sfline">${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}${rec ? " · nuovo record!" : best ? ` · record ${best}` : ""}</p>
+    <p class="sfline">${wr ? "Gli errori li trovi in “Ripassa gli errori”, da domani. Con le spiegazioni." : "Nessun errore. Ti stiamo tenendo d’occhio."}</p>
+    <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn ghost" id="lmBack">Torna al percorso</button></div></section>`;
+  if (rec) celebrate(true);
+  document.getElementById("quit").onclick = document.getElementById("lmBack").onclick = () => render();
+  document.getElementById("lmAgain").onclick = startLampo;
+}
+
+document.addEventListener("click", e => { if (e.target.closest("[data-allena]")) { e.stopPropagation(); openAllena(); } }, true);
