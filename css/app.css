@@ -760,3 +760,14 @@ html:has(.modal){overflow:hidden}
 .rflame{transform-box:fill-box;transform-origin:50% 60%;animation:rflame 1.9s steps(1,end) infinite}
 @keyframes rflame{0%{opacity:1;transform:scale(1)}12%{opacity:.82;transform:scale(.97)}20%{opacity:.95;transform:scale(1.02)}34%{opacity:.7;transform:scale(.95)}41%{opacity:1;transform:scale(1.01)}58%{opacity:.88;transform:scale(.98)}66%{opacity:.76;transform:scale(.96)}79%{opacity:1;transform:scale(1.03)}90%{opacity:.86;transform:scale(.99)}}
 @media (prefers-reduced-motion:reduce){.rbulb,.rflame{animation:none}}
+
+/* Fiori sul percorso (js/flowers.js): decorazione, non si toccano. Ondeggiano piano dalla base. */
+.flower{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:1}
+.flower svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 95%;animation:fsway 3s ease-in-out infinite;animation-delay:inherit}
+@keyframes fsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.flower svg{animation:none}}
+/* Chip in alto (fagiolo, gocce, livello): un po' più grandi */
+.top .pill{height:42px;padding:0 13px;font-size:17px;gap:6px}
+.top .pill.water svg,.top .pill.sun svg{width:25px;height:25px}
+.top .pill.streak{padding:0 13px 0 9px}
+.top .pill.streak .beanicon{width:27px;height:27px}

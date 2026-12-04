@@ -362,7 +362,7 @@ function renderPath(){
       const ring = (current || partial) ? stepperRing(pr, n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
-        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}</div>`;
+        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
     }).join("");
     return `<section class="zsec" style="--z:${z.color};--zs:${z.shade}">
       <div class="zhead"><div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
@@ -859,7 +859,7 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><p class="lead">${empty ? "È vuota. Silenzio. Pace. Nessuna vittima. Studia il basilico nel primo step del percorso e rovina tutto." : "Le gocce le tengono in vita, l’esperienza fa spazio. Il resto è ansia."}</p>
+  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";

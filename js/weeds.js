@@ -69,6 +69,7 @@ function spawnWeed(at){
     [-1, 1].forEach(side => [0, 1].forEach(row => {
       if (slotX(off, side, dx) === null) return;
       if (S.weeds.some(w => w.step === i && sideOf(w, off) === side && (w.row || 0) === row)) return;
+      if (row === 1 && typeof flowerSide === "function" && flowerSide(i) === side) return;   // lì ci sono i fiori (js/flowers.js)
       free.push({ step: i, side, row });
     }));
   }
