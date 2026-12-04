@@ -753,3 +753,10 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
    mentre apre la tastiera non resta mai una striscia scoperta */
 .modal::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
 html:has(.modal){overflow:hidden}
+
+/* Balcone: le lucine "respirano" a onda lungo il filo, la lanterna tremola come una fiammella */
+.rbulb{animation:rbulb 2.8s ease-in-out infinite}
+@keyframes rbulb{0%,100%{opacity:1}50%{opacity:.45}}
+.rflame{transform-box:fill-box;transform-origin:50% 60%;animation:rflame 1.9s steps(1,end) infinite}
+@keyframes rflame{0%{opacity:1;transform:scale(1)}12%{opacity:.82;transform:scale(.97)}20%{opacity:.95;transform:scale(1.02)}34%{opacity:.7;transform:scale(.95)}41%{opacity:1;transform:scale(1.01)}58%{opacity:.88;transform:scale(.98)}66%{opacity:.76;transform:scale(.96)}79%{opacity:1;transform:scale(1.03)}90%{opacity:.86;transform:scale(.99)}}
+@media (prefers-reduced-motion:reduce){.rbulb,.rflame{animation:none}}
