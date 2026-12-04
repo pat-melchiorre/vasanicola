@@ -502,6 +502,7 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 /* ---- Gocce nel titolo del Negozio: stessa chip della barra in alto ---- */
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sechead h1{margin:0}
+.sec > .sechead + .rwrap{margin-top:18px}   /* serra: l'illustrazione si stacca dal titolo */
 .sechead .pill{height:38px;box-sizing:border-box;padding:0 12px;gap:5px;flex:none}
 /* ---- Percorso: niente si vede passare sotto la barra in alto ---- */
 .top{margin:0;border-radius:0;padding:10px 24px 10px;box-shadow:0 -60px 0 0 var(--bg)}
@@ -763,8 +764,9 @@ html:has(.modal){overflow:hidden}
 
 /* Fiori sul percorso (js/flowers.js): decorazione, non si toccano. Ondeggiano piano dalla base. */
 .flower{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:1}
-.flower svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 95%;animation:fsway 3s ease-in-out infinite;animation-delay:inherit}
-@keyframes fsway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.flower svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 95%;transform:scaleX(var(--fl,1)) rotate(var(--tilt,0deg));animation:fsway 3s ease-in-out infinite;animation-delay:inherit}
+/* ogni fiore parte specchiato o no (--fl) e un po' inclinato (--tilt), poi ondeggia attorno a quella posa */
+@keyframes fsway{0%,100%{transform:scaleX(var(--fl,1)) rotate(calc(var(--tilt,0deg) - 4deg))}50%{transform:scaleX(var(--fl,1)) rotate(calc(var(--tilt,0deg) + 4deg))}}
 @media (prefers-reduced-motion:reduce){.flower svg{animation:none}}
 /* Chip in alto (fagiolo, gocce, livello): un po' più grandi */
 .top .pill{height:42px;padding:0 13px;font-size:17px;gap:6px}
