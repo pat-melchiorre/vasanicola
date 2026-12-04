@@ -841,3 +841,65 @@ html:has(.modal){overflow:hidden}
 @keyframes sfPop{from{transform:scale(1.6);opacity:0}}
 .sflist small{display:block;font-weight:700;color:#B8342C;font-size:13px}
 @media (prefers-reduced-motion:reduce){.sfclue.new,.sffx.show,.sfcount.pop{animation:none}.sffx.show{opacity:1}}
+
+/* ===================== Lezione: nuova impaginazione (dic 2026) =====================
+   In alto Vasanicola con il fumetto della domanda; in mezzo la pianta; le risposte in basso, nella zona del pollice.
+   I colori seguono la zona (--z, --zs impostati su .lesson). */
+.lesson .prog i{background:var(--z,var(--leaf))}
+.lstreak{flex:none;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:900;font-size:13px;white-space:nowrap}
+.lstreak.hot{background:var(--z,var(--leaf));color:#fff;animation:bump .5s}
+.lesson .lhead{margin-bottom:14px}
+.qhead{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
+.qmascot{flex:none;width:64px;height:64px;margin-bottom:-2px}
+.qmascot svg{width:100%;height:100%}
+.qbub{position:relative;flex:1;padding:12px 14px;border:2px solid var(--line);border-radius:18px;background:var(--bg)}
+.qbub::before{content:"";position:absolute;left:-9px;bottom:16px;width:14px;height:14px;background:var(--bg);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg);border-radius:0 0 0 4px}
+.qbub .kind{color:var(--zs,var(--leaf-dark));margin-bottom:4px}
+.qbub .q{font-size:21px;margin:0}
+.qstage,.qspace,.qfill{flex:1;min-height:12px}
+.qstage{display:grid;place-items:center;padding:6px 0}
+.qstage > div{width:150px;height:150px;border-radius:50%;background:color-mix(in srgb,var(--z,var(--leaf)) 12%,transparent);display:grid;place-items:center}
+.qstage svg{width:128px;height:auto}
+@media (max-height:680px){.qstage{display:none}.qspace{min-height:0}}
+.qbody > .opts,.qbody > .tf,.qbody > .ids,.qbody > .match,.qbody > .chips{margin-top:auto}
+/* Completa la frase */
+.blank{display:inline-block;min-width:3.4em;height:1.05em;vertical-align:-.12em;border-bottom:3px solid var(--z,var(--leaf));margin:0 .1em;color:var(--zs,var(--leaf-dark))}
+.blank.filled{height:auto;border-bottom-style:solid;padding:0 .15em;animation:bump .3s}
+.blank.ko{color:var(--bad);border-color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chips .opt{text-align:center;font-weight:800;padding:12px 18px;flex:1 1 auto}
+/* Annaffio o aspetto */
+.wscene{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 0}
+.wplant{width:132px;flex:none}
+.wsoil{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--surface-2);min-width:120px}
+.wsoil i{display:block;height:16px;border-radius:999px;background:var(--soil);margin-bottom:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.wsoil span{font-size:12px;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.wsoil b{font-size:18px}
+.wbtns .opt{display:flex;align-items:center;justify-content:center;gap:8px}
+.wbtns .opt svg{width:22px;height:22px;flex:none}
+/* Slider dei giorni */
+.sl{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:10px 4px}
+.slnum{text-align:center}
+.slnum b{font-family:var(--display);font-size:64px;line-height:1;color:var(--zs,var(--leaf-dark))}
+.slnum span{display:block;font-weight:800;color:var(--ink-2)}
+.slnum.ok b{color:var(--leaf)}.slnum.ko b{color:var(--bad)}
+.slwrap{position:relative;padding:0 6px}
+.slband{position:absolute;top:2px;height:28px;border-radius:999px;background:color-mix(in srgb,var(--leaf) 30%,transparent);border:2px dashed var(--leaf);pointer-events:none}
+#slr{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;position:relative}
+#slr::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:linear-gradient(90deg,var(--z,var(--leaf)) var(--p,50%),var(--surface-2) var(--p,50%))}
+#slr::-moz-range-track{height:14px;border-radius:999px;background:var(--surface-2)}
+#slr::-moz-range-progress{height:14px;border-radius:999px;background:var(--z,var(--leaf))}
+#slr::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--zs,var(--leaf-dark));box-shadow:0 3px 0 var(--zs,var(--leaf-dark))}
+#slr::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--zs,var(--leaf-dark))}
+.slticks{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--ink-2);margin-top:4px}
+.t-slider .lfoot{margin-top:12px}
+/* Trova l'intrusa */
+.ids.odd .opt span{font-size:14px;font-weight:800}
+/* Riquadro del risultato: Vasanicola reagisce */
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.smascot{width:52px;height:52px;flex:none}
+.smascot svg{width:100%;height:100%}
+.shead h3{margin:0}
+.sheet.hot h3{color:var(--z,var(--leaf-dark))}
+@media (prefers-reduced-motion:reduce){.lstreak.hot,.blank.filled{animation:none}}
+.term:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:4px}

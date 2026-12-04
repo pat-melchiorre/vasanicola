@@ -50,10 +50,10 @@ function lessonPool(st, li){
 function practiceItems(st){
   const nodes = st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];
   const pool = nodes.flatMap(x => [...authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
-  return pick(pool, 6);
+  return mixLesson(st, pick(pool, 6));   // mescola con le domande nuove (js/esercizi.js)
 }
 // Ogni lezione scritta ora pesca dal suo mazzo lo stesso numero di domande che aveva prima
-const lessonItems = (st, li) => li < authored(st).length ? pick(lessonPool(st, li), authored(st)[li].items.length) : practiceItems(st);
+const lessonItems = (st, li) => li < authored(st).length ? mixLesson(st, pick(lessonPool(st, li), authored(st)[li].items.length)) : practiceItems(st);
 const progOf = st => S.prog[st.id] || (S.done.includes(st.id) ? lessonCount(st) : 0);
 const stepDone = st => progOf(st) >= lessonCount(st);
 
@@ -425,7 +425,7 @@ function hl(text, force){
       if (!hits.some(h => a < h.b && b > h.a)) { hits.push({ a, b, key:t.key }); used.add(t.key); break; } } });
   const pick = hits.filter(h => h.key === force).concat(hits.filter(h => h.key !== force)).slice(0, 3).sort((x, y) => x.a - y.a);
   let out = "", at = 0;
-  pick.forEach(h => { out += text.slice(at, h.a) + `<button class="term${h.key === force ? " new" : ""}" data-term="${h.key}">${text.slice(h.a, h.b)}</button>`; at = h.b; });
+  pick.forEach(h => { out += text.slice(at, h.a) + `<span class="term${h.key === force ? " new" : ""}" role="button" tabindex="0" data-term="${h.key}">${text.slice(h.a, h.b)}</span>`; at = h.b; });
   return out + text.slice(at);
 }
 const qText = (it, force) => hl(esc(it.q), force);
@@ -472,29 +472,44 @@ function showItem(){
   if (it.t === "err") { kind = "Trova l’errore"; inner = `<div class="q">${qText(it)}</div><div class="opts">${mixOpts(it.o)}</div>`; }
   if (it.t === "order") { kind = "Metti in ordine"; let mix; do { mix = shuffle(it.steps.map((_, k) => k)); } while (mix.every((v, k) => v === k));
     inner = `<div class="q">${qText(it)}</div><ol class="ordans" aria-label="La tua sequenza"></ol><div class="opts ordpool">${mix.map(k => `<button class="opt" data-o="${k}">${esc(it.steps[k])}</button>`).join("")}</div>`; }
+  if (EXTYPES[it.t]) { const X = EXTYPES[it.t]; kind = X.kind; inner = `<div class="q">${X.q(it)}</div>${X.body(it)}`; }
   markSeen(it);
   if (it.t === "match") { kind = "Abbina le coppie"; const L1 = shuffle(it.pairs.map(p => p[0])), R1 = shuffle(it.pairs.map(p => p[1]));
     inner = `<div class="q">${esc(it.q)}</div><div class="match">${L1.map((l, k) => `<button class="opt" data-side="l" data-v="${esc(l)}">${esc(l)}</button><button class="opt" data-side="r" data-v="${esc(R1[k])}">${esc(R1[k])}</button>`).join("")}</div>`; }
-  app.innerHTML = `<section class="lesson"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>
-    <div class="qbody"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div>${inner}</div>
+  // Impaginazione: Vasanicola fa la domanda dal fumetto; in mezzo la pianta di cui si parla (se non svela la risposta);
+  // le risposte stanno in basso, dove arriva il pollice. I colori sono quelli della zona.
+  const qm = inner.match(/^<div class="q">([\s\S]*?)<\/div>/), qhtml = qm ? qm[1] : "", rest = qm ? inner.slice(qm[0].length) : inner;
+  const z = ZONES.find(x => x.id === L.step.zone) || ZONES[0];
+  const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
+  const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
+    ? `<div class="qstage" aria-hidden="true"><div>${plantSVG(it.plant, 140)}</div></div>` : `<div class="qspace"></div>`;
+  const streak = L.streak >= 2 ? `<span class="lstreak${L.streak >= 5 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>` : "";
+  app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}</div>
+    <div class="qbody"><div class="qhead"><div class="qmascot">${mascot(64, "happy")}</div><div class="qbub"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div><div class="q">${qhtml}</div></div></div>${stage}${rest}</div>
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
   document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male (lo nasconde bene) (non lo nasconde). I progressi di questa lezione si perdono, quello che hai scoperto sulle piante no.", "Esci lo stesso", () => { L = null; render(); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
-  app.querySelectorAll(".qbody .term").forEach(b => b.onclick = e => { e.stopPropagation(); openHint(b); });
+  // I termini sono <span> e non <button>: un bottone non va a capo a metà, e "sopra una coppia di foglie" finiva su una riga sua
+  app.querySelectorAll(".qbody .term").forEach(b => { b.onclick = e => { e.stopPropagation(); openHint(b); }; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } }; });
   if (it.t === "match") return setupMatch(it, check);
   if (it.t === "order") return setupOrder(it, check);
+  if (it.t === "slider") return setupSlider(it, check);
   let sel = null;
   // Vero/falso, scelta multipla, trova l'errore, riconosci: il tocco sulla risposta è già la risposta (niente "Controlla")
   check.closest(".lfoot").hidden = true;
-  app.querySelectorAll(".qbody .opt").forEach(b => b.onclick = () => { if (sel !== null) return; b.setAttribute("aria-pressed", "true"); sel = b.dataset.k; check.onclick(); });
+  app.querySelectorAll(".qbody .opt").forEach(b => b.onclick = () => { if (sel !== null) return; b.setAttribute("aria-pressed", "true"); sel = b.dataset.k;
+    const blank = app.querySelector(".qbody .blank"); if (blank) { blank.textContent = b.textContent; blank.classList.add("filled"); }   // completa la frase: la parola entra nel buco
+    check.onclick(); });
   check.onclick = () => {
-    const ok = it.t === "mc" || it.t === "err" ? +sel === it.a : it.t === "tf" ? (sel === "true") === it.a : sel === it.a;
+    const num = it.t === "mc" || it.t === "err" || it.t === "cloze";
+    const ok = num ? +sel === it.a : it.t === "tf" ? (sel === "true") === it.a : sel === it.a;
     app.querySelectorAll(".qbody .opt").forEach(x => { x.disabled = true; const k = x.dataset.k;
-      const right = it.t === "mc" || it.t === "err" ? +k === it.a : it.t === "tf" ? (k === "true") === it.a : k === it.a;
+      const right = num ? +k === it.a : it.t === "tf" ? (k === "true") === it.a : k === it.a;
       if (right) x.classList.add("ok"); else if (k === sel) x.classList.add("ko"); });
+    app.querySelector(".qbody .blank")?.classList.add(ok ? "ok" : "ko");
     feedback(ok, it.why, it.plant, it.lv || 1);
   };
 }
@@ -547,6 +562,7 @@ const OK_TITLES = ["Giusto!","Esatto. Chi ti ha insegnato?","Pollice verde (in p
 const KO_TITLES = ["Ehm, no.","Quasi. (Non proprio.)","La pianta ha visto tutto.","No, ma con convinzione."];
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
+  L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta
   let discovery = "";
   if (ok && plant) {
@@ -569,8 +585,10 @@ function feedback(ok, why, plant, lvl = 1){
   if (plant && !L.seen.includes(plant)) L.seen.push(plant);
   const sh = document.getElementById("sheet");
   sh.className = "sheet " + (ok ? "ok" : "ko");
-  const title = (ok ? OK_TITLES : KO_TITLES)[Math.floor(Math.random() * 4)];
-  sh.innerHTML = `<h3>${ok ? ICON.check.replace("<svg", '<svg width="26" height="26"') : ICON.x.replace("<svg", '<svg width="24" height="24"')}${title}</h3><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
+  const hot = ok && L.streak >= 5 && L.streak % 5 === 0;   // ogni 5 di fila, una piccola festa
+  const title = hot ? `${L.streak} di fila!` : (ok ? OK_TITLES : KO_TITLES)[Math.floor(Math.random() * 4)];
+  if (hot) sh.classList.add("hot");
+  sh.innerHTML = `<div class="shead"><div class="smascot">${mascot(52, ok ? "happy" : "sad")}</div><h3>${title}</h3></div><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
   requestAnimationFrame(() => sh.classList.add("show"));
   setTimeout(() => sh.querySelectorAll(".disc .bar i").forEach(i => i.style.width = i.dataset.to + "%"), 300);
   document.getElementById("check").style.visibility = "hidden";
