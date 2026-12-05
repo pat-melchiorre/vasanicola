@@ -779,7 +779,7 @@ function finishLesson(){
   const up = ups.length ? ups.map(levelReward).map(rewardText).filter(Boolean).join(" ") : "";
   const lvBar = `<div class="lvres${up ? " up" : ""}"><div class="lvhead"><b>${lvTxt(la.n)}</b><em>${esc(la.L.name)}</em></div><div class="bar"><i data-to="${frac(S.xp, la)}" style="width:${la.n > lb.n ? 0 : frac(xpBefore, lb)}%"></i></div>${up ? `<p class="lvnew"><b>Livello nuovo!</b> ${up}</p>` : ""}</div>`;
   const before = L.before;
-  L.seen.forEach(p => { if (!S.discovered.includes(p)) S.discovered.push(p); });
+  L.seen.forEach(p => { if (!S.discovered.includes(p)) { S.discovered.push(p); (S.discAt = S.discAt || {})[p] = now(); } });   // discAt: il timbro sulla pagina dell'erbario
   if (!L.replay) S.prog[L.step.id] = L.li + 1;
   const nodeDone = stepDone(L.step) && !S.done.includes(L.step.id);
   if (stepDone(L.step) && !S.done.includes(L.step.id)) S.done.push(L.step.id);
@@ -864,7 +864,7 @@ function unlockZone(zid){
     if (!S.done.includes(st.id)) S.done.push(st.id);
     authored(st).flatMap(l => l.items).forEach(it => { if (it.plant) {
       S.knowledge[it.plant] = RULES.knowledgeMax;
-      if (!S.discovered.includes(it.plant)) S.discovered.push(it.plant); } });
+      if (!S.discovered.includes(it.plant)) { S.discovered.push(it.plant); (S.discAt = S.discAt || {})[it.plant] = now(); } } });
   });
 }
 function renderNegozio(){
@@ -958,27 +958,7 @@ function modal(html, opt = {}){
 new MutationObserver(() => document.documentElement.classList.toggle("locked", !!document.querySelector(".modal"))).observe(document.body, { childList: true });
 
 /* --- Erbario --- */
-function renderErbario(){
-  const rows = Object.keys(PLANTS).map(id => { const known = S.discovered.includes(id), k = kOf(id), full = k >= RULES.knowledgeMax;
-    if (!known) return `<div class="krow unknown"><div class="sil">${plantSVG(id, 46)}</div><div class="t"><b>Pianta misteriosa</b><span style="font-size:13px;color:var(--ink-2)">La scopri andando avanti nel percorso.</span></div></div>`;
-    const tl = titleOf(id);
-    return `<button class="krow" data-card="${id}">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b>${tl ? `<small class="xtitle">${tl}</small>` : ""}<div class="bar ${full ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>${inGarden(id) ? '<span class="tag planted">In serra</span>' : full && !gateOk(id) ? '<span class="tag study">Rara</span>' : full ? '<span class="tag ready">Pronta</span>' : `<span class="tag study">${k}/${RULES.knowledgeMax}</span>`}</button>`; }).join("");
-  return `<section class="sec"><h1>Erbario</h1><p class="lead">Quello che sai delle piante incontrate. Rispondi bene e la barra cresce.</p><div class="herb">${rows}</div></section>`;
-}
-function openCard(id){
-  const p = PLANTS[id], k = kOf(id); let m;
-  const shown = Math.max(1, Math.round(k / RULES.knowledgeMax * p.facts.length));
-  m = modal(`<div style="display:flex;gap:14px;align-items:center">${plantSVG(id, 90)}<div><h2>${p.name}</h2><div style="color:var(--ink-2);font-size:14px;font-style:italic">${p.sci}</div><span class="tag ${p.indoor ? "planted" : "study"}" style="display:inline-block;margin-top:6px">${p.indoor ? "Casa o balcone" : "Solo balcone"}</span></div></div>
-    ${expertBox(id)}
-    <div class="kind" style="margin:16px 0 8px">Curiosità</div>
-    <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>Da scoprire nelle prossime lezioni.</p></div>`).join("")}</div>
-    <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:12px">${k >= RULES.knowledgeMax ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div>`);
-  m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
-  // Pallini sotto il carosello: seguono la card più visibile
-  const car = m.querySelector(".fcar"), dots = m.querySelectorAll(".fdots i");
-  car.addEventListener("scroll", () => { const k = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k)); }, { passive:true });
-}
+// renderErbario e openCard (il quaderno) stanno in js/erbario.js
 // Riquadro del titolo nella scheda: grado attuale, prossimo passo, eventuale sblocco di una rara
 function expertBox(id){
   const k = kOf(id), g = k < RULES.knowledgeMax ? 0 : expertOf(id), e = S.expert[id] || {};
