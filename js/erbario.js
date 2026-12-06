@@ -4,7 +4,7 @@
      il disegno, che parte a matita e si colora. Sotto, i pallini della conoscenza. La data di scoperta è nella scheda.
      Le piante non ancora trovate hanno solo la sagoma a matita.
    - La tavola si colora: la pianta parte come schizzo a matita e si colora dal vaso in su man mano che la conosci
-     (conoscenza 1/3, 2/3, 3/3). Ogni livello attacca un cartellino: Acqua, Luce, Origine.
+     (le tre barrette). Ogni barretta sblocca un cartellino: Acqua, Dove metterla, Origine.
    - Origine: una mappa del mondo da quaderno con il punto da cui viene la pianta, e perché questo spiega come curarla.
    - Schedina da frigo: quando la conosci del tutto, un'immagine con le regole di cura da salvare o condividere.
    Si carica DOPO app.js: usa le sue funzioni (modal, plantSVG, kOf...) e quelle di esercizi.js (stepPlants, PLACE). */
@@ -93,9 +93,9 @@ const plate = (id, size, p) => `<div class="plate" style="--p:${p}%"><div class=
 function renderErbario(){
   const tot = Object.keys(PLANTS).length, found = S.discovered.length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
-    if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span><span class="nbdots" aria-hidden="true"></span></div>`;
+    if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;
     const kn = kOf(id), max = RULES.knowledgeMax;
-    return `<button class="nbpage${kn >= max ? " full" : ""}" data-card="${id}" aria-label="${PLANTS[id].name}, conoscenza ${kn} su ${max}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span><span class="nbdots" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < kn ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`).join("");
+    return `<button class="nbpage${kn >= max ? " full" : ""}" data-card="${id}" aria-label="${PLANTS[id].name}: ${kLabel(kn).toLowerCase()}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span>${kBars(kn)}</button>`; }).join("")}</div></div>`).join("");
   return `<section class="sec nb"><h1>Erbario</h1><p class="nbcount"><b>${found}</b> di ${tot} piante nel quaderno</p>${caps}</section>`;
 }
 
@@ -103,11 +103,11 @@ function openCard(id){
   const p = PLANTS[id], k = kOf(id), max = RULES.knowledgeMax, o = ORIGIN[id], c = p.care;
   const shown = Math.max(1, Math.round(k / max * p.facts.length));
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
-  const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre al livello ${need} di ${max}</span></div>`;
+  const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre alla ${["", "prima", "seconda", "terza"][need]} barretta</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 116, 0)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${"●".repeat(k)}<em>${"●".repeat(max - k)}</em> conoscenza ${k}/${max}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
+    <div class="nbtop">${plate(id, 116, 0)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
-    ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre quando conosci la pianta del tutto.</p></div>`) : ""}
+    ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
     ${expertBox(id)}
     <div class="kind" style="margin:16px 0 8px">Curiosità</div>
     <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>Rispondi bene nel percorso per scoprirla.</p></div>`).join("")}</div>

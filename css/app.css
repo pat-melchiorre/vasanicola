@@ -1,5 +1,5 @@
 :root{
-  --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#d5e6c6;
+  --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#e8e8e4; --line-leaf:#d5e6c6;
   --leaf:#2f9e55; --leaf-dark:#1f7a44; --leaf-shadow:#18603a;
   --water:#1e90ff; --water-dark:#1570cc; --water-bg:#e4f1ff;
   --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1;
@@ -16,10 +16,10 @@
   --screen:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#0f1a13; --surface:#17271c; --surface-2:#1f3426; --ink:#e7f3e9; --ink-2:#a7c2ae; --line:#2b4433; --leaf-dark:#7ad69a;
+  :root:not([data-theme="light"]){ --bg:#0f1a13; --surface:#17271c; --surface-2:#1f3426; --ink:#e7f3e9; --ink-2:#a7c2ae; --line:#2f3431; --line-leaf:#2b4433; --leaf-dark:#7ad69a;
     --water-bg:#10283f; --sun-bg:#3a2e0b; --bad-bg:#3b1517; --dry-bg:#33280f; --soak:#4cc9c3; --soak-bg:#0f2d2b; --locked:#3a463d; --locked-dark:#2a332c; color-scheme:dark; }
 }
-:root[data-theme="dark"]{ --bg:#0f1a13; --surface:#17271c; --surface-2:#1f3426; --ink:#e7f3e9; --ink-2:#a7c2ae; --line:#2b4433; --leaf-dark:#7ad69a;
+:root[data-theme="dark"]{ --bg:#0f1a13; --surface:#17271c; --surface-2:#1f3426; --ink:#e7f3e9; --ink-2:#a7c2ae; --line:#2f3431; --line-leaf:#2b4433; --leaf-dark:#7ad69a;
   --water-bg:#10283f; --sun-bg:#3a2e0b; --bad-bg:#3b1517; --dry-bg:#33280f; --soak:#4cc9c3; --soak-bg:#0f2d2b; --locked:#3a463d; --locked-dark:#2a332c; color-scheme:dark; }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
@@ -964,17 +964,11 @@ html:has(.modal){overflow:hidden}
 .nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}
 /* La card: pulita, come il resto dell'app. Il "quaderno" lo racconta il disegno (matita che si colora), non la carta */
 .nbpage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:18px;text-align:center;
-  --gline:#e2e2de;--gshade:#d2d2cd;   /* bordi grigi neutri (non verdi) */
-  background:var(--bg);border:2px solid var(--gline);box-shadow:0 3px 0 var(--gshade);transition:transform .1s,box-shadow .1s}
-button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--gshade)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nbpage{--gline:#343835;--gshade:#2a2d2b}}
-:root[data-theme="dark"] .nbpage{--gline:#343835;--gshade:#2a2d2b}
+  background:var(--bg);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);transition:transform .1s,box-shadow .1s}
+button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .nbart{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--surface)}
 .nbname{font-family:var(--display);font-size:16px;color:var(--ink);line-height:1.15}
-.nbdots{display:flex;gap:4px;min-height:8px}
-.nbdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.nbdots i.on{background:var(--leaf)}
-.nbpage.full{border-color:var(--gshade)}   /* completa: grigio un filo più deciso, i tre pallini pieni fanno il resto */
+.nbpage.full{border-color:color-mix(in srgb,var(--ink) 16%,var(--line))}   /* completa: grigio un filo più deciso, le tre barrette piene fanno il resto */
 .nbpage.full .nbart{background:var(--surface-2)}
 .nbpage.nbempty{background:transparent;border-style:dashed;box-shadow:none}   /* non ".blank": è già il buco di "Completa la frase" */
 .nbpage.nbempty .nbart{background:transparent}
@@ -1003,7 +997,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--gshade)}
 .norig p{margin:6px 0 0;font-size:15px;line-height:1.4}
 .nbdate{margin-top:2px;font-size:13px;color:var(--ink-2)}
 .omap{display:block;width:100%;height:auto}
-.oland{fill:var(--line);stroke:color-mix(in srgb,var(--leaf) 35%,var(--line))}
+.oland{fill:var(--line-leaf);stroke:color-mix(in srgb,var(--leaf) 35%,var(--line-leaf))}
 .opin{fill:var(--leaf-dark);stroke:var(--bg)}
 .opulse{fill:var(--leaf);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
@@ -1017,3 +1011,16 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--gshade)}
 .nbtt{position:relative;flex:1;min-width:0;padding-right:50px}
 .nbshare{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--leaf-dark);background:var(--surface-2);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .nbshare:active{transform:translateY(3px);box-shadow:none}
+
+/* Conoscenza di una pianta: tre barrette (kBars in app.js). L'ultima conquistata si riempie da sinistra. */
+.kbars{display:flex;gap:4px;width:100%;max-width:120px}
+.kbars i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.kbars i.on{background:var(--leaf)}
+.kbars i.new{background:linear-gradient(var(--leaf),var(--leaf)) no-repeat 0 0/0% 100%,var(--line);animation:kfill .7s .35s ease-out forwards}
+@keyframes kfill{to{background-size:100% 100%}}
+.nbpage .kbars{max-width:54px}
+.nbk{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.nbk .kbars{max-width:96px}
+.nbk span{font-size:14px;font-weight:800;color:var(--leaf-dark)}
+.disc .kbars,.kcard .kbars{margin-top:6px;max-width:140px}
+@media (prefers-reduced-motion:reduce){.kbars i.new{animation:none;background:var(--leaf)}}

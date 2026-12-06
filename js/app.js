@@ -545,6 +545,9 @@ function setupMatch(it, check){
 }
 // Livelli di scoperta di una pianta: si sale di uno a ogni risposta giusta su quella pianta
 const DISCOVERY = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "La conosci davvero: puoi piantarla"];
+const kLabel = k => DISCOVERY[k].split(":")[0];   // l'etichetta del grado di conoscenza, senza la coda sulla serra
+// Le tre barrette della conoscenza. from = il valore prima: le barrette conquistate adesso si riempiono animate.
+const kBars = (k, from = k) => `<span class="kbars" role="img" aria-label="${kLabel(k)}">${Array.from({ length: RULES.knowledgeMax }, (_, i) => `<i class="${i < Math.min(k, from) ? "on" : i < k ? "new" : ""}"></i>`).join("")}</span>`;
 // Titoli di esperto: dopo "La conosci davvero" (3/3) si sale di grado rispondendo giusto a domande di livello 2-3
 // su quella pianta. Al massimo un grado al giorno per pianta: la padronanza si costruisce su giorni diversi.
 const EXPERT = ["", "Custode", "Guru", "Leggenda"];
@@ -574,8 +577,7 @@ function feedback(ok, why, plant, lvl = 1){
     S.knowledge[plant] = Math.min(RULES.knowledgeMax, k0 + 1); save();
     const k = kOf(plant), max = RULES.knowledgeMax, up = k > k0;
     // pianta già scoperta del tutto: niente riquadro, sarebbe solo rumore
-    if (up) discovery = `<div class="disc">${plantSVG(plant, 40)}<div class="t"><b>${PLANTS[plant].name}: scoperta ${k}/${max}</b><small>${DISCOVERY[k]}</small>
-      <div class="bar ${k >= max ? "full" : ""}"><i style="width:${k0 / max * 100}%" data-to="${k / max * 100}"></i></div></div></div>`;
+    if (up) discovery = `<div class="disc">${plantSVG(plant, 40)}<div class="t"><b>${PLANTS[plant].name}</b><small>${DISCOVERY[k]}</small>${kBars(k, k0)}</div></div>`;
     // Titolo di esperto: pianta già conosciuta del tutto, domanda medio-difficile, un grado al giorno
     const e = S.expert[plant] || { g:0, day:-1 };
     if (k0 >= max && lvl >= 2 && e.g < 3 && e.day !== todayN()) {
@@ -787,7 +789,7 @@ function finishLesson(){
   unblocked.forEach(x => x.em.retryAt = 0);
   save();
   const rows = Object.keys(L.gained).map(p => { const k = kOf(p), full = k >= RULES.knowledgeMax;
-    return `<div class="kcard">${plantSVG(p, 46)}<div class="t"><b>${PLANTS[p].name}</b><div class="bar ${full ? "full" : ""}"><i data-to="${k / RULES.knowledgeMax * 100}" style="width:${before[p] / RULES.knowledgeMax * 100}%"></i></div></div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${k}/${RULES.knowledgeMax}</span>`}</div>`; }).join("");
+    return `<div class="kcard">${plantSVG(p, 46)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori. Hai studiato botanica di nascosto? (Ammettilo.)","Perfetto. Vasanicola piange (di gioia) (forse)."] : ["Fatto. Qualche foglia persa per strada (e qualche neurone).","Completato. Gli errori sono concime. (Lo diciamo per consolarti.)"];
   app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
