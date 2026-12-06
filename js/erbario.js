@@ -69,8 +69,8 @@ function originMap(id, w = 300, pin = true){
   const o = ORIGIN[id]; if (!o) return "";
   const [x, y] = mapXY(o);
   return `<svg class="omap" viewBox="0 12 360 150" width="${w}" role="img" aria-label="Mappa: ${o[2]}">
-    <path d="${LAND_D}" fill="#E7DDC3" stroke="#A8987A" stroke-width=".8" stroke-linejoin="round"/>
-    ${pin ? `<circle class="opulse" cx="${x}" cy="${y}" r="9" fill="#E4483E" opacity=".25"/><circle cx="${x}" cy="${y}" r="3.6" fill="#E4483E" stroke="#fff" stroke-width="1.4"/>` : ""}</svg>`;
+    <path class="oland" d="${LAND_D}" stroke-width=".8" stroke-linejoin="round"/>
+    ${pin ? `<circle class="opulse" cx="${x}" cy="${y}" r="9"/><circle class="opin" cx="${x}" cy="${y}" r="3.6" stroke-width="1.4"/>` : ""}</svg>`;
 }
 
 // I capitoli del quaderno: la zona in cui la pianta compare per la prima volta nel percorso
@@ -92,10 +92,10 @@ const plate = (id, size, p) => `<div class="plate" style="--p:${p}%"><div class=
 
 function renderErbario(){
   const tot = Object.keys(PLANTS).length, found = S.discovered.length;
-  const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2 style="--z:${z.color}"><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
+  const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
     if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span><span class="nbdots" aria-hidden="true"></span></div>`;
     const kn = kOf(id), max = RULES.knowledgeMax;
-    return `<button class="nbpage${kn >= max ? " full" : ""}" style="--z:${z.color}" data-card="${id}" aria-label="${PLANTS[id].name}, conoscenza ${kn} su ${max}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span><span class="nbdots" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < kn ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`).join("");
+    return `<button class="nbpage${kn >= max ? " full" : ""}" data-card="${id}" aria-label="${PLANTS[id].name}, conoscenza ${kn} su ${max}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span><span class="nbdots" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < kn ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`).join("");
   return `<section class="sec nb"><h1>Erbario</h1><p class="nbcount"><b>${found}</b> di ${tot} piante nel quaderno</p>${caps}</section>`;
 }
 
@@ -105,14 +105,14 @@ function openCard(id){
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
   const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre al livello ${need} di ${max}</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 150, 0)}<div><h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${"●".repeat(k)}<em>${"●".repeat(max - k)}</em> conoscenza ${k}/${max}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
+    <div class="nbtop">${plate(id, 116, 0)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${"●".repeat(k)}<em>${"●".repeat(max - k)}</em> conoscenza ${k}/${max}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre quando conosci la pianta del tutto.</p></div>`) : ""}
     ${expertBox(id)}
     <div class="kind" style="margin:16px 0 8px">Curiosità</div>
     <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>Rispondi bene nel percorso per scoprirla.</p></div>`).join("")}</div>
     <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:12px">${k >= max ? `<button class="btn sun" id="fridge">Schedina da frigo</button><button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
+    <div style="display:flex;flex-direction:column;gap:12px">${k >= max ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
   m.classList.add("nbmodal");
   // La tavola si colora sotto i tuoi occhi, fino a dove arriva la conoscenza
   const pl = m.querySelector(".nbtop .plate");
@@ -123,6 +123,7 @@ function openCard(id){
   car.addEventListener("scroll", () => { const k2 = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k2)); }, { passive:true });
 }
 
+const SHARE_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 // --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
 async function fridgeCard(id){
   const p = PLANTS[id], c = p.care, o = ORIGIN[id];
@@ -130,24 +131,23 @@ async function fridgeCard(id){
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
   // carta, righe, nastro
-  x.fillStyle = "#FBF6E9"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "rgba(120,150,190,.18)"; x.lineWidth = 2; for (let y = 120; y < H; y += 56) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
-  x.fillStyle = "rgba(228,72,62,.75)"; x.save(); x.translate(W / 2, 40); x.rotate(-.04); x.fillRect(-150, -26, 300, 64); x.restore();
+  x.fillStyle = "#F1F8E9"; x.fillRect(0, 0, W, H);   // i colori dell'app (--surface, --surface-2, --ink, --leaf)
+  x.fillStyle = "#E3F1D3"; x.beginPath(); x.arc(270, 330, 235, 0, Math.PI * 2); x.fill();
   // pianta (SVG → immagine)
   const img = new Image(), svg = plantSVG(id, 420).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
   await new Promise(r => { img.onload = r; img.onerror = r; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
   x.drawImage(img, 60, 120, 420, 420);
   const F = getComputedStyle(document.body).getPropertyValue("--display").trim() || "sans-serif", B = getComputedStyle(document.body).fontFamily;
-  x.fillStyle = "#1F3A2A"; x.font = `700 76px ${F}`; x.fillText(p.name, 500, 300);
-  x.fillStyle = "#6B7A6E"; x.font = `italic 34px ${B}`; x.fillText(p.sci, 500, 352);
+  x.fillStyle = "#173B26"; x.font = `700 76px ${F}`; x.fillText(p.name, 500, 300);
+  x.fillStyle = "#4D6B57"; x.font = `italic 34px ${B}`; x.fillText(p.sci, 500, 352);
   if (o) { x.font = `600 30px ${B}`; x.fillText("Da: " + o[2], 500, 420); }
   // righe della scheda
   const rows = [["💧 Acqua", c.rule], ["☀️ Dove metterla", where], ["🖐️ Quando annaffiare", c.wetTip], ["⏳ Quanto regge", c.dryTip]];
   const wrap = (t, mw) => { const w = String(t).split(" "), out = []; let l = ""; w.forEach(s => { const tt = l ? l + " " + s : s; if (x.measureText(tt).width > mw) { out.push(l); l = s; } else l = tt; }); if (l) out.push(l); return out; };
   let y = 640;
-  rows.forEach(([h, t]) => { x.fillStyle = "#1F3A2A"; x.font = `700 40px ${B}`; x.fillText(h, 80, y); y += 52;
-    x.fillStyle = "#33463A"; x.font = `400 36px ${B}`; wrap(t, W - 160).forEach(l => { x.fillText(l, 80, y); y += 48; }); y += 30; });
-  x.fillStyle = "#9AA39A"; x.font = `700 30px ${F}`; x.fillText("Vasanicola", 80, H - 60);
+  rows.forEach(([h, t]) => { x.fillStyle = "#1F7A44"; x.font = `700 40px ${B}`; x.fillText(h, 80, y); y += 52;
+    x.fillStyle = "#173B26"; x.font = `400 36px ${B}`; wrap(t, W - 160).forEach(l => { x.fillText(l, 80, y); y += 48; }); y += 30; });
+  x.fillStyle = "#2F9E55"; x.font = `700 30px ${F}`; x.fillText("Vasanicola", 80, H - 60);
   const blob = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([blob], `schedina-${id}.png`, { type:"image/png" });
   try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`Schedina: ${p.name}` }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const url = URL.createObjectURL(blob);
