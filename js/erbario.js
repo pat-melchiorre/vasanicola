@@ -1,7 +1,8 @@
 /* ===================== ERBARIO: IL QUADERNO =====================
    L'erbario non è più una lista: è un quaderno di piante "pressate", diviso in capitoli (le zone del percorso).
-   - Ogni pagina ha la pianta incollata con il nastro e il timbro del giorno in cui l'hai scoperta.
-     Le piante non ancora trovate sono pagine bianche con la sagoma a matita.
+   - Ogni pianta è una card pulita: niente nastro, righe o timbri (troppo "appunto appeso"). Il quaderno lo racconta
+     il disegno, che parte a matita e si colora. Sotto, i pallini della conoscenza. La data di scoperta è nella scheda.
+     Le piante non ancora trovate hanno solo la sagoma a matita.
    - La tavola si colora: la pianta parte come schizzo a matita e si colora dal vaso in su man mano che la conosci
      (conoscenza 1/3, 2/3, 3/3). Ogni livello attacca un cartellino: Acqua, Luce, Origine.
    - Origine: una mappa del mondo da quaderno con il punto da cui viene la pianta, e perché questo spiega come curarla.
@@ -82,7 +83,7 @@ function chapters(){
   if (rest.length) out.push({ z: { id:"x", title:"Fuori dal percorso", color:"#8A7F6B", shade:"#6B6252" }, ids: rest });
   return out;
 }
-const MESI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const stampOf = id => { const t = S.discAt && S.discAt[id]; if (!t) return "Trovata"; const d = new Date(t); return `${d.getDate()} ${MESI[d.getMonth()]}`; };
 // Quanto è colorata la tavola (0-100): un terzo per ogni livello di conoscenza
 const paintOf = id => Math.round(kOf(id) / RULES.knowledgeMax * 100);
@@ -91,11 +92,10 @@ const plate = (id, size, p) => `<div class="plate" style="--p:${p}%"><div class=
 
 function renderErbario(){
   const tot = Object.keys(PLANTS).length, found = S.discovered.length;
-  const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2 style="--z:${z.color}"><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map((id, k) => {
-    const tilt = ((k * 37) % 7 - 3) * .6;   // ogni pagina un filo storta, sempre uguale
-    if (!S.discovered.includes(id)) return `<div class="nbpage blank" style="--tilt:${tilt}deg" aria-label="Pianta non ancora scoperta"><div class="nbsil">${plantSVG(id, 70)}</div><span class="nbname">?</span></div>`;
-    const full = kOf(id) >= RULES.knowledgeMax;
-    return `<button class="nbpage" style="--tilt:${tilt}deg;--z:${z.color}" data-card="${id}"><i class="tape"></i>${plate(id, 74, paintOf(id))}<span class="nbname">${PLANTS[id].name}</span><span class="nbstamp${full ? " full" : ""}">${full ? "Completa" : stampOf(id)}</span></button>`; }).join("")}</div></div>`).join("");
+  const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2 style="--z:${z.color}"><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
+    if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span><span class="nbdots" aria-hidden="true"></span></div>`;
+    const kn = kOf(id), max = RULES.knowledgeMax;
+    return `<button class="nbpage${kn >= max ? " full" : ""}" style="--z:${z.color}" data-card="${id}" aria-label="${PLANTS[id].name}, conoscenza ${kn} su ${max}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span><span class="nbdots" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < kn ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`).join("");
   return `<section class="sec nb"><h1>Erbario</h1><p class="nbcount"><b>${found}</b> di ${tot} piante nel quaderno</p>${caps}</section>`;
 }
 
@@ -105,7 +105,7 @@ function openCard(id){
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
   const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre al livello ${need} di ${max}</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 150, 0)}<div><h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${"●".repeat(k)}<em>${"●".repeat(max - k)}</em> conoscenza ${k}/${max}</div></div></div>
+    <div class="nbtop">${plate(id, 150, 0)}<div><h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${"●".repeat(k)}<em>${"●".repeat(max - k)}</em> conoscenza ${k}/${max}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre quando conosci la pianta del tutto.</p></div>`) : ""}
     ${expertBox(id)}

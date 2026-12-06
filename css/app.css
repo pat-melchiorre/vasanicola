@@ -962,17 +962,20 @@ html:has(.modal){overflow:hidden}
 .nbchap h2{font-size:22px;margin:0 0 12px;display:flex;flex-direction:column;border-left:5px solid var(--z);padding-left:10px}
 .nbchap h2 small{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);font-family:inherit}
 .nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}
-/* La pagina: carta color crema con le righe, un filo storta, nastro adesivo in alto */
-.nbpage{position:relative;min-height:146px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 8px 12px;border-radius:6px;border:0;text-align:center;
-  background:#FBF6E9 repeating-linear-gradient(transparent 0 21px,rgba(120,150,190,.16) 21px 22px);box-shadow:0 1px 0 #E6DCC3,0 4px 10px rgba(80,60,30,.10);transform:rotate(var(--tilt,0deg));transition:transform .15s}
-button.nbpage:active{transform:rotate(0) scale(.97)}
-.tape{position:absolute;top:-8px;left:50%;width:58px;height:20px;transform:translateX(-50%) rotate(-4deg);background:color-mix(in srgb,var(--z,#d9692a) 45%,#fff);opacity:.8;border-radius:2px}
+/* La card: pulita, come il resto dell'app. Il "quaderno" lo racconta il disegno (matita che si colora), non la carta */
+.nbpage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:18px;text-align:center;
+  background:var(--surface);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);transition:transform .1s,box-shadow .1s}
+button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.nbart{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--z,#d9692a) 10%,transparent)}
 .nbname{font-family:var(--display);font-size:16px;color:var(--ink);line-height:1.15}
-.nbstamp{position:absolute;right:8px;bottom:42px;transform:rotate(-14deg);border:2px solid #C25B4C;color:#C25B4C;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:900;text-transform:uppercase;opacity:.75;background:rgba(251,246,233,.6)}
-.nbstamp.full{border-color:var(--leaf);color:var(--leaf-dark)}
-.nbpage.blank{background:#FBF6E9 repeating-linear-gradient(transparent 0 21px,rgba(120,150,190,.16) 21px 22px);min-height:146px;justify-content:flex-end}
+.nbdots{display:flex;gap:4px;min-height:8px}
+.nbdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.nbdots i.on{background:var(--z,var(--leaf))}
+.nbpage.full{border-color:color-mix(in srgb,var(--z) 45%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--z) 45%,var(--line))}
+.nbpage.nbempty{background:transparent;border-style:dashed;box-shadow:none}   /* non ".blank": è già il buco di "Completa la frase" */
+.nbpage.nbempty .nbart{background:transparent}
 .nbsil{filter:grayscale(1) contrast(1.6) brightness(1.3);opacity:.22}   /* sagoma a matita: si intuisce, non si riconosce */
-.nbpage.blank .nbname{color:var(--ink-2)}
+.nbpage.nbempty .nbname{color:var(--ink-2);font-family:inherit;font-size:13px;font-weight:700}
 /* La tavola: schizzo a matita sotto, colori sopra che si scoprono dal basso fino a --p */
 .plate{position:relative;display:inline-block;line-height:0}
 .plate .psketch{filter:grayscale(1) contrast(1.6) brightness(1.25);opacity:.45}
@@ -980,26 +983,25 @@ button.nbpage:active{transform:rotate(0) scale(.97)}
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
 .nbtop .plate{transition:--p 1.6s cubic-bezier(.3,.7,.3,1) .2s}
 /* La scheda della pianta come pagina di quaderno */
-.nbmodal .sheetbox,.nbmodal > div{background:#FBF6E9}
 .nbtop{display:flex;align-items:center;gap:14px}
 .nbtop h2{margin:0}
 .nbsci{color:var(--ink-2);font-style:italic;font-size:14px}
 .nbk{margin-top:6px;font-size:13px;font-weight:800;color:var(--leaf-dark)}
 .nbk em{font-style:normal;color:var(--line)}
 .ntags{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
-.ntag{position:relative;padding:12px 12px 10px;background:#fff;border-radius:4px;box-shadow:0 2px 6px rgba(80,60,30,.12);transform:rotate(-1deg)}
-.ntag:nth-child(2){transform:rotate(1.2deg)}
-.ntag::before{content:"";position:absolute;top:-6px;left:14px;width:34px;height:12px;background:rgba(228,180,80,.55);transform:rotate(-6deg)}
+.ntag{padding:12px;border-radius:16px;background:var(--surface-2)}
 .ntag b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:3px}
 .ntag span{font-size:15px;font-weight:700;line-height:1.3}
+.ntag.lock{background:transparent;border:2px dashed var(--line)}
 .ntag.lock span{color:var(--ink-2);font-weight:600;font-size:13px}
-.norig{margin-top:14px;padding:12px;border:2px dashed #CDBF9F;border-radius:10px}
+.norig{margin-top:10px;padding:12px;border-radius:16px;background:var(--surface-2)}
 .norig b{display:block;margin-bottom:6px}
 .norig p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.nbdate{margin-top:2px;font-size:13px;color:var(--ink-2)}
 .omap{display:block;width:100%;height:auto}
 .opulse{transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
-.norig.lock{opacity:.7}
+.norig.lock{background:transparent;border:2px dashed var(--line)}
 .omapwrap{position:relative}
 .omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:48px;color:#A8987A}
 .norig.lock p{color:var(--ink-2);font-size:14px}
