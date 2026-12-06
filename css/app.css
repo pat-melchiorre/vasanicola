@@ -714,22 +714,27 @@ button.pill.water{cursor:pointer;border:0;font:inherit}
 @keyframes weedOut{to{transform:translateY(-26px) rotate(-14deg) scale(.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.weed.pulling svg,.weed.gone svg{animation:none}.weed.pulling::before{animation:none;opacity:.8;transform:none}}
 
-/* Nuvole della finestra in Casa: scorrono piano verso destra, in loop (CLOUD_LOOP in room.js) */
-.rclouds{animation:rcloudDrift 150s linear infinite}
-@keyframes rcloudDrift{from{transform:translateX(0)}to{transform:translateX(1700px)}}
+/* Nuvole: tre strati che scorrono verso destra a velocità diverse, ognuno in un giro perfetto (cloudsLayer in room.js) */
+.rclouds{animation:rcloudDrift 150s linear infinite}   /* durata e ritardo arrivano dallo style di ogni strato (cloudsLayer) */
+@keyframes rcloudDrift{from{transform:translateX(0)}to{transform:translateX(var(--px,1700px))}}
 .rstar.tw{animation:rtwinkle 3.2s ease-in-out infinite}
 .rstar.tw:nth-of-type(2n){animation-delay:-1.6s}
 @keyframes rtwinkle{50%{opacity:.35}}
 .rrain{animation:rrainFall .9s linear infinite}
 .rrain.fast{animation-duration:.6s}
-@keyframes rrainFall{from{transform:translate(0,0)}to{transform:translate(-295px,1475px)}}
+@keyframes rrainFall{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
 .rsnow{animation:rsnowFall 16s linear infinite}
 .rsway{animation:rsway 3.5s ease-in-out infinite alternate}
-@keyframes rsnowFall{from{transform:translateY(0)}to{transform:translateY(1475px)}}
+@keyframes rsnowFall{from{transform:translateY(0)}to{transform:translateY(var(--dy))}}
 @keyframes rsway{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
-.rflash{opacity:0;animation:rflash 9s linear infinite}
-@keyframes rflash{0%,90%,92.5%,100%{opacity:0}91%{opacity:.6}94%{opacity:.35}95.5%{opacity:0}}
-@media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw,.rrain,.rsnow,.rsway,.rflash{animation:none}}
+.rflash{opacity:0;animation:rflash 23s linear infinite}
+@keyframes rflash{0%,29.6%,30.6%,31.2%,32.2%,77.4%,78.6%,100%{opacity:0}30%{opacity:.55}31.6%{opacity:.75}77.8%{opacity:.5}}
+/* fiocchi che ondeggiano ognuno per conto suo, banchi di nebbia che scorrono */
+.rflk{animation:rflk 4s ease-in-out infinite alternate}
+@keyframes rflk{from{transform:translateX(calc(var(--sw) * -1))}to{transform:translateX(var(--sw))}}
+.rfog{animation:rfog 100s linear infinite}
+@keyframes rfog{from{transform:translateX(0)}to{transform:translateX(var(--px))}}
+@media (prefers-reduced-motion: reduce){.rclouds,.rstar.tw,.rrain,.rsnow,.rsway,.rflash,.rflk,.rfog{animation:none}}
 
 /* Serra: stanza a tutta altezza con due bottoni flottanti (taccuino in alto a destra, porta in basso a destra) */
 .rwrap{position:relative;border-radius:22px;overflow:hidden;background:#E6AF76;touch-action:pan-y}
