@@ -365,9 +365,9 @@ function renderPath(){
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
     }).join("");
     return `<section class="zsec" style="--z:${z.color};--zs:${z.shade}">
-      <div class="zhead${open ? " hasacts" : ""}">${open ? `<div class="zacts">${sfidaBox()}${allenaBox()}</div>` : ""}<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
+      <div class="zhead${open ? " hasacts" : ""}">${open ? `<div class="zacts">${allenaBox(z.id)}</div>` : ""}<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div></div>
       <div class="path">${nodes}</div></section>`;
-  }).join("") + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
+  }).join("") + sfidaFab() + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
 
 // Anello a segmenti: n spicchi separati da una piccola fessura, dorati quelli completati

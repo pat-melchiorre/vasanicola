@@ -1,5 +1,6 @@
 /* ===================== ALLENATI: RIPASSO DEGLI ERRORI e MITO O VERITÀ =====================
-   Un secondo riquadro sotto "Sfida", nell'intestazione della zona. Apre due modi di allenarsi:
+   Un bottone nel banner di ogni zona. Riguarda SOLO quella zona: i suoi errori e le sue domande.
+   (La Sfida invece è di tutto il percorso, e sta in un bottone fluttuante a parte.) Due modi di allenarsi:
 
    1. Ripasso degli errori. Ogni domanda sbagliata (nel percorso o in Mito o verità) finisce in una lista.
       Torna da ripassare il giorno dopo. Se la indovini, torna dopo 3 giorni; se la indovini di nuovo, esce dalla lista.
@@ -11,7 +12,16 @@
 
 const DAYMS = 864e5;
 const wrongs = () => (S.wrong = S.wrong || []);
-const dueWrongs = () => wrongs().filter(w => w.due <= now());
+// La zona di una domanda: quella della casella in cui si trova (cercata una volta sola, poi ricordata)
+const ZONE_OF = {};
+function zoneOfItem(it){
+  const k = qKey(it); if (ZONE_OF[k]) return ZONE_OF[k];
+  for (const st of STEPS) { const all = [...st.items, ...((typeof BANK !== "undefined" && BANK[st.id]) || []).flat()];
+    if (all.some(x => qKey(x) === k)) return (ZONE_OF[k] = st.zone); }
+  return null;
+}
+const wZone = w => w.z || (w.z = zoneOfItem(w.item)) || (L && L.step && L.step.zone) || null;
+const dueWrongs = zone => wrongs().filter(w => w.due <= now() && (!zone || wZone(w) === zone));
 
 // Chiamata da feedback() a ogni risposta. rev = siamo nel ripasso degli errori.
 function noteAnswer(ok, it, rev){
@@ -22,48 +32,50 @@ function noteAnswer(ok, it, rev){
     else { w.box = 0; w.due = now() + DAYMS; }
   } else if (!ok) {
     if (w) { w.box = 0; w.due = now() + DAYMS; }
-    else { const { _v, ...item } = it; list.push({ k, item, box: 0, due: now() + DAYMS }); if (list.length > 60) list.shift(); }
+    else { const { _v, ...item } = it; list.push({ k, item, box: 0, due: now() + DAYMS, z: (L && L.step && L.step.zone !== "rev" && L.step.zone) || (LM && LM.zone) || zoneOfItem(it) }); if (list.length > 60) list.shift(); }
   }
   save();
 }
 
 const AL_IC = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 22a11 11 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 22l6-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="22" r="2.6" fill="#fff"/></svg>`;
-const allenaBox = () => { const n = typeof S === "object" && S.wrong ? dueWrongs().length : 0;
-  return `<button class="sfbox albox" data-allena="1" aria-label="Allenati${n ? `: ${n} errori da ripassare` : ""}">${n ? `<span class="albadge">${n}</span>` : ""}<span class="sfico">${AL_IC}</span><span>Allenati</span></button>`; };
+const allenaBox = zone => { const n = typeof S === "object" && S.wrong ? dueWrongs(zone).length : 0;
+  return `<button class="sfbox albox" data-allena="${zone}" aria-label="Allenati su questa zona${n ? `: ${n} errori da ripassare` : ""}">${n ? `<span class="albadge">${n}</span>` : ""}<span class="sfico">${AL_IC}</span><span>Allenati</span></button>`; };
 
 const curZone = () => { const cur = STEPS.findIndex(s => !S.done.includes(s.id)); return (STEPS[cur === -1 ? STEPS.length - 1 : cur] || STEPS[0]).zone; };
 
-function openAllena(){
-  const due = dueWrongs().length, later = wrongs().length - due, rec = S.lampoBest || 0;
-  const m = modal(`<h2>Allenati</h2>
+function openAllena(zone){
+  const z = ZONES.find(x => x.id === zone) || ZONES[0];
+  const due = dueWrongs(zone).length, later = wrongs().filter(w => wZone(w) === zone).length - due, rec = (S.lampoBestZ || {})[zone] || 0;
+  const m = modal(`<h2>Allenati</h2><p class="alsub">${esc(z.title)}</p>
     <button class="alcard" id="alRev" ${due ? "" : "disabled"}><span class="alic rev">${ICON.x.replace("<svg", '<svg width="26" height="26"')}</span><span><b>Ripassa gli errori</b>
       <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare. Sospetto."}</small></span></button>
     <button class="alcard" id="alLampo"><span class="alic lampo">${AL_LAMPO}</span><span><b>Mito o verità</b><small>60 secondi di vero o falso a raffica.${rec ? ` Record: ${rec}.` : ""}</small></span></button>
     <button class="btn ghost" data-close="1">Chiudi</button>`);
-  m.querySelector("#alRev").onclick = () => { m.remove(); startReview(); };
-  m.querySelector("#alLampo").onclick = () => { m.remove(); startLampo(); };
+  m.querySelector("#alRev").onclick = () => { m.remove(); startReview(zone); };
+  m.querySelector("#alLampo").onclick = () => { m.remove(); startLampo(zone); };
 }
 const AL_LAMPO = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#fff"/></svg>`;
 
-function startReview(){
-  const items = dueWrongs().sort((a, b) => a.due - b.due).slice(0, 8).map(w => w.item);
+function startReview(zone){
+  const items = dueWrongs(zone).sort((a, b) => a.due - b.due).slice(0, 8).map(w => w.item);
   if (!items.length) return;
-  L = { i:-1, li:0, step:{ id:"rev", title:"Ripasso", zone: curZone(), items:[] }, items, idx:0, mistakes:0, gained:{}, before:{}, seen:[], replay:true, title:"I tuoi errori", rev:true };
+  L = { i:-1, li:0, step:{ id:"rev", title:"Ripasso", zone: zone || curZone(), items:[] }, items, idx:0, mistakes:0, gained:{}, before:{}, seen:[], replay:true, title:"I tuoi errori", rev:true };
   showItem();
 }
 
 /* --- Mito o verità --- */
 const LAMPO_S = 60;
 let LM = null;
-function lampoPool(){
-  const cur = STEPS.findIndex(s => !S.done.includes(s.id)), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1);
+// Solo le caselle già aperte di questa zona
+function lampoPool(zone){
+  const cur = STEPS.findIndex(s => !S.done.includes(s.id)), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1).filter(s => !zone || s.zone === zone);
   return open.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.t === "tf");
 }
-function startLampo(){
-  const pool = shuffle(lampoPool());
-  if (pool.length < 5) { toast("Servono più caselle aperte per giocare. Studia ancora un po’."); return; }
-  LM = { pool, i: 0, score: 0, wrong: 0, t0: performance.now(), busy: false, over: false };
-  const z = ZONES.find(x => x.id === curZone()) || ZONES[0];
+function startLampo(zone){
+  const pool = shuffle(lampoPool(zone));
+  if (pool.length < 5) { toast("In questa zona servono più caselle aperte per giocare. Studia ancora un po’."); return; }
+  LM = { pool, zone, i: 0, score: 0, wrong: 0, t0: performance.now(), busy: false, over: false };
+  const z = ZONES.find(x => x.id === (zone || curZone())) || ZONES[0];
   app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
     <div class="lmdeck"></div>
     <div class="lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>
@@ -106,7 +118,7 @@ function lampoAnswer(v){
 }
 function lampoEnd(){
   LM.over = true;
-  const sc = LM.score, wr = LM.wrong, best = S.lampoBest || 0, rec = sc > best; if (rec) { S.lampoBest = sc; save(); }
+  const zone = LM.zone, rb = (S.lampoBestZ = S.lampoBestZ || {}), sc = LM.score, wr = LM.wrong, best = rb[zone] || 0, rec = sc > best; if (rec) { rb[zone] = sc; save(); }   // record per zona
   LM = null;
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Tempo!</h2><p class="sfscore"><b>${sc}</b> giuste</p>
@@ -115,7 +127,7 @@ function lampoEnd(){
     <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn ghost" id="lmBack">Torna al percorso</button></div></section>`;
   if (rec) celebrate(true);
   document.getElementById("quit").onclick = document.getElementById("lmBack").onclick = () => render();
-  document.getElementById("lmAgain").onclick = startLampo;
+  document.getElementById("lmAgain").onclick = () => startLampo(zone);
 }
 
-document.addEventListener("click", e => { if (e.target.closest("[data-allena]")) { e.stopPropagation(); openAllena(); } }, true);
+document.addEventListener("click", e => { const b = e.target.closest("[data-allena]"); if (b) { e.stopPropagation(); openAllena(b.dataset.allena); } }, true);

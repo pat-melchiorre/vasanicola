@@ -782,12 +782,12 @@ html:has(.modal){overflow:hidden}
 /* ===== Sfida: Pronto Soccorso Verde (js/sfida.js) ===== */
 /* Riquadro d'ingresso: appeso sotto l'intestazione della zona (che è "sticky"), quindi resta sempre lì mentre scorri */
 .zhead{position:sticky}
-/* Sfida e Allenati stanno DENTRO il banner della zona, a destra (come la "Guida" nel banner di Duolingo):
+/* Allenati sta DENTRO il banner della zona, a destra (come la "Guida" nel banner di Duolingo), perché riguarda la zona:
    il banner è "sticky", quindi i bottoni restano sempre visibili e, al cambio di zona, escono ed entrano insieme
    al loro banner. Prima erano appesi sotto il banner e venivano tagliati dalla zona successiva.
    Non sono dentro .zone perché quella è già un bottone (torna all'inizio della zona): niente bottoni nei bottoni. */
 .zacts{position:absolute;right:24px;top:calc(12px + 50%);transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:1}
-.zhead.hasacts .zone{padding-right:122px;min-height:104px}
+.zhead.hasacts .zone{padding-right:122px}
 .sfbox{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:900;font-size:13px;transition:transform .07s,background .1s}
 .sfbox .sfico{display:grid}
 .sfbox .sfico svg{width:22px;height:22px}
@@ -1031,3 +1031,9 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .nbk span{font-size:14px;font-weight:800;color:var(--leaf-dark)}
 .disc .kbars,.kcard .kbars{margin-top:6px;max-width:140px}
 @media (prefers-reduced-motion:reduce){.kbars i.new{animation:none;background:var(--leaf)}}
+
+/* Sfida: è di tutto il percorso, quindi fluttua fissa in basso a destra sopra la barra delle sezioni (fuori dalle zone) */
+.sffab{position:fixed;z-index:6;right:max(16px,calc(50% - 230px + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 86px);display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 12px;border-radius:999px;background:#E4483E;color:#fff;font-weight:900;font-size:16px;box-shadow:0 4px 0 #B8342C,0 8px 18px rgba(0,0,0,.18);transition:transform .07s,box-shadow .07s}
+.sffab:active{transform:translateY(4px);box-shadow:0 0 0 #B8342C,0 4px 10px rgba(0,0,0,.14)}
+.sffab .sfico{display:grid}
+.alsub{margin:-4px 0 4px;color:var(--ink-2);font-weight:700}
