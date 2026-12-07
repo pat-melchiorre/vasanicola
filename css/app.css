@@ -782,8 +782,16 @@ html:has(.modal){overflow:hidden}
 /* ===== Sfida: Pronto Soccorso Verde (js/sfida.js) ===== */
 /* Riquadro d'ingresso: appeso sotto l'intestazione della zona (che è "sticky"), quindi resta sempre lì mentre scorri */
 .zhead{position:sticky}
-.sfbox{position:absolute;left:14px;top:calc(100% + 4px);width:64px;padding:8px 0 6px;border-radius:16px;background:var(--z);box-shadow:0 4px 0 var(--zs);color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .07s,box-shadow .07s}
-.sfbox:active{transform:translateY(4px);box-shadow:0 0 0 var(--zs)}
+/* Sfida e Allenati stanno DENTRO il banner della zona, a destra (come la "Guida" nel banner di Duolingo):
+   il banner è "sticky", quindi i bottoni restano sempre visibili e, al cambio di zona, escono ed entrano insieme
+   al loro banner. Prima erano appesi sotto il banner e venivano tagliati dalla zona successiva.
+   Non sono dentro .zone perché quella è già un bottone (torna all'inizio della zona): niente bottoni nei bottoni. */
+.zacts{position:absolute;right:24px;top:calc(12px + 50%);transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:1}
+.zhead.hasacts .zone{padding-right:122px;min-height:104px}
+.sfbox{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:900;font-size:13px;transition:transform .07s,background .1s}
+.sfbox .sfico{display:grid}
+.sfbox .sfico svg{width:22px;height:22px}
+.sfbox:active{transform:scale(.94);background:rgba(255,255,255,.3)}
 .sfintro{text-align:center}
 .sfbadge{width:84px;height:84px;margin:4px auto 10px;border-radius:24px;background:#E4483E;box-shadow:0 5px 0 #B8342C;display:grid;place-items:center}
 .sfintro h2{margin:0 0 6px}
@@ -910,9 +918,8 @@ html:has(.modal){overflow:hidden}
 .term:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:4px}
 
 /* ===== Fase 2: Allenati (js/allena.js), Dove la metto, pianta nel riquadro ===== */
-.albox{top:calc(100% + 86px);background:#3F7D9A;box-shadow:0 4px 0 #2C5C72}
-.albox:active{box-shadow:0 0 0 #2C5C72}
-.albadge{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E4483E;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
+
+.albadge{position:absolute;top:-8px;left:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E4483E;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
 .alcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin:12px 0 0;border-radius:18px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:var(--bg)}
 .alcard:disabled{opacity:.6}
 .alcard b{display:block;font-size:18px}
