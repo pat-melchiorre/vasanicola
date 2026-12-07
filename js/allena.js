@@ -1,6 +1,6 @@
 /* ===================== ALLENATI: RIPASSO DEGLI ERRORI e MITO O VERITÀ =====================
-   Un bottone nel banner di ogni zona. Riguarda SOLO quella zona: i suoi errori e le sue domande.
-   (La Sfida invece è di tutto il percorso, e sta in un bottone fluttuante a parte.) Due modi di allenarsi:
+   Un bottone sotto "Sfida", in alto a sinistra sotto il banner della zona in cui sei. Riguarda SOLO quella zona:
+   i suoi errori e le sue domande (la Sfida invece è di tutto il percorso). Due modi di allenarsi:
 
    1. Ripasso degli errori. Ogni domanda sbagliata (nel percorso o in Mito o verità) finisce in una lista.
       Torna da ripassare il giorno dopo. Se la indovini, torna dopo 3 giorni; se la indovini di nuovo, esce dalla lista.
@@ -131,3 +131,36 @@ function lampoEnd(){
 }
 
 document.addEventListener("click", e => { const b = e.target.closest("[data-allena]"); if (b) { e.stopPropagation(); openAllena(b.dataset.allena); } }, true);
+
+/* --- Banner della zona fisso + Sfida e Allenati sotto (come Duolingo) ---
+   C'è UN solo banner, fisso in alto. In mappa ogni zona comincia con un'etichetta ("— Mediterraneo —"):
+   quando l'etichetta passa sotto il banner, il banner cambia zona (titolo, testo, colore) e con lui il bottone
+   Allenati (gli errori di quella zona). Sotto il banner c'è sempre la stessa pila Sfida + Allenati: non sparisce
+   e non viene mai tagliata, perché non appartiene a nessuna zona della mappa. */
+function zoneBannerInner(zi){
+  const z = ZONES[zi], first = STEPS.findIndex(s => s.zone === z.id), cur = STEPS.findIndex(s => !S.done.includes(s.id));
+  const open = cur === -1 || first <= cur;
+  return { open, z, html: `<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div>` };
+}
+function zoneBanner(){
+  const b = zoneBannerInner(0);
+  return `<div class="zfix" id="zfix" data-zi="0" style="--z:${b.z.color};--zs:${b.z.shade}"><div class="zfixin">${b.html}</div>
+    <div class="pathside" id="pathside">${sfidaBox()}${allenaBox(b.z.id)}</div></div>`;
+}
+function updatePathSide(){
+  const head = document.getElementById("zfix"); if (!head || tab !== "path") return;
+  // spazio in cima alla mappa grande quanto il banner, così la prima zona non ci finisce sotto
+  const sp = document.querySelector(".zspacer"), hb = head.querySelector(".zfixin").offsetHeight;
+  if (sp && sp.offsetHeight !== hb) sp.style.height = hb + "px";
+  const bottom = head.querySelector(".zfixin").getBoundingClientRect().bottom;
+  let zi = 0; document.querySelectorAll(".zsec").forEach((s, k) => { if (k && s.getBoundingClientRect().top <= bottom) zi = k; });
+  if (+head.dataset.zi === zi) return;
+  const b = zoneBannerInner(zi);
+  head.dataset.zi = zi; head.style.setProperty("--z", b.z.color); head.style.setProperty("--zs", b.z.shade);
+  head.querySelector(".zfixin").innerHTML = b.html;
+  const al = head.querySelector(".albox"), nb = Object.assign(document.createElement("div"), { innerHTML: allenaBox(b.z.id) }).firstElementChild;
+  al.replaceWith(nb); nb.hidden = !b.open;   // zona ancora chiusa: niente da allenare
+  head.querySelector(".zfixin .zone").classList.add("swap");   // piccolo "cambio" del banner
+}
+addEventListener("scroll", () => requestAnimationFrame(updatePathSide), { passive: true });
+addEventListener("resize", () => requestAnimationFrame(updatePathSide));

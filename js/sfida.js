@@ -10,7 +10,7 @@
    Tutto dipende da un numero, il "seme": stesso seme = stessi pazienti, stessi sintomi, stesso ordine delle risposte.
    Il link per sfidare un amico contiene il seme, il tuo nome e QUANDO hai risolto ogni paziente: mentre l'amico gioca
    vede il tuo "fantasma" (quanti punti avevi tu a quel secondo). Nessun server.
-   Si carica PRIMA di app.js (che al primo disegno usa sfidaFab): le cose di app.js qui si usano solo dopo un tocco. */
+   Si carica PRIMA di app.js (che al primo disegno usa sfidaBox): le cose di app.js qui si usano solo dopo un tocco. */
 
 // --- Il modello -------------------------------------------------------------------------------
 // Le cause possibili, con il nome che compare sul bottone
@@ -94,9 +94,7 @@ const chLink = (seed, ev) => location.origin + location.pathname + "#sfida=" + e
 
 // --- Ingresso ------------------------------------------------------------------------------------
 const SF_IC = `<svg viewBox="0 0 32 32" width="30" height="30"><rect x="4" y="8" width="24" height="18" rx="5" fill="#fff"/><rect x="11" y="4" width="10" height="6" rx="2" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M16 12v10M11 17h10" stroke="#E4483E" stroke-width="3.4" stroke-linecap="round"/></svg>`;
-// La sfida riguarda tutto il percorso, non una zona: è un bottone fluttuante fisso in basso a destra (come i bottoni
-// fluttuanti di Duolingo), fuori dai banner delle zone.
-const sfidaFab = () => `<button class="sffab" data-sfida="1" aria-label="Sfida un amico: Turno di notte"><span class="sfico" aria-hidden="true">${SF_IC}</span><span>Sfida</span></button>`;
+const sfidaBox = () => `<button class="sfbox" data-sfida="1" aria-label="Sfida un amico: Turno di notte"><span class="sfico" aria-hidden="true">${SF_IC}</span><span>Sfida</span></button>`;
 
 let G = null;   // la partita in corso
 
