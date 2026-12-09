@@ -283,7 +283,7 @@ function render(){
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
-  if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
+  if (tab === "path") requestAnimationFrame(() => { drawTrails(); updatePathSide(); });   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)
 }
 
@@ -338,11 +338,15 @@ function renderWelcome(alert = false){
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
 function renderOnboarding(page = 0){
   if (page === 0) {
-    app.innerHTML = `<section class="onb">${mascot(170, "happy")}<h1>Ciao, sono Vasanicola.</h1>
+    app.innerHTML = `<section class="onb"><div class="onbface">${mascot(170, "happy")}</div><h1>Ciao, sono Vasanicola.</h1>
       <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p>
       <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
       <div style="width:100%"><button class="btn" id="onbNext">Avanti</button></div></section>`;
-    document.getElementById("onbNext").onclick = () => renderOnboarding(1);
+    // Passaggio alla seconda schermata: la mascotte piccola diventa il faccione (View Transitions, dove c'è)
+    document.getElementById("onbNext").onclick = () => {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return renderOnboarding(1);
+      document.startViewTransition(() => renderOnboarding(1));
+    };
     return;
   }
   // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
@@ -378,22 +382,33 @@ function renderPath(){
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
-    }).join("§");
-    // Tra una casella e l'altra, cinque pallini che seguono lo zig-zag (come Duolingo)
-    const nodesHtml = nodes.split("§").map((h, k, all) => {
-      if (k === all.length - 1) return h;
-      const [sa, ia] = steps[k], [, ib] = steps[k + 1];
-      const a = offsets[k % offsets.length], b = offsets[(k + 1) % offsets.length];
-      const lit = S.done.includes(sa.id) && (S.done.includes(STEPS[ib].id) || ib === cur);
-      return h + `<div class="pdots${lit ? " lit" : ""}${ib === cur ? " tocur" : ""}" aria-hidden="true">${[1, 2, 3, 4, 5].map(j => `<i style="transform:translateX(${Math.round(a + (b - a) * j / 6)}px)"></i>`).join("")}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
     // (zoneBanner), e cambia zona quando l'etichetta gli passa sotto. La prima zona non ha etichetta: c'è il banner.
     const label = zi ? `<div class="zdiv${open ? "" : " locked"}"><span>${open ? "" : IC("lock").replace("<svg", '<svg width="16" height="16"')}${esc(z.title)}</span></div>` : "";
     return `<section class="zsec" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}">${label}
-      <div class="path">${nodesHtml}</div></section>`;
+      <div class="path">${nodes}</div></section>`;
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
+
+// Il sentiero: una striscia morbida che passa sotto le caselle di ogni zona, come i sentieri di pietra dei giochi.
+// Si disegna dopo il render misurando dove sono finite davvero le caselle (le etichette hanno altezze diverse).
+function drawTrails(){
+  app.querySelectorAll(".zsec .path").forEach(path => {
+    path.querySelector(".trail")?.remove();
+    const pr = path.getBoundingClientRect();
+    const pts = [...path.querySelectorAll(".node")].map(n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2 - pr.left, r.top + r.height / 2 - pr.top]; });
+    if (pts.length < 2) return;
+    const ext = 46;   // il sentiero esce un po' sopra la prima e sotto l'ultima casella
+    pts.unshift([pts[0][0], pts[0][1] - ext]); pts.push([pts.at(-1)[0], pts.at(-1)[1] + ext]);
+    // curve a S tra un punto e l'altro: le maniglie sono verticali, così le svolte sono morbide
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], m = (y1 - y0) / 2; d += `C${x0} ${y0 + m} ${x1} ${y1 - m} ${x1} ${y1}`; }
+    path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${pr.width}" height="${pr.height}" aria-hidden="true"><path class="trailedge" d="${d}"/><path class="trailmid" d="${d}"/><path class="trailstones" d="${d}"/></svg>`);
+  });
+}
+addEventListener("resize", () => { if (tab === "path" && !L) drawTrails(); });
+document.fonts?.ready.then(() => { if (tab === "path" && !L) drawTrails(); });
 
 // Anello a segmenti: n spicchi separati da una piccola fessura, dorati quelli completati
 function stepperRing(pr, n){
