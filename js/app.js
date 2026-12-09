@@ -336,12 +336,29 @@ function renderWelcome(alert = false){
 /* --- Onboarding --- */
 // Primo avvio: una schermata sola, poi subito la prima lezione (come Duolingo: si impara facendo).
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
-function renderOnboarding(){
-  app.innerHTML = `<section class="onb">${mascot(170, "happy")}<h1>Ciao, sono Vasanicola.</h1>
-    <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane. Non era tutta colpa tua, ma un po’ sì. Qui impari a non rifarlo, una domanda alla volta.</p>
-    <div style="width:100%;margin-top:12px"><button class="btn" id="onbNext">Prima lezione: il basilico</button></div></section>`;
+function renderOnboarding(page = 0){
+  if (page === 0) {
+    app.innerHTML = `<section class="onb">${mascot(170, "happy")}<h1>Ciao, sono Vasanicola.</h1>
+      <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p>
+      <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
+      <div style="width:100%"><button class="btn" id="onbNext">Avanti</button></div></section>`;
+    document.getElementById("onbNext").onclick = () => renderOnboarding(1);
+    return;
+  }
+  // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
+  app.innerHTML = `<section class="onb2">${bigFace()}<div class="onb2body">
+      <h1>Non era tutta colpa tua.</h1>
+      <p>Ma un po’ sì. Qui impari a non rifarlo, una domanda alla volta.</p>
+      <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
+      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></section>`;
   document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
 }
+// Il faccione: stesse forme e colori della mascotte, ma il corpo scende fino in fondo e diventa lo sfondo del testo
+const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="bfleaves"><ellipse cx="62" cy="34" rx="20" ry="32" transform="rotate(-30 62 34)" fill="#43b05c"/><ellipse cx="138" cy="34" rx="20" ry="32" transform="rotate(30 138 34)" fill="#43b05c"/><ellipse cx="100" cy="20" rx="19" ry="30" fill="#4fc06a"/></g>
+  <path d="M8 150V112C8 64 48 40 100 40s92 24 92 72v38z" fill="#43b05c"/><ellipse cx="100" cy="78" rx="62" ry="30" fill="#5cc875" opacity=".6"/>
+  <g class="bfeyes"><circle cx="74" cy="84" r="15" fill="#fff"/><circle cx="126" cy="84" r="15" fill="#fff"/><circle class="bfpup" cx="77" cy="86" r="7.5" fill="#173b26"/><circle class="bfpup" cx="129" cy="86" r="7.5" fill="#173b26"/></g>
+  <path d="M84 104q16 6 32-2" stroke="#173b26" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 
 /* --- Percorso --- */
 function renderPath(){
@@ -361,12 +378,20 @@ function renderPath(){
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
+    }).join("§");
+    // Tra una casella e l'altra, cinque pallini che seguono lo zig-zag (come Duolingo)
+    const nodesHtml = nodes.split("§").map((h, k, all) => {
+      if (k === all.length - 1) return h;
+      const [sa, ia] = steps[k], [, ib] = steps[k + 1];
+      const a = offsets[k % offsets.length], b = offsets[(k + 1) % offsets.length];
+      const lit = S.done.includes(sa.id) && (S.done.includes(STEPS[ib].id) || ib === cur);
+      return h + `<div class="pdots${lit ? " lit" : ""}${ib === cur ? " tocur" : ""}" aria-hidden="true">${[1, 2, 3, 4, 5].map(j => `<i style="transform:translateX(${Math.round(a + (b - a) * j / 6)}px)"></i>`).join("")}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
     // (zoneBanner), e cambia zona quando l'etichetta gli passa sotto. La prima zona non ha etichetta: c'è il banner.
     const label = zi ? `<div class="zdiv${open ? "" : " locked"}"><span>${open ? "" : IC("lock").replace("<svg", '<svg width="16" height="16"')}${esc(z.title)}</span></div>` : "";
     return `<section class="zsec" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}">${label}
-      <div class="path">${nodes}</div></section>`;
+      <div class="path">${nodesHtml}</div></section>`;
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
 
@@ -486,13 +511,13 @@ function showItem(){
   const streak = L.streak >= 2 ? `<span class="lstreak${L.streak >= 5 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>` : "";
   app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}</div>
     <div class="qbody"><div class="qhead"><div class="qmascot">${mascot(64, "happy")}</div><div class="qbub"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div><div class="q">${qhtml}</div></div></div>${stage}${rest}</div>
-  tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
   document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { L = null; render(); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
+  tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
   // I termini sono <span> e non <button>: un bottone non va a capo a metà, e "sopra una coppia di foglie" finiva su una riga sua
   app.querySelectorAll(".qbody .term").forEach(b => { b.onclick = e => { e.stopPropagation(); openHint(b); }; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } }; });
   if (it.t === "match") return setupMatch(it, check);

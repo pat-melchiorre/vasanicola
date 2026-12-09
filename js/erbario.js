@@ -96,7 +96,7 @@ function renderErbario(){
     if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;
     const kn = kOf(id), max = RULES.knowledgeMax;
     return `<button class="nbpage${kn >= max ? " full" : ""}" data-card="${id}" aria-label="${PLANTS[id].name}: ${kLabel(kn).toLowerCase()}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span>${kBars(kn)}</button>`; }).join("")}</div></div>`).join("");
-  return `<section class="sec nb"><h1>Erbario</h1><p class="nbcount"><b>${found}</b> di ${tot} piante nel quaderno</p>${caps}</section>`;
+  return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}</section>`;
 }
 
 function openCard(id){

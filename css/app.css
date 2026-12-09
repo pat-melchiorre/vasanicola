@@ -1056,3 +1056,57 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes coachIn{from{opacity:0}}
 @keyframes coachPulse{50%{box-shadow:0 0 0 9999px rgba(10,30,18,.55),0 0 0 6px color-mix(in srgb,var(--leaf) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){.coach,.coachspot{animation:none}}
+
+/* ---- 2026-12-09.2 ---- */
+/* Casella attiva: ogni tre secondi fa un saltello e un riflesso le passa sopra; l'icona dondola */
+.node.current{animation:nodeHop 3s ease-in-out infinite}
+.node.current::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;animation:nodeShine 3s ease-in-out infinite}
+.node.current > svg{animation:nodeIcon 3s ease-in-out infinite;transform-origin:50% 80%}
+.node.current:active{animation:none}
+@keyframes nodeHop{0%,62%,100%{translate:0 0}70%{translate:0 -7px}78%{translate:0 0}84%{translate:0 -2px}90%{translate:0 0}}
+@keyframes nodeShine{0%,60%{background-position:130% 0}85%,100%{background-position:-30% 0}}
+@keyframes nodeIcon{0%,60%,100%{rotate:0deg;scale:1}68%{rotate:-10deg;scale:1.08}76%{rotate:8deg}84%{rotate:-3deg;scale:1}}
+
+/* Pallini tra le caselle */
+.path{gap:0}
+.pdots{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 0}
+.pdots i{display:block;border-radius:50%;background:#dcdcd6}
+.pdots i:nth-child(1),.pdots i:nth-child(5){width:6px;height:6px}
+.pdots i:nth-child(2),.pdots i:nth-child(4){width:9px;height:9px}
+.pdots i:nth-child(3){width:13px;height:13px}
+.pdots.lit i{background:color-mix(in srgb,var(--sun) 70%,var(--bg))}
+.pdots.tocur{padding-bottom:30px}                 /* sopra la casella attiva c'è il fumetto "Continua" */
+.pdots.tocur i:nth-child(n+4){visibility:hidden}
+@media (prefers-color-scheme:dark){.pdots i{background:#3a413c}}
+
+/* Posto bloccato: più aria dentro */
+.slot.locked{padding:28px 24px;gap:8px}
+.rwrap.building .slot.locked{padding:36px 28px}
+
+/* Erbario: il conteggio è una chip come quella delle gocce */
+.pill.leafp{background:#e9f6e6;color:#2e8b48;font-size:16px;padding:6px 10px 6px 12px;gap:4px}
+.pill.leafp svg{width:22px;height:22px}
+.nb > .sechead{margin-bottom:14px}
+@media (prefers-color-scheme:dark){.pill.leafp{background:#16301f;color:#7fd890}}
+
+/* Fumetto: la posizione la calcola coach(); qui solo l'aspetto */
+.coachbub{top:auto;bottom:auto}
+
+/* Onboarding a due schermate */
+.onbdots{display:flex;gap:8px;justify-content:center}
+.onbdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.onbdots i.on{width:22px;border-radius:999px;background:var(--leaf)}
+.onb2{min-height:var(--screen);display:flex;flex-direction:column;background:#e3f5dc;overflow:hidden}
+.bigface{display:block;width:150%;margin:3vh 0 0 -25%;height:auto;flex:none}
+.bfleaves{transform-origin:100px 60px;animation:bfSway 4s ease-in-out infinite}
+.bfeyes{transform-origin:100px 84px;animation:bfBlink 4.5s infinite}
+@keyframes bfSway{50%{rotate:3deg}}
+@keyframes bfBlink{0%,92%,100%{scale:1 1}95%{scale:1 .1}}
+.onb2body{flex:1;margin-top:-1px;background:#43b05c;color:#fff;display:flex;flex-direction:column;gap:16px;padding:8px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.onb2body h1{font-family:var(--display);font-size:44px;line-height:1;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.onb2body p{font-size:18px;line-height:1.45;margin:0;font-weight:700;opacity:.95}
+.onb2body .onbdots{margin-top:auto}
+.onb2body .onbdots i{background:rgba(255,255,255,.4)}.onb2body .onbdots i.on{background:#fff}
+.btn.light{background:#fff;color:#2e8b48;box-shadow:0 4px 0 #2e8b48}
+@media (prefers-reduced-motion:reduce){.node.current,.node.current::before,.node.current>svg,.bfleaves,.bfeyes{animation:none}}
