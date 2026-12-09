@@ -605,7 +605,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .btn.water > *{position:relative}
 
 /* Modale delle gocce */
-button.pill.water{cursor:pointer;border:0;font:inherit}
+button.pill.water{cursor:pointer;border:0;font:inherit;font-weight:900}
 .canhero{display:flex;justify-content:center;margin-bottom:4px}
 @media (prefers-reduced-motion: no-preference){
   /* tre gocce, una dopo l'altra, una volta sola */
@@ -1063,13 +1063,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .node.current:active{animation:none}
 @keyframes nodeFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
 
-/* Sentiero sotto le caselle (disegnato da drawTrails in app.js) */
-.trail{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
-.trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.trailedge{stroke:color-mix(in srgb,var(--z) 22%,var(--bg));stroke-width:62px}
-.trailmid{stroke:color-mix(in srgb,var(--z) 11%,var(--bg));stroke-width:52px}
-.trailstones{stroke:color-mix(in srgb,var(--z) 18%,var(--bg));stroke-width:30px;stroke-dasharray:22 26}
-.zsec .path{isolation:isolate}
 
 /* Posto bloccato: più aria dentro */
 .slot.locked{padding:28px 24px;gap:8px}

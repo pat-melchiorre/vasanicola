@@ -283,7 +283,7 @@ function render(){
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
-  if (tab === "path") requestAnimationFrame(() => { drawTrails(); updatePathSide(); });   // Sfida e Allenati sotto il banner giusto (js/allena.js)
+  if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)
 }
 
@@ -390,25 +390,6 @@ function renderPath(){
       <div class="path">${nodes}</div></section>`;
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
-
-// Il sentiero: una striscia morbida che passa sotto le caselle di ogni zona, come i sentieri di pietra dei giochi.
-// Si disegna dopo il render misurando dove sono finite davvero le caselle (le etichette hanno altezze diverse).
-function drawTrails(){
-  app.querySelectorAll(".zsec .path").forEach(path => {
-    path.querySelector(".trail")?.remove();
-    const pr = path.getBoundingClientRect();
-    const pts = [...path.querySelectorAll(".node")].map(n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2 - pr.left, r.top + r.height / 2 - pr.top]; });
-    if (pts.length < 2) return;
-    const ext = 46;   // il sentiero esce un po' sopra la prima e sotto l'ultima casella
-    pts.unshift([pts[0][0], pts[0][1] - ext]); pts.push([pts.at(-1)[0], pts.at(-1)[1] + ext]);
-    // curve a S tra un punto e l'altro: le maniglie sono verticali, così le svolte sono morbide
-    let d = `M${pts[0][0]} ${pts[0][1]}`;
-    for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], m = (y1 - y0) / 2; d += `C${x0} ${y0 + m} ${x1} ${y1 - m} ${x1} ${y1}`; }
-    path.insertAdjacentHTML("afterbegin", `<svg class="trail" width="${pr.width}" height="${pr.height}" aria-hidden="true"><path class="trailedge" d="${d}"/><path class="trailmid" d="${d}"/><path class="trailstones" d="${d}"/></svg>`);
-  });
-}
-addEventListener("resize", () => { if (tab === "path" && !L) drawTrails(); });
-document.fonts?.ready.then(() => { if (tab === "path" && !L) drawTrails(); });
 
 // Anello a segmenti: n spicchi separati da una piccola fessura, dorati quelli completati
 function stepperRing(pr, n){
