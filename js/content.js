@@ -61,7 +61,7 @@ const STEPS = [
     { t:"match", q:"Abbina ogni pianta al suo vizio", pairs:[["Basilico","Vuole il sole"],["Sansevieria","Odia l’acqua in eccesso"],["Menta","Invade il vaso"],["Pothos","Ricade dai mobili"]] }
   ]},
   { id:"s5", zone:"z1", title:"Ripasso", icon:"star", items:[
-    { t:"id", plant:"basilico", q:"Per sicurezza: quale è il basilico?", o:["pothos","basilico","menta","sansevieria"], a:"basilico", why:"Foglie lucide, tondeggianti, a coppie. Lui. La leggenda." },
+    { t:"id", plant:"basilico", q:"Per sicurezza: quale è il basilico?", o:["pothos","basilico","menta","sansevieria"], a:"basilico", why:"Foglie lucide e tondeggianti, a coppie: è lui, la leggenda." },
     { t:"tf", plant:"pothos", q:"Il pothos è innocuo se il gatto lo mangia.", a:false, why:"È tossico per cani e gatti: meglio appeso in alto, dove la gravità vince sulla curiosità." },
     { t:"mc", plant:"menta", q:"Come rendi più folta la menta?", o:["La cimi, come il basilico","La metti al buio","Le parli in dialetto"], a:0, why:"Cimare funziona con entrambe. Il dialetto aiuta solo l’umore." },
     { t:"mc", plant:"sansevieria", q:"Il modo migliore per uccidere una sansevieria è...", o:["Dimenticarla per due settimane","Annaffiarla troppo","Metterla in un angolo poco luminoso"], a:1, why:"Esatto: dimenticarla le va benissimo, annegarla no." },
@@ -125,7 +125,7 @@ STEPS.push(
     { t:"mc", plant:"olivo", q:"Arriva una notte di gelo forte. L’olivo in vaso sul balcone...", o:["Lo avvicini al muro di casa e copri chioma e vaso con il tessuto non tessuto","Lo annaffi tanto, così si scalda","Lo porti vicino al termosifone acceso"], a:0, why:"Il muro fa da riparo e il tessuto non tessuto lo protegge. Il termosifone no: caldo secco, e lo sveglia nel momento sbagliato." },
     { t:"tf", plant:"ficodindia", q:"Al fico d’India fanno più danno freddo e umidità insieme che il freddo da solo.", a:true, why:"Con la terra bagnata e il freddo le pale marciscono. D’inverno: riparo dalla pioggia e quasi niente acqua." },
     { t:"mc", q:"Per una pianta che odia i ristagni, meglio un vaso...", o:["Di terracotta, che respira e fa evaporare l’acqua","Di vetro, così vedi le radici","Senza foro, così non sporca"], a:0, why:"La terracotta è porosa e lascia evaporare l’acqua in più. Perfetta per chi teme i piedi bagnati. E il foro, sempre." },
-    { t:"id", plant:"ficodindia", q:"Quale è il fico d’India?", o:["olivo","ficodindia","rosmarino","lavanda"], a:"ficodindia", why:"Pale ovali e spine. Lo riconosci anche al buio. Con le mani, purtroppo." },
+    { t:"id", plant:"ficodindia", q:"Quale è il fico d’India?", o:["olivo","ficodindia","rosmarino","lavanda"], a:"ficodindia", why:"Pale ovali e spine: lo riconosci anche al buio, purtroppo con le mani." },
     { t:"tf", plant:"lavanda", q:"D’inverno la lavanda va annaffiata come d’estate.", a:false, why:"D’inverno beve pochissimo: terra fredda e bagnata le fa marcire le radici." }
   ]},
   { id:"m5", zone:"z2", title:"Ripasso", icon:"star", items:[
@@ -244,7 +244,7 @@ Object.assign(PLANTS, {
   tillandsia:{ name:"Tillandsia", g:"f", indoor:true, sci:"Tillandsia, la pianta dell’aria", cost:25,
     care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"1-2 volte a settimana: bagno di 20-30 minuti, poi ad asciugare capovolta",
       feelWet:"Acqua ancora nel centro della rosetta. Falla asciugare a testa in giù, subito.", feelDamp:"Foglie verdi e pesanti: ha bevuto da poco.",
-      feelReady:"Foglie argentate e leggere: è ora di un bagno.", feelDry:"Foglie arricciate e leggerissime. Bagno, subito.",
+      feelReady:"Foglie argentate e leggere: è ora di un bagno.", feelDry:"Foglie arricciate e leggerissime: serve un bagno, subito.",
       dryTip:"Vive d’aria, ma non solo d’aria: senza bagni si accartoccia.", wetTip:"L’acqua ferma al centro della rosetta la fa marcire dall’interno." }, facts:[
     "Vive senza terra: beve dalle foglie, coperte di minuscole squame argentate.",
     "Le radici servono solo ad aggrapparsi.",
@@ -292,11 +292,11 @@ Object.assign(EXTRA, {
   s1:[{ title:"Raccolto e semina", items:[
     { t:"mc", plant:"basilico", q:"Come si raccoglie il basilico senza rovinarlo?", o:["Dall’alto, tagliando sopra una coppia di foglie","Strappando le foglie grandi in basso","Sradicando una piantina alla volta"], a:0, why:"Raccogliendo dall’alto fai raccolto e cimatura insieme: lui ringrazia facendo due rametti." },
     { t:"tf", plant:"basilico", q:"Il basilico soffre il freddo: sotto i 10 gradi circa inizia a stare male.", a:true, why:"È una pianta da estate. Una notte fredda sul davanzale d’autunno e le foglie anneriscono." },
-    { t:"mc", plant:"basilico", q:"Il basilico si può seminare?", o:["Sì, in primavera e al caldo: germoglia in una o due settimane","No, nasce solo al supermercato","Solo in Liguria, per legge"], a:0, why:"Si semina in primavera, al caldo. Germoglia in fretta e dà soddisfazione (per una volta)." },
+    { t:"mc", plant:"basilico", q:"Il basilico si può seminare?", o:["Sì, in primavera e al caldo: germoglia in una o due settimane","No, nasce solo al supermercato","Solo in Liguria, per legge"], a:0, why:"Si semina in primavera, al caldo. Germoglia in fretta e, per una volta, dà soddisfazione." },
     { t:"tf", plant:"basilico", q:"Le foglie annerite dal freddo tornano verdi in qualche giorno.", a:false, why:"Sono danni da freddo: quelle foglie non tornano. Si tolgono e si spera nel resto della pianta." }
   ]}],
   s2:[{ title:"Poca luce, nessuna scusa", items:[
-    { t:"id", plant:"zamioculcas", q:"Quale è la zamioculcas?", o:["spatifillo","zamioculcas","pothos","sansevieria"], a:"zamioculcas", why:"Steli dritti con foglioline lucide a coppie, come plastificate. Molti la credono finta (lei se ne offende)." },
+    { t:"id", plant:"zamioculcas", q:"Quale è la zamioculcas?", o:["spatifillo","zamioculcas","pothos","sansevieria"], a:"zamioculcas", why:"Steli dritti con foglioline lucide a coppie, come plastificate. Molti la credono finta, e lei se ne offende." },
     { t:"tf", plant:"zamioculcas", q:"La zamioculcas sopravvive anche lontano dalla finestra.", a:true, why:"Tollera la poca luce meglio di quasi tutte. Cresce più lenta, ma non si lamenta." },
     { t:"mc", plant:"spatifillo", q:"Lo spatifillo fiorisce anche con poca luce?", o:["Sì, è una delle poche piante da casa che fiorisce in mezza ombra","No, solo in pieno sole","Solo se gli canti qualcosa"], a:0, why:"È il suo superpotere: fiori bianchi anche lontano dalla finestra. Basta che non sia buio pesto." },
     { t:"id", plant:"spatifillo", q:"Riconosci lo spatifillo?", o:["zamioculcas","menta","spatifillo","basilico"], a:"spatifillo", why:"Foglie lunghe e lucide, e quel “fiore” bianco a vela con una spiga al centro." },
@@ -348,7 +348,7 @@ Object.assign(EXTRA, {
   j2:[{ title:"Bere dall’aria", items:[
     { t:"tf", plant:"tillandsia", q:"La tillandsia va piantata nel terriccio per sopravvivere.", a:false, why:"Vive senza terra. Nel terriccio sempre umido marcisce." },
     { t:"mc", plant:"tillandsia", q:"Come si annaffia la tillandsia?", o:["Un bagno di 20-30 minuti in acqua, poi ad asciugare capovolta","Una goccia al mese","Si interra e si annaffia la terra"], a:0, why:"Ammollo, poi asciugatura a testa in giù: l’acqua ferma al centro della rosetta la fa marcire." },
-    { t:"id", plant:"tillandsia", q:"Riconosci la tillandsia?", o:["felce","orchidea","tillandsia","calathea"], a:"tillandsia", why:"Un ciuffo di foglie argentate e arricciate, senza vaso. Sembra un ragno vegetale (simpatico)." },
+    { t:"id", plant:"tillandsia", q:"Riconosci la tillandsia?", o:["felce","orchidea","tillandsia","calathea"], a:"tillandsia", why:"Un ciuffo di foglie argentate e arricciate, senza vaso. Sembra un ragno vegetale, ma simpatico." },
     { t:"tf", plant:"tillandsia", q:"Il colore argentato della tillandsia viene da minuscole squame che catturano l’acqua.", a:true, why:"Si chiamano tricomi: sono le sue cannucce. Più è argentata, più ama la luce." }
   ]}],
   j3:[{ title:"Radici che non bevono", items:[
@@ -377,7 +377,7 @@ STEPS.push(
     { t:"mc", plant:"petunia", q:"Perché si tolgono i fiori appassiti della petunia?", o:["Così non fa semi e continua a fiorire","Perché sono brutti e basta","Per darli alle formiche"], a:0, why:"Senza semi da preparare, la pianta investe in fiori nuovi." },
     { t:"tf", plant:"geranio", q:"Anche il geranio fiorisce di più se togli gli steli dei fiori secchi.", a:true, why:"Si stacca tutto lo stelo del fiore appassito: così ne arrivano altri." },
     { t:"mc", q:"Che concime aiuta le piante da fiore?", o:["Uno ricco di potassio, per le fioriture","Solo azoto, per fare tante foglie","Il fondo della moka, a cucchiaiate"], a:0, why:"Il potassio aiuta i fiori, l’azoto spinge le foglie. Per i balconi fioriti c’è il concime per piante da fiore." },
-    { t:"tf", plant:"petunia", q:"Le foglie della petunia sono un po’ appiccicose al tatto.", a:true, why:"Sono coperte di peli ghiandolari. Non è sporco, è lei." }
+    { t:"tf", plant:"petunia", q:"Le foglie della petunia sono un po’ appiccicose al tatto.", a:true, why:"Sono coperte di peli ghiandolari: quello che sembra sporco è lei." }
   ]},
   { id:"f3", zone:"z4", title:"Colori che cambiano", icon:"drop", items:[
     { t:"mc", plant:"ortensia", q:"In che terra un’ortensia tende a diventare blu?", o:["Acida","Calcarea","Sabbia di mare"], a:0, why:"Nella terra acida l’alluminio si scioglie e la pianta lo assorbe: i fiori diventano blu." },
@@ -394,7 +394,7 @@ STEPS.push(
   { id:"f5", zone:"z4", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"bouganville", q:"Quale è la bouganville?", o:["geranio","ortensia","petunia","bouganville"], a:"bouganville", why:"Rami lunghi e legnosi coperti di brattee fucsia, come carta velina." },
     { t:"mc", plant:"ortensia", q:"Ortensia blu, terra...", o:["Acida","Calcarea","Di Marte"], a:0, why:"Acida. Su Marte non abbiamo dati." },
-    { t:"tf", plant:"petunia", q:"Togliere i fiori secchi della petunia la fa fiorire di più.", a:true, why:"Niente semi, più fiori. Funziona sempre." },
+    { t:"tf", plant:"petunia", q:"Togliere i fiori secchi della petunia la fa fiorire di più.", a:true, why:"Senza semi da fare, la pianta fa più fiori: funziona sempre." },
     { t:"mc", plant:"geranio", q:"Il geranio dei balconi in realtà è...", o:["Un Pelargonium","Una rosa travestita","Un cactus"], a:0, why:"Pelargonium. Ma continueremo tutti a chiamarlo geranio." },
     { t:"match", q:"Abbina fiore e segreto", pairs:[["Geranio","In realtà è un Pelargonium"],["Petunia","Foglie appiccicose"],["Ortensia","Cambia colore con la terra"],["Bouganville","Il colore è nelle brattee"]] }
   ]}
@@ -478,7 +478,7 @@ STEPS.push(
   { id:"c3", zone:"z5", title:"Sole e trappole", icon:"sun", items:[
     { t:"mc", plant:"sarracenia", q:"Dove sta bene la sarracenia?", o:["Sul balcone in pieno sole","In un angolo buio del soggiorno","In bagno senza finestre"], a:0, why:"Pieno sole, anche tutto il giorno. Per una carnivora di palude non è mai troppo." },
     { t:"tf", plant:"dionea", q:"Più sole prende, più l’interno delle trappole della dionea diventa rosso.", a:true, why:"Con poca luce le trappole restano verdi e deboli. Il rosso è il segno che sta bene." },
-    { t:"mc", plant:"dionea", q:"Cosa succede se fai scattare le trappole della dionea per gioco?", o:["La pianta spreca energia e la trappola può annerire","Diventa più forte","Niente, le piace"], a:0, why:"Ogni chiusura le costa fatica, e una trappola si chiude solo poche volte nella sua vita. Non è un giocattolo (purtroppo)." },
+    { t:"mc", plant:"dionea", q:"Cosa succede se fai scattare le trappole della dionea per gioco?", o:["La pianta spreca energia e la trappola può annerire","Diventa più forte","Niente, le piace"], a:0, why:"Ogni chiusura le costa fatica, e una trappola si chiude solo poche volte nella sua vita. Purtroppo non è un giocattolo." },
     { t:"tf", plant:"dionea", q:"La trappola della dionea scatta al primo tocco di un solo pelo.", a:false, why:"Servono due tocchi sui peli sensibili in una ventina di secondi: così non spreca energia per una goccia di pioggia." }
   ]},
   { id:"c4", zone:"z5", title:"Il letargo", icon:"pot", items:[
@@ -489,7 +489,7 @@ STEPS.push(
   ]},
   { id:"c5", zone:"z5", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"drosera", q:"Quale è la drosera?", o:["dionea","nepenthes","sarracenia","drosera"], a:"drosera", why:"Foglie lunghe coperte di tentacoli con goccioline lucide. Sembrano rugiada, sono colla." },
-    { t:"mc", plant:"dionea", q:"Acqua per la dionea:", o:["Piovana o demineralizzata","Del rubinetto","Minerale gassata"], a:0, why:"Niente sali, niente calcare. Sempre." },
+    { t:"mc", plant:"dionea", q:"Acqua per la dionea:", o:["Piovana o demineralizzata","Del rubinetto","Minerale gassata"], a:0, why:"Piovana o demineralizzata, perché non hanno sali né calcare." },
     { t:"tf", plant:"sarracenia", q:"La sarracenia vuole pieno sole.", a:true, why:"Sole pieno: trombe dritte e colorate." },
     { t:"mc", plant:"nepenthes", q:"Quale di queste carnivore NON vuole i piedi nell’acqua?", o:["La nepenthes","La dionea","La sarracenia"], a:0, why:"La nepenthes viene dalla foresta, non dalla palude: terriccio umido ma drenante." },
     { t:"match", q:"Abbina carnivora e trappola", pairs:[["Dionea","Tagliola"],["Drosera","Colla"],["Sarracenia","Tubo scivoloso"],["Nepenthes","Anfora appesa"]] }
@@ -948,13 +948,13 @@ const HARD_NEW = {
 // Le domande nuove entrano nella seconda lezione di ogni casella (prima dell'Allenamento)
 Object.entries(HARD_NEW).forEach(([id, it]) => { const l = (EXTRA[id] || [])[0]; if (l) l.items.push(it); });
 const ZONES = [
-  { id:"z1", color:"#d9692a", shade:"#a84f1c", title:"Casa tua", desc:"Il davanzale, dove tutto ha inizio. E dove tutto, finora, è morto." },
-  { id:"z2", color:"#2284cf", shade:"#1764a0", title:"Mediterraneo", desc:"Sole, sassi e poca acqua. Piante che d’estate non si lamentano. Si vive sul balcone." },
+  { id:"z1", color:"#d9692a", shade:"#a84f1c", title:"Casa tua", desc:"Il davanzale, dove tutto comincia e dove finora tutto è morto." },
+  { id:"z2", color:"#2284cf", shade:"#1764a0", title:"Mediterraneo", desc:"Sole, sassi e poca acqua, per piante che d’estate non si lamentano. Si vive sul balcone." },
   { id:"z3", color:"#1f9a55", shade:"#157240", title:"Giungla in salotto", desc:"Luce filtrata, aria umida, piante che vogliono attenzioni. Tutte da casa, nessuna al sole." },
-  { id:"z4", color:"#d6488d", shade:"#a8306b", title:"Fiori da balcone", desc:"Gerani, petunie, ortensie, bouganville. Il balcone della nonna, ma stavolta sopravvive (forse)." },
-  { id:"z5", color:"#8e44ad", shade:"#6c3483", title:"Piante carnivore", desc:"Mangiano insetti, bevono solo acqua piovana e ti giudicano. Il gran finale (per ora)." },
+  { id:"z4", color:"#d6488d", shade:"#a8306b", title:"Fiori da balcone", desc:"Gerani, petunie, ortensie e bouganville: il balcone della nonna, ma stavolta sopravvive." },
+  { id:"z5", color:"#8e44ad", shade:"#6c3483", title:"Piante carnivore", desc:"Mangiano insetti, bevono solo acqua piovana e ti giudicano. Per ora sono il gran finale." },
   { id:"z6", color:"#3f51b5", shade:"#2c3a8c", title:"Le dive di casa", desc:"Domande difficili sulle piante di casa che conosci, e nuove dive capricciose. Da qui si fa sul serio." },
-  { id:"z7", color:"#9c6b2f", shade:"#744f20", title:"Sassi viventi e grasse rare", desc:"Casi difficili su sole e acqua, e succulente che muoiono d’affetto. Mani lontane dall’annaffiatoio." },
+  { id:"z7", color:"#9c6b2f", shade:"#744f20", title:"Sassi viventi e grasse rare", desc:"Casi difficili su sole e acqua, e succulente che muoiono d’affetto: tieni le mani lontane dall’annaffiatoio." },
   { id:"z8", color:"#00796b", shade:"#00564c", title:"Collezione rara", desc:"Il misto finale: diagnosi su tutto e piante rare per chi ormai sa il fatto suo." }
 ];
 
@@ -1054,7 +1054,7 @@ Object.assign(EMERG, {
 // (un asterisco finale vuol dire "e tutto quello che segue": rinvas* trova rinvaso, rinvasare, rinvasata...).
 // Le piante hanno la loro voce in PLANT_HINT: il nome si colora da solo, con il disegno.
 const PLANT_HINT = {
-  basilico:"La vittima più famosa. Il vasetto del supermercato muore quasi sempre: dentro ci sono decine di piantine che si rubano luce e acqua. Tipo un monolocale da fuorisede in sei.",
+  basilico:"La vittima più famosa. Il vasetto del supermercato muore quasi sempre: dentro ci sono decine di piantine che si rubano luce e acqua. Come un monolocale da fuorisede in sei.",
   pothos:"Rampicante con foglie a cuore, spesso striate di giallo o bianco. Quasi indistruttibile: per questo lo regalano a chiunque.",
   sansevieria:"Foglie dritte e dure come spade. Stoica: accumula acqua e resta zitta per settimane. La uccide solo l’amore in eccesso.",
   menta:"Aromatica fresca, ama la terra umida. Le sue radici corrono sotto terra e invadono tutto: coinquilina pessima.",
@@ -1074,7 +1074,7 @@ const PLANT_HINT = {
   ficus:"Foglie grandi, spesse e lucide, come di gomma. Un tempo dal suo lattice si ricavava proprio la gomma. Odia i traslochi.",
   geranio:"Il re dei balconi. In realtà non è un geranio ma un Pelargonium: un errore diventato tradizione, come la panna nella carbonara (no).",
   petunia:"Fiori a trombetta tutta l’estate, a patto di avere sole, acqua e concime. Di solito si tiene un anno solo.",
-  ortensia:"Il nome scientifico, Hydrangea, vuol dire più o meno “vaso d’acqua”. Non è un caso: è tra le più assetate del balcone.",
+  ortensia:"Il nome scientifico, Hydrangea, vuol dire più o meno “vaso d’acqua”. E infatti è tra le più assetate del balcone.",
   bouganville:"Rampicante dei posti caldi, con macchie di colore accesissime. Quelle non sono petali: sono foglie colorate.",
   dionea:"La carnivora con la tagliola. Viene dalle paludi della Carolina, dove la terra è poverissima: gli insetti sono il suo integratore.",
   sarracenia:"Carnivora a trombe: l’insetto scivola dentro e non esce più. Vuole sole pieno, è con la luce che le trappole si colorano.",
@@ -1128,7 +1128,7 @@ const GLOSS = {
   concime:{ forms:["concime","concimi","concimata","concimano","concimare","azoto","potassio"], text:"Cibo per la pianta. L’azoto spinge le foglie, il potassio i fiori. Troppo concime fa più danni di troppo poco." },
   terraacida:{ forms:["acida","acidofile"], text:"Terra con poco calcare. Ortensie blu, gardenie e carnivore la vogliono: con la terra calcarea ingialliscono o cambiano colore." },
   brattee:{ forms:["brattea","brattee"], text:"Foglie colorate attorno ai fiori veri, che spesso sono minuscoli. Sembrano petali, ma è un trucco per attirare gli impollinatori." },
-  annuale:{ forms:["annuale","annuali"], text:"Una pianta che vive una stagione: nasce, fiorisce, fa i semi e saluta. Non è colpa tua. Stavolta." },
+  annuale:{ forms:["annuale","annuali"], text:"Una pianta che vive una stagione: nasce, fiorisce, fa i semi e saluta. Stavolta non è colpa tua." },
   carnivore:{ forms:["carnivor*"], text:"Vivono in terre poverissime e prendono l’azoto dagli insetti. L’energia la fanno col sole, come tutte: gli insetti sono l’integratore." },
   trappole:{ forms:["trappol*","tagliola"], text:"Ogni carnivora ha il suo trucco: la dionea chiude una tagliola, la drosera incolla, sarracenia e nepenthes preparano un pozzo. Quattro film horror diversi." },
   anfore:{ forms:["anfor*"], text:"Trappole a forma di vaso, piene di liquido digestivo. L’insetto ci cade dentro e non esce più." },
@@ -1141,7 +1141,7 @@ const GLOSS = {
   parassiti:{ forms:["ragnetto rosso","cocciniglia","cocciniglie","moscerini","moscerino","afidi","afide"], text:"I piccoli coinquilini. Riconoscerli in fretta fa la differenza tra un pomeriggio di pulizie e un funerale." },
   melata:{ forms:["melata"], text:"Il liquido zuccherino che lasciano afidi e cocciniglie. Le formiche ne vanno matte: se le vedi salire sul tronco, c’è qualcuno da sfrattare." },
   succulente:{ forms:["succulent*","grasse","cactus","cactacee"], text:"Piante che accumulano acqua in foglie, fusti o radici. Facili, dicono. Poi muoiono, quasi sempre per troppo amore e poco sole." },
-  bagnaeasciuga:{ forms:["un goccio","annaffiatura abbondante"], text:"Per chi teme i ristagni la regola non è “poca acqua”: è acqua a fondo, poi aspetti che asciughi tutto. La spruzzatina quotidiana fa marcire e seccare insieme." },
+  bagnaeasciuga:{ forms:["un goccio","annaffiatura abbondante"], text:"Per chi teme i ristagni la regola è acqua a fondo, poi aspettare che asciughi tutto: la spruzzatina quotidiana fa marcire e seccare insieme." },
   glochidi:{ forms:["spine invisibili"], text:"Si chiamano glochidi: ciuffetti di spine minuscole che si staccano al primo tocco e restano nella pelle. Il regalo d’addio del fico d’India." },
   terrario:{ forms:["terrario"], text:"Un contenitore di vetro chiuso con piante dentro: l’acqua evapora, si condensa e ricade. Aria umida, sempre." },
   impollinatori:{ forms:["impollinatori"], text:"Api e altri insetti che portano il polline da un fiore all’altro. Senza di loro, molti fiori non diventano frutti." },

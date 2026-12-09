@@ -1,0 +1,48 @@
+/* ===================== FUMETTI DELLA PRIMA VOLTA =====================
+   Al posto di spiegare tutto all'inizio, Vasanicola spiega una cosa nel momento in cui la incontri,
+   una volta sola. Il resto dello schermo si scurisce e resta acceso solo quello di cui parla.
+   Quelli già visti si ricordano in S.tips; negli strumenti di test "Rivedi i fumetti" li azzera.
+   Si carica prima di app.js: le cose di app.js qui si usano solo quando un fumetto parte. */
+
+const TIPS = {
+  termini: "Le parole sottolineate si toccano: si apre una spiegazione breve, poi torni alla domanda.",
+  gocce:   "Le gocce servono ad annaffiare e a comprare semi e vasi. L’esperienza ti fa salire di livello, e ogni livello apre un posto nuovo in serra.",
+  serra:   "Questa è la tua serra. Quando conosci una pianta fino alla terza barretta la puoi seminare qui, e il primo basilico te lo regalo io.",
+  erbario: "Ogni pianta che incontri finisce in questo quaderno. All’inizio è uno schizzo a matita e si colora man mano che la conosci.",
+  allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
+  sfida:   "Con la Sfida mandi un link a un amico: gioca i tuoi stessi pazienti e vince chi ne salva di più."
+};
+const tipSeen = k => (S.tips || {})[k];
+
+// Mostra il fumetto k accanto all'elemento el (se c'è, se è visibile e se il fumetto non è già stato visto)
+function coach(k, el){
+  if (!S.onboarded || tipSeen(k) || !el || document.querySelector(".coach")) return false;
+  const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
+  (S.tips = S.tips || {})[k] = true; save();
+  const pad = 6, below = r.top < innerHeight * .55;
+  const c = document.createElement("div");
+  c.className = "coach"; c.setAttribute("role", "dialog"); c.setAttribute("aria-live", "polite");
+  c.innerHTML = `<div class="coachspot" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
+    <div class="coachbub ${below ? "below" : "above"}" style="${below ? `top:${r.bottom + 14}px` : `bottom:${innerHeight - r.top + 14}px`}">
+      <div class="coachm">${mascot(54, "happy")}</div><p>${TIPS[k]}</p><button class="btn small" id="coachOk">Ok</button></div>`;
+  document.body.appendChild(c);
+  const close = () => { c.classList.add("out"); setTimeout(() => c.remove(), 200); };
+  c.querySelector("#coachOk").onclick = close;
+  c.addEventListener("click", e => { if (e.target === c || e.target.classList.contains("coachspot")) close(); });
+  setTimeout(() => c.querySelector("#coachOk").focus(), 50);
+  return true;
+}
+
+// Agganci: ognuno lo chiama app.js (o allena.js) nel momento giusto
+const tipAfterItem = () => setTimeout(() => coach("termini", app.querySelector(".qbody .term")), 450);
+const tipAfterResult = () => setTimeout(() => coach("gocce", app.querySelector(".lres .dropbox")), 900);
+function tipForTab(){
+  setTimeout(() => {
+    if (tab === "serra") coach("serra", document.getElementById("room") || app.querySelector(".sec"));
+    if (tab === "erbario") coach("erbario", app.querySelector(".nbpage"));
+  }, 450);
+}
+function firstTimeSide(head){
+  if (document.querySelector(".coach")) return;
+  coach("sfida", head.querySelector(".sfbox:not(.albox)")) || coach("allena", head.querySelector(".albox"));
+}

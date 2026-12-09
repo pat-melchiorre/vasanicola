@@ -113,13 +113,13 @@ function plantState(g){ if (g.dead) return g.cause === "marcita" ? "marcita" : "
   const d = daysSince(g.wateredAt), c = care(g);
   if (d >= c.dead) return "secca"; if (d >= c.wilt) return "appassita"; if (d >= c.thirsty) return "assetata"; return "sana"; }
 const STATE_LINE = {
-  sana:["Sta benone. Sospetto.","Felice. Non abituarti.","Viva e vegeta (letteralmente)."],
-  assetata:["Ha sete e un leggero rancore.","Ti fissa. Ha sete. (Ti fissa.)","Gradirebbe un bicchiere. Anche due."],
-  appassita:["Respira ancora (a fatica) (per colpa tua).","Fa scena. (Ma ha ragione.)"],
-  secca:["Ci ha lasciati. Però ha lasciato un seme (e un messaggio passivo-aggressivo)."],
-  zuppa:["Ha bevuto. Anche troppo.","Sta facendo il bagno. Non richiesto."],
-  fradicia:["Le radici chiedono aria (e un avvocato).","Un altro sorso e marcisce. Fidati."],
-  marcita:["Annegata d’affetto. Però ha lasciato un seme."]
+  sana:["Sta bene, e nessuno sa bene perché.","Sta benone: goditela finché dura.","Viva e vegeta, nel senso letterale."],
+  assetata:["Ha sete, e comincia a portarti rancore.","Ti fissa da stamattina perché ha sete.","Gradirebbe un bicchiere d’acqua, magari due."],
+  appassita:["Respira ancora, a fatica, e sa di chi è la colpa.","Fa un po’ di scena, però ha ragione lei."],
+  secca:["Ci ha lasciati, ma ha lasciato un seme e un certo risentimento."],
+  zuppa:["Ha bevuto, anche troppo.","Sta facendo il bagno, e nessuno gliel’aveva chiesto."],
+  fradicia:["Le radici stanno soffocando e chiedono aria.","Basta un altro sorso e marcisce."],
+  marcita:["Annegata d’affetto, ma ha lasciato un seme."]
 };
 const pickLine = (k, i) => STATE_LINE[k][i % STATE_LINE[k].length];
 // Quando una pianta muore, il soprannome se ne va con lei (resta solo il ricordo, in g.rip)
@@ -127,7 +127,7 @@ const pickLine = (k, i) => STATE_LINE[k][i % STATE_LINE[k].length];
 const ageOf = g => Math.floor(((g.dead ? g.diedAt : now()) - g.bornAt) / DAY) + 1;
 const ageText = g => { const a = ageOf(g); return a === 1 ? "Primo giorno di vita" : `${a} giorni di vita`; };
 // Traguardi da festeggiare: una settimana, un mese, cento giorni, un anno
-const MILESTONES = [[7,"Una settimana insieme. Record personale?"],[30,"Un mese insieme. Ormai è di famiglia (quella che sopporti)."],[100,"Cento giorni. Questa pianta si fida di te. Non deluderla."],[365,"Un anno. (Chi l’avrebbe mai detto.) (Nessuno.)"]];
+const MILESTONES = [[7,"Una settimana insieme: per te potrebbe essere un record."],[30,"Un mese insieme, ormai fa parte della famiglia."],[100,"Cento giorni: questa pianta si fida di te, non deluderla."],[365,"Un anno insieme. Nessuno ci avrebbe scommesso, tu per primo."]];
 let cheers = [];
 function settleMilestones(){
   S.garden.forEach(g => { if (g.dead) return;
@@ -145,7 +145,7 @@ const growFrac = g => g.growAt ? (now() - g.growAt) / (growDays(g) * DAY) : 1;
 function stageOf(g){ const f = growFrac(g); const st = STAGES.find(([t]) => f < t); return st ? st[1] : "adulta"; }
 const stageLabel = g => (STAGES.find(([, k]) => k === stageOf(g)) || [,, "Adulta"])[2];
 function settleGrowth(){
-  S.garden.forEach(g => { if (!g.dead && g.growAt && growFrac(g) >= 1) { delete g.growAt; cheers.push(g.again ? `${nameOf(g)}: di nuovo pianta adulta. Il ciclo della vita, versione vaso.` : `${nameOf(g)}: pianta adulta. Da seme a così, e senza tutorial su YouTube.`); delete g.again; } });
+  S.garden.forEach(g => { if (!g.dead && g.growAt && growFrac(g) >= 1) { delete g.growAt; cheers.push(g.again ? `${nameOf(g)} è di nuovo una pianta adulta: il ciclo della vita ricomincia, in vaso.` : `${nameOf(g)} è una pianta adulta, cresciuta da seme senza nemmeno un tutorial su YouTube.`); delete g.again; } });
 }
 function kill(g, cause, note, at){ delete g.growAt; g.diedAt = Math.min(at || now(), now()); g.dead = true; g.cause = cause; g.note = note || null; delete g.em; if (g.nick) { g.rip = g.nick; delete g.nick; } }
 // Ogni giorno passato, ogni pianta sana senza emergenze ha una probabilità di averne una.
@@ -179,10 +179,10 @@ let felt = new WeakMap();
 const feltNow = g => (felt.get(g) || 0) > Date.now();
 function soilFeel(g){
   const c = care(g), d = daysSince(g.wateredAt), st = plantState(g);
-  if (wetLevel(g) > 0) return c.feelWet || "Fango. Le dita escono sporche: niente acqua per un po’.";
-  if (d < c.soak) return c.feelDamp || "Umida, fresca sotto il dito. Ancora niente acqua.";
-  if (st === "assetata" || st === "appassita") return c.feelDry || "Secca e dura, anche più in fondo. Acqua, e in fretta.";
-  return c.feelReady || "Asciutta nei primi centimetri. È il momento giusto per annaffiare.";
+  if (wetLevel(g) > 0) return c.feelWet || "È fango, ti sporca le dita: niente acqua per un po’.";
+  if (d < c.soak) return c.feelDamp || "È ancora umida e fresca sotto il dito, quindi niente acqua.";
+  if (st === "assetata" || st === "appassita") return c.feelDry || "È secca e dura anche più in fondo: serve acqua, subito.";
+  return c.feelReady || "È asciutta nei primi centimetri: è il momento giusto per annaffiare.";
 }
 /* --- Prova del dito: scena a tutto schermo (per ora basilico e menta) ---
    1. compare il vaso della pianta in grande; 2. un dito col guanto da giardinaggio scende e affonda nel terriccio;
@@ -243,7 +243,7 @@ const kOf = id => S.knowledge[id] || 0;
 const isReady = id => kOf(id) >= RULES.knowledgeMax;
 const inGarden = id => S.garden.some(g => g.plant === id);
 // Due aree: in casa solo piante da casa, sul balcone tutte. Il balcone si apre finendo la zona 1.
-const AREAS = { casa:{ title:"Casa", lead:"Il davanzale. Solo piante da interni (come te, d’inverno)." }, balcone:{ title:"Balcone", lead:"Sole, vento, piccioni. Qui ci sta tutto, piante da casa comprese." } };
+const AREAS = { casa:{ title:"Casa", lead:"Il davanzale, dove stanno solo le piante da interni, come te d’inverno." }, balcone:{ title:"Balcone", lead:"Sole, vento e piccioni. Qui sta bene tutto, anche le piante da casa." } };
 const slotsOf = a => a === "casa" ? S.slots : S.balcSlots;
 const inArea = a => S.garden.filter(g => g.area === a).length;
 const freeSlots = a => slotsOf(a) - inArea(a);
@@ -274,7 +274,7 @@ function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); save();
   if (cheers.length && S.onboarded) { const msg = cheers.join(" "); cheers = []; setTimeout(() => toast(msg), 300); }
   if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), cheers.length ? 2500 : 300); }
-  if (!S.onboarded) return renderOnboarding(0);
+  if (!S.onboarded) return renderOnboarding();
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
   const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : renderErbario();
@@ -284,6 +284,7 @@ function render(){
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
   if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
+  tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)
 }
 
 /* --- Bentornato: si vede una volta a ogni apertura, dopo l’onboarding --- */
@@ -291,20 +292,20 @@ let welcomed = false;
 // Il "personaggio" del giorno dipende dallo stato della serra: il primo che corrisponde vince
 // Il personaggio di oggi: titolo, sottotitolo e cosa dice Vasanicola nella nuvoletta (una a caso tra tre)
 function todayCharacter(st){
-  if (!S.garden.length) return ["Erborista da Divano", "Sa tutto sulle piante. Non ne ha neanche una.",
-    ["Tanta teoria, zero vasi. Il davanzale ti aspetta.", "Sai già più cose di metà dei fiorai. Ora prova a tenerne viva una.", "Le piante finte non contano. Lo dico per il tuo bene."]];
+  if (!S.garden.length) return ["Erborista da Divano", "Sa tutto sulle piante e non ne ha nemmeno una.",
+    ["Tanta teoria e nemmeno un vaso: il davanzale ti aspetta.", "Sai già più cose di metà dei fiorai, ora prova a tenerne viva una.", "Le piante finte non contano, te lo dico per il tuo bene."]];
   if (st.em) return ["Custode in Allarme Rosso", st.em === 1 ? "Una pianta ha un problema e tu stai leggendo questa frase." : `${["", "", "Due", "Tre", "Quattro"][st.em] || st.em} piante hanno un problema e tu stai leggendo questa frase.`,
-    ["C’è un’emergenza. Non è un’esercitazione. Ripeto: non è un’esercitazione.", "Sono un vaso parlante e sono preoccupato. Pensa tu.", "In serra c’è chi ha bisogno di te. Adesso, non dopo la lezione."]];
-  if (st.dead > st.alive) return ["Negromante del Davanzale", "Le piante le ha. Vive, è un altro discorso.",
-    ["Il davanzale sembra un campo di battaglia. Con affetto.", "Ho visto cose. Cose secche.", "Ripiantare non è arrendersi. È avere ancora speranza (e gocce)."]];
-  if (st.thirsty) return ["Custode della Siccità", st.thirsty === 1 ? "Una pianta ha sete. Tu, evidentemente, hai altro da fare." : "Le piante hanno sete. Tu, evidentemente, hai altro da fare.",
-    ["Le senti? Sono foglie che si accartocciano.", "Un bicchiere d’acqua. Non chiedono altro. Per ora.", "Il dito nella terra non morde. Provare per credere."]];
-  if (st.wet) return ["Alluvione Ambulante", "Ama le piante. Troppo. Fisicamente.",
-    ["L’acqua è vita. Troppa acqua è palude.", "Le radici sanno nuotare poco. Pochissimo.", "Posa l’annaffiatoio. Lentamente. Mani dove posso vederle."]];
-  if (st.alive >= 4) return ["Entità del Pollice Verde", "Tutte vive. Nessuna emergenza. Sospetto.",
-    ["Tutte vive. Sto controllando se è un bug.", "Mi fai quasi paura. Continua così.", "Il davanzale ti applaude. In silenzio, per fotosintesi."]];
-  return ["Apprendista del Davanzale", "Poche piante, ma vive. Si parte da qui (si spera).",
-    ["Poche ma buone. Come le amicizie vere.", "Si comincia così. Poi un giorno ti ritrovi una giungla in salotto.", "Oggi ce la facciamo. Me lo sento nelle radici."]];
+    ["C’è un’emergenza in serra, e non è un’esercitazione.", "Sono un vaso parlante e sono preoccupato, quindi fai tu.", "In serra c’è chi ha bisogno di te adesso, non dopo la lezione."]];
+  if (st.dead > st.alive) return ["Negromante del Davanzale", "Di piante ne ha, vive è un altro discorso.",
+    ["Il davanzale sembra un campo di battaglia, e lo dico con affetto.", "Qui ne ho viste di cose secche.", "Chi ripianta ha ancora speranza, e qualche goccia da parte."]];
+  if (st.thirsty) return ["Custode della Siccità", st.thirsty === 1 ? "Una pianta ha sete e tu, evidentemente, hai altro da fare." : "Le piante hanno sete e tu, evidentemente, hai altro da fare.",
+    ["Senti questo rumore? Sono foglie che si accartocciano.", "Chiedono solo un bicchiere d’acqua, almeno per ora.", "Il dito nella terra non morde, provare per credere."]];
+  if (st.wet) return ["Alluvione Ambulante", "Ama le piante, solo un po’ troppo.",
+    ["L’acqua è vita, ma troppa acqua fa una palude.", "Le radici non sanno nuotare, nemmeno un po’.", "Posa l’annaffiatoio piano piano, e tieni le mani dove posso vederle."]];
+  if (st.alive >= 4) return ["Entità del Pollice Verde", "Tutte vive e nessuna emergenza, il che è quasi inquietante.",
+    ["Sto controllando se è un bug.", "Mi fai quasi paura, continua così.", "Il davanzale ti applaude in silenzio, per fotosintesi."]];
+  return ["Apprendista del Davanzale", "Poche piante, ma vive: si parte da qui.",
+    ["Poche ma buone, come le amicizie vere.", "Si comincia così, e un giorno ti ritrovi una giungla in salotto.", "Oggi ce la facciamo, me lo sento nelle radici."]];
 }
 // Schermata di Vasanicola. Si apre in due modi:
 // - toccando la mascotte (alert = false): solo il personaggio di oggi e un bottone, niente riepiloghi;
@@ -333,17 +334,13 @@ function renderWelcome(alert = false){
 }
 
 /* --- Onboarding --- */
-const ONB = [
-  { h:"Ciao. Sono Vasanicola.", p:"In abruzzese vuol dire basilico. Sì, quello del supermercato, morto in due settimane sul tuo davanzale (riposi in pace) (non è colpa tua) (un po’ sì).", mood:"sad" },
-  { h:"Qui si studia. Poco alla volta.", p:"Ogni lezione ti dà gocce ed esperienza. Con le gocce annaffi e compri semi e vasi, l’esperienza ti fa salire di livello e apre posti in serra. Tipo un videogioco, ma con più sensi di colpa.", mood:"happy" },
-  { h:"Si parte dal davanzale.", p:"Poi il balcone, poi il mondo. E stavolta il basilico sopravvive. (Promesso.) (Più o meno.) (Non ci contare troppo.)", mood:"happy" }
-];
-function renderOnboarding(i){
-  const o = ONB[i];
-  app.innerHTML = `<section class="onb">${mascot(170, o.mood)}<h1>${o.h}</h1><p>${o.p}</p>
-    <div class="dots">${ONB.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>
-    <div style="width:100%;margin-top:12px"><button class="btn" id="onbNext">${i < ONB.length - 1 ? "Continua" : "Iniziamo"}</button></div></section>`;
-  document.getElementById("onbNext").onclick = () => { if (i < ONB.length - 1) renderOnboarding(i + 1); else { S.onboarded = true; welcomed = true; render(); } };
+// Primo avvio: una schermata sola, poi subito la prima lezione (come Duolingo: si impara facendo).
+// Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
+function renderOnboarding(){
+  app.innerHTML = `<section class="onb">${mascot(170, "happy")}<h1>Ciao, sono Vasanicola.</h1>
+    <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane. Non era tutta colpa tua, ma un po’ sì. Qui impari a non rifarlo, una domanda alla volta.</p>
+    <div style="width:100%;margin-top:12px"><button class="btn" id="onbNext">Prima lezione: il basilico</button></div></section>`;
+  document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
 }
 
 /* --- Percorso --- */
@@ -489,10 +486,11 @@ function showItem(){
   const streak = L.streak >= 2 ? `<span class="lstreak${L.streak >= 5 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>` : "";
   app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}</div>
     <div class="qbody"><div class="qhead"><div class="qmascot">${mascot(64, "happy")}</div><div class="qbub"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div><div class="q">${qhtml}</div></div></div>${stage}${rest}</div>
+  tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
-  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male (lo nasconde bene) (non lo nasconde). I progressi di questa lezione si perdono, quello che hai scoperto sulle piante no.", "Esci lo stesso", () => { L = null; render(); }, "Resto, dai");
+  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { L = null; render(); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
   // I termini sono <span> e non <button>: un bottone non va a capo a metà, e "sopra una coppia di foglie" finiva su una riga sua
@@ -544,7 +542,7 @@ function setupMatch(it, check){
     else { errors++; [l, r].forEach(x => { x.classList.add("ko"); setTimeout(() => x.classList.remove("ko"), 500); }); }
     app.querySelectorAll(".match .opt").forEach(x => x.setAttribute("aria-pressed", "false")); pick = null;
   });
-  check.onclick = () => feedback(errors === 0, errors === 0 ? "Tutte giuste al primo colpo. Sospetto." : `Fatte, con ${errors} ${errors === 1 ? "errore" : "errori"} per strada. Conta che sono arrivate.`, null);
+  check.onclick = () => feedback(errors === 0, errors === 0 ? "Tutte giuste al primo colpo." : `Fatte, con ${errors} ${errors === 1 ? "errore" : "errori"} per strada: l’importante è arrivarci.`, null);
 }
 // Livelli di scoperta di una pianta: si sale di uno a ogni risposta giusta su quella pianta
 const DISCOVERY = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "La conosci davvero: puoi piantarla"];
@@ -565,8 +563,8 @@ const titleOf = id => expertOf(id) ? `${EXPERT[expertOf(id)]} ${delOf(id)}` : ""
 const gateOk = id => !PLANTS[id].gate || expertOf(PLANTS[id].gate.plant) >= PLANTS[id].gate.grade;
 const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.grade]} ${delOf(gt.plant)}`; };
 const canPlant = id => isReady(id) && gateOk(id);
-const OK_TITLES = ["Giusto!","Esatto. Chi ti ha insegnato?","Pollice verde (in prova).","Corretto. Vasanicola annuisce."];
-const KO_TITLES = ["Ehm, no.","Quasi. (Non proprio.)","La pianta ha visto tutto.","No, ma con convinzione."];
+const OK_TITLES = ["Giusto!","Esatto, chi te l’ha insegnato?","Pollice verde, in prova.","Corretto, e Vasanicola annuisce."];
+const KO_TITLES = ["Ehm, no.","Ci sei quasi, ma no.","La pianta ha visto tutto.","No, ma detto con convinzione."];
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
@@ -585,7 +583,7 @@ function feedback(ok, why, plant, lvl = 1){
     const e = S.expert[plant] || { g:0, day:-1 };
     if (k0 >= max && lvl >= 2 && e.g < 3 && e.day !== todayN()) {
       S.expert[plant] = { g: e.g + 1, day: todayN() }; save();
-      discovery = `<div class="disc xp-up">${plantSVG(plant, 40)}<div class="t"><b>Nuovo titolo: ${titleOf(plant)}</b><small>${["", "Il primo gradino da esperto.", "Ormai ti chiedono consigli.", "Grado massimo. Le piante parlano di te."][S.expert[plant].g]}</small><div class="dots">${[1,2,3].map(n => `<i class="${n <= S.expert[plant].g ? "on" : ""}"></i>`).join("")}</div></div></div>`;
+      discovery = `<div class="disc xp-up">${plantSVG(plant, 40)}<div class="t"><b>Nuovo titolo: ${titleOf(plant)}</b><small>${["", "Il primo gradino da esperto.", "Ormai ti chiedono consigli.", "Grado massimo: le piante parlano di te."][S.expert[plant].g]}</small><div class="dots">${[1,2,3].map(n => `<i class="${n <= S.expert[plant].g ? "on" : ""}"></i>`).join("")}</div></div></div>`;
     }
   }
   // La pianta incontrata si segna solo per questa lezione: diventa "scoperta" a lezione finita
@@ -616,18 +614,18 @@ function next(){ L.idx++; if (L.idx >= L.items.length) finishLesson(); else show
    Ogni livello apre qualcosa (un posto in serra o un premio in gocce).
    ========================================================= */
 const LEVELS = [
-  { xp:0,    name:"Seme",                  line:"Tutto da scrivere. E da annaffiare." },
-  { xp:40,   name:"Germoglio",             line:"Qualcosa spunta. Speriamo non sia muffa.",     casa:1 },
+  { xp:0,    name:"Seme",                  line:"Tutto da scrivere, e da annaffiare." },
+  { xp:40,   name:"Germoglio",             line:"Qualcosa spunta, speriamo non sia muffa.",     casa:1 },
   { xp:100,  name:"Piantina",              line:"Fragile, ma ci siamo.",                        casa:1 },
-  { xp:180,  name:"Talea con le radici",   line:"Hai messo radici. Letteralmente.",             gocce:30 },
+  { xp:180,  name:"Talea con le radici",   line:"Hai messo radici, nel senso letterale.",             gocce:30 },
   { xp:280,  name:"Pollice verdino",       line:"Le piante iniziano a fidarsi.",                balcone:1 },
   { xp:380,  name:"Pollice verde",         line:"Ti chiedono consigli al bar.",                 balcone:1 },
   { xp:500,  name:"Mani da vivaio",        line:"Terra sotto le unghie, con orgoglio.",         casa:1 },
-  { xp:640,  name:"Sussurro alle felci",   line:"Loro rispondono. Tu fai finta di niente.",     balcone:1 },
+  { xp:640,  name:"Sussurro alle felci",   line:"Loro rispondono e tu fai finta di niente.",     balcone:1 },
   { xp:800,  name:"Terrore dei parassiti", line:"Le cocciniglie si passano la voce.",           casa:1 },
-  { xp:980,  name:"Botanica da divano",    line:"Sai i nomi latini. Li usi alle cene.",         balcone:1 },
-  { xp:1180, name:"Magia del sottovaso",   line:"Mai più acqua ferma. Quasi mai.",              casa:1 },
-  { xp:1400, name:"Domatura di carnivore", line:"La dionea ti saluta. Con prudenza.",           balcone:1 },
+  { xp:980,  name:"Botanica da divano",    line:"Sai i nomi latini e li usi alle cene.",         balcone:1 },
+  { xp:1180, name:"Magia del sottovaso",   line:"Mai più acqua ferma, o quasi mai.",              casa:1 },
+  { xp:1400, name:"Domatura di carnivore", line:"La dionea ti saluta, con prudenza.",           balcone:1 },
   { xp:1650, name:"Serra da rivista",      line:"I vicini fotografano il tuo balcone.",         balcone:1 },
   { xp:1950, name:"Giungla domestica",     line:"Il divano ormai è un supporto per il pothos.", gocce:60 },
   { xp:2300, name:"Mito del davanzale",    line:"Ne parleranno i basilici del futuro.",         gocce:100 }
@@ -683,12 +681,12 @@ const localDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getF
 const BEAN = [
   { n:1,   name:"Seme",               msg:"Primo giorno: un fagiolo nel cotone bagnato, come alle elementari. Domani torna a vedere se si muove." },
   { n:3,   name:"Radichetta",         msg:"Spunta la radichetta. Il fagiolo è vivo, e adesso dipende da te." },
-  { n:7,   name:"Germoglio",          msg:"Germoglio! Una settimana di fila: il fagiolo ti ringrazia, a modo suo.", g:20, x:30 },
-  { n:14,  name:"Prime foglie",       msg:"Prime foglie vere. Due settimane: la maestra delle elementari sarebbe fiera.", g:30, x:50 },
-  { n:30,  name:"Col bastoncino",     msg:"Un mese! È così alto che serve un bastoncino. Di quelli del gelato, ovvio.", g:50, x:100 },
-  { n:60,  name:"Sulla finestra",     msg:"Due mesi: si arrampica sulla finestra. I vicini iniziano a preoccuparsi.", g:80, x:150 },
-  { n:100, name:"In fiore",           msg:"Cento giorni: il fagiolo fiorisce. Nessuno ci credeva. Nemmeno il fagiolo.", g:120, x:200 },
-  { n:365, name:"Oltre le nuvole",    msg:"Un anno. Il fagiolo ha bucato le nuvole. Lassù c’è un gigante che chiede di te.", g:300, x:500 }
+  { n:7,   name:"Germoglio",          msg:"Germoglio! Una settimana di fila, e il fagiolo ti ringrazia a modo suo.", g:20, x:30 },
+  { n:14,  name:"Prime foglie",       msg:"Prime foglie vere dopo due settimane: la maestra delle elementari sarebbe fiera.", g:30, x:50 },
+  { n:30,  name:"Col bastoncino",     msg:"Un mese! È così alto che serve un bastoncino, di quelli del gelato.", g:50, x:100 },
+  { n:60,  name:"Sulla finestra",     msg:"Due mesi: si arrampica sulla finestra e i vicini cominciano a preoccuparsi.", g:80, x:150 },
+  { n:100, name:"In fiore",           msg:"Cento giorni e il fagiolo fiorisce, anche se nessuno ci credeva, lui per primo.", g:120, x:200 },
+  { n:365, name:"Oltre le nuvole",    msg:"Un anno: il fagiolo ha bucato le nuvole, e lassù c’è un gigante che chiede di te.", g:300, x:500 }
 ];
 const SPRAY = { cost:100, max:2 };
 const beanStage = n => Math.max(0, BEAN.reduce((k, b, i) => n >= b.n ? i : k, 0));
@@ -707,7 +705,7 @@ function streakNotice(){
   if (st.saved) { const k = st.saved; st.saved = 0; save(); toast(`${k === 1 ? "Lo spruzzino ha" : `${k} spruzzini hanno`} tenuto umido il cotone: il fagiolo è salvo, ${st.n} giorni di fila.`); }
   else if (st.lost) { const k = st.lost; st.lost = 0; save();
     modal(`<div style="text-align:center">${beanSVG(Math.min(3, beanStage(k)), 110, true)}<h2>Il cotone si è seccato</h2><p style="color:var(--ink-2)">Il fagiolo aveva ${k} ${k === 1 ? "giorno" : "giorni"} di fila. Si riparte da un seme nuovo: cresce dal primo quiz di oggi.</p>
-      <p style="color:var(--ink-2);font-size:14px">Uno spruzzino dal Negozio l’avrebbe salvato. Lo diciamo con affetto.</p></div><button class="btn" data-close="1">Nuovo seme</button>`); }
+      <p style="color:var(--ink-2);font-size:14px">Uno spruzzino del Negozio l’avrebbe salvato, lo diciamo con affetto.</p></div><button class="btn" data-close="1">Nuovo seme</button>`); }
 }
 // Al primo quiz finito della giornata: il fagiolo cresce (ed eventuale premio). Torna null se oggi era già fatto.
 function bumpStreak(){
@@ -730,7 +728,7 @@ function weekRow(){
 }
 function showStreak(info, done){
   const { n, b, grew } = info, st = beanStage(n), nx = nextBean(n);
-  const sub = b ? b.msg : nx ? `Giorno ${n}. Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}.` : `Giorno ${n}. Il fagiolo ormai vive tra le nuvole.`;
+  const sub = b ? b.msg : nx ? `Giorno ${n}. Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}.` : `Giorno ${n}: ormai il fagiolo vive tra le nuvole.`;
   app.innerHTML = `<section class="result streak">
     <div class="bstage${grew ? " grow" : ""}">${grew && st > 0 ? `<div class="bold">${beanSVG(st - 1, 170)}</div>` : ""}<div class="bnew">${beanSVG(st, 170)}</div></div>
     <h1><span class="snum">${n}</span> ${n === 1 ? "giorno" : "giorni"} di fila</h1>
@@ -794,7 +792,7 @@ function finishLesson(){
   const rows = Object.keys(L.gained).map(p => { const k = kOf(p), full = k >= RULES.knowledgeMax;
     return `<div class="kcard">${plantSVG(p, 46)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
-  const lines = perfect ? ["Zero errori. Hai studiato botanica di nascosto? (Ammettilo.)","Perfetto. Vasanicola piange (di gioia) (forse)."] : ["Fatto. Qualche foglia persa per strada (e qualche neurone).","Completato. Gli errori sono concime. (Lo diciamo per consolarti.)"];
+  const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
     ${dropBox(g, L.replay ? [["Ripasso", g]] : [["Lezione", RULES.stepGocce], perfect && ["Zero errori", RULES.perfectBonusGocce], hardZone && ["Zona difficile", 2]].filter(Boolean))}
     ${lvBar}
@@ -802,6 +800,7 @@ function finishLesson(){
     <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:12px">
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : readyNow ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
       <button class="btn ${readyNow || unblocked.length ? "ghost" : ""}" id="toPath">Continua</button></div></section>`;
+  tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
   setTimeout(() => app.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.to + "%"), 250);
   celebrate(perfect && !L.replay);
   const back = L.from || "path";
@@ -857,7 +856,7 @@ function testTools(){
     <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
     <div class="row" style="margin-top:8px">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
-    <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="reset"', "Ricomincia da zero")}</div></div>`;
+    <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div></div>`;
 }
 // Sblocca una zona: completa tutte le caselle delle zone prima, e rende piantabili le loro piante.
 // "all" completa tutto il percorso.
@@ -968,8 +967,8 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 function expertBox(id){
   const k = kOf(id), g = k < RULES.knowledgeMax ? 0 : expertOf(id), e = S.expert[id] || {};
   const gate = PLANTS[id].gate ? `<p class="xnote">${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
-  const next = k < RULES.knowledgeMax ? "Prima scoprila del tutto. Poi si diventa esperti."
-    : g >= 3 ? "Grado massimo. Oltre c’è solo la pensione."
+  const next = k < RULES.knowledgeMax ? "Prima devi conoscerla del tutto, poi si diventa esperti."
+    : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
     : e.day === todayN() ? "Oggi hai già fatto un passo avanti: torna domani."
     : "Rispondi giusto a una domanda media o difficile per salire di grado.";
   return `<div class="xrow">${expertBadge(g, 64)}<div><b>${g ? titleOf(id) : "Nessun titolo, per ora"}</b><p class="xnote">${next}</p>${gate}</div></div>`;
@@ -989,7 +988,7 @@ function startPlantPractice(id){
 app.addEventListener("click", e => {
   const t = e.target.closest("button, [data-ztop], [data-sheetclose]"); if (!t) return;
   if (t.dataset.tab) { if (tab === t.dataset.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
-  if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci lo step prima. Le piante non saltano le tappe (e neanche tu)."); return; } openNode(+t.dataset.step); return; }
+  if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci la casella precedente: le piante non saltano le tappe, e neanche tu."); return; } openNode(+t.dataset.step); return; }
   // Col dito si annaffia tenendo premuto (vedi sotto). Il click "vero" arriva solo da tastiera (Invio/Spazio):
   // lì il gesto è già intenzionale, quindi annaffia subito.
   if (roomClick(t)) return;
@@ -998,14 +997,15 @@ app.addEventListener("click", e => {
   if (t.dataset.nick !== undefined) return openNick(S.garden[+t.dataset.nick]);
   if (t.dataset.pot !== undefined) return openPotPicker(+t.dataset.pot);
   if (t.dataset.gift !== undefined) { const g = S.garden[+t.dataset.gift];
-    return ask(g.dead ? "Liberare il posto?" : `Regalare ${esc(nameOf(g))}?`, g.dead ? "Il seme va nel compost e il posto torna libero." : "Va a vivere da qualcun altro (si spera con più attenzioni). Il posto torna libero; soprannome e giorni di vita se ne vanno con lei.", g.dead ? "Libera il posto" : "Regala", () => {
-      S.garden.splice(S.garden.indexOf(g), 1); render(); toast(g.dead ? "Posto libero. Si ricomincia." : "Regalata. Chi l’ha ricevuta non sa cosa l’aspetta."); }, "Tienila"); }
+    return ask(g.dead ? "Liberare il posto?" : `Regalare ${esc(nameOf(g))}?`, g.dead ? "Il seme va nel compost e il posto torna libero." : "Va a vivere da qualcuno che speriamo sia più attento. Il posto torna libero, mentre soprannome e giorni di vita se ne vanno con lei.", g.dead ? "Libera il posto" : "Regala", () => {
+      S.garden.splice(S.garden.indexOf(g), 1); render(); toast(g.dead ? "Il posto è libero, si ricomincia." : "Regalata, e chi l’ha ricevuta non sa cosa l’aspetta."); }, "Tienila"); }
   if (t.dataset.buylid) { if (S.gocce < SPRAY.cost || S.streak.lids >= SPRAY.max) return;
-    S.gocce -= SPRAY.cost; S.streak.lids++; render(); bump("#pGocce"); toast("Spruzzino in scorta. Ora puoi anche dimenticarti di noi per un giorno (uno)."); return; }
+    S.gocce -= SPRAY.cost; S.streak.lids++; render(); bump("#pGocce"); toast("Spruzzino in scorta: ora puoi permetterti di dimenticarci per un giorno, uno solo."); return; }
   if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c || S.pots.includes(mo)) return;
-    S.gocce -= c; S.pots.push(mo); render(); bump("#pGocce"); toast(`${POT_SHOP[mo].name}: tuo. Ora vai in serra a sfoggiarlo.`); return; }
+    S.gocce -= c; S.pots.push(mo); render(); bump("#pGocce"); toast(`${POT_SHOP[mo].name}: è tuo, vai in serra a sfoggiarlo.`); return; }
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
+  if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }
   if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai lo step dove si impara a curarla."); render(); return; }
   if (t.dataset.feel !== undefined) {
@@ -1023,12 +1023,12 @@ app.addEventListener("click", e => {
   if (t.dataset.level) return openLevel();
   if (t.dataset.streak) return openStreak();
   if (t.dataset.welcome) { scrollTo(0, 0); return renderWelcome(emPlants().length > 0); }
-  if (t.dataset.buy) { return; if (a === "casa") S.slots++; else S.balcSlots++; render(); bump("#pXp"); toast("Nuovo posto in serra. Più spazio, più occasioni di fallire."); return; }
+  if (t.dataset.buy) { return; if (a === "casa") S.slots++; else S.balcSlots++; render(); bump("#pXp"); toast("Un posto in più in serra, e quindi un’occasione in più per fallire."); return; }
   if (t.dataset.plantHere) { pickSpot = null; return openPicker(t.dataset.plantHere); }
-  if (t.dataset.skip) { felt = new WeakMap(); S.offset += +t.dataset.skip * DAY; render(); toast(`Sono passati ${t.dataset.skip} giorni. Le piante hanno preso appunti.`); return; }
+  if (t.dataset.skip) { felt = new WeakMap(); S.offset += +t.dataset.skip * DAY; render(); toast(`Sono passati ${t.dataset.skip} giorni, e le piante hanno preso appunti.`); return; }
   if (t.dataset.weather) { S.weatherForce = t.dataset.weather === "auto" ? null : t.dataset.weather; save(); toast(`Meteo: ${weatherNow()}.`); render(); return; }
   if (t.id === "forceWeed") { S.weedNext = now(); render(); return; }
-  if (t.id === "reset") return ask("Ricominciare da zero?", "Si perde tutto: piante, gocce, esperienza. Anche la dignità.", "Ricomincia", () => { S = fresh(); tab = "path"; render(); }, "Annulla");
+  if (t.id === "reset") return ask("Ricominciare da zero?", "Si perde tutto: piante, gocce, esperienza e un po’ di dignità.", "Ricomincia", () => { S = fresh(); tab = "path"; render(); }, "Annulla");
   if (t.dataset.card) return openCard(t.dataset.card);
 });
 // Goccioline che cadono sul disegno; se la pianta aveva sete, si raddrizza
@@ -1063,7 +1063,7 @@ app.addEventListener("pointerdown", e => {
   b.classList.add("holding");
 });
 const stopHold = (e, hint) => { if (!hold) return; clearTimeout(hold.t); hold.b.classList.remove("holding");
-  if (hint) toast("Tieni premuto per annaffiare. Così non lo fai per sbaglio."); hold = null; };
+  if (hint) toast("Tieni premuto per annaffiare, così non lo fai per sbaglio."); hold = null; };
 app.addEventListener("pointerup", e => stopHold(e, true));
 app.addEventListener("pointercancel", e => stopHold(e, false));
 // se il dito scivola (stai scorrendo la pagina) l'annaffiatura si annulla senza suggerimenti
@@ -1092,7 +1092,7 @@ function openDrops(){
 }
 
 function tryWater(i){
-  const g = S.garden[i]; if (S.gocce < RULES.waterCost) return toast("Zero gocce. Fai una lezione e torna (la pianta aspetta) (non a lungo).");
+  const g = S.garden[i]; if (S.gocce < RULES.waterCost) return toast("Sei a zero gocce: fai una lezione e torna, la pianta ti aspetta ma non per molto.");
   // Annaffiare con la terra ancora umida alza il livello di "zuppo"; con la terra asciutta lo azzera
   const level = !care(g).bog && daysSince(g.wateredAt) < care(g).soak ? wetLevel(g) + 1 : 0;   // le piante di palude non si "inzuppano"
   if (level >= care(g).rot) return ask("Ancora acqua?", `${esc(nameOf(g))} ha la terra ancora bagnata: con un altro sorso le radici marciscono${g.nick ? " e il soprannome se ne va con lei" : ""}. ${care(g).wetTip}`, "Annaffia lo stesso", () => water(g, level), "Aspetto");
@@ -1105,7 +1105,7 @@ function water(g, level){
   if (dead) kill(g, "marcita");
   render(); bump("#pGocce");
   if (!dead) splashWater(S.garden.indexOf(g), wasDry && !level);
-  toast(!level ? `${n} ha bevuto. Ti perdona. (Per ora.)`
+  toast(!level ? `${n} ha bevuto e ti perdona, per ora.`
     : dead ? `${n} ha le radici marcite. ${c.wetTip}`
     : level >= c.rot - 1 ? `${n} ha la terra fradicia: un altro sorso e le radici marciscono. ${c.wetTip}`
     : `${n} ha la terra zuppa: era ancora umida. ${c.wetTip}`);
@@ -1141,7 +1141,7 @@ function openPotPicker(i){
   const rows = models.map(mo => {
     const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo, fits = !mo || potFits(mo, g.plant);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
-    const note = !mo ? "Plastica col foro. Non sbaglia mai." : !fits && !using ? POT_SHOP[mo].why : POT_SHOP[mo].tag + ".";
+    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? POT_SHOP[mo].why : POT_SHOP[mo].tag + ".";
     return `<div class="krow${!fits && !using ? " unknown" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
   // Nessun vaso comprato: al posto della lista, un invito al negozio
@@ -1149,7 +1149,7 @@ function openPotPicker(i){
   const body = none
     ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta.</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
     : `<div class="pick">${rows}</div>`;
-  const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto dipende dalla pianta, non dal divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
+  const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
   m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
   m.querySelector("[data-gotab]")?.addEventListener("click", () => { m.remove(); tab = "negozio"; render(); window.scrollTo(0, 0); });
 }
@@ -1159,7 +1159,7 @@ function openNick(g){
     <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" type="submit">Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
   const input = m.querySelector("#nickIn"); input.focus();
   const done = v => { g.nick = v || undefined; m.remove(); render();
-    toast(v ? `Da oggi si chiama ${v}. Se muore adesso è un lutto vero.` : `Torna a chiamarsi ${PLANTS[g.plant].name}. Come un estraneo.`); };
+    toast(v ? `Da oggi si chiama ${v}, quindi se muore è un lutto vero.` : `Torna a chiamarsi ${PLANTS[g.plant].name}, come un estraneo.`); };
   m.querySelector("#nickForm").onsubmit = e => { e.preventDefault(); done(input.value.trim().replace(/\s+/g, " ")); };
   m.querySelector("#nickOff")?.addEventListener("click", () => done(""));
 }
@@ -1167,13 +1167,13 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-sow]"); if (!t) return;
   const id = t.dataset.sow, free = id === "basilico" && !S.tutorialPlanted, cost = free ? 0 : PLANTS[id].cost;
   if (!fitsIn(id, pickArea) || !canPlant(id)) return;
-  if (freeSlots(pickArea) <= 0) { toast("Nessun posto libero. La serra è piena come un monolocale in sei."); return; }
+  if (freeSlots(pickArea) <= 0) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); return; }
   if (S.gocce < cost) return;
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
   S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot }); pickSpot = null;
   document.querySelector(".modal")?.remove(); render(); bump("#pGocce");
-  toast(id === "basilico" ? "Seme di basilico piantato. Stavolta va diversamente. (Diciamo sempre così.)" : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
+  toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
 });
 render();
 /* --- All'apertura il percorso parte dalla casella in corso, non dall'inizio della prima zona ---
@@ -1209,7 +1209,7 @@ async function checkUpdate(){
 document.addEventListener("visibilitychange", checkUpdate);
 setTimeout(checkUpdate, 3000);
 /* --- Splash: copre l'app mentre si prepara, poi sparisce da sola (o con un tocco) --- */
-const SPLASH_LINES = ["Impara a non uccidere le piante. (Più o meno.)", "Stavolta il basilico sopravvive. (Forse.)", "Caricamento sensi di colpa in corso...", "Le piante ti stavano aspettando. Con ansia."];
+const SPLASH_LINES = ["Impara a non uccidere le piante, più o meno.", "Stavolta il basilico sopravvive, forse.", "Caricamento sensi di colpa in corso...", "Le piante ti stavano aspettando, con una certa ansia."];
 (function splash(){
   const el = document.createElement("div");
   el.className = "splash"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Vasanicola si sta caricando");

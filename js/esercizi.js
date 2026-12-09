@@ -20,7 +20,7 @@ const CLOZE = {
     { q:"Una pianta lontana dalla luce diventa lunga e ___.", o:["sottile", "robusta", "fiorita"], a:0, why:"Si chiama filatura: la pianta si allunga per cercare la luce e diventa debole." },
     { plant:"pothos", q:"Il pothos sopporta poca luce, ma con più luce fa foglie più ___.", o:["grandi e variegate", "piccole e scure", "spinose"], a:0, why:"Con poca luce sopravvive, ma le foglie restano piccole e perdono le striature chiare." },
     { q:"In Italia, la finestra esposta a ___ è quella con più sole diretto.", o:["sud", "nord", "est"], a:0, why:"A sud il sole arriva per quasi tutto il giorno. A nord, quasi mai diretto." },
-    { plant:"sansevieria", q:"La sansevieria tollera la penombra, ma cresce più in fretta con ___.", o:["più luce", "più acqua", "un vaso più piccolo"], a:0, why:"Sopravvive anche in un angolo, ma con più luce (non sole cocente) cresce molto meglio." }
+    { plant:"sansevieria", q:"La sansevieria tollera la penombra, ma cresce più in fretta con ___.", o:["più luce", "più acqua", "un vaso più piccolo"], a:0, why:"Sopravvive anche in un angolo, ma con più luce, senza sole cocente, cresce molto meglio." }
   ],
   s3: [
     { q:"Prima di annaffiare, infila un ___ nella terra per sentire se è asciutta.", o:["dito", "cucchiaio", "termometro"], a:0, why:"La prova del dito: se i primi centimetri sono asciutti, per molte piante è il momento." },
@@ -165,7 +165,7 @@ const EXTYPES = {
   place: { kind:"Dove la metto?", custom:true,
     q: it => qText(it),
     body: it => `<div class="qfill plwrap"><div class="plroom">${Object.entries(SPOTS).map(([k, sp]) => `<button class="opt plspot" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">${sp.ic}</svg><b>${sp.t}</b><small>${sp.s}</small></button>`).join("")}</div>
-      <div class="pltoken" aria-hidden="true">${plantSVG(it.plant, 84)}<span>Trascinala (o tocca un posto)</span></div></div>` },
+      <div class="pltoken" aria-hidden="true">${plantSVG(it.plant, 84)}<span>Trascinala, o tocca un posto</span></div></div>` },
   odd: { kind:"Trova l’intrusa",
     q: it => esc(it.q),
     body: it => `<div class="ids odd">${it.o.map(p => `<button class="opt" data-k="${p}" aria-pressed="false">${plantSVG(p, 80)}<span>${PLANTS[p].name}</span></button>`).join("")}</div>` }

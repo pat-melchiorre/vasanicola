@@ -185,7 +185,7 @@ const BANK = {
     { t:"tf", plant:"sarracenia", q:"In primavera si tagliano alla sarracenia le foglie secche dell’anno prima.", a:true, why:"Così fai posto alle nuove e la pianta resta pulita. Le parti ancora verdi si possono lasciare." }
   ],[
     { t:"tf", plant:"dionea", q:"Di solito le carnivore si rinvasano a fine inverno, prima che riprendano a crescere.", a:true, why:"Disturbarle mentre riposano è meno traumatico. In primavera ripartono già nella torba nuova." },
-    { t:"mc", plant:"sarracenia", q:"Che vaso scegli per la sarracenia?", o:["Di plastica, abbastanza alto, con i fori","Di terracotta grezza e piccolo","Di metallo, che è più robusto"], a:0, why:"La terracotta asciuga la torba e può rilasciare sali. Il metallo pure. Plastica alta: radici felici." },
+    { t:"mc", plant:"sarracenia", q:"Che vaso scegli per la sarracenia?", o:["Di plastica, abbastanza alto, con i fori","Di terracotta grezza e piccolo","Di metallo, che è più robusto"], a:0, why:"La terracotta asciuga la torba e può rilasciare sali. Anche il metallo. In un vaso alto di plastica le radici stanno bene." },
     { t:"tf", plant:"drosera", q:"Alla torba delle carnivore si aggiunge terriccio universale, per nutrirle meglio.", a:false, why:"Il terriccio universale è concimato e brucia le loro radici. Si aggiunge perlite, che fa solo spazio all’aria." }
   ]],
   // ---------- Zona 6: Le dive di casa ----------

@@ -48,7 +48,7 @@ function openAllena(zone){
   const due = dueWrongs(zone).length, later = wrongs().filter(w => wZone(w) === zone).length - due, rec = (S.lampoBestZ || {})[zone] || 0;
   const m = modal(`<h2>Allenati</h2><p class="alsub">${esc(z.title)}</p>
     <button class="alcard" id="alRev" ${due ? "" : "disabled"}><span class="alic rev">${ICON.x.replace("<svg", '<svg width="26" height="26"')}</span><span><b>Ripassa gli errori</b>
-      <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare. Sospetto."}</small></span></button>
+      <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare."}</small></span></button>
     <button class="alcard" id="alLampo"><span class="alic lampo">${AL_LAMPO}</span><span><b>Mito o verità</b><small>60 secondi di vero o falso a raffica.${rec ? ` Record: ${rec}.` : ""}</small></span></button>
     <button class="btn ghost" data-close="1">Chiudi</button>`);
   m.querySelector("#alRev").onclick = () => { m.remove(); startReview(zone); };
@@ -123,7 +123,7 @@ function lampoEnd(){
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Tempo!</h2><p class="sfscore"><b>${sc}</b> giuste</p>
     <p class="sfline">${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}${rec ? " · nuovo record!" : best ? ` · record ${best}` : ""}</p>
-    <p class="sfline">${wr ? "Gli errori li trovi in “Ripassa gli errori”, da domani. Con le spiegazioni." : "Nessun errore. Ti stiamo tenendo d’occhio."}</p>
+    <p class="sfline">${wr ? "Gli errori li ritrovi da domani in Allenati, con le spiegazioni." : "Nessun errore, ti teniamo d’occhio."}</p>
     <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn ghost" id="lmBack">Torna al percorso</button></div></section>`;
   if (rec) celebrate(true);
   document.getElementById("quit").onclick = document.getElementById("lmBack").onclick = () => render();
@@ -142,10 +142,21 @@ function zoneBannerInner(zi){
   const open = cur === -1 || first <= cur;
   return { open, z, html: `<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div>` };
 }
+// I due bottoni compaiono solo quando servono:
+// - Sfida dopo le prime 3 caselle (prima non sai abbastanza piante per sfidare qualcuno);
+// - Allenati quando nella zona ci sono almeno REV_MIN errori da ripassare oggi: abbastanza per una lezione intera.
+const REV_MIN = 5;
+const sfidaOpen = () => S.done.length >= 3;
+const allenaOpen = zone => dueWrongs(zone).length >= REV_MIN;
+// La pila sotto il banner per la zona zi (vuota se non c'è niente da mostrare)
+function sideFor(zi){
+  const b = zoneBannerInner(zi);
+  return (sfidaOpen() ? sfidaBox() : "") + (b.open && allenaOpen(b.z.id) ? allenaBox(b.z.id) : "");
+}
 function zoneBanner(){
   const b = zoneBannerInner(0);
   return `<div class="zfix" id="zfix" data-zi="0" style="--z:${b.z.color};--zs:${b.z.shade}"><div class="zfixin">${b.html}</div>
-    <div class="pathside" id="pathside">${sfidaBox()}${allenaBox(b.z.id)}</div></div>`;
+    <div class="pathside" id="pathside">${sideFor(0)}</div></div>`;
 }
 function updatePathSide(){
   const head = document.getElementById("zfix"); if (!head || tab !== "path") return;
@@ -154,13 +165,14 @@ function updatePathSide(){
   if (sp && sp.offsetHeight !== hb) sp.style.height = hb + "px";
   const bottom = head.querySelector(".zfixin").getBoundingClientRect().bottom;
   let zi = 0; document.querySelectorAll(".zsec").forEach((s, k) => { if (k && s.getBoundingClientRect().top <= bottom) zi = k; });
-  if (+head.dataset.zi === zi) return;
-  const b = zoneBannerInner(zi);
-  head.dataset.zi = zi; head.style.setProperty("--z", b.z.color); head.style.setProperty("--zs", b.z.shade);
-  head.querySelector(".zfixin").innerHTML = b.html;
-  const al = head.querySelector(".albox"), nb = Object.assign(document.createElement("div"), { innerHTML: allenaBox(b.z.id) }).firstElementChild;
-  al.replaceWith(nb); nb.hidden = !b.open;   // zona ancora chiusa: niente da allenare
-  head.querySelector(".zfixin .zone").classList.add("swap");   // piccolo "cambio" del banner
+  if (+head.dataset.zi !== zi) {
+    const b = zoneBannerInner(zi);
+    head.dataset.zi = zi; head.style.setProperty("--z", b.z.color); head.style.setProperty("--zs", b.z.shade);
+    head.querySelector(".zfixin").innerHTML = b.html;
+    head.querySelector("#pathside").innerHTML = sideFor(zi);
+    head.querySelector(".zfixin .zone").classList.add("swap");   // piccolo "cambio" del banner
+  }
+  if (typeof firstTimeSide === "function") firstTimeSide(head);   // fumetto la prima volta che compare un bottone (js/consigli.js)
 }
 addEventListener("scroll", () => requestAnimationFrame(updatePathSide), { passive: true });
 addEventListener("resize", () => requestAnimationFrame(updatePathSide));

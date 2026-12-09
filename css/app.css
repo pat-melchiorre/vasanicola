@@ -1044,3 +1044,15 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @media (prefers-reduced-motion:reduce){.kbars i.new{animation:none;background:var(--leaf)}}
 
 .alsub{margin:-4px 0 4px;color:var(--ink-2);font-weight:700}
+
+/* Fumetti della prima volta (js/consigli.js): schermo scurito, un "buco" acceso su ciò di cui si parla */
+.coach{position:fixed;inset:0;z-index:60;animation:coachIn .2s ease-out}
+.coach.out{opacity:0;transition:opacity .2s}
+.coachspot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(10,30,18,.55);pointer-events:none;animation:coachPulse 1.6s ease-in-out infinite}
+.coachbub{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));display:grid;grid-template-columns:54px 1fr;gap:6px 12px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.coachbub p{margin:0;font-size:16px;line-height:1.4}
+.coachbub .btn{grid-column:1 / -1;justify-self:end;width:auto;padding-left:26px;padding-right:26px}
+.coachm{width:54px;height:54px}.coachm svg{width:100%;height:100%}
+@keyframes coachIn{from{opacity:0}}
+@keyframes coachPulse{50%{box-shadow:0 0 0 9999px rgba(10,30,18,.55),0 0 0 6px color-mix(in srgb,var(--leaf) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){.coach,.coachspot{animation:none}}

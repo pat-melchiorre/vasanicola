@@ -149,7 +149,7 @@ function drawPatient(){
     <div class="sffx" aria-live="polite"></div></section>`;
   // Uscire mette in pausa il turno solo finché decidi: se resti, il tempo riparte da dove era
   document.getElementById("quit").onclick = () => { const pausedAt = performance.now(); G.over = true;
-    ask("Abbandoni il turno?", "Le piante restano in sala d’attesa. Il punteggio non conta.", "Esci", () => { G = null; render(); }, "Continuo");
+    ask("Abbandoni il turno?", "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { G = null; render(); }, "Continuo");
     // "Esci" azzera G prima che l'osservatore se ne accorga, quindi riprende solo se hai scelto di restare
     const m = document.querySelector(".modal"), resume = () => { if (!G || !G.over) return; G.t0 += performance.now() - pausedAt; G.over = false; loop(); };
     const obs = new MutationObserver(() => { if (!m.isConnected) { obs.disconnect(); setTimeout(resume, 0); } }); obs.observe(document.body, { childList: true }); };
@@ -190,7 +190,7 @@ function showResult(seed, ev, from){
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Fine turno</h2><p class="sfscore"><b>${me.sc}</b> punti</p>
     <p class="sfline">${me.saved} ${me.saved === 1 ? "salvata" : "salvate"} · ${lost} ${lost === 1 ? "persa" : "perse"} · serie migliore ${me.best}</p>
-    ${vs}<ul class="sflist">${rows || `<li><span>Nessun paziente visitato. Il primario non è contento.</span></li>`}</ul>
+    ${vs}<ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
     <div class="lfoot sfacts"><button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button><button class="btn ghost" id="sfNew">Nuovo turno</button></div></section>`;
   scrollTo(0, 0);
   document.getElementById("quit").onclick = () => render();
