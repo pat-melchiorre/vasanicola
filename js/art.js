@@ -377,7 +377,7 @@ function levelBadge(n, size = 120){
   const rays = s ? "" : `<g fill="#FFAA1D">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r => `<rect x="56" y="4" width="8" height="16" rx="4" transform="rotate(${r} 60 60)"/>`).join("")}</g>`;
   return `<svg class="lvbadge" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${rays}${shape(s ? R : 40, cy + 4, "#E39A14")}${shape(s ? R : 40, cy, "#FFC83D")}${shape(s ? R - 12 : 30, cy, "#FFD96B")}
   <ellipse cx="${s ? 46 : 46}" cy="${cy - (s === 3 ? 8 : 16)}" rx="7" ry="4" transform="rotate(-35 46 ${cy - 12})" fill="#fff" opacity=".6"/>
-  <text x="60" y="${cy + 11}" text-anchor="middle" font-family="Satoshi,Figtree,sans-serif" font-weight="900" font-size="${n > 9 ? 30 : 34}" fill="#9A5B00">${n}</text></svg>`;
+  <text x="60" y="${cy + 11}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="${n > 9 ? 30 : 34}" fill="#9A5B00">${n}</text></svg>`;
 }
 
 // Distintivo del titolo di esperto della pianta: 0 nessuno (seme), 1 Custode (scudo), 2 Guru (loto), 3 Leggenda (corona)

@@ -7,8 +7,8 @@
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
   --locked:#c7cfc4; --locked-dark:#a2ac9f;
-  --display:"Satoshi", "Figtree", "Avenir Next", system-ui, sans-serif;
-  --body:"Satoshi", "Figtree", "Avenir Next", system-ui, -apple-system, sans-serif;
+  --display:"Rubik", "Avenir Next", system-ui, sans-serif;
+  --body:"Rubik", "Avenir Next", system-ui, -apple-system, sans-serif;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -28,7 +28,7 @@ body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);colo
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:12px}
 .app{max-width:460px;margin:0 auto;min-height:var(--screen);display:flex;flex-direction:column;position:relative}
-h1,h2,h3{font-family:var(--display);font-weight:900;margin:0;letter-spacing:-.02em}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:-.01em}
 
 @supports (height:100dvh){ :root{ --screen:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); } }
 /* ---- Bottoni "da tasto" ---- */
@@ -46,7 +46,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;margin:0;letter-spacing:-.02
 .top::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 .brand{display:flex;align-items:center;gap:8px;margin-right:auto}
 .brand b{font-family:var(--display);font-weight:800;font-size:21px;color:var(--leaf-dark)}
-.pill{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-weight:900;font-size:15px}
+.pill{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-weight:700;font-size:15px}
 .pill.water{background:var(--water-bg);color:var(--water)}
 .pill.sun{background:var(--sun-bg);color:var(--sun-dark)}
 .pill svg{width:18px;height:18px}
@@ -319,7 +319,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .kind.isnew::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#8e44ad;vertical-align:middle;animation:bump 1s infinite}
 .shoph{font-size:18px;margin:18px 0 10px}
 /* ---- Livelli ---- */
-button.pill{border:0;font:inherit;font-weight:900;font-size:15px;cursor:pointer}
+button.pill{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .lvup{width:100%;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:var(--sun-bg);border:2px solid var(--sun);color:var(--sun-dark)}
 .lvup b{font-size:16px}.lvup span{font-size:14px;color:var(--ink-2)}
 .lvbar{height:14px}
@@ -605,7 +605,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .btn.water > *{position:relative}
 
 /* Modale delle gocce */
-button.pill.water{cursor:pointer;border:0;font:inherit;font-weight:900}
+button.pill.water{cursor:pointer;border:0;font:inherit;font-weight:700}
 .canhero{display:flex;justify-content:center;margin-bottom:4px}
 @media (prefers-reduced-motion: no-preference){
   /* tre gocce, una dopo l'altra, una volta sola */
@@ -870,7 +870,7 @@ html:has(.modal){overflow:hidden}
    In alto Vasanicola con il fumetto della domanda; in mezzo la pianta; le risposte in basso, nella zona del pollice.
    I colori seguono la zona (--z, --zs impostati su .lesson). */
 .lesson .prog i{background:var(--z,var(--leaf))}
-.lstreak{flex:none;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:900;font-size:13px;white-space:nowrap}
+.lstreak{flex:none;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:700;font-size:13px;white-space:nowrap}
 .lstreak.hot{background:var(--z,var(--leaf));color:#fff;animation:bump .5s}
 .lesson .lhead{margin-bottom:14px}
 .qhead{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
@@ -1111,6 +1111,8 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes vtUp{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){.node.current,.bfleaves,.bfeyes{animation:none}}
 
-/* ---- 2026-12-10.1: Satoshi ---- */
-/* Satoshi è più "pieno" di Nunito: i bottoni in Black sembravano urlare, li porto a Bold come nel riferimento */
-.btn{font-weight:700;letter-spacing:0}
+/* ---- 2026-12-10.2: Rubik ---- */
+/* Rubik pesa più di quanto dice: bottoni a 500 come nel riferimento; chip (nelle loro regole) e tab a 700,
+   perché a 800 i numeri piccoli si impastano. (Il 900 non esiste in Rubik: dove resta, il browser usa l'800.) */
+.btn{font-weight:500;letter-spacing:0}
+.tabs button{font-weight:700}
