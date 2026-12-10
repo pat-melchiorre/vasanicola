@@ -397,6 +397,14 @@ const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspe
   <path class="bfmouth" d="M84 103q16 8 32 0" stroke="#173b26" stroke-width="5" fill="#173b26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /* --- Percorso --- */
+// Zone con l'illustrazione di sfondo: l'immagine dà la forma alla zona (stesse proporzioni) e le caselle
+// stanno sulle pietre del sentiero disegnato. pts = centro di ogni casella, in frazioni di larghezza e altezza
+// dell'immagine (misurati sul sentiero). Le zone senza illustrazione restano con lo zig-zag su fondo bianco.
+const ZONE_ART = {
+  z1: { src: "img/zona1.webp", w: 887, h: 1774, pts: [[.47, .12], [.64, .31], [.47, .52], [.57, .70], [.40, .88]] },
+  z2: { src: "img/zona2.webp", w: 887, h: 1774, pts: [[.52, .145], [.60, .39], [.49, .54], [.60, .71], [.42, .89]] }
+};
+
 function renderPath(){
   tickWeeds();   // erbacce spuntate dall'ultima visita (js/weeds.js)
   const cur = STEPS.findIndex(s => !S.done.includes(s.id));
@@ -411,14 +419,18 @@ function renderPath(){
       const ico = done ? NODE_IC("check") : locked ? NODE_IC("lock") : NODE_IC(s.icon);
       // Lo stepper si vede sulla casella in corso: un segmento per lezione, pieni quelli fatti
       const ring = (current || partial) ? stepperRing(pr, n) : "";
-      return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
+      const art = ZONE_ART[z.id], pt = art?.pts[k];
+      // con l'illustrazione: posizione assoluta sulla pietra; l'offset in px serve solo a erbacce e fiori per scegliere il lato
+      const off = pt ? Math.round((pt[0] - .5) * 390) : offsets[k % offsets.length];
+      return `<div class="nodewrap" style="${pt ? `left:${pt[0] * 100}%;top:${pt[1] * 100}%` : `transform:translateX(${off}px)`}">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
-        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
+        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, off)}${flowersAt(i, off)}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
     // (zoneBanner), e cambia zona quando l'etichetta gli passa sotto. La prima zona non ha etichetta: c'è il banner.
     const label = zi ? `<div class="zdiv${open ? "" : " locked"}"><span>${open ? "" : IC("lock").replace("<svg", '<svg width="16" height="16"')}${esc(z.title)}</span></div>` : "";
-    return `<section class="zsec" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}">${label}
+    const art = ZONE_ART[z.id];
+    return `<section class="zsec${art ? " art" : ""}" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}${art ? `;background-image:url(${art.src});aspect-ratio:${art.w}/${art.h}` : ""}">${label}
       <div class="path">${nodes}</div></section>`;
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
