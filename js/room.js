@@ -395,10 +395,10 @@ function sheetHTML(){
 // Clic della stanza (chiamato dal gestore principale dei clic di app.js). Restituisce true se l'ha gestito.
 function roomClick(t){
   if (t.dataset.view) { S.serraView = t.dataset.view; sheetPlant = null; save(); render(); return true; }
-  if (t.dataset.room) { roomArea = t.dataset.room; sheetPlant = null; render(); return true; }
+  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; render(); return true; }
   if (t.dataset.openlist) { listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
   if (t.dataset.sheetclose) { sheetPlant = null; listOpen = false; render(); return true; }
-  if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
+  if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
   if (t.dataset.plantSpot !== undefined) { pickSpot = +t.dataset.plantSpot; openPicker(roomArea); return true; }
   return false;
 }
@@ -419,7 +419,7 @@ roomRoot.addEventListener("pointerdown", e => {
         s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && (!other || spotOk(other, R.spots[g.spot]))); });
       room.querySelectorAll(".rghost").forEach(gh => gh.classList.toggle("ok", !!room.querySelector(`.rspot.ok[data-spot="${gh.dataset.spot}"]`)));
       room.classList.add("dragging");
-      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); swayStart(roomDrag); }, 400) };
+      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); sfx("lift"); swayStart(roomDrag); }, 400) };
 });
 roomRoot.addEventListener("pointermove", e => {
   if (!roomDrag) return;
@@ -437,7 +437,7 @@ roomRoot.addEventListener("pointermove", e => {
   ROOMS[roomArea].spots.forEach((sp, k) => { if (!roomDrag.room.querySelector(`.rspot[data-spot="${k}"]`)?.classList.contains("ok")) return;
     let d = Math.hypot(sp.x - x, (sp.y - y) * 1.2); if (sp.hang) d = Math.min(d, Math.hypot(sp.x - x, sp.hang - 8 - (y - 20)));
     if (d < bd) { bd = d; best = k; } });
-  if (best !== roomDrag.target && best !== null) navigator.vibrate?.(8);   // entri in un posto: un piccolo tic
+  if (best !== roomDrag.target && best !== null) { navigator.vibrate?.(8); sfx("hover"); }   // entri in un posto: un piccolo tic
   roomDrag.target = best;
   roomDrag.room.querySelectorAll(".rspot, .rghost").forEach(s => s.classList.toggle("over", +s.dataset.spot === best));
 });
@@ -445,6 +445,7 @@ const roomDrop = () => {
   if (!roomDrag) return; clearTimeout(roomDrag.t);
   const d = roomDrag; roomDrag = null;
   if (!d.on) return;
+  sfx("place");   // il "tuc" del vaso posato (anche se torna al suo posto: lo hai comunque appoggiato)
   roomNoClick = true; setTimeout(() => { roomNoClick = false; }, 350);
   const g = S.garden[d.i];
   if (d.target !== null && d.target !== g.spot) {

@@ -1114,3 +1114,17 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
    perché a 800 i numeri piccoli si impastano. (Il 900 non esiste in Rubik: dove resta, il browser usa l'800.) */
 .btn{font-weight:500;letter-spacing:0}
 .tabs button{font-weight:700}
+
+/* Interruttore dei suoni nella barra in alto: icona sola, senza pillola, per non fare concorrenza alle chip */
+.sndtog{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--ink-2);padding:0;cursor:pointer}
+.sndtog svg{width:22px;height:22px}
+.sndtog[aria-pressed="false"]{color:var(--locked-dark)}
+
+/* Onboarding, seconda schermata: il vaso sotto il faccione. Il bordo è più chiaro (prende luce), il corpo si stringe verso il basso. */
+.onbpot{flex:1;display:flex;flex-direction:column;margin-top:-62px;position:relative;z-index:1}
+.potrim{flex:none;height:62px;margin:0 -14px;background:#e0773a;border-radius:18px;box-shadow:0 8px 0 rgba(120,50,10,.14)}
+.onbpot .onb2body{background:#d9692a;clip-path:polygon(1.5% 0,98.5% 0,93% 100%,7% 100%);padding:22px 44px calc(24px + env(safe-area-inset-bottom,0px));margin-top:-8px}
+.onbpot .onb2body p{font-size:19px;font-weight:600}
+.onbpot .btn.light{color:#9c461a;box-shadow:0 4px 0 #9c461a}
+.onb2.arrive .onbpot{animation:bfSettle .5s cubic-bezier(.2,.8,.3,1) both}
+.secacts{display:flex;align-items:center;gap:4px}

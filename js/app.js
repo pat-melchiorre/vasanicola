@@ -259,12 +259,19 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">"
 function toast(msg, html){ document.querySelector(".toast")?.remove(); const t = document.createElement("div"); t.className = "toast"; if (html) t.innerHTML = msg; else t.textContent = msg; msg = t.textContent; document.body.appendChild(t); setTimeout(() => t.remove(), Math.min(7000, 2000 + msg.length * 45)); }
 function bump(sel){ const el = document.querySelector(sel); if (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
 
+const ICON_SND = {
+  on: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+  off: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
+};
+// Interruttore dei suoni: nella barra del Percorso e accanto alle gocce in Serra (dove ci sono i suoni d'ambiente)
+const sndToggle = () => `<button class="sndtog" data-sound="1" aria-pressed="${S.sound !== false}" aria-label="Suoni ${S.sound !== false ? "attivi" : "spenti"}">${S.sound !== false ? ICON_SND.on : ICON_SND.off}</button>`;
 function topbar(){
   const n = S.streak.n, lv = levelInfo(S.xp).n;
   return `<header class="top"><button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button><div class="tstats">
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
     <button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button>
-    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
+    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button>
+    ${sndToggle()}</div></header>`;
 }
 function tabbar(){
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}</button>`;
@@ -277,6 +284,8 @@ function render(){
   if (!S.onboarded) return renderOnboarding();
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
+  // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
+  ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
   const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : renderErbario();
   // La barra in alto (fagiolo, gocce, livello) c'è solo nel Percorso, attaccata all'intestazione della zona
   app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}">${body}</main>` + tabbar();
@@ -352,8 +361,6 @@ function renderOnboarding(page = 0, zoomed = false){
       const tx = innerWidth / 2, ty = innerHeight * .36;                       // dove sono gli occhi del faccione
       const k = innerWidth * 1.9 / r.width;                                    // quanto deve crescere
       face.style.transformOrigin = "50% 42%";
-      // il vaso sparisce mentre ci si avvicina: nella schermata 2 il corpo verde arriva fino in fondo
-      face.querySelectorAll('[fill="#e0773a"]').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 300, fill: "forwards" }));
       sec.querySelectorAll(":scope > :not(.onbface)").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
       sec.animate([{ backgroundColor: "var(--bg)" }, { backgroundColor: "#e3f5dc" }], { duration: 500, fill: "forwards" });
       face.animate([{ transform: "none" }, { transform: `translate(${tx - ox}px,${ty - oy}px) scale(${k})` }],
@@ -363,19 +370,20 @@ function renderOnboarding(page = 0, zoomed = false){
     return;
   }
   // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
-  app.innerHTML = `<section class="onb2">${bigFace()}<div class="onb2body">
+  // il vaso della mascotte si allunga fino in fondo allo schermo e il testo ci sta sopra
+  app.innerHTML = `<section class="onb2">${bigFace()}<div class="onbpot"><div class="potrim"></div><div class="onb2body">
       <h1>Tranquillo, capita a tutti.</h1>
       <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p>
       <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
-      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></section>`;
+      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></div></section>`;
   document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
   // Arrivando dallo zoom: il faccione finisce di avvicinarsi, poi "parla" e compare il testo
   if (zoomed) app.querySelector(".onb2").classList.add("arrive");
 }
-// Il faccione: stesse forme e colori della mascotte, ma il corpo scende fino in fondo e diventa lo sfondo del testo
+// Il faccione: stesse forme e colori della mascotte, in grande; sotto c'è il vaso (.onbpot), che arriva fino in fondo
 const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="bfleaves"><ellipse cx="62" cy="34" rx="20" ry="32" transform="rotate(-30 62 34)" fill="#43b05c"/><ellipse cx="138" cy="34" rx="20" ry="32" transform="rotate(30 138 34)" fill="#43b05c"/><ellipse cx="100" cy="20" rx="19" ry="30" fill="#4fc06a"/></g>
-  <path d="M8 150V112C8 64 48 40 100 40s92 24 92 72v38z" fill="#43b05c"/><ellipse cx="100" cy="78" rx="62" ry="30" fill="#5cc875" opacity=".6"/>
+  <ellipse cx="100" cy="96" rx="92" ry="58" fill="#43b05c"/><ellipse cx="100" cy="78" rx="62" ry="30" fill="#5cc875" opacity=".6"/>
   <g class="bfeyes"><circle cx="74" cy="84" r="15" fill="#fff"/><circle cx="126" cy="84" r="15" fill="#fff"/><circle class="bfpup" cx="77" cy="86" r="7.5" fill="#173b26"/><circle class="bfpup" cx="129" cy="86" r="7.5" fill="#173b26"/></g>
   <path class="bfmouth" d="M84 103q16 8 32 0" stroke="#173b26" stroke-width="5" fill="#173b26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -430,6 +438,7 @@ function openNode(i){
 /* --- Lezione --- */
 let L = null;
 function startLesson(i, li){
+  ambience(null);
   const step = STEPS[i];
   // "review" = ripasso di una casella finita: domande pescate a caso da tutta la casella
   const review = li === "review";
@@ -604,6 +613,7 @@ const KO_TITLES = ["Ehm, no.","Ci sei quasi, ma no.","La pianta ha visto tutto."
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
+  sfx(ok ? "ok" : "ko", { streak: L.streak - 1 });   // con le giuste di fila la melodia sale (js/suoni.js)
   if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta
   let discovery = "";
@@ -813,6 +823,7 @@ function finishLesson(){
   const x = L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = bumpStreak(), ups = settleLevel();
+  sfx(ups && ups.length ? "level" : "done");
   // Esperienza: niente numeri, solo la barra del livello che avanza (i punti sono nella finestra del livello)
   const lb = levelInfo(xpBefore), la = levelInfo(S.xp), frac = (v, l) => Math.round((v - l.from) / (l.to - l.from) * 100);
   const up = ups.length ? ups.map(levelReward).map(rewardText).filter(Boolean).join(" ") : "";
@@ -892,7 +903,8 @@ function testTools(){
     <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
     <div class="row" style="margin-top:8px">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
-    <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div></div>`;
+    <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div></div>`;
 }
 // Sblocca una zona: completa tutte le caselle delle zone prima, e rende piantabili le loro piante.
 // "all" completa tutto il percorso.
@@ -926,7 +938,7 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div>
+  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><div class="secacts">${sndToggle()}<button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
@@ -1023,6 +1035,7 @@ function startPlantPractice(id){
    ========================================================= */
 app.addEventListener("click", e => {
   const t = e.target.closest("button, [data-ztop], [data-sheetclose]"); if (!t) return;
+  if (t.dataset.sound) { S.sound = S.sound === false; save(); render(); if (S.sound) sfx("ok"); return; }
   if (t.dataset.tab) { if (tab === t.dataset.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci la casella precedente: le piante non saltano le tappe, e neanche tu."); return; } openNode(+t.dataset.step); return; }
   // Col dito si annaffia tenendo premuto (vedi sotto). Il click "vero" arriva solo da tastiera (Invio/Spazio):
@@ -1037,15 +1050,16 @@ app.addEventListener("click", e => {
       S.garden.splice(S.garden.indexOf(g), 1); render(); toast(g.dead ? "Il posto è libero, si ricomincia." : "Regalata, e chi l’ha ricevuta non sa cosa l’aspetta."); }, "Tienila"); }
   if (t.dataset.buylid) { if (S.gocce < SPRAY.cost || S.streak.lids >= SPRAY.max) return;
     S.gocce -= SPRAY.cost; S.streak.lids++; render(); bump("#pGocce"); toast("Spruzzino in scorta: ora puoi permetterti di dimenticarci per un giorno, uno solo."); return; }
-  if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c || S.pots.includes(mo)) return;
+  if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c || S.pots.includes(mo)) return; sfx("buy");
     S.gocce -= c; S.pots.push(mo); render(); bump("#pGocce"); toast(`${POT_SHOP[mo].name}: è tuo, vai in serra a sfoggiarlo.`); return; }
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
+  if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
   if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }
   if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai lo step dove si impara a curarla."); render(); return; }
   if (t.dataset.feel !== undefined) {
-    const i = +t.dataset.feel, g = S.garden[i];
+    const i = +t.dataset.feel, g = S.garden[i]; sfx("feel");
     // Con la scena a tutto schermo il risultato si legge lì: niente riga "Prova del dito" sulla card
     if (FINGER_PLANTS.has(g.plant) && !matchMedia("(prefers-reduced-motion: reduce)").matches) return fingerScene(g);
     felt.set(g, Date.now() + FEEL_MS); render();
@@ -1136,6 +1150,7 @@ function tryWater(i){
 }
 function water(g, level){
   S.gocce -= RULES.waterCost; g.wateredAt = now(); g.wet = level; felt.delete(g);
+  sfx(level ? "slosh" : "water");
   const c = care(g), dead = level >= c.rot, n = nameOf(g);
   const wasDry = ["assetata", "appassita"].includes(plantState(g));
   if (dead) kill(g, "marcita");
@@ -1207,6 +1222,7 @@ document.addEventListener("click", e => {
   if (S.gocce < cost) return;
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
+  sfx("plant");
   S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot }); pickSpot = null;
   document.querySelector(".modal")?.remove(); render(); bump("#pGocce");
   toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);

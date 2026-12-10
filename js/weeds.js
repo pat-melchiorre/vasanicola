@@ -147,6 +147,7 @@ function weedSVG(sp, st){
 
 // Estirpa: premio, piccola animazione, etichetta breve
 function pullWeed(k, el){
+  sfx("pull");
   const w = S.weeds[k]; if (!w) return;
   const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0], r = Math.random(), gain = WEED_PRIZE.find(([p]) => r < p)[1], o = sp.f ? "a" : "o";
   S.weeds.splice(k, 1); S.gocce += gain; save();
