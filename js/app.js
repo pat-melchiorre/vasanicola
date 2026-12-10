@@ -348,9 +348,12 @@ function renderWelcome(alert = false){
 function renderOnboarding(page = 0, zoomed = false){
   if (page === 0) {
     // contenuto al centro, pallini e bottone in fondo: stessa posizione della CTA nella schermata 2
-    app.innerHTML = `<section class="onb"><div class="onbmain"><div class="onbface">${mascot(170, "happy")}</div><h1>Ciao, sono Vasanicola.</h1>
+    // Il blocco di testo ha la stessa altezza fissa in tutte e due le schermate, appoggiato sopra pallini e bottone:
+    // così i titoli partono alla stessa altezza anche se le frasi hanno un numero di righe diverso
+    app.innerHTML = `<section class="onb"><div class="onbmain"><div class="onbface">${mascot(170, "happy")}</div></div>
+      <div class="onbfoot"><div class="onbtext"><h1>Ciao, sono Vasanicola.</h1>
       <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p></div>
-      <div class="onbfoot"><div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
+      <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
       <button class="btn" id="onbNext">Avanti</button></div></section>`;
     // Passaggio alla seconda schermata: zoom sulla mascotte, come se si avvicinasse a te.
     // Il testo sparisce, la faccia cresce e si porta dove starà il faccione; poi arriva la schermata 2.
@@ -373,8 +376,8 @@ function renderOnboarding(page = 0, zoomed = false){
   // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
   // il vaso della mascotte si allunga fino in fondo allo schermo e il testo ci sta sopra
   app.innerHTML = `<section class="onb2">${bigFace()}<div class="onbpot"><div class="potrim"></div><div class="onb2body">
-      <h1>Tranquillo, capita a tutti.</h1>
-      <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p>
+      <div class="onbtext"><h1>Tranquillo, capita a tutti.</h1>
+      <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p></div>
       <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
       <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></div></section>`;
   document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };

@@ -1136,3 +1136,12 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbfoot{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:16px 24px var(--foot-pad)}
 /* Onboarding 2: il vaso copre tutta la larghezza, niente rastremazione ai lati */
 .onbpot .onb2body{clip-path:none;padding:22px 24px var(--foot-pad)}
+
+/* Onboarding: testo più in basso e alla stessa altezza nelle due schermate */
+.onbtext{min-height:178px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.onbtext h1{font-size:30px;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.onbtext p{font-size:18px;line-height:1.4;margin:0;text-wrap:pretty}
+.onbfoot .onbtext p{color:var(--ink-2)}
+.onbpot .onb2body{justify-content:flex-end}
+.onb2body .onbdots{margin-top:0}
+.onb2.arrive .onbtext{animation:bfText .45s .3s cubic-bezier(.2,.8,.3,1) both}
