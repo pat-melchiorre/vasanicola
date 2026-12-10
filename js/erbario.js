@@ -100,6 +100,7 @@ function renderErbario(){
 }
 
 function openCard(id){
+  sfx("page");
   const p = PLANTS[id], k = kOf(id), max = RULES.knowledgeMax, o = ORIGIN[id], c = p.care;
   const shown = Math.max(1, Math.round(k / max * p.facts.length));
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;

@@ -138,10 +138,15 @@ const SND = (() => {
     // Piantare: due colpetti sulla terra e un luccichio
     plant: t => { thump(t, { f0: 110, f1: 70, dur: .12, gain: .22, click: 0, lp: 350 }); thump(t + .16, { f0: 110, f1: 70, dur: .12, gain: .2, click: 0, lp: 350 });
       noise(t + .02, { dur: .25, type: "lowpass", f: 800, gain: .06 }); [4, 7, 9].forEach((d, i) => kal(pn(d), t + .38 + i * .07, { gain: .12 })); },
-    // Strappare un'erbaccia: "plop" elastico e fruscio
-    pull: t => { const b = bus(1, 0, .3), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine";
-      o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(820, t + .09); env(g, t, .004, .22, .12);
-      o.connect(g); g.connect(b); o.start(t); o.stop(t + .2); noise(t, { dur: .2, type: "lowpass", f: 1000, gain: .06 }); },
+    // Strappare un'erbaccia: "zzzh" rapido. Tanti micro-strappi di rumore (le radichette che si staccano)
+    // sopra un fruscio che sale di tono; volume basso
+    pull: t => { noise(t, { dur: .14, f: 1400, f2: 4200, q: 1.4, gain: .05, a: .01, rev: .15 });
+      for (let i = 0; i < 7; i++) noise(t + i * .016 + R(0, .006), { dur: .012, f: R(2200, 5200), q: 3, gain: R(.02, .04), rev: .05 });
+      noise(t + .1, { dur: .08, type: "lowpass", f: 600, gain: .03 }); },
+    // Pagina sfogliata (taccuino della serra, scheda dell'erbario): fruscio di carta che sale e un "flap" morbido finale
+    page: t => { noise(t, { dur: .22, f: 900, f2: 3200, q: .9, gain: .045, a: .05, rev: .25 });
+      for (let i = 0; i < 4; i++) noise(t + .04 + i * .035, { dur: .02, f: R(2500, 4500), q: 2, gain: .012, rev: .1 });
+      noise(t + .2, { dur: .07, type: "lowpass", f: 900, gain: .05, rev: .2 }); },
     // Comprare: due note alte, come monetine
     buy: t => { kal(pn(9), t, { gain: .14 }); kal(pn(12), t + .07, { gain: .14 }); },
     // La pianta cresce o fa un passo avanti: "pop" morbido
@@ -168,45 +173,72 @@ const SND = (() => {
     if (amb) { const a = amb; amb = null; a.stop(); }
     if (!key || !init()) return;
     const inside = cfg.area !== "balcone", t0 = ctx.currentTime;
-    const master = ctx.createGain(); master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(1, t0 + 1.5);
-    const glass = ctx.createBiquadFilter(); glass.type = "lowpass"; glass.frequency.value = inside ? 900 : 8000;
+    // volume generale dell'ambiente: basso, e ancora più basso in casa
+    const master = ctx.createGain(); master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(inside ? .55 : .7, t0 + 2.5);
+    // il "vetro": in casa i suoni di fuori arrivano attutiti
+    const glass = ctx.createBiquadFilter(); glass.type = "lowpass"; glass.frequency.value = inside ? 1100 : 6000;
+    // un riverbero più lungo e lontano per gli animali, così sembrano fuori nel buio e non dentro l'altoparlante
     master.connect(glass); glass.connect(out);
-    const vol = inside ? .45 : 1, timers = [], nodes = [];
-    const bed = (type, f, q, g) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const far = ctx.createGain(); far.gain.value = inside ? .25 : .45; far.connect(verb);
+    const vol = inside ? .5 : 1, timers = [], nodes = [];
+    const bed = (type, f, q, g, dest = master) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
       const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
-      const gg = ctx.createGain(); gg.gain.value = g * vol; s.connect(fl); fl.connect(gg); gg.connect(master); s.start(); nodes.push(s); return { fl, gg }; };
-    const every = (min, max, fn) => { const tick = () => { if (amb !== me) return; fn(ctx.currentTime + .05); timers.push(setTimeout(tick, R(min, max) * 1000)); }; timers.push(setTimeout(tick, R(min, max) * 500)); };
-    // le voci occasionali usano bus(), che porta direttamente all'uscita: qui le facciamo passare dal "vetro"
-    const voice = (g = 1, pan = 0) => { const v = ctx.createGain(); v.gain.value = g * vol; const p = ctx.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(master); return v; };
-    const w = cfg.weather;
-    if (w === "pioggia" || w === "temporale") {
-      bed("lowpass", 2600, .3, w === "temporale" ? .07 : .045); bed("bandpass", 5200, .8, .012);
-      every(.15, .5, t => { const v = voice(1, R(-.8, .8)), o = ctx.createOscillator(), g = ctx.createGain(), f = R(1800, 3600);
-        o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.6, t + .04); env(g, t, .002, .02, .05); o.connect(g); g.connect(v); o.start(t); o.stop(t + .1); });
-      if (w === "temporale") every(14, 28, t => { const v = voice(1, R(-.5, .5)), s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
-        const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 110; const g = ctx.createGain();
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .4); g.gain.linearRampToValueAtTime(.2, t + 1.2); g.gain.exponentialRampToValueAtTime(.001, t + 4);
-        s.connect(fl); fl.connect(g); g.connect(v); s.start(t, R(0, 1)); s.stop(t + 4.2); });
+      const gg = ctx.createGain(); gg.gain.value = g; s.connect(fl); fl.connect(gg); gg.connect(dest); s.start(); nodes.push(s); return { fl, gg }; };
+    const every = (min, max, fn, first = .5) => { const tick = () => { if (amb !== me) return; fn(ctx.currentTime + .05); timers.push(setTimeout(tick, R(min, max) * 1000)); }; timers.push(setTimeout(tick, R(min, max) * 1000 * first)); };
+    const voice = (g = 1, pan = 0) => { const v = ctx.createGain(); v.gain.value = g * vol; const p = ctx.createStereoPanner(); p.pan.value = pan; v.connect(p); p.connect(master); v.connect(far); return v; };
+    const tone = (v, t, f, dur, peak, { type = "sine", a = .01, glide = null } = {}) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(v); o.start(t); o.stop(t + dur + .02); return o; };
+
+    // Casa: un fondo caldo e quasi impercettibile (l'aria ferma di una stanza), con fuori il mondo attutito
+    if (inside) bed("lowpass", 220, .5, .02);
+
+    const w = cfg.weather, wet = w === "pioggia" || w === "temporale";
+    if (wet) {
+      bed("lowpass", 1800, .3, (w === "temporale" ? .045 : .03) * vol); bed("bandpass", 4200, .7, .006 * vol);
+      every(.25, .8, t => tone(voice(1, R(-.8, .8)), t, R(1800, 3200), .05, .012, { a: .002, glide: R(2600, 4400) }));
+      if (w === "temporale") every(18, 34, t => { const v = voice(1, R(-.5, .5)), s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+        const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 100; const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .6); g.gain.linearRampToValueAtTime(.12, t + 1.6); g.gain.exponentialRampToValueAtTime(.001, t + 4.5);
+        s.connect(fl); fl.connect(g); g.connect(v); s.start(t, R(0, 1)); s.stop(t + 4.7); });
     } else if (w === "neve" || w === "nebbia" || w === "nuvoloso") {
-      const { fl, gg } = bed("bandpass", 420, .6, w === "nuvoloso" ? .018 : .028);
-      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .07; lg.gain.value = 180; lfo.connect(lg); lg.connect(fl.frequency); lfo.start(); nodes.push(lfo);
-      const lfo2 = ctx.createOscillator(), lg2 = ctx.createGain(); lfo2.frequency.value = .11; lg2.gain.value = .01 * vol; lfo2.connect(lg2); lg2.connect(gg.gain); lfo2.start(); nodes.push(lfo2);
+      const { fl, gg } = bed("bandpass", 380, .6, (w === "nuvoloso" ? .012 : .018) * vol);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .05; lg.gain.value = 140; lfo.connect(lg); lg.connect(fl.frequency); lfo.start(); nodes.push(lfo);
+      const lfo2 = ctx.createOscillator(), lg2 = ctx.createGain(); lfo2.frequency.value = .08; lg2.gain.value = .007 * vol; lfo2.connect(lg2); lg2.connect(gg.gain); lfo2.start(); nodes.push(lfo2);
     }
-    if (!cfg.night && w !== "pioggia" && w !== "temporale" && w !== "neve") {
-      // Uccellini: 2–5 cinguettii veloci, ognuno una nota che sale e scende
-      every(inside ? 7 : 3.5, inside ? 14 : 8, t => { const v = voice(inside ? .5 : 1, R(-.8, .8)), n = 2 + Math.floor(R(0, 4)), f = R(2600, 3800);
-        for (let i = 0; i < n; i++) { const tt = t + i * R(.07, .12), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine";
-          o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * R(1.2, 1.5), tt + .03); o.frequency.exponentialRampToValueAtTime(f * .9, tt + .06);
-          env(g, tt, .005, .025, .06); o.connect(g); g.connect(v); o.start(tt); o.stop(tt + .1); } });
-    } else if (cfg.night && w !== "pioggia" && w !== "temporale" && w !== "neve") {
-      // Grilli: treni di impulsi acuti
-      every(.8, 1.8, t => { const v = voice(.6, R(-.6, .6)), o = ctx.createOscillator(), g = ctx.createGain(), am = ctx.createOscillator(), ag = ctx.createGain();
-        o.frequency.value = R(4300, 4700); am.frequency.value = 28; ag.gain.value = .5; am.connect(ag); ag.connect(g.gain);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.008, t + .03); g.gain.linearRampToValueAtTime(0, t + .35);
-        o.connect(g); g.connect(v); o.start(t); am.start(t); o.stop(t + .4); am.stop(t + .4); });
+
+    if (!cfg.night && !wet && w !== "neve") {
+      // Uccellini di giorno: tre "specie", scelte a caso ogni volta, con pause lunghe in mezzo
+      const birds = [
+        // cinciallegra: "ti-tù ti-tù ti-tù", due note alternate
+        (t, v) => { const hi = R(3800, 4400), lo = hi * R(.72, .8), n = 2 + Math.floor(R(0, 3));
+          for (let i = 0; i < n; i++) { tone(v, t + i * .32, hi, .09, .018, { glide: hi * .97 }); tone(v, t + i * .32 + .12, lo, .13, .016, { glide: lo * .95 }); } },
+        // merlo: frase fischiata di poche note morbide che scivolano
+        (t, v) => { let tt = t, f = R(1700, 2300); const n = 3 + Math.floor(R(0, 3));
+          for (let i = 0; i < n; i++) { const d = R(.12, .28), f2 = f * R(.85, 1.25); tone(v, tt, f, d, .02, { a: .03, glide: f2 }); tt += d + R(.03, .1); f = f2 * R(.9, 1.1); } },
+        // passero: cip-cip brevi e irregolari
+        (t, v) => { const n = 2 + Math.floor(R(0, 4)), f = R(3000, 3800);
+          for (let i = 0; i < n; i++) { const tt = t + i * R(.12, .2); tone(v, tt, f * R(.95, 1.05), .05, .016, { a: .004, glide: f * R(1.15, 1.35) }); } }
+      ];
+      every(inside ? 9 : 5, inside ? 18 : 11, t => birds[Math.floor(R(0, birds.length))](t, voice(inside ? .6 : 1, R(-.8, .8))));
+    } else if (cfg.night && !wet && w !== "neve") {
+      // Grillo: "cri-cri-cri" fatto di impulsi brevissimi a gruppi di tre, poche serie e poi silenzio.
+      // Ogni grillo ha la sua nota e la sua distanza; il riverbero lo allontana.
+      const cricket = (t, v, f) => { const series = 2 + Math.floor(R(0, 3));
+        for (let c = 0; c < series; c++) for (let p = 0; p < 3; p++) {
+          const tt = t + c * R(.42, .5) + p * .022, o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f * R(.995, 1.005); g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.006, tt + .003); g.gain.exponentialRampToValueAtTime(.0001, tt + .016);
+          o.connect(g); g.connect(v); o.start(tt); o.stop(tt + .03); } };
+      every(6, 14, t => cricket(t, voice(inside ? .5 : .9, R(-.7, .7)), R(4200, 4800)), .3);
+      // Gufo: "huu... hu-huuu", raro e lontano
+      every(35, 70, t => { const v = voice(inside ? .7 : 1, R(-.4, .4)), f = R(360, 420);
+        tone(v, t, f, .55, .03, { type: "triangle", a: .08, glide: f * .93 });
+        tone(v, t + 1.1, f * 1.02, .18, .022, { type: "triangle", a: .03, glide: f * .97 });
+        tone(v, t + 1.35, f, .9, .028, { type: "triangle", a: .1, glide: f * .9 }); }, .6);
     }
-    const me = amb = { key, stop(){ timers.forEach(clearTimeout); const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .6);
-      setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch (e) {} }); master.disconnect(); }, 700); } };
+    const me = amb = { key, stop(){ timers.forEach(clearTimeout); const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .8);
+      setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch (e) {} }); master.disconnect(); far.disconnect(); }, 900); } };
   }
   // App in background: si spegne l'ambiente e si sospende l'audio, al ritorno riparte
   let lastAmb = null;
@@ -223,6 +255,6 @@ const ambience = c => SND.ambience(c);
 // verifica, compra…) non fanno il tic, altrimenti due suoni si pestano i piedi.
 document.addEventListener("click", e => {
   const b = e.target.closest("button, [role=button]"); if (!b || b.disabled) return;
-  if (b.matches("[data-water], [data-feel], [data-buypot], [data-sow], [data-try], .rpot, [data-rp], [data-room], #check, .weed")) return;
+  if (b.matches("[data-water], [data-feel], [data-buypot], [data-sow], [data-try], [data-amb], [data-openlist], .nbpage, .rpot, [data-rp], [data-room], #check, .weed")) return;
   sfx(b.matches(".opt, .chip, .chips button, [data-opt], [data-ans]") ? "pick" : "tap");
 }, true);

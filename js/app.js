@@ -913,7 +913,8 @@ function testTools(){
     <div class="row" style="margin-top:8px">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
     <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div></div>`;
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">${[["casa|sereno|d", "casa, giorno"], ["balcone|sereno|d", "balcone, giorno"], ["casa|sereno|n", "casa, notte"], ["balcone|sereno|n", "balcone, notte"], ["balcone|pioggia|d", "pioggia"], ["balcone|temporale|n", "temporale"], ["", "■ stop"]].map(([k, l]) => b(`data-amb="${k}"`, "♪ " + l)).join("")}</div></div>`;
 }
 // Sblocca una zona: completa tutte le caselle delle zone prima, e rende piantabili le loro piante.
 // "all" completa tutto il percorso.
@@ -1063,6 +1064,7 @@ app.addEventListener("click", e => {
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
   if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
+  if (t.dataset.amb !== undefined) { const [area, weather, n] = t.dataset.amb.split("|"); ambience(area ? { area, weather, night: n === "n" } : null); return; }
   if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }
   if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai lo step dove si impara a curarla."); render(); return; }

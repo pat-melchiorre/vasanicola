@@ -396,7 +396,7 @@ function sheetHTML(){
 function roomClick(t){
   if (t.dataset.view) { S.serraView = t.dataset.view; sheetPlant = null; save(); render(); return true; }
   if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; render(); return true; }
-  if (t.dataset.openlist) { listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
+  if (t.dataset.openlist) { sfx("page"); listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
   if (t.dataset.sheetclose) { sheetPlant = null; listOpen = false; render(); return true; }
   if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
   if (t.dataset.plantSpot !== undefined) { pickSpot = +t.dataset.plantSpot; openPicker(roomArea); return true; }
