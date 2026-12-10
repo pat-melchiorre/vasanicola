@@ -39,10 +39,14 @@ const HOUR = 3600000;
 const weedStage = w => { const h = (now() - w.at) / HOUR; return h < WEED.STAGE_H[0] ? 0 : h < WEED.STAGE_H[1] ? 1 : 2; };
 
 // Fa spuntare le erbacce maturate dall'ultima visita (anche più d'una, ognuna con la sua età)
+// true se la zona ha l'illustrazione di sfondo (ZONE_ART in app.js)
+const artZone = z => typeof ZONE_ART !== "undefined" && !!ZONE_ART[z];
 function tickWeeds(){
   if (!S.onboarded) return;
   const rnd = () => (WEED.MIN_H + Math.random() * (WEED.MAX_H - WEED.MIN_H)) * HOUR;
   if (!Array.isArray(S.weeds)) S.weeds = [];
+  // erbacce spuntate prima che le zone fossero illustrate: lì non si vedrebbero più, le tolgo
+  if (S.weeds.some(w => artZone(STEPS[w.step]?.zone))) { S.weeds = S.weeds.filter(w => !artZone(STEPS[w.step]?.zone)); save(); }
   if (!S.weedNext) { S.weedNext = now() + rnd(); save(); return; }
   let changed = false;
   while (S.weedNext <= now()) {
@@ -65,6 +69,7 @@ function spawnWeed(at){
   const cur = STEPS.findIndex(s => !S.done.includes(s.id)), last = cur === -1 ? STEPS.length - 1 : cur;
   const free = [], dx = Math.round(Math.random() * 14);
   for (let i = Math.max(0, last - 4); i <= Math.min(STEPS.length - 1, last + 1); i++) {
+    if (artZone(STEPS[i].zone)) continue;   // nelle zone illustrate niente erbacce: l'illustrazione ha già le sue piante
     const off = offOf(i);
     [-1, 1].forEach(side => [0, 1].forEach(row => {
       if (slotX(off, side, dx) === null) return;
