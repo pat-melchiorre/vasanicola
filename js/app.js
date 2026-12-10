@@ -336,33 +336,48 @@ function renderWelcome(alert = false){
 /* --- Onboarding --- */
 // Primo avvio: una schermata sola, poi subito la prima lezione (come Duolingo: si impara facendo).
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
-function renderOnboarding(page = 0){
+function renderOnboarding(page = 0, zoomed = false){
   if (page === 0) {
     app.innerHTML = `<section class="onb"><div class="onbface">${mascot(170, "happy")}</div><h1>Ciao, sono Vasanicola.</h1>
       <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p>
       <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
       <div style="width:100%"><button class="btn" id="onbNext">Avanti</button></div></section>`;
-    // Passaggio alla seconda schermata: la mascotte piccola diventa il faccione (View Transitions, dove c'è)
+    // Passaggio alla seconda schermata: zoom sulla mascotte, come se si avvicinasse a te.
+    // Il testo sparisce, la faccia cresce e si porta dove starà il faccione; poi arriva la schermata 2.
     document.getElementById("onbNext").onclick = () => {
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return renderOnboarding(1);
-      document.startViewTransition(() => renderOnboarding(1));
+      const sec = app.querySelector(".onb"), face = sec.querySelector(".onbface");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !face.animate) return renderOnboarding(1);
+      const r = face.getBoundingClientRect();
+      const ox = r.left + r.width / 2, oy = r.top + r.height * .42;          // centro della faccia (occhi)
+      const tx = innerWidth / 2, ty = innerHeight * .36;                       // dove sono gli occhi del faccione
+      const k = innerWidth * 1.9 / r.width;                                    // quanto deve crescere
+      face.style.transformOrigin = "50% 42%";
+      // il vaso sparisce mentre ci si avvicina: nella schermata 2 il corpo verde arriva fino in fondo
+      face.querySelectorAll('[fill="#e0773a"]').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 300, fill: "forwards" }));
+      sec.querySelectorAll(":scope > :not(.onbface)").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
+      sec.animate([{ backgroundColor: "var(--bg)" }, { backgroundColor: "#e3f5dc" }], { duration: 500, fill: "forwards" });
+      face.animate([{ transform: "none" }, { transform: `translate(${tx - ox}px,${ty - oy}px) scale(${k})` }],
+        { duration: 620, delay: 60, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" })
+        .finished.then(() => renderOnboarding(1, true));
     };
     return;
   }
   // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
   app.innerHTML = `<section class="onb2">${bigFace()}<div class="onb2body">
-      <h1>Non era tutta colpa tua.</h1>
-      <p>Ma un po’ sì. Qui impari a non rifarlo, una domanda alla volta.</p>
+      <h1>Tranquillo, capita a tutti.</h1>
+      <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p>
       <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
       <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></section>`;
   document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
+  // Arrivando dallo zoom: il faccione finisce di avvicinarsi, poi "parla" e compare il testo
+  if (zoomed) app.querySelector(".onb2").classList.add("arrive");
 }
 // Il faccione: stesse forme e colori della mascotte, ma il corpo scende fino in fondo e diventa lo sfondo del testo
 const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="bfleaves"><ellipse cx="62" cy="34" rx="20" ry="32" transform="rotate(-30 62 34)" fill="#43b05c"/><ellipse cx="138" cy="34" rx="20" ry="32" transform="rotate(30 138 34)" fill="#43b05c"/><ellipse cx="100" cy="20" rx="19" ry="30" fill="#4fc06a"/></g>
   <path d="M8 150V112C8 64 48 40 100 40s92 24 92 72v38z" fill="#43b05c"/><ellipse cx="100" cy="78" rx="62" ry="30" fill="#5cc875" opacity=".6"/>
   <g class="bfeyes"><circle cx="74" cy="84" r="15" fill="#fff"/><circle cx="126" cy="84" r="15" fill="#fff"/><circle class="bfpup" cx="77" cy="86" r="7.5" fill="#173b26"/><circle class="bfpup" cx="129" cy="86" r="7.5" fill="#173b26"/></g>
-  <path d="M84 104q16 6 32-2" stroke="#173b26" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+  <path class="bfmouth" d="M84 103q16 8 32 0" stroke="#173b26" stroke-width="5" fill="#173b26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /* --- Percorso --- */
 function renderPath(){

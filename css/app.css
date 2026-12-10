@@ -1095,21 +1095,19 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .btn.light{background:#fff;color:#2e8b48;box-shadow:0 4px 0 #2e8b48}
 
 
-/* Onboarding: passaggio fluido tra le due schermate. La mascotte piccola e il faccione hanno lo stesso nome,
-   quindi il browser fa crescere l'una nell'altro; il resto sfuma e il testo nuovo sale dal basso. */
-.onbface{view-transition-name:vnface}
-.bigface{view-transition-name:vnface}
-.onb2body{view-transition-name:vnbody}
-::view-transition-group(vnface){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
-::view-transition-old(vnface),::view-transition-new(vnface){height:100%;object-fit:cover}
-::view-transition-old(root){animation:.35s ease-out both vtFadeOut}
-::view-transition-new(root){animation:.5s ease-out both vtFadeIn}
-::view-transition-new(vnbody){animation:.55s .12s cubic-bezier(.3,.9,.3,1) both vtUp}
-::view-transition-old(vnbody){animation:none;opacity:0}
-@keyframes vtFadeOut{to{opacity:0}}
-@keyframes vtFadeIn{from{opacity:0}}
-@keyframes vtUp{from{transform:translateY(100%)}}
-@media (prefers-reduced-motion:reduce){.node.current,.bfleaves,.bfeyes{animation:none}}
+/* Onboarding: arrivo dopo lo zoom. Il faccione si assesta, la bocca si muove come se parlasse e il testo compare. */
+.onb2body h1{text-transform:none;font-size:30px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.onb2body p{text-wrap:pretty}
+.onb2.arrive .bigface{animation:bfSettle .5s cubic-bezier(.2,.8,.3,1) both}
+.onb2.arrive .bfmouth{transform-box:fill-box;transform-origin:50% 0;animation:bfTalk .9s .25s ease-in-out both}
+.onb2.arrive .onb2body > *{animation:bfText .45s cubic-bezier(.2,.8,.3,1) both}
+.onb2.arrive .onb2body > :nth-child(1){animation-delay:.3s}
+.onb2.arrive .onb2body > :nth-child(2){animation-delay:.45s}
+.onb2.arrive .onb2body > :nth-child(n+3){animation-delay:.65s}
+@keyframes bfSettle{from{transform:scale(1.15);transform-origin:50% 45%}}
+@keyframes bfTalk{0%,100%{scale:1 1}15%,45%,75%{scale:1 1.9}30%,60%,90%{scale:1 1.1}}
+@keyframes bfText{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.node.current,.bfleaves,.bfeyes,.onb2.arrive *{animation:none}}
 
 /* ---- 2026-12-10.2: Rubik ---- */
 /* Rubik pesa più di quanto dice: bottoni a 500 come nel riferimento; chip (nelle loro regole) e tab a 700,
