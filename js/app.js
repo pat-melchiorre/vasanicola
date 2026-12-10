@@ -14,6 +14,7 @@ if (!S.lv) { const cost = (arr, n) => arr.slice(0, n).reduce((a, b) => a + b, 0)
   S.xp += cost(RULES.slotCosts.casa, S.slots) + cost(RULES.slotCosts.balcone, S.balcSlots)
     + S.pots.reduce((a, mo) => a + (({ coprivaso:80, appeso:110, balconiera:120, terracotta:150, autoirrigante:180 })[mo] || 0), 0)
     + S.garden.reduce((a, g) => a + (PLANTS[g.plant]?.cost || 0), 0); }
+delete S.sound;   // il vecchio interruttore dei suoni non c'è più: chi li aveva spenti li ritrova accesi
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const now = () => Date.now() + S.offset;
 let tab = "path";
@@ -259,19 +260,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">"
 function toast(msg, html){ document.querySelector(".toast")?.remove(); const t = document.createElement("div"); t.className = "toast"; if (html) t.innerHTML = msg; else t.textContent = msg; msg = t.textContent; document.body.appendChild(t); setTimeout(() => t.remove(), Math.min(7000, 2000 + msg.length * 45)); }
 function bump(sel){ const el = document.querySelector(sel); if (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
 
-const ICON_SND = {
-  on: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
-  off: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
-};
-// Interruttore dei suoni: nella barra del Percorso e accanto alle gocce in Serra (dove ci sono i suoni d'ambiente)
-const sndToggle = () => `<button class="sndtog" data-sound="1" aria-pressed="${S.sound !== false}" aria-label="Suoni ${S.sound !== false ? "attivi" : "spenti"}">${S.sound !== false ? ICON_SND.on : ICON_SND.off}</button>`;
 function topbar(){
   const n = S.streak.n, lv = levelInfo(S.xp).n;
   return `<header class="top"><button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button><div class="tstats">
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
     <button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button>
-    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button>
-    ${sndToggle()}</div></header>`;
+    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
 }
 function tabbar(){
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}</button>`;
@@ -953,7 +947,7 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><div class="secacts">${sndToggle()}<button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div></div>
+  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><div class="secacts"><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
@@ -1050,7 +1044,6 @@ function startPlantPractice(id){
    ========================================================= */
 app.addEventListener("click", e => {
   const t = e.target.closest("button, [data-ztop], [data-sheetclose]"); if (!t) return;
-  if (t.dataset.sound) { S.sound = S.sound === false; save(); render(); if (S.sound) sfx("ok"); return; }
   if (t.dataset.tab) { if (tab === t.dataset.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci la casella precedente: le piante non saltano le tappe, e neanche tu."); return; } openNode(+t.dataset.step); return; }
   // Col dito si annaffia tenendo premuto (vedi sotto). Il click "vero" arriva solo da tastiera (Invio/Spazio):

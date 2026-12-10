@@ -6,7 +6,9 @@
    ===================================================================== */
 const SND = (() => {
   let ctx = null, out = null, verb = null, noiseBuf = null;
-  const isOn = () => typeof S === "undefined" || S.sound !== false;
+  // Niente interruttore per ora: chi non vuole i suoni mette il telefono in silenzioso (vedi audioSession più sotto).
+  // Quando ci sarà la sezione Impostazioni, il controllo tornerà qui.
+  const isOn = () => true;
 
   // Il browser fa partire l'audio solo dopo un gesto dell'utente: il contesto nasce al primo tocco
   function init(){
@@ -30,7 +32,17 @@ const SND = (() => {
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     return ctx;
   }
-  ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (isOn()) init(); }, { capture: true, passive: true }));
+  // Sblocco dell'audio su iPhone. Safari accende l'audio solo dentro un gesto "vero": touchend, click o tasto.
+  // pointerdown e touchstart non bastano (era il motivo per cui su iPhone non si sentiva niente).
+  // Al primo gesto valido si fa partire un suono muto di un campione: da lì in poi l'audio resta sbloccato.
+  // Si riprova a ogni gesto, perché iOS sospende l'audio quando l'app va in background o arriva una chiamata.
+  let unlocked = false;
+  function unlock(){
+    if (!init()) return;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    if (!unlocked) { const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); unlocked = true; }
+  }
+  ["touchend", "click", "keydown"].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
 
   // Uscita di una voce: volume, posizione destra/sinistra, quanto va nel riverbero
   function bus(gain = 1, pan = 0, rev = .5){
@@ -140,7 +152,8 @@ const SND = (() => {
 
   function play(name, opt){
     if (!isOn() || !SOUNDS[name] || matchMedia("(prefers-reduced-motion: reduce)").matches && name === "tap") return;
-    if (!init() || ctx.state !== "running" && ctx.state !== "suspended") return;
+    if (!init() || ctx.state === "closed") return;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});   // "suspended" o "interrupted" (iOS): si riprova
     try { SOUNDS[name](ctx.currentTime + .01, opt); } catch (e) {}
   }
 
@@ -210,6 +223,6 @@ const ambience = c => SND.ambience(c);
 // verifica, compra…) non fanno il tic, altrimenti due suoni si pestano i piedi.
 document.addEventListener("click", e => {
   const b = e.target.closest("button, [role=button]"); if (!b || b.disabled) return;
-  if (b.matches("[data-water], [data-feel], [data-buypot], [data-sound], [data-sow], [data-try], .rpot, [data-rp], [data-room], #check, .weed")) return;
+  if (b.matches("[data-water], [data-feel], [data-buypot], [data-sow], [data-try], .rpot, [data-rp], [data-room], #check, .weed")) return;
   sfx(b.matches(".opt, .chip, .chips button, [data-opt], [data-ans]") ? "pick" : "tap");
 }, true);
