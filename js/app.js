@@ -347,10 +347,11 @@ function renderWelcome(alert = false){
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
 function renderOnboarding(page = 0, zoomed = false){
   if (page === 0) {
-    app.innerHTML = `<section class="onb"><div class="onbface">${mascot(170, "happy")}</div><h1>Ciao, sono Vasanicola.</h1>
-      <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p>
-      <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
-      <div style="width:100%"><button class="btn" id="onbNext">Avanti</button></div></section>`;
+    // contenuto al centro, pallini e bottone in fondo: stessa posizione della CTA nella schermata 2
+    app.innerHTML = `<section class="onb"><div class="onbmain"><div class="onbface">${mascot(170, "happy")}</div><h1>Ciao, sono Vasanicola.</h1>
+      <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p></div>
+      <div class="onbfoot"><div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
+      <button class="btn" id="onbNext">Avanti</button></div></section>`;
     // Passaggio alla seconda schermata: zoom sulla mascotte, come se si avvicinasse a te.
     // Il testo sparisce, la faccia cresce e si porta dove starà il faccione; poi arriva la schermata 2.
     document.getElementById("onbNext").onclick = () => {
@@ -361,7 +362,7 @@ function renderOnboarding(page = 0, zoomed = false){
       const tx = innerWidth / 2, ty = innerHeight * .36;                       // dove sono gli occhi del faccione
       const k = innerWidth * 1.9 / r.width;                                    // quanto deve crescere
       face.style.transformOrigin = "50% 42%";
-      sec.querySelectorAll(":scope > :not(.onbface)").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
+      sec.querySelectorAll(".onbmain > :not(.onbface), .onbfoot").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
       sec.animate([{ backgroundColor: "var(--bg)" }, { backgroundColor: "#e3f5dc" }], { duration: 500, fill: "forwards" });
       face.animate([{ transform: "none" }, { transform: `translate(${tx - ox}px,${ty - oy}px) scale(${k})` }],
         { duration: 620, delay: 60, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" })

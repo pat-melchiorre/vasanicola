@@ -1128,3 +1128,11 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbpot .btn.light{color:#9c461a;box-shadow:0 4px 0 #9c461a}
 .onb2.arrive .onbpot{animation:bfSettle .5s cubic-bezier(.2,.8,.3,1) both}
 .secacts{display:flex;align-items:center;gap:4px}
+
+/* Onboarding 1: CTA in fondo, allineata a quella della schermata 2 (stesso margine laterale e dal basso) */
+.onb{justify-content:flex-start;padding:0;gap:0}
+.onbmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 24px 0}
+.onbfoot,.onb2body{--foot-pad:calc(24px + env(safe-area-inset-bottom,0px))}
+.onbfoot{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:16px 24px var(--foot-pad)}
+/* Onboarding 2: il vaso copre tutta la larghezza, niente rastremazione ai lati */
+.onbpot .onb2body{clip-path:none;padding:22px 24px var(--foot-pad)}
