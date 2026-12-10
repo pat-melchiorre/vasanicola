@@ -1145,3 +1145,23 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbpot .onb2body{justify-content:flex-end}
 .onb2body .onbdots{margin-top:0}
 .onb2.arrive .onbtext{animation:bfText .45s .3s cubic-bezier(.2,.8,.3,1) both}
+
+/* Onboarding: testi centrati; transizione con il disegno che si avvicina (vedi renderOnboarding) */
+.onbfoot{align-items:center}
+.onbtext{width:100%;align-items:center}
+.onbtext p{max-width:34ch;margin:0 auto}
+.onb2art{flex:1;display:flex;flex-direction:column;will-change:transform}
+.onb2.arrive .bigface,.onb2.arrive .onbpot{animation:none}
+.onb2.arrive .bfmouth{animation-delay:.8s}
+.onb2.arrive .onb2body > :nth-child(1),.onb2.arrive .onbtext{animation-delay:.72s}
+.onb2.arrive .onb2body > :nth-child(2){animation-delay:.85s}
+.onb2.arrive .onb2body > :nth-child(n+3){animation-delay:.95s}
+
+/* Tutti i pulsanti "rientrano" quando li premi: scendono e perdono l'ombra sotto.
+   Uso la proprietà translate (non transform) perché si somma alle trasformazioni che alcuni bottoni hanno già per stare al loro posto.
+   :where() ha specificità zero: i bottoni che hanno già una loro pressione (btn, caselle, opzioni…) restano come sono. */
+:where(button,[role=button]):not(:disabled){transition:translate .07s ease-out,box-shadow .07s ease-out}
+:where(button,[role=button]):not(:disabled,.btn,.node,.opt,.corner,.rplus,.rfab,.sfbox,.albox,.nbpage,.nbshare,.weed,.rpot,[data-rp]):active{translate:0 3px;box-shadow:0 0 0 transparent}
+.corner:active{transform:none;translate:0 2px}
+.albox:active{translate:0 4px}
+.rfab:active{transform:none;translate:0 4px;box-shadow:0 0 0 transparent}

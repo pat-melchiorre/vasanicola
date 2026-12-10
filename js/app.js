@@ -345,7 +345,7 @@ function renderWelcome(alert = false){
 /* --- Onboarding --- */
 // Primo avvio: una schermata sola, poi subito la prima lezione (come Duolingo: si impara facendo).
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
-function renderOnboarding(page = 0, zoomed = false){
+function renderOnboarding(page = 0, fromHead = null){
   if (page === 0) {
     // contenuto al centro, pallini e bottone in fondo: stessa posizione della CTA nella schermata 2
     // Il blocco di testo ha la stessa altezza fissa in tutte e due le schermate, appoggiato sopra pallini e bottone:
@@ -355,35 +355,46 @@ function renderOnboarding(page = 0, zoomed = false){
       <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p></div>
       <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
       <button class="btn" id="onbNext">Avanti</button></div></section>`;
-    // Passaggio alla seconda schermata: zoom sulla mascotte, come se si avvicinasse a te.
-    // Il testo sparisce, la faccia cresce e si porta dove starà il faccione; poi arriva la schermata 2.
+    // Passaggio alla seconda schermata (tecnica "FLIP"): si disegna subito la schermata 2, poi la si rimpicciolisce
+    // finché la testa del faccione combacia con la testa della mascotte piccola, e la si lascia tornare a grandezza piena.
+    // Così non c'è un "cambio" a metà: è sempre lo stesso disegno che si avvicina.
     document.getElementById("onbNext").onclick = () => {
       const sec = app.querySelector(".onb"), face = sec.querySelector(".onbface");
       if (matchMedia("(prefers-reduced-motion: reduce)").matches || !face.animate) return renderOnboarding(1);
-      const r = face.getBoundingClientRect();
-      const ox = r.left + r.width / 2, oy = r.top + r.height * .42;          // centro della faccia (occhi)
-      const tx = innerWidth / 2, ty = innerHeight * .36;                       // dove sono gli occhi del faccione
-      const k = innerWidth * 1.9 / r.width;                                    // quanto deve crescere
-      face.style.transformOrigin = "50% 42%";
-      sec.querySelectorAll(".onbmain > :not(.onbface), .onbfoot").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }));
-      sec.animate([{ backgroundColor: "var(--bg)" }, { backgroundColor: "#e3f5dc" }], { duration: 500, fill: "forwards" });
-      face.animate([{ transform: "none" }, { transform: `translate(${tx - ox}px,${ty - oy}px) scale(${k})` }],
-        { duration: 620, delay: 60, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" })
-        .finished.then(() => renderOnboarding(1, true));
+      const head = biggestEllipse(face).getBoundingClientRect();
+      // una copia della mascotte piccola resta sopra per un attimo e sfuma, così il vaso cambia forma senza scatti
+      const ghost = face.cloneNode(true), fr = face.getBoundingClientRect();
+      Object.assign(ghost.style, { position: "fixed", left: fr.left + "px", top: fr.top + "px", width: fr.width + "px", margin: 0, zIndex: 50, pointerEvents: "none" });
+      sec.querySelectorAll(".onbfoot").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }));
+      setTimeout(() => {
+        renderOnboarding(1, head);
+        document.body.appendChild(ghost);
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).finished.then(() => ghost.remove());
+      }, 120);
     };
     return;
   }
   // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
   // il vaso della mascotte si allunga fino in fondo allo schermo e il testo ci sta sopra
-  app.innerHTML = `<section class="onb2">${bigFace()}<div class="onbpot"><div class="potrim"></div><div class="onb2body">
+  app.innerHTML = `<section class="onb2"><div class="onb2art">${bigFace()}<div class="onbpot"><div class="potrim"></div><div class="onb2body">
       <div class="onbtext"><h1>Tranquillo, capita a tutti.</h1>
       <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p></div>
       <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
-      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></div></section>`;
+      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></div></div></section>`;
   document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
-  // Arrivando dallo zoom: il faccione finisce di avvicinarsi, poi "parla" e compare il testo
-  if (zoomed) app.querySelector(".onb2").classList.add("arrive");
+  // Arrivando dalla schermata 1: parte rimpicciolita sulla testa della mascotte e si avvicina; poi "parla" e compare il testo
+  if (fromHead) {
+    const sec = app.querySelector(".onb2"), art = sec.querySelector(".onb2art");
+    const a = art.getBoundingClientRect(), h = biggestEllipse(art.querySelector(".bigface")).getBoundingClientRect();
+    const k = fromHead.width / h.width;
+    const dx = fromHead.left - a.left - k * (h.left - a.left), dy = fromHead.top - a.top - k * (h.top - a.top);
+    sec.classList.add("arrive");
+    art.style.transformOrigin = "0 0";
+    art.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: "none" }], { duration: 760, easing: "cubic-bezier(.6,.05,.2,1)" });
+    sec.animate([{ backgroundColor: "#ffffff" }, { backgroundColor: "#e3f5dc" }], { duration: 500, easing: "ease-out" });
+  }
 }
+const biggestEllipse = root => [...root.querySelectorAll("ellipse, circle")].reduce((m, e) => e.getBoundingClientRect().width > (m?.getBoundingClientRect().width || 0) ? e : m, null);
 // Il faccione: stesse forme e colori della mascotte, in grande; sotto c'è il vaso (.onbpot), che arriva fino in fondo
 const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="bfleaves"><ellipse cx="62" cy="34" rx="20" ry="32" transform="rotate(-30 62 34)" fill="#43b05c"/><ellipse cx="138" cy="34" rx="20" ry="32" transform="rotate(30 138 34)" fill="#43b05c"/><ellipse cx="100" cy="20" rx="19" ry="30" fill="#4fc06a"/></g>
