@@ -400,11 +400,11 @@ const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspe
 // Zone con l'illustrazione di sfondo: l'immagine dà la forma alla zona (stesse proporzioni) e le caselle
 // stanno sulle pietre del sentiero disegnato. pts = centro di ogni casella, in frazioni di larghezza e altezza
 // dell'immagine (misurati sul sentiero). Le zone senza illustrazione restano con lo zig-zag su fondo bianco.
-// Le zone 1 e 2 condividono un'unica illustrazione (img/percorso-1-2.svg, unita a mano dai due SVG di Recraft):
-// ogni zona ne mostra una metà (part 0 = sopra, part 1 = sotto), così il sentiero passa dall'una all'altra senza stacchi.
+// Zona 1: oggetti sparsi su sfondo trasparente (il bianco della pagina), niente box.
+// pts = centro delle caselle sulle pietre, in frazioni di larghezza e altezza dell'immagine.
+// box: true chiude la zona in un riquadro arrotondato (serve solo per illustrazioni con un fondo pieno).
 const ZONE_ART = {
-  z1: { src: "img/percorso-1-2.svg", parts: 2, part: 0, w: 887, h: 1774, pts: [[.47, .12], [.64, .31], [.47, .52], [.57, .70], [.40, .88]] },
-  z2: { src: "img/percorso-1-2.svg", parts: 2, part: 1, w: 887, h: 1774, pts: [[.52, .145], [.60, .39], [.49, .54], [.60, .71], [.42, .89]] }
+  z1: { src: "img/zona1.webp", w: 887, h: 1774, pts: [[.46, .12], [.65, .31], [.465, .51], [.58, .70], [.41, .88]] }
 };
 
 function renderPath(){
@@ -433,9 +433,10 @@ function renderPath(){
     const label = zi ? `<div class="zdiv${open ? "" : " locked"}"><span>${open ? "" : IC("lock").replace("<svg", '<svg width="16" height="16"')}${esc(z.title)}</span></div>` : "";
     const art = ZONE_ART[z.id];
     // le zone illustrate di fila stanno in un unico box arrotondato, come l'illustrazione della serra
-    const boxOpen = art && !ZONE_ART[ZONES[zi - 1]?.id] ? `<div class="artbox">` : "";
-    const boxClose = art && !ZONE_ART[ZONES[zi + 1]?.id] ? `</div>` : "";
-    return boxOpen + `<section class="zsec${art ? " art" : ""}" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}${art ? `;background-image:url(${art.src});background-size:100% ${art.parts * 100}%;background-position:0 ${art.parts > 1 ? art.part / (art.parts - 1) * 100 : 0}%;aspect-ratio:${art.w}/${art.h}` : ""}">${label}
+    const boxed = id => ZONE_ART[id]?.box;
+    const boxOpen = boxed(z.id) && !boxed(ZONES[zi - 1]?.id) ? `<div class="artbox">` : "";
+    const boxClose = boxed(z.id) && !boxed(ZONES[zi + 1]?.id) ? `</div>` : "";
+    return boxOpen + `<section class="zsec${art ? " art" : ""}" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}${art ? `;background-image:url(${art.src});background-size:100% ${(art.parts || 1) * 100}%;background-position:0 ${art.parts > 1 ? art.part / (art.parts - 1) * 100 : 0}%;aspect-ratio:${art.w}/${art.h}` : ""}">${label}
       <div class="path">${nodes}</div></section>` + boxClose;
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
