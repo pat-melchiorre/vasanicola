@@ -267,9 +267,14 @@ function topbar(){
     <button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button>
     <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
 }
+// Navbar in basso, stile Finch: una pillola che galleggia, icona + nome, e un riquadro chiaro dietro la sezione attiva
+// che scivola da una voce all'altra quando cambi sezione.
+const TABS = ["path", "serra", "erbario", "negozio"];
+let navFrom = null;   // sezione da cui arrivi: serve per far scivolare il riquadro e la pagina dal lato giusto
 function tabbar(){
-  const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}</button>`;
-  return `<nav class="tabs" aria-label="Sezioni">${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}</nav>`;
+  const cur = TABS.indexOf(tab), from = navFrom === null ? cur : TABS.indexOf(navFrom);
+  const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}<span class="tl">${label}</span></button>`;
+  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}</nav>`;
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); save();
@@ -282,7 +287,10 @@ function render(){
   ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
   const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : renderErbario();
   // La barra in alto (fagiolo, gocce, livello) c'è solo nel Percorso, attaccata all'intestazione della zona
-  app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}">${body}</main>` + tabbar();
+  // cambio di sezione: la pagina nuova entra con una dissolvenza e un piccolo scivolamento dal lato da cui arrivi
+  const dir = navFrom && navFrom !== tab ? Math.sign(TABS.indexOf(tab) - TABS.indexOf(navFrom)) : 0;
+  app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}${dir ? ` pagein${dir > 0 ? " fromr" : " froml"}` : ""}">${body}</main>` + tabbar();
+  navFrom = tab;
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
