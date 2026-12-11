@@ -1161,18 +1161,3 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .corner:active{transform:none;translate:0 2px}
 .albox:active{translate:0 4px}
 .rfab:active{transform:none;translate:0 4px;box-shadow:0 0 0 transparent}
-
-/* ---- Zone illustrate (ZONE_ART in app.js) ----
-   La sezione prende le proporzioni dell'immagine; le caselle sono posizionate in percentuale sopra le pietre.
-   Niente padding sotto: le illustrazioni di zone vicine si toccano e il sentiero continua dall'una all'altra. */
-.zsec.art{padding:0;background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
-.zsec.art .path{position:absolute;inset:0;padding:0;display:block}
-.zsec.art .nodewrap{position:absolute;transform:translate(-50%,-35px);width:120px}
-.zsec.art .nodewrap:has(.bubble){margin-top:0}
-.zsec.art .nodelabel{background:rgba(255,250,240,.88);color:var(--ink);padding:2px 9px;border-radius:999px;font-weight:600;box-shadow:0 1px 0 rgba(120,70,20,.12)}
-/* l'etichetta di zona galleggia sull'illustrazione, in alto al centro, come una targhetta */
-.zsec.art .zdiv{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;z-index:2;background:rgba(255,250,240,.92);padding:6px 14px;border-radius:999px;box-shadow:0 2px 0 rgba(120,70,20,.15)}
-.zsec.art .zdiv::before,.zsec.art .zdiv::after{display:none}
-/* l'ultima zona illustrata sfuma nel bianco della zona dopo, invece di finire con un taglio netto */
-.zsec.art:not(:has(+ .zsec.art))::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
-.zsec.art:not(:has(+ .zsec.art)) + .zsec .zdiv{margin-top:4px}
