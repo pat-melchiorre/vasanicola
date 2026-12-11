@@ -1245,3 +1245,8 @@ main.pagein{animation:pageFade .24s ease-out}
 @keyframes pageR{from{opacity:0;transform:translateX(18px)}}
 @keyframes pageL{from{opacity:0;transform:translateX(-18px)}}
 @media (prefers-reduced-motion:reduce){.tabs.moved .tabhl,.tabs.moved button svg,main.pagein{animation:none}}
+/* navbar bianca, solo icone (il nome resta nell'aria-label per gli screen reader) */
+.tabs{background:#fff}
+.tabs button{padding:9px 0}
+.tabs button svg{width:36px;height:36px}
+@media (prefers-color-scheme:dark){.tabs{background:var(--surface)}}
