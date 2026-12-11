@@ -85,10 +85,13 @@ function chapters(){
 }
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const stampOf = id => { const t = S.discAt && S.discAt[id]; if (!t) return "Trovata"; const d = new Date(t); return `${d.getDate()} ${MESI[d.getMonth()]}`; };
-// Quanto è colorata la tavola (0-100): un terzo per ogni livello di conoscenza
-const paintOf = id => Math.round(kOf(id) / RULES.knowledgeMax * 100);
-// La tavola: sotto lo schizzo a matita, sopra lo stesso disegno a colori che si scopre dal basso fino a "p"
-const plate = (id, size, p) => `<div class="plate" style="--p:${p}%"><div class="psketch">${plantSVG(id, size)}</div><div class="ppaint">${plantSVG(id, size)}</div></div>`;
+// Livello della tavola, da 0 a 3: è la conoscenza della pianta riportata su tre gradini
+const paintOf = id => Math.max(0, Math.min(3, Math.round(kOf(id) / RULES.knowledgeMax * 3)));
+// La tavola cresce in tre passi, sempre con lo stesso disegno (quindi già nello stile finale):
+//  1 = schizzo: solo i contorni a matita, forme vuote
+//  2 = studio in grigio: le forme si riempiono di toni di grigio, si vedono volumi e dettagli
+//  3 = finita: a colori
+const plate = (id, size, lv) => `<div class="plate lv${lv}">${plantSVG(id, size)}</div>`;
 
 function renderErbario(){
   const tot = Object.keys(PLANTS).length, found = S.discovered.length;
@@ -106,7 +109,7 @@ function openCard(id){
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
   const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre alla ${["", "prima", "seconda", "terza"][need]} barretta</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 116, 0)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
+    <div class="nbtop">${plate(id, 116, paintOf(id))}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
     ${expertBox(id)}
@@ -115,9 +118,7 @@ function openCard(id){
     <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
     <div style="display:flex;flex-direction:column;gap:12px">${k >= max ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
   m.classList.add("nbmodal");
-  // La tavola si colora sotto i tuoi occhi, fino a dove arriva la conoscenza
-  const pl = m.querySelector(".nbtop .plate");
-  requestAnimationFrame(() => requestAnimationFrame(() => pl.style.setProperty("--p", paintOf(id) + "%")));
+  m.querySelector(".nbtop .plate").classList.add("reveal");   // la tavola compare come se venisse disegnata
   m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
   m.querySelector("#fridge")?.addEventListener("click", () => fridgeCard(id));
   const car = m.querySelector(".fcar"), dots = m.querySelectorAll(".fdots i");

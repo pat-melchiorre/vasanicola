@@ -994,10 +994,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .nbpage.nbempty .nbname{color:var(--ink-2);font-family:inherit;font-size:13px;font-weight:700}
 /* La tavola: schizzo a matita sotto, colori sopra che si scoprono dal basso fino a --p */
 .plate{position:relative;display:inline-block;line-height:0}
-.plate .psketch{filter:grayscale(1) contrast(1.6) brightness(1.25);opacity:.45}
-.plate .ppaint{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to top,#000 calc(var(--p) - 6%),transparent calc(var(--p) + 6%));mask-image:linear-gradient(to top,#000 calc(var(--p) - 6%),transparent calc(var(--p) + 6%))}
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
-.nbtop .plate{transition:--p 1.6s cubic-bezier(.3,.7,.3,1) .2s}
 /* La scheda della pianta come pagina di quaderno */
 .nbtop{display:flex;align-items:center;gap:14px}
 .nbtop h2{margin:0}
@@ -1023,7 +1020,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .omapwrap{position:relative}
 .omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:48px;color:var(--ink-2)}
 .norig.lock p{color:var(--ink-2);font-size:14px}
-@media (prefers-reduced-motion:reduce){.nbtop .plate{transition:none}.opulse{animation:none}}
+@media (prefers-reduced-motion:reduce){.plate.reveal svg{animation:none}.opulse{animation:none}}
 
 /* Scheda dell'erbario: titolo con il bottone "condividi la schedina" (solo icona) in alto a destra */
 .nbtt{position:relative;flex:1;min-width:0;padding-right:50px}
@@ -1161,3 +1158,26 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .corner:active{transform:none;translate:0 2px}
 .albox:active{translate:0 4px}
 .rfab:active{transform:none;translate:0 4px;box-shadow:0 0 0 transparent}
+
+/* ---- Tavole dell'erbario: schizzo → studio in grigio → a colori ----
+   È sempre lo stesso disegno della pianta, cambia solo come è "inchiostrato".
+   Livello 1, schizzo: ogni forma è vuota (color carta) con un contorno a matita sottile. vector-effect tiene la linea
+   sottile a qualsiasi dimensione. Livello 2, studio: il disegno pieno in scala di grigi, un po' schiarito. Livello 3: colori. */
+.plate.lv0 svg,.plate.lv1 svg{filter:none}
+.plate.lv0 svg *,.plate.lv1 svg *{fill:#fbfaf6 !important;stroke:#9d9a90 !important;stroke-width:1.1px !important;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.plate.lv0 svg{opacity:.55}
+.plate.lv2 svg{filter:grayscale(1) contrast(.85) brightness(1.18)}
+@media (prefers-color-scheme:dark){.plate.lv0 svg *,.plate.lv1 svg *{fill:#22262a !important;stroke:#8d918a !important}}
+.plate.reveal svg{animation:plateIn .7s cubic-bezier(.3,.7,.3,1) .1s both}
+@keyframes plateIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
+
+/* Distanza tra casella ed etichetta */
+.nodelabel{margin-top:12px}
+.node.done + .nodelabel{margin-top:20px}
+.node.ringed + .nodelabel{margin-top:30px}
+
+/* "Dove la metto": box più larghi (sfruttano anche il margine della lezione) e la scritta sparisce mentre trascini */
+.plroom{margin:0 -8px;gap:10px}
+.plspot{min-height:112px;padding:12px 10px}
+.pltoken.drag span{opacity:0}
+.pltoken span{transition:opacity .15s}
