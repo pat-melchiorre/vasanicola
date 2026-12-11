@@ -287,37 +287,43 @@ const mascot = (size = 150, mood = "happy") => {
   <path d="M28 98h64l-6 30H34z" fill="#e0773a"/><rect x="24" y="90" width="72" height="12" rx="4" fill="#e0773a"/></svg>`;
 };
 
-/* ---- Il fagiolo nel cotone (giorni di fila): 8 fasi, più la versione secca ---- */
+/* ---- Il fagiolo dei giorni di fila: da seme sul terriccio a pianta gigante che buca le nuvole ----
+   Non è più realistico (niente bicchiere col cotone): è il fagiolo magico, cresce a ogni giorno di fila.
+   Stile icone dell'app: forme piene, un lato più scuro, un riflesso bianco, niente contorni.
+   8 fasi (0-7) più la versione secca per quando la serie si interrompe. */
 function beanSVG(stage = 0, size = 120, dry = false){
-  // Stile icone della navbar: forme piene, un lato più scuro, un riflesso bianco, niente contorni
   const C = dry
-    ? { leaf:"#CDB57E", leafD:"#AE9660", stem:"#B8945A", cot:"#F1E8D8", cotD:"#DDD0B8", bean:"#9C7550", beanD:"#7B5636" }
-    : { leaf:"#6BD678", leafD:"#43B05C", stem:"#3FA14C", cot:"#FFFFFF", cotD:"#E3EAF0", bean:"#B27A43", beanD:"#8C5A2C" };
-  const leaf = (x, y, r, flip) => { const tr = `translate(${x} ${y}) scale(${flip ? -1 : 1} 1) rotate(${r})`;
-    return `<path d="M0 0C5-9 18-10 24-2C18 6 6 7 0 0z" transform="${tr}" fill="${C.leaf}"/><path d="M0 0C5-9 18-10 24-2z" transform="${tr}" fill="${C.leafD}"/>`; };
-  const top = [96, 92, 54, 42, 22, 8, 8, -4][stage];
-  let back = "", front = "";
-  // Fusto
-  if (stage >= 2) front += dry
-    ? `<path d="M50 70C50 60 52 54 60 52S70 58 72 64" fill="none" stroke="${C.stem}" stroke-width="4.5" stroke-linecap="round"/>`
-    : stage === 2 ? `<path d="M50 70C50 62 50 56 46 52" fill="none" stroke="${C.stem}" stroke-width="4.5" stroke-linecap="round"/>`
-    : `<path d="M50 70C46 ${(70 + top) / 2 + 10} 56 ${(70 + top) / 2 - 6} 50 ${top}" fill="none" stroke="${C.stem}" stroke-width="4.5" stroke-linecap="round"/>`;
-  if (!dry) {
-    if (stage === 2) front += `<ellipse cx="43" cy="52" rx="6.5" ry="4.2" fill="#D9A866"/><path d="M36.5 52a6.5 4.2 0 0 0 13 0z" fill="#B98546"/><ellipse cx="53" cy="54" rx="5.5" ry="3.6" fill="#D9A866"/><path d="M47.5 54a5.5 3.6 0 0 0 11 0z" fill="#B98546"/>`;
-    if (stage >= 3) front += leaf(50, top + 2, -20, true) + leaf(50, top + 2, 20, false);
-    if (stage >= 4) { back += `<rect x="58" y="6" width="7" height="66" rx="3.5" fill="#F0D29B"/><rect x="61.5" y="6" width="3.5" height="66" rx="1.75" fill="#D9B47A"/>`; front += leaf(52, 46, -30, true) + leaf(48, 34, 30, false); }
-    if (stage >= 5) { back = `<rect x="4" y="2" width="38" height="48" rx="5" fill="#fff"/><rect x="8" y="6" width="13" height="18" rx="2" fill="#BFE6F5"/><rect x="25" y="6" width="13" height="18" rx="2" fill="#A6DCF0"/><rect x="8" y="28" width="13" height="18" rx="2" fill="#BFE6F5"/><rect x="25" y="28" width="13" height="18" rx="2" fill="#A6DCF0"/><path d="M10 20l8-12h3L13 20z" fill="#fff" opacity=".7"/>` + back; front += leaf(50, 58, 25, false) + leaf(50, 22, -35, true); }
-    if (stage >= 6) front += [[44, 30], [56, 18], [46, 48]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-4" rx="3.2" ry="4.2" transform="rotate(${r})" fill="#FF8FB8"/>`).join("")}<circle r="2.4" fill="#FFD43B"/></g>`).join("");
-    if (stage >= 7) front += `<path d="M12 26a12 12 0 0 1 20-11 16 16 0 0 1 30-1 12 12 0 0 1 24 10 9 9 0 0 1-2 14H16a10 10 0 0 1-4-12z" fill="#fff"/><path d="M14 36h70a9 9 0 0 1-2 2H16a10 10 0 0 1-2-2z" fill="#E3EEF5"/><path d="M12 38h74" stroke="#E3EEF5" stroke-width="4" stroke-linecap="round"/>`;
-  }
-  // Bicchiere di plastica trasparente, cotone, fagiolo
-  const cup = `<rect x="21" y="62" width="58" height="7" rx="3.5" fill="${dry ? "#E6EDF0" : "#C6EAF8"}"/><path d="M24 66h52l-5.6 45a6 6 0 0 1-6 5.2H35.6a6 6 0 0 1-6-5.2z" fill="${dry ? "#E4ECEF" : "#D6F1FB"}"/><path d="M58 66h18l-5.6 45a6 6 0 0 1-6 5.2H58.6c3 0 5-2 5.3-5z" fill="${dry ? "#CFD9DD" : "#B4E2F4"}"/>
-    <rect x="31" y="74" width="5" height="34" rx="2.5" fill="#fff" opacity=".7"/>
-    <g transform="translate(0 -5)"><path d="M27 70c1-7 8-8 12-4 3-6 11-6 14 0 3-5 11-5 13 1 5-3 9 1 8 6l-.6 3H27.4z" fill="${C.cot}"/><path d="M27.4 73.5c3 2 8 2 11-.5 4 3 10 3 14 0 4 3 10 3 14 0 3 2 6 2 7.6.5l-.4 2.5H27.6z" fill="${C.cotD}"/></g>
-`;
-  const root = stage === 1 && !dry ? `<path d="M53 74c3 4-2 6 1 10" fill="none" stroke="#E9CF9C" stroke-width="3.4" stroke-linecap="round"/>` : "";
-  const bean = `<ellipse cx="50" cy="69" rx="10" ry="6.5" fill="${C.bean}"/><path d="M40 69a10 6.5 0 0 0 20 0c-2 3-6 4.5-10 4.5S42 72 40 69z" fill="${C.beanD}"/><ellipse cx="46" cy="66.5" rx="3.4" ry="1.7" fill="#fff" opacity=".45"/>`;
-  return `<svg class="bean" width="${size}" height="${size * 1.2}" viewBox="0 0 100 120" aria-hidden="true">${back}${front}${cup}<g transform="translate(0 -4)">${root}${bean}</g></svg>`;
+    ? { leaf:"#CDB57E", leafD:"#AE9660", stem:"#B8945A", stemD:"#9C7A44", bean:"#9C7550", beanD:"#7B5636" }
+    : { leaf:"#6BD678", leafD:"#43B05C", stem:"#3FA14C", stemD:"#2E8B48", bean:"#B27A43", beanD:"#8C5A2C" };
+  const st = Math.max(0, Math.min(7, stage));
+  // terriccio: una montagnola con il suo lato in ombra
+  const soil = `<ellipse cx="50" cy="113" rx="34" ry="4.5" fill="#000" opacity=".08"/><path d="M18 110c4-9 17-13 32-13s28 4 32 13z" fill="#8B5E3C"/><path d="M50 97c15 0 28 4 32 13H56c4-5 2-10-6-13z" fill="#704A2E"/><ellipse cx="36" cy="103" rx="6" ry="1.6" fill="#fff" opacity=".18"/>`;
+  // il fagiolo, con una faccina finché è piccolo
+  const beanAt = (x, y, r = 0, face = true) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="13" ry="8.5" fill="${C.bean}"/><path d="M-13 0a13 8.5 0 0 0 26 0c-2.6 4-7.6 6-13 6S-10.4 4-13 0z" fill="${C.beanD}"/><ellipse cx="-5" cy="-3.6" rx="4.4" ry="2" fill="#fff" opacity=".45"/>${face && !dry ? `<circle cx="-4" cy="0.5" r="1.5" fill="#173B26"/><circle cx="4" cy="0.5" r="1.5" fill="#173B26"/><path d="M-2 3.4q2 1.6 4 0" stroke="#173B26" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : dry ? `<path d="M-5 0.5h2.6M2.4 0.5h2.6" stroke="#5a3d22" stroke-width="1.3" stroke-linecap="round"/>` : ""}</g>`;
+  const leaf = (x, y, r, k, flip) => { const t = `translate(${x} ${y}) scale(${flip ? -k : k} ${k}) rotate(${r})`;
+    return `<path d="M0 0C5-9 18-10 24-2C18 6 6 7 0 0z" transform="${t}" fill="${C.leaf}"/><path d="M0 0C5-9 18-10 24-2z" transform="${t}" fill="${C.leafD}"/><path d="M3-1C8-4 13-5 19-3" transform="${t}" stroke="#fff" stroke-width="1.2" opacity=".35" fill="none" stroke-linecap="round"/>`; };
+  if (st === 0) return wrap(soil + beanAt(50, 96, -8));
+  if (st === 1) return wrap(soil + `<path d="M55 101c2 4-1 6 1 9" stroke="#E9CF9C" stroke-width="3" fill="none" stroke-linecap="round"/>` + beanAt(50, 95, -14) + `<path d="M47 88.5l2 3-2 2.5" stroke="${C.beanD}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`);
+  if (st === 2) return wrap(soil + `<path d="M50 104C50 92 50 84 47 76" stroke="${C.stem}" stroke-width="4.5" fill="none" stroke-linecap="round"/>` + leaf(47, 76, -30, .7, true) + leaf(47, 76, 30, .7, false) + beanAt(68, 101, 20, true));
+  // dalla fase 3 in su: un fusto che sale ondeggiando, sempre più alto e grosso, con foglie lungo il fusto
+  const top = [0, 0, 0, 64, 46, 26, 12, -12][st], w = [0, 0, 0, 5, 6, 7.5, 9, 11][st];
+  const xAt = y => 50 + Math.sin((104 - y) / 22) * (st >= 5 ? 9 : 5);
+  let pts = []; for (let y = 104; y >= top; y -= 3) pts.push([xAt(y), y]);
+  const line = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
+  let out = `<path d="${line}" stroke="${C.stem}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${line}" stroke="${C.stemD}" stroke-width="${w * .35}" fill="none" stroke-linecap="round" transform="translate(${w * .3} 0)"/>`;
+  const nLeaves = [0, 0, 0, 2, 4, 6, 7, 9][st], k = [0, 0, 0, .8, .9, 1, 1.1, 1.25][st];
+  let leaves = "";
+  for (let i = 0; i < nLeaves; i++) { const y = 100 - (100 - Math.max(top, 2)) * (i + 1) / (nLeaves + .4), side = i % 2;
+    leaves += leaf(xAt(y), y, side ? -18 : 18, k * (dry ? .9 : 1) * (1 - i / (nLeaves * 3)), side === 1); }
+  // viticci arricciati (dalla fase 5) e fiori (dalla 6)
+  if (st >= 5 && !dry) [[.35, 1], [.6, -1]].forEach(([f, sd]) => { const y = 104 - (104 - top) * f, x = xAt(y);
+    leaves += `<path d="M${x} ${y}c${sd * 8} -2 ${sd * 13} 3 ${sd * 10} 8s${sd * -6} 1 ${sd * -4} -3" stroke="${C.stem}" stroke-width="2" fill="none" stroke-linecap="round"/>`; });
+  if (st >= 6 && !dry) [.3, .55, .8].forEach((f, i) => { const y = 104 - (104 - Math.max(top, 4)) * f, x = xAt(y) + (i % 2 ? -12 : 12);
+    leaves += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-4" rx="3.2" ry="4.2" transform="rotate(${r})" fill="#FF8FB8"/>`).join("")}<circle r="2.4" fill="#FFD43B"/></g>`; });
+  // fase 7: il fusto buca le nuvole
+  const clouds = st >= 7 && !dry ? `<g><path d="M4 30a10 10 0 0 1 17-9 13 13 0 0 1 24 0 10 10 0 0 1 3 18H8a8 8 0 0 1-4-9z" fill="#fff"/><path d="M8 39h40a8 8 0 0 0 3-4H5a8 8 0 0 0 3 4z" fill="#E3EEF5"/><path d="M58 20a9 9 0 0 1 15-7 11 11 0 0 1 21 2 8 8 0 0 1 2 15H62a7 7 0 0 1-4-10z" fill="#fff"/><path d="M62 30h32a8 8 0 0 0 2-3H59a7 7 0 0 0 3 3z" fill="#E3EEF5"/></g>` : "";
+  return wrap(soil + out + leaves + clouds);
+  function wrap(inner){ return `<svg class="bean" width="${size}" height="${size * 1.2}" viewBox="0 0 100 120" aria-hidden="true" overflow="visible">${inner}</svg>`; }
 }
 // Lo spruzzino: tiene umido il cotone per un giorno saltato. Stile icone navbar: forme piene, lato in ombra, riflesso.
 // Con la faccia di chi sa che ti sta salvando la serie (e te lo farà pesare).

@@ -781,17 +781,36 @@ function weekRow(){
     const on = (st.hist || []).includes(d), wet = (st.wet || []).includes(d);
     return `<div class="${on ? "on" : wet ? "wet" : ""}${d === today ? " today" : ""}"><i></i><span>${names[wd]}</span></div>`; }).join("")}</div>`;
 }
+// La settimana della schermata dei giorni di fila (stile Finch): parte da ieri e guarda avanti.
+// Giorni fatti = cerchio bianco con la spunta; oggi = spunta che arriva con un'animazione;
+// il giorno della prossima tappa del fagiolo = cerchio luccicante; gli altri = pallino vuoto.
+function streakWeek(n){
+  const st = S.streak, today = localDay(now()), names = ["D","L","M","M","G","V","S"], nx = nextBean(n);
+  const goal = nx ? today + (nx.n - n) : null;
+  const check = `<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const spark = `<svg class="spk" viewBox="0 0 24 24"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" fill="#fff"/></svg>`;
+  return `<div class="sweek">${Array.from({ length:7 }, (_, k) => { const d = today - 1 + k, wd = new Date((d * DAY) + 12 * 3600e3).getUTCDay();
+    const done = d < today && ((st.hist || []).includes(d) || (st.wet || []).includes(d));
+    const cls = d === today ? "today" : done ? "done" : d === goal ? "goal" : "";
+    return `<div class="${cls}"><span>${names[wd]}</span><i>${d === today || done ? check : ""}${d === goal ? spark + spark : ""}</i></div>`; }).join("")}</div>`;
+}
 function showStreak(info, done){
   const { n, b, grew } = info, st = beanStage(n), nx = nextBean(n);
-  const sub = b ? b.msg : nx ? `Giorno ${n}. Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}.` : `Giorno ${n}: ormai il fagiolo vive tra le nuvole.`;
-  app.innerHTML = `<section class="result streak">
-    <div class="bstage${grew ? " grow" : ""}">${grew && st > 0 ? `<div class="bold">${beanSVG(st - 1, 170)}</div>` : ""}<div class="bnew">${beanSVG(st, 170)}</div></div>
-    <h1><span class="snum">${n}</span> ${n === 1 ? "giorno" : "giorni"} di fila</h1>
-    ${b ? `<div class="kind" style="margin:-6px 0 0">${b.name}</div>` : ""}
-    <p class="sub">${sub}</p>
-    ${b && b.g ? dropBox(b.g, [["Premio del fagiolo", b.g]]) + `<p class="sub" style="margin:0">E una bella spinta di esperienza.</p>` : ""}
-    ${weekRow()}
-    <div style="width:100%;margin-top:auto"><button class="btn" id="sgo">Continua</button></div></section>`;
+  const sub = b ? b.msg : nx ? `Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}. Torna domani e il fagiolo cresce ancora.` : `Ormai il fagiolo vive tra le nuvole. Torna domani a trovarlo.`;
+  // Schermata a tutto colore con i raggi che girano: il fagiolo cresce, il numero scatta in avanti, la spunta di oggi arriva
+  app.innerHTML = `<section class="sscreen">
+    <div class="srays" aria-hidden="true"></div>
+    <div class="sstage${grew ? " grow" : ""}">${grew && st > 0 ? `<div class="sold">${beanSVG(st - 1, 220)}</div>` : ""}<div class="snew">${beanSVG(st, 220)}</div></div>
+    <div class="snumber" aria-label="${n} ${n === 1 ? "giorno" : "giorni"} di fila"><span class="sprev">${n - 1}</span><span class="scur">${n}</span></div>
+    <h1 class="slabel">${n === 1 ? "giorno di fila" : "giorni di fila"}</h1>
+    ${b ? `<div class="sstagename">${b.name}</div>` : ""}
+    ${streakWeek(n)}
+    <p class="ssub">${sub}</p>
+    ${b && b.g ? `<div class="sprize">${ILL.drop}<b>+${b.g}</b> gocce in regalo</div>` : ""}
+    <button class="btn light sgo" id="sgo">Continua</button></section>`;
+  // il numero che cambia e la spunta di oggi fanno il loro suono quando compaiono
+  setTimeout(() => sfx("grow"), 1150);
+  setTimeout(() => sfx("ok", { streak: 2 }), 1700);
   document.getElementById("sgo").onclick = done;
 }
 // Tocco sul fagiolo in alto: come la fiamma di Duolingo, ti dice a che punto sei
