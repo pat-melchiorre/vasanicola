@@ -85,31 +85,28 @@ function chapters(){
 }
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const stampOf = id => { const t = S.discAt && S.discAt[id]; if (!t) return "Trovata"; const d = new Date(t); return `${d.getDate()} ${MESI[d.getMonth()]}`; };
-// Livello della tavola, da 0 a 3: è la conoscenza della pianta riportata su tre gradini
-const paintOf = id => Math.max(0, Math.min(3, Math.round(kOf(id) / RULES.knowledgeMax * 3)));
-// La tavola cresce in tre passi, sempre con lo stesso disegno (quindi già nello stile finale):
-//  1 = schizzo: solo i contorni a matita, forme vuote
-//  2 = studio in grigio: le forme si riempiono di toni di grigio, si vedono volumi e dettagli
-//  3 = finita: a colori
-const plate = (id, size, lv) => `<div class="plate lv${lv}">${plantSVG(id, size)}</div>`;
+// La tavola della pianta (a colori: nel quaderno entrano solo le piante conosciute del tutto)
+const plate = (id, size) => `<div class="plate">${plantSVG(id, size)}</div>`;
 
 function renderErbario(){
-  const tot = Object.keys(PLANTS).length, found = S.discovered.length;
+  // nel quaderno contano solo le piante conosciute del tutto (tre barrette)
+  const tot = Object.keys(PLANTS).length, max = RULES.knowledgeMax, found = Object.keys(PLANTS).filter(id => kOf(id) >= max).length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
-    if (!S.discovered.includes(id)) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;
-    const kn = kOf(id), max = RULES.knowledgeMax;
-    return `<button class="nbpage${kn >= max ? " full" : ""}" data-card="${id}" aria-label="${PLANTS[id].name}: ${kLabel(kn).toLowerCase()}"><div class="nbart">${plate(id, 76, paintOf(id))}</div><span class="nbname">${PLANTS[id].name}</span>${kBars(kn)}</button>`; }).join("")}</div></div>`).join("");
+    // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
+    if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;
+    return `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span>${kBars(max)}</button>`; }).join("")}</div></div>`).join("");
   return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}</section>`;
 }
 
 function openCard(id){
+  if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
   const p = PLANTS[id], k = kOf(id), max = RULES.knowledgeMax, o = ORIGIN[id], c = p.care;
   const shown = Math.max(1, Math.round(k / max * p.facts.length));
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
   const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre alla ${["", "prima", "seconda", "terza"][need]} barretta</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 116, paintOf(id))}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
+    <div class="nbtop">${plate(id, 116)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
     ${expertBox(id)}
