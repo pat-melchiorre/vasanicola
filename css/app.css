@@ -1165,7 +1165,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* ---- Zone illustrate (ZONE_ART in app.js) ----
    La sezione prende le proporzioni dell'immagine; le caselle sono posizionate in percentuale sopra le pietre.
    Niente padding sotto: le illustrazioni di zone vicine si toccano e il sentiero continua dall'una all'altra. */
-.zsec.art{padding:0;background-repeat:no-repeat;background-color:#E9B477}
+.zsec.art{padding:0;background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
 .zsec.art .path{position:absolute;inset:0;padding:0;display:block}
 .zsec.art .nodewrap{position:absolute;transform:translate(-50%,-35px);width:120px}
 .zsec.art .nodewrap:has(.bubble){margin-top:0}
@@ -1173,6 +1173,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* l'etichetta di zona galleggia sull'illustrazione, in alto al centro, come una targhetta */
 .zsec.art .zdiv{position:absolute;top:10px;left:50%;transform:translateX(-50%);margin:0;z-index:2;background:rgba(255,250,240,.92);padding:6px 14px;border-radius:999px;box-shadow:0 2px 0 rgba(120,70,20,.15)}
 .zsec.art .zdiv::before,.zsec.art .zdiv::after{display:none}
-/* Box arrotondato attorno alle zone illustrate, come l'illustrazione della serra (.rwrap) */
-.artbox{margin:8px 16px 0;border-radius:22px;overflow:hidden;position:relative}
-.artbox + .zsec .zdiv{margin-top:30px}
+/* l'ultima zona illustrata sfuma nel bianco della zona dopo, invece di finire con un taglio netto */
+.zsec.art:not(:has(+ .zsec.art))::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.zsec.art:not(:has(+ .zsec.art)) + .zsec .zdiv{margin-top:4px}
