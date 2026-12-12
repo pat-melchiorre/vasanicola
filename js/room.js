@@ -342,19 +342,23 @@ function fitRoom(){
   const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
   // A tutto schermo: il contenitore è fisso e copre tutto lo schermo, menu compreso (che ci galleggia sopra).
   // Il disegno parte sotto il titolo; sopra continua il muro (o il cielo, sul balcone), sotto continua il pavimento.
-  const navH = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
-  const head = document.querySelector(".shead"), headB = head ? head.getBoundingClientRect().bottom : 70;
-  document.documentElement.style.setProperty("--navspace", (navH + 22) + "px");   // per la porta, sopra il menu
+  // navTop: dove comincia il menu, misurato dal fondo dello schermo (comprende il margine sotto e la zona della barra di iPhone)
+  const nav = document.querySelector("nav.tabs"), navTop = nav ? innerHeight - nav.getBoundingClientRect().top : 0, navH = navTop;
+  const head = document.querySelector(".serrafull .hbox"), headB = head ? head.getBoundingClientRect().bottom : 70;
+  document.documentElement.style.setProperty("--navspace", (navTop + 16) + "px");   // la porta sta 16px sopra il menu
   if (w.classList.contains("building")) return;
-  const W = w.clientWidth, H = innerHeight, R = ROOMS[roomArea], top = Math.round(headB + 4);
+  const W = w.clientWidth, H = innerHeight, R = ROOMS[roomArea], top = Math.round(headB + 10);
   // Il tappeto (fino a y 525 del disegno) deve restare tutto sopra il menu; se non ci sta, il disegno si rimpicciolisce
-  const SEE = 525, room_h = W * SEE / ROOM_W, free = H - top - navH - 14;
+  const SEE = 525, room_h = W * SEE / ROOM_W, free = H - top - navH - 10;
   const width = room_h > free ? free * ROOM_W / SEE : W;
   room.style.width = width + "px"; room.style.margin = `${top}px auto 0`;
   const k = width / ROOM_W, rh = R.h * k, p = 28 * k, [f, l] = R.floor || ["#E6AF76", "#DF9E65"];
   // il colore sopra il disegno: il muro in casa, il cielo di quest'ora sul balcone
   const up = roomArea === "balcone" ? skyNow()[0] : "#F2D8B5";
   w.style.backgroundColor = f;
+  // il menu prende il colore del pavimento su cui galleggia, un po' più scuro (come Finch col suo beige)
+  const dk = (c, k) => "#" + [1, 3, 5].map(j => Math.round(parseInt(c.substr(j, 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  document.documentElement.style.setProperty("--navbg", dk(l, .93));
   w.style.backgroundImage = `linear-gradient(${up}, ${up}), repeating-linear-gradient(to bottom, ${f} 0 ${(p - 1.3 * k).toFixed(1)}px, ${l} ${(p - 1.3 * k).toFixed(1)}px ${p.toFixed(1)}px)`;
   w.style.backgroundSize = `100% ${top + 2}px, 100% 100%`;
   w.style.backgroundRepeat = "no-repeat, repeat";

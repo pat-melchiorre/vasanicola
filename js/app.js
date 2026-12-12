@@ -294,6 +294,7 @@ function render(){
   navFrom = tab;
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
+  document.documentElement.style.removeProperty("--navbg");   // il menu prende il colore della pagina; in serra quello del pavimento (fitRoom)
   if (tab === "serra") fitRoom();
   if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)
@@ -976,8 +977,8 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  // La stanza (o il balcone) occupa tutto lo schermo; titolo, gocce e taccuino ci galleggiano sopra
-  return `<section class="sec serrafull${roomArea === "balcone" && nightNow() > .5 ? " night" : ""}"><div class="sechead shead"><h1>La tua serra</h1><div class="secacts"><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div></div>
+  // La stanza (o il balcone) occupa tutto lo schermo; in alto un riquadro bianco con titolo e gocce, sotto il taccuino
+  return `<section class="sec serrafull"><div class="shead"><div class="hbox"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
