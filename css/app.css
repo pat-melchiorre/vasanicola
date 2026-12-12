@@ -1292,3 +1292,8 @@ main.serram{padding:0 !important}
 .hbox .pill{height:38px;box-sizing:border-box;padding:0 12px;gap:5px;flex:none}
 .serrafull .hbook{margin:10px 0 0 auto}
 @media (prefers-color-scheme:dark){.hbox{background:var(--surface)}}
+
+/* Balcone in costruzione: come le pagine non ancora scoperte dell'erbario (fondo trasparente, tratteggio grigio), niente verdino */
+.serrafull .rwrap.building .slot.locked{background:transparent;border:2px dashed var(--line);box-shadow:none}
+/* il riquadro sta tra il taccuino (sopra) e la porta (sotto), senza che i due pulsanti ci finiscano sopra */
+.serrafull .rwrap.building{padding:calc(env(safe-area-inset-top,0px) + 140px) 16px calc(var(--navspace,100px) + 64px)}
