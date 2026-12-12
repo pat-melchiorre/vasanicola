@@ -1250,3 +1250,25 @@ main.pagein{animation:pageFade .24s ease-out}
 .tabs button{padding:9px 0}
 .tabs button svg{width:36px;height:36px}
 @media (prefers-color-scheme:dark){.tabs{background:var(--surface)}}
+
+/* ---- Navbar: un po' più alta e con gli angoli molto arrotondati, come Finch ---- */
+.tabs{border-radius:34px;padding:7px}
+.tabs button{padding:14px 0}
+.tabhl{top:7px;bottom:7px;left:7px;width:calc((100% - 14px) / 4);border-radius:28px}
+
+/* ---- Serra a tutto schermo ----
+   La stanza è fissa e copre tutto lo schermo (fitRoom in room.js la impagina): sopra galleggiano titolo, gocce e
+   taccuino, sotto galleggia il menu. La porta sta in basso a destra, appena sopra il menu (--navspace). */
+main.serram{padding:0 !important}
+.serrafull{padding:0}
+.serrafull .shead{position:fixed;top:0;left:0;right:0;max-width:460px;margin:0 auto;z-index:6;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;box-sizing:border-box;align-items:center}
+.serrafull .shead h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.serrafull .rwrap{position:fixed;top:0;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;border-radius:0;z-index:0;height:auto !important}
+.serrafull .rwrap .rbook{display:none}
+.serrafull .rdoor{bottom:var(--navspace,100px)}
+.serrafull .rwrap.building{background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 80px) 16px var(--navspace,100px)}
+.hbook{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(23,59,38,.18);padding:0;cursor:pointer}
+.hbook svg{width:24px;height:24px}
+.secacts{gap:8px}
+/* sul balcone di notte il cielo è scuro: il titolo diventa chiaro */
+.serrafull.night .shead h1{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}

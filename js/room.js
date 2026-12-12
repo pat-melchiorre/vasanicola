@@ -321,6 +321,7 @@ function renderRoom(){
       ${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
 }
+// (esportata anche per l'intestazione della serra)
 const NOTEBOOK = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#E9A35E"/><rect x="5" y="3" width="4" height="18" rx="2" fill="#C97F3E"/><rect x="11" y="8" width="6" height="2" rx="1" fill="#fff"/><rect x="11" y="12" width="5" height="2" rx="1" fill="#fff" opacity=".8"/><circle cx="4.5" cy="7.5" r="1.4" fill="#173B26"/><circle cx="4.5" cy="12" r="1.4" fill="#173B26"/><circle cx="4.5" cy="16.5" r="1.4" fill="#173B26"/></svg>`;
 const BUILDING = `<div class="slot locked wide">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Il balcone è in costruzione</b><span class="line">Ci stanno lavorando. Lo finiscono quando completi la zona Casa tua, insieme al Mediterraneo.</span></div>`;
 // Porta aperta: sei uscito, il battente è girato verso di te e dentro si vede la stanza (scura)
@@ -337,28 +338,27 @@ function listSheetHTML(){
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
-let lastFitH = 0;
 function fitRoom(){
   const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
-  // Niente scroll nella serra: lo spazio sotto il contenuto diventa giusto quello del menu (+12 px di respiro),
-  // e la stanza prende esattamente l'altezza che resta.
-  const navH = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0, main = w.closest("main");
-  if (main) main.style.paddingBottom = (navH + 12) + "px";
-  // Mentre si scrive (tastiera aperta) l'altezza dello schermo "finta" non conta: si tiene l'ultima misura buona.
-  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
-  const top = w.getBoundingClientRect().top + scrollY, H = typing && lastFitH ? lastFitH : Math.max(200, innerHeight - navH - 12 - top);
-  if (!typing) lastFitH = H;
-  w.style.height = H + "px";
-  if (!room) return;
-  // Il disegno resta in proporzione e appoggiato in alto. Se avanza spazio, sotto continua il pavimento.
-  // Se ne manca, si taglia prima il pezzo di pavimento sotto il tappeto (fino a y 490); solo oltre si rimpicciolisce.
-  const W = w.clientWidth, R = ROOMS[roomArea], need = W * 490 / ROOM_W;
-  room.style.width = H < need ? (H * ROOM_W / 490) + "px" : "";
-  room.style.margin = H < need ? "0 auto" : "";
-  const k = room.getBoundingClientRect().width / ROOM_W, rh = R.h * k, p = 28 * k, [f, l] = R.floor || ["#E6AF76", "#DF9E65"];
+  // A tutto schermo: il contenitore è fisso e copre tutto lo schermo, menu compreso (che ci galleggia sopra).
+  // Il disegno parte sotto il titolo; sopra continua il muro (o il cielo, sul balcone), sotto continua il pavimento.
+  const navH = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
+  const head = document.querySelector(".shead"), headB = head ? head.getBoundingClientRect().bottom : 70;
+  document.documentElement.style.setProperty("--navspace", (navH + 22) + "px");   // per la porta, sopra il menu
+  if (w.classList.contains("building")) return;
+  const W = w.clientWidth, H = innerHeight, R = ROOMS[roomArea], top = Math.round(headB + 4);
+  // Il tappeto (fino a y 525 del disegno) deve restare tutto sopra il menu; se non ci sta, il disegno si rimpicciolisce
+  const SEE = 525, room_h = W * SEE / ROOM_W, free = H - top - navH - 14;
+  const width = room_h > free ? free * ROOM_W / SEE : W;
+  room.style.width = width + "px"; room.style.margin = `${top}px auto 0`;
+  const k = width / ROOM_W, rh = R.h * k, p = 28 * k, [f, l] = R.floor || ["#E6AF76", "#DF9E65"];
+  // il colore sopra il disegno: il muro in casa, il cielo di quest'ora sul balcone
+  const up = roomArea === "balcone" ? skyNow()[0] : "#F2D8B5";
   w.style.backgroundColor = f;
-  w.style.backgroundImage = `repeating-linear-gradient(to bottom, ${f} 0 ${(p - 1.3 * k).toFixed(1)}px, ${l} ${(p - 1.3 * k).toFixed(1)}px ${p.toFixed(1)}px)`;
-  w.style.backgroundPosition = `0 ${(rh + 12.3 * k).toFixed(1)}px`;
+  w.style.backgroundImage = `linear-gradient(${up}, ${up}), repeating-linear-gradient(to bottom, ${f} 0 ${(p - 1.3 * k).toFixed(1)}px, ${l} ${(p - 1.3 * k).toFixed(1)}px ${p.toFixed(1)}px)`;
+  w.style.backgroundSize = `100% ${top + 2}px, 100% 100%`;
+  w.style.backgroundRepeat = "no-repeat, repeat";
+  w.style.backgroundPosition = `0 0, 0 ${(top + rh + 12.3 * k).toFixed(1)}px`;
 }
 addEventListener("resize", () => fitRoom());
 // quando la tastiera si chiude, rimisura con calma (iOS cambia le misure in più passaggi)

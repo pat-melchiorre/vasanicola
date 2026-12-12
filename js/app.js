@@ -289,7 +289,8 @@ function render(){
   // La barra in alto (fagiolo, gocce, livello) c'è solo nel Percorso, attaccata all'intestazione della zona
   // cambio di sezione: la pagina nuova entra con una dissolvenza e un piccolo scivolamento dal lato da cui arrivi
   const dir = navFrom && navFrom !== tab ? Math.sign(TABS.indexOf(tab) - TABS.indexOf(navFrom)) : 0;
-  app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}${dir ? ` pagein${dir > 0 ? " fromr" : " froml"}` : ""}">${body}</main>` + tabbar();
+  // (in Serra la stanza è fissa a tutto schermo: solo dissolvenza, uno scivolamento la farebbe saltare)
+  app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}${tab === "serra" ? " serram" : ""}${dir ? ` pagein${dir > 0 && tab !== "serra" ? " fromr" : dir < 0 && tab !== "serra" ? " froml" : ""}` : ""}">${body}</main>` + tabbar();
   navFrom = tab;
   streakNotice();
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
@@ -975,7 +976,8 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  return `<section class="sec"><div class="sechead"><h1>La tua serra</h1><div class="secacts"><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div></div>
+  // La stanza (o il balcone) occupa tutto lo schermo; titolo, gocce e taccuino ci galleggiano sopra
+  return `<section class="sec serrafull${roomArea === "balcone" && nightNow() > .5 ? " night" : ""}"><div class="sechead shead"><h1>La tua serra</h1><div class="secacts"><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
