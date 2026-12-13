@@ -297,11 +297,14 @@ function render(){
   app.innerHTML = (tab === "path" ? topbar() : "") + `<main class="${tab === "path" ? "" : "notop"}${tab === "serra" ? " serram" : ""}${dir ? ` pagein${dir > 0 && tab !== "serra" ? " fromr" : dir < 0 && tab !== "serra" ? " froml" : ""}` : ""}">${body}</main>` + tabbar();
   navFrom = tab;
   streakNotice();
-  const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
-  document.documentElement.style.removeProperty("--navbg");   // il menu prende il colore della pagina; in serra quello del pavimento (fitRoom)
+  // il menu prende il colore subito, prima di qualunque misura (altrimenti passa per il grigio e si vede un lampo);
+  // il menu prende il colore della pagina; in serra quello del pavimento
+  const nav = tab === "serra" ? roomNavColor(roomArea) : null;
+  if (nav) document.documentElement.style.setProperty("--navbg", nav); else document.documentElement.style.removeProperty("--navbg");
   // l'Erbario è marrone come la copertina di un quaderno da campo: tutta la pagina, e il menu un filo più scuro
   document.body.classList.toggle("erb", tab === "erbario");
   if (tab === "erbario") document.documentElement.style.setProperty("--navbg", "#6b452a");
+  const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
   if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)

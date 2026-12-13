@@ -393,6 +393,13 @@ function listSheetHTML(){
 }
 // Il contenitore della stanza occupa tutta l'altezza libera dello schermo (fino al menu in basso).
 // L'illustrazione resta in proporzione e appoggiata in alto: se avanza spazio, sotto continua il pavimento.
+// Il colore del menu in serra: quello del pavimento della stanza, un po' più scuro (come Finch col suo beige).
+// render() lo imposta PRIMA di disegnare il menu, così cambiando stanza non passa per il grigio (era il lampo bianco).
+function roomNavColor(a){
+  if (a === "balcone" && !balconyOpen()) return null;
+  const l = (ROOMS[a].floor || ["#E6AF76", "#DF9E65"])[1];
+  return "#" + [1, 3, 5].map(j => Math.round(parseInt(l.substr(j, 2), 16) * .93).toString(16).padStart(2, "0")).join("");
+}
 function fitRoom(){
   const w = document.getElementById("rwrap"), room = document.getElementById("room"); if (!w) return;
   // A tutto schermo: il contenitore è fisso e copre tutto lo schermo, menu compreso (che ci galleggia sopra).
@@ -401,7 +408,7 @@ function fitRoom(){
   const nav = document.querySelector("nav.tabs"), navTop = nav ? innerHeight - nav.getBoundingClientRect().top : 0, navH = navTop;
   const head = document.querySelector(".serrafull .hbox"), headB = head ? head.getBoundingClientRect().bottom : 70;
   document.documentElement.style.setProperty("--navspace", (navTop + 16) + "px");   // la porta sta 16px sopra il menu
-  if (w.classList.contains("building")) return;
+  if (w.classList.contains("building")) { document.documentElement.style.removeProperty("--navbg"); return; }
   const W = w.clientWidth, H = innerHeight, R = ROOMS[roomArea], top = Math.round(headB + 10);
   // Il tappeto (fino a y 525 del disegno) deve restare tutto sopra il menu; se non ci sta, il disegno si rimpicciolisce
   const SEE = 525, room_h = W * SEE / ROOM_W, free = H - top - navH - 10;
@@ -412,8 +419,7 @@ function fitRoom(){
   const up = roomArea === "balcone" ? skyNow()[0] : "#F2D8B5";
   w.style.backgroundColor = f;
   // il menu prende il colore del pavimento su cui galleggia, un po' più scuro (come Finch col suo beige)
-  const dk = (c, k) => "#" + [1, 3, 5].map(j => Math.round(parseInt(c.substr(j, 2), 16) * k).toString(16).padStart(2, "0")).join("");
-  document.documentElement.style.setProperty("--navbg", dk(l, .93));
+  document.documentElement.style.setProperty("--navbg", roomNavColor(roomArea));
   w.style.backgroundImage = `linear-gradient(${up}, ${up}), repeating-linear-gradient(to bottom, ${f} 0 ${(p - 1.3 * k).toFixed(1)}px, ${l} ${(p - 1.3 * k).toFixed(1)}px ${p.toFixed(1)}px)`;
   w.style.backgroundSize = `100% ${top + 2}px, 100% 100%`;
   w.style.backgroundRepeat = "no-repeat, repeat";

@@ -70,17 +70,19 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .zone h2{font-size:23px}
 .zone p{margin:4px 0 0;font-size:14px;opacity:.95}
 .path{display:flex;flex-direction:column;align-items:center;gap:64px;padding:52px 0 12px}
-.node{position:relative;width:76px;height:70px;border-radius:50%;display:grid;place-items:center;background:var(--leaf);box-shadow:0 7px 0 var(--leaf-shadow);color:#fff;transition:transform .08s,box-shadow .08s}
+.node{position:relative;width:76px;height:70px;border-radius:24px;display:grid;place-items:center;background:var(--leaf);box-shadow:0 7px 0 var(--leaf-shadow);color:#fff;transition:transform .08s,box-shadow .08s}
 .node:active{transform:translateY(6px);box-shadow:0 1px 0 var(--leaf-shadow)}
 .node svg{width:36px;height:36px}
 .node.done{background:var(--sun);box-shadow:0 7px 0 var(--sun-dark);color:#3b2a00}
 .node.locked{background:var(--locked);box-shadow:0 7px 0 var(--locked-dark);color:var(--locked-dark);cursor:not-allowed}
-.node.current::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid var(--leaf);opacity:.35;animation:pulse 1.6s ease-in-out infinite}
+.node.current::after{content:"";position:absolute;inset:-10px;border-radius:32px;border:4px solid var(--leaf);opacity:.35;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.15}}
 .bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:var(--bg);color:var(--leaf-dark);border:2px solid var(--line);padding:8px 12px;border-radius:12px;white-space:nowrap;font-weight:900;font-size:14px;animation:float 2s ease-in-out infinite}
 .bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--line)}
 @keyframes float{50%{transform:translate(-50%,-4px)}}
-.ring{position:absolute;top:-11px;bottom:-18px;left:-11.5px;right:-11.5px;border-radius:50%;z-index:-1;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+/* anello delle lezioni attorno alla mattonella: una cornice arrotondata spessa 7px (il riempimento a spicchi resta il conic-gradient) */
+.ring{position:absolute;top:-11px;bottom:-18px;left:-11.5px;right:-11.5px;border-radius:34px;z-index:-1;padding:7px;box-sizing:border-box;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .node.ringed::after{display:none}
 .node.ringed + .nodelabel{margin-top:24px}
 .node.ringed .bubble{bottom:calc(100% + 22px)}
@@ -1349,3 +1351,8 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 /* il titolo di esperto ancora vuoto: anello e germoglio da verdini a marroni */
 .nbmodal .xbadge [stroke="#C9D8BF"]{stroke:#dcc4a6}
 .nbmodal .xbadge [fill="#B7CDA8"]{fill:#c9a27a}
+
+/* Taccuino e porta: quadrati e alti quanto il bottone "Nuova pianta" (52px), icone più grandi */
+.serrafull .hbook,.serrafull .rdoor{width:52px;height:52px;border-radius:17px}
+.serrafull .hbook svg,.serrafull .rdoor svg{width:30px;height:30px}
+.rcta{height:52px}
