@@ -822,7 +822,7 @@ function streakWeek(n){
 function showStreak(info, done){
   const { n, b, grew } = info, st = beanStage(n), nx = nextBean(n);
   const sub = b ? b.msg : nx ? `Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}. Torna domani e il fagiolo cresce ancora.` : `Ormai il fagiolo vive tra le nuvole. Torna domani a trovarlo.`;
-  // Metà Finch e metà Duolingo: fondo chiaro, il fagiolo con una piccola raggiera verde dietro, numero grande sfumato,
+  // Metà Finch e metà Duolingo: fondo verde pieno, il fagiolo con una piccola raggiera dietro, numero grande bianco,
   // la settimana con la pillola dei giorni di fila. Il fagiolo cresce, il numero scatta in avanti, la spunta di oggi arriva
   app.innerHTML = `<section class="sscreen">
     <div class="srays" aria-hidden="true"></div>

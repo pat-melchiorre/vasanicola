@@ -1174,10 +1174,10 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .pltoken span{transition:opacity .15s}
 
 /* ---- Schermata dei giorni di fila (stile Finch, con la nostra palette: il blu delle gocce) ---- */
-.sscreen{--sg:#2f9e55;--sgl:#6fd17c;position:relative;min-height:var(--screen);overflow:hidden;background:#f4faf1;color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
-/* raggiera piccola, solo attorno al fagiolo: raggi verdi che girano piano e svaniscono verso il bordo, con un alone chiaro al centro */
+.sscreen{--sg:#3aab5c;--sgd:#23843f;position:relative;min-height:var(--screen);overflow:hidden;background:var(--sg);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+/* raggiera piccola, solo attorno al fagiolo: raggi chiari che girano piano e svaniscono verso il bordo, con un alone al centro */
 .srays{position:absolute;left:50%;top:232px;width:330px;height:330px;margin:-165px 0 0 -165px;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.95) 0 16%,transparent 38%),repeating-conic-gradient(from 0deg,rgba(47,158,85,.16) 0deg 9deg,transparent 9deg 22.5deg);
+  background:radial-gradient(circle,rgba(255,255,255,.22) 0 16%,transparent 40%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.14) 0deg 9deg,transparent 9deg 22.5deg);
   -webkit-mask:radial-gradient(circle,#000 28%,transparent 70%);mask:radial-gradient(circle,#000 28%,transparent 70%);animation:sspin 60s linear infinite}
 @keyframes sspin{to{transform:rotate(360deg)}}
 .sscreen > *:not(.srays){position:relative}
@@ -1189,25 +1189,25 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes sPop{from{transform:scale(.6) translateY(20px);opacity:0}}
 @keyframes sOut{to{opacity:0;transform:scale(.9)}}
 @keyframes sGrow{from{transform:scaleY(.3) scaleX(.8);opacity:0}}
-/* il numero: grande e sfumato dal verde chiaro al verde, senza contorno */
+/* il numero: grande, bianco che sfuma appena nel verde chiarissimo, senza contorno */
 .snumber{position:relative;height:118px;width:100%;margin-top:0}
 .snumber span{position:absolute;inset:0;font-family:var(--display);font-weight:800;font-size:112px;line-height:118px;letter-spacing:-.03em;
-  background:linear-gradient(180deg,var(--sgl),var(--sg) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(180deg,#fff 40%,#d6f5d6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 var(--sgd))}
 .snumber .sprev{animation:sNumOut .3s 1s both}
 .snumber .scur{animation:sNumIn .5s cubic-bezier(.3,1.7,.5,1) 1.1s both}
 @keyframes sNumOut{to{transform:translateY(-30px);opacity:0}}
 @keyframes sNumIn{from{transform:translateY(40px) scale(.6);opacity:0}}
-.slabel{font-family:var(--display);font-weight:800;font-size:30px;margin:2px 0 0;color:var(--sg);animation:bfText .45s .3s both}
-.sstagename{margin-top:8px;background:#e1f3dd;color:var(--leaf-dark);padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;animation:bfText .45s .4s both}
-/* settimana: lettere sopra, sotto la riga dei giorni (pillola verde per quelli fatti di fila, cerchi grigi per gli altri) */
+.slabel{font-family:var(--display);font-weight:800;font-size:30px;margin:2px 0 0;color:#fff;animation:bfText .45s .3s both}
+.sstagename{margin-top:8px;background:rgba(255,255,255,.22);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;animation:bfText .45s .4s both}
+/* settimana: lettere sopra, sotto la riga dei giorni (pillola bianca per quelli fatti di fila, cerchi scuri per gli altri) */
 .sweek{width:100%;max-width:340px;margin-top:28px;animation:bfText .45s .5s both}
 .swl,.swc{display:grid;grid-template-columns:repeat(7,1fr);align-items:center}
-.swl span{font-weight:700;font-size:16px;color:#a9b0aa}
-.swl span.now{color:var(--sg)}
+.swl span{font-weight:700;font-size:16px;color:rgba(255,255,255,.6)}
+.swl span.now{color:#fff}
 .swc{margin-top:10px;row-gap:0}
-.sdot{justify-self:center;position:relative;width:40px;height:40px;border-radius:50%;background:#e4e8e3}
+.sdot{justify-self:center;position:relative;width:40px;height:40px;border-radius:50%;background:rgba(0,50,20,.16)}
 .spill{display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:center;height:40px;margin:0 4px;border-radius:999px;
-  background:linear-gradient(180deg,var(--sgl),var(--sg));box-shadow:0 0 0 4px #cdeec8;color:#fff}
+  background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.3);color:var(--sg)}
 .spill i{display:grid;place-items:center}
 .spill i svg{width:22px;height:22px}
 /* la pillola che arriva a oggi parte corta (fino a ieri) e si allunga quando arriva la spunta di oggi */
@@ -1218,16 +1218,16 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes sCheck{from{transform:scale(0)}}
 @keyframes sCheckDraw{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
 /* il giorno della prossima tappa: anello tratteggiato che gira e due scintille */
-.sdot.goal{background:transparent;box-shadow:inset 0 0 0 3px #bfe5b8}
-.sdot.goal::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px dashed var(--sgl);animation:sspin 8s linear infinite}
-.sdot .spk{position:absolute;width:12px;height:12px;fill:var(--sgl);animation:sTwinkle 1.6s ease-in-out infinite}
+.sdot.goal{background:transparent;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.sdot.goal::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.8);animation:sspin 8s linear infinite}
+.sdot .spk{position:absolute;width:12px;height:12px;fill:#fff;animation:sTwinkle 1.6s ease-in-out infinite}
 .sdot .spk:first-of-type{top:-9px;right:-8px}
 .sdot .spk:last-of-type{bottom:-7px;left:-8px;width:9px;height:9px;animation-delay:.8s}
 @keyframes sTwinkle{50%{transform:scale(.5) rotate(45deg);opacity:.5}}
-.ssub{font-size:15px;font-weight:500;line-height:1.45;color:var(--ink-2);margin:22px 0 0;max-width:320px;text-wrap:pretty;animation:bfText .45s .6s both}
-.sprize{display:flex;align-items:center;gap:6px;margin-top:14px;background:#e1f3dd;color:var(--leaf-dark);padding:6px 14px 6px 8px;border-radius:999px;font-weight:600;animation:sPop .5s cubic-bezier(.3,1.6,.5,1) 2s both}
+.ssub{font-size:15px;font-weight:500;line-height:1.45;color:rgba(255,255,255,.9);margin:22px 0 0;max-width:320px;text-wrap:pretty;animation:bfText .45s .6s both}
+.sprize{display:flex;align-items:center;gap:6px;margin-top:14px;background:#fff;color:var(--sgd);padding:6px 14px 6px 8px;border-radius:999px;font-weight:600;animation:sPop .5s cubic-bezier(.3,1.6,.5,1) 2s both}
 .sprize svg{width:26px;height:26px}.sprize b{font-weight:800}
-.sscreen .sgo{margin-top:auto;width:100%;animation:bfText .45s .8s both}
+.sscreen .sgo{margin-top:auto;width:100%;background:#fff;color:var(--sgd);box-shadow:0 4px 0 var(--sgd);animation:bfText .45s .8s both}
 @media (prefers-reduced-motion:reduce){.sscreen *,.srays,.sscreen *::before{animation:none !important}.sstage.grow .sold,.snumber .sprev{opacity:0}}
 
 /* ---- Navbar in basso, stile Finch: pillola che galleggia, icona + nome, riquadro che scivola ---- */
