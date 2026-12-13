@@ -83,8 +83,8 @@ const POT_SHOP = {
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
     fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops"].includes(id),
     why:"Asciuga in fretta: per una pianta che vuole la terra sempre umida è un piccolo deserto." },
-  autoirrigante:{ name:"Vaso autoirrigante", cost:180, show:"basilico", effect:"Riserva d’acqua sul fondo: la pianta resta senza sete molto più a lungo.", tag:"Acqua di scorta",
-    desc:"Riserva d’acqua sotto la terra: la pianta beve da sola. Per chi dimentica.",
+  autoirrigante:{ name:"Vaso Oblò", cost:180, show:"basilico", effect:"È un autoirrigante: riserva d’acqua sul fondo, la pianta resta senza sete molto più a lungo.", tag:"Riserva a vista",
+    desc:"Dall’oblò vedi quanta acqua gli resta. Lui beve da solo, tu controlli ogni tanto. Si spera.",
     fits: id => ["basilico","menta","felce","spatifillo","ortensia","calathea","maranta","fittonia","petunia"].includes(id),
     why:"Tiene la terra sempre umida: per una pianta che teme i ristagni è una condanna." }
 };
