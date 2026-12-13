@@ -1324,3 +1324,22 @@ main.serram{padding:0 !important}
 .room.placing ~ .rfab{opacity:.35;pointer-events:none}
 @keyframes pickPulse{50%{background:rgba(94,200,106,.3)}}
 @media (prefers-reduced-motion:reduce){.rghost.pick,.rcta{animation:none}}
+
+/* ---- Erbario sui toni del marrone: la pagina è la copertina (cartone kraft), le piante sono pagine bianche ----
+   Dentro le card niente verdino: cerchio grigio chiaro e barrette grigie. */
+body.erb{background:#c79d6f}
+body.erb .nb{--eb-ink:#3e2715;--eb-ink2:#75502f}
+body.erb .nb .sechead h1,body.erb .nbchap h2{color:var(--eb-ink)}
+body.erb .nbchap h2 small{color:var(--eb-ink2)}
+body.erb .pill.leafp{background:#fff6ea;color:var(--eb-ink2)}
+body.erb .nbpage{background:#fff;border:0;box-shadow:0 4px 0 #a57b4f}
+body.erb button.nbpage:active{box-shadow:0 0 0 #a57b4f}
+body.erb .nbart,body.erb .nbpage.full .nbart{background:#f0efec}
+body.erb .nbname{color:#3a3633}
+body.erb .nbpage .kbars i{background:#e4e2de}
+body.erb .nbpage .kbars i.on{background:#9b9790}
+/* pagine ancora da scoprire: bianche ma velate, bordo tratteggiato chiaro, sagoma a matita */
+body.erb .nbpage.nbempty{background:rgba(255,255,255,.28);border:2px dashed rgba(255,255,255,.65);box-shadow:none}
+body.erb .nbpage.nbempty .nbart{background:transparent}
+body.erb .nbpage.nbempty .nbname{color:var(--eb-ink2)}
+body.erb .nbsil{filter:grayscale(1) contrast(1.6) brightness(1.3);opacity:.12}
