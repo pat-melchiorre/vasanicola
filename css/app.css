@@ -1177,8 +1177,8 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .sscreen{--sg:#3aab5c;--sgd:#23843f;position:relative;min-height:var(--screen);overflow:hidden;background:var(--sg);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 24px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
 /* raggiera piccola, solo attorno al fagiolo: raggi chiari che girano piano e svaniscono verso il bordo, con un alone al centro */
 .srays{position:absolute;left:50%;top:232px;width:330px;height:330px;margin:-165px 0 0 -165px;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.22) 0 16%,transparent 40%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.14) 0deg 9deg,transparent 9deg 22.5deg);
-  -webkit-mask:radial-gradient(circle,#000 28%,transparent 70%);mask:radial-gradient(circle,#000 28%,transparent 70%);animation:sspin 60s linear infinite}
+  background:radial-gradient(circle,rgba(255,255,255,.1) 0 14%,transparent 30%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0deg 9deg,transparent 9deg 22.5deg);
+  -webkit-mask:radial-gradient(circle,#000 52%,transparent 68%);mask:radial-gradient(circle,#000 52%,transparent 68%);animation:sspin 60s linear infinite}
 @keyframes sspin{to{transform:rotate(360deg)}}
 .sscreen > *:not(.srays){position:relative}
 .sstage{width:220px;height:264px;margin-top:-10px}
