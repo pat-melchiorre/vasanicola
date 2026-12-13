@@ -76,7 +76,7 @@ const POT_SHOP = {
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
     fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
-  balconiera:{ name:"Balconiera di legno", cost:120, show:"geranio", effect:"Si aggancia al muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
+  balconiera:{ name:"Balconiera di legno", cost:600, show:"geranio", effect:"Si appoggia sul muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
     desc:"Due piante, un posto solo: la seconda entra gratis. Il piccione l’ha già collaudata.",
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
@@ -1239,7 +1239,7 @@ function openPotPicker(i){
   const rows = models.map(mo => {
     const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo;
     // la balconiera, oltre a piacere alla pianta, va appesa: solo sul balcone e solo se sul muretto c'è ancora posto
-    const where = mo === "balconiera" && !using ? (g.area !== "balcone" ? "Si aggancia al muretto del balcone: in casa non c’è dove appenderla." : !boxRoomFor(g) ? "Sul muretto non c’è più posto per appenderne un’altra." : "") : "";
+    const where = mo === "balconiera" && !using ? (g.area !== "balcone" ? "Va sul muretto del balcone: in casa non c’è dove metterla." : !boxRoomFor(g) ? "Sul muretto non c’è più posto per un’altra balconiera." : "") : "";
     const fits = !mo || (potFits(mo, g.plant) && !where);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
     const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (potFits(mo, g.plant) ? where : POT_SHOP[mo].why) : POT_SHOP[mo].tag + ".";

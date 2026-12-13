@@ -56,8 +56,8 @@ const ROOMS = {
       { x:224, y:276, w:62, on:"muretto" },  // 11-12 sul tappeto; 13 è il quarto posto sul muretto, messo in fondo così gli altri numeri non cambiano
       // 14-21: le due metà della balconiera appesa a ciascun posto del muretto (box = il posto del muretto).
       // Le usano solo le piante in balconiera; se una metà è occupata, sul posto del muretto non ci va un vaso normale.
-      // y: la terra della pianta (86 nel suo disegno) cade sulla terra della balconiera appesa (295)
-      ...[3, 4, 5, 13].flatMap(k => [-20, 20].map(dx => ({ x: [48, 136, 312, 224][[3, 4, 5, 13].indexOf(k)] + dx, y: 314.5, w: 58, on: "balconiera", box: k })))
+      // y: la terra della pianta (86 nel suo disegno) cade sulla terra della balconiera appoggiata sul muretto (258)
+      ...[3, 4, 5, 13].flatMap(k => [-20, 20].map(dx => ({ x: [48, 136, 312, 224][[3, 4, 5, 13].indexOf(k)] + dx, y: 278, w: 58, on: "balconiera", box: k })))
     ],
     order: [4, 10, 11, 13, 3, 6, 5, 12, 7, 8, 9, 1, 0, 2],
     // Pezzi separati, disegnati in quest'ordine. "cielo" (colore che segue l'ora, luna, stelle, nuvole) e "meteo"
@@ -255,6 +255,8 @@ setInterval(() => { const w = weatherNow();
   document.querySelectorAll(".rlamp").forEach(el => el.setAttribute("opacity", nightNow().toFixed(2)));
   [[".rsky", sky], [".rcloud", cloud], [".rtree1", t1], [".rtree2", t2]].forEach(([q, c]) => document.querySelectorAll(q).forEach(el => el.setAttribute("fill", c))); }, 60000);
 let roomArea = "casa", sheetPlant = null, sheetFresh = false, pickSpot = null, roomDrag = null, roomNoClick = false;
+// placeMode: hai toccato "Nuova pianta" e stai scegliendo il posto (si accendono i posti liberi)
+let placeMode = false;
 const pct = (v, of) => (v / of * 100).toFixed(2) + "%";
 
 // Ogni pianta della zona ha un posto suo (g.spot): chi non ce l'ha (piante vecchie o appena piantate) prende il primo libero.
@@ -309,10 +311,11 @@ function renderRoom(){
   // il "+" compare solo su tanti posti quanti sono i posti ancora piantabili, nell'ordine preferito
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
   const taken = new Set(busy.keys());
-  // le metà vuote delle balconiere già appese hanno sempre il "+": la seconda pianta non occupa un posto, quindi c'è anche a serra piena.
-  // Poi i posti normali, quanti sono i posti liberi.
+  // le metà vuote delle balconiere: la seconda pianta non occupa un posto, quindi si può piantare anche a serra piena
   const boxPlus = open ? R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !busy.has(k) && halvesOf(R, R.spots[k].box).some(j => busy.has(j))) : [];
-  const plusAt = new Set([...boxPlus, ...R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken)).slice(0, nFree)]);
+  // dove si può piantare: le metà libere delle balconiere già appoggiate (sempre) e, se hai un posto libero, tutti i posti vuoti
+  // (scegli tu quale: i ganci restano fuori, lì va solo il vaso appeso)
+  const plusAt = new Set([...boxPlus, ...(nFree > 0 ? R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken)) : [])]);
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
   // I posti appesi si segnano con un cerchio tratteggiato sopra il gancio (non all'altezza del vaso): visibile quando il gancio è libero
   const HOOK_D = 28, hookY = sp => sp.hang - 8;
@@ -320,8 +323,8 @@ function renderRoom(){
     if (sp.hang) return `<span class="rspot hook${busy.has(k) ? " taken" : ""}" data-spot="${k}" style="left:${pct(sp.x, ROOM_W)};top:${pct(hookY(sp), R.h)};width:${pct(HOOK_D, ROOM_W)}"></span>`;
     // forma: ellisse a terra (tappeto, pavimento, sgabello), rettangolo su davanzale e mensole; i ganci sono cerchi
     const shape = sp.on ? (sp.on === "tappeto" || sp.on === "sgabello" ? "ell" : "rect") : (sp.y > R.h * .85 ? "ell" : "rect");
-    const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
-    return `<span class="rspot ${shape}${busy.has(k) || clash(R, k, taken) ? " taken" : ""}${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
+    const pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
+    return `<span class="rspot ${shape}${busy.has(k) || clash(R, k, taken) ? " taken" : ""}" data-spot="${k}" style="${pos}"></span>`; }).join("");
   // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
     const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
@@ -331,10 +334,9 @@ function renderRoom(){
     return `<ellipse class="rshadow" data-i="${i}" cx="${sp.x}" cy="${sp.y - 1}" rx="${(sp.w * .34).toFixed(1)}" ry="${(sp.w * .09).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
   // Le balconiere: una per ogni posto del muretto con almeno una metà occupata. I ganci passano sopra il bordo del muretto
   // (y 273), la cassetta pende davanti; le piante ci stanno dentro senza vaso (roomPot le disegna "nude").
-  // Per farla pendere: la cassetta sta sotto il bordo del muretto (bordo superiore a y 294) e due ganci lunghi
-  // passano sopra il bordo (da y 271) e scendono fino a lei.
-  const hook = x => `<path d="M${r1(x - 2.8)} 296V274.5a2.8 2.8 0 0 1 5.6 0V296z" fill="#AFACAB"/><path d="M${r1(x + .4)} 296V271.8a2.8 2.8 0 0 1 2 2.7V296z" fill="#868282"/><path d="M${r1(x - 2.8)} 276.5h5.6v2h-5.6z" fill="#CAC8C7"/>`;
-  const boxes = open ? R.spots.map((sp, k) => halvesOf(R, k).some(j => busy.has(j)) ? hook(sp.x - 25.6) + hook(sp.x + 25.6) + balconieraArt(sp.x, 287.5, 84) : "").join("") : "";
+  // Le balconiere: una per ogni posto del muretto con almeno una metà occupata, appoggiata sul muretto (fondo a y 276).
+  // Le piante ci stanno dentro senza vaso (roomPot le disegna "nude").
+  const boxes = open ? R.spots.map((sp, k) => halvesOf(R, k).some(j => busy.has(j)) ? balconieraArt(sp.x, 276, 84) : "").join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   // Segnaposto del trascinamento: la sagoma della pianta che ci starebbe, in piedi sul suo piano.
   // Tre tipi: sul davanzale e sulle mensole poggia e basta, a terra (tappeto, sgabello, pavimento) ha anche un'impronta,
@@ -342,19 +344,30 @@ function renderRoom(){
   const ghosts = open ? R.spots.map((sp, k) => {
     const kind = sp.hang ? "hang" : (sp.on === "tappeto" || sp.on === "sgabello" || (!sp.on && sp.y > R.h * .85)) ? "floor" : "shelf";
     const gh = sp.w * 1.02, str = sp.hang ? Math.max(0, sp.y - gh - sp.hang) / gh * 100 : 0;
-    return `<span class="rghost ${kind}" data-spot="${k}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .78, ROOM_W)}${sp.hang ? `;--str:${str.toFixed(1)}%` : ""}"></span>`; }).join("") : "";
+    const style = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .78, ROOM_W)}${sp.hang ? `;--str:${str.toFixed(1)}%` : ""}`;
+    // scegliendo il posto per una pianta nuova, i posti liberi diventano bottoni: tocchi la sagoma e scegli la pianta
+    if (placeMode && plusAt.has(k)) return `<button class="rghost ${kind} pick" data-plant-spot="${k}" style="${style}" aria-label="Pianta qui"></button>`;
+    return `<span class="rghost ${kind}" data-spot="${k}" style="${style}"></span>`; }).join("") : "";
   // Due bottoni flottanti sull'illustrazione: in alto a destra il taccuino (elenco delle piante, in un foglio dal basso),
   // in basso a destra la porta per passare dall'altra zona ("Esci in balcone" / "Rientra in casa")
   const go = a === "casa" ? ["balcone", "Esci in balcone"] : ["casa", "Rientra in casa"];
+  // Al posto dei "+" sparsi sull'illustrazione: un bottone solo, in basso, quando c'è un posto dove piantare.
+  // Lo tocchi, si accendono i posti liberi, scegli dove e poi quale pianta.
+  if (!open || !plusAt.size) placeMode = false;
+  const cta = !open || !plusAt.size ? "" : placeMode
+    ? `<div class="rplace" role="status"><span>Scegli il posto</span><button class="rplace-x" data-placecancel="1">Annulla</button></div>`
+    : `<button class="rcta" data-placestart="1">${SPROUT_CTA}Nuova pianta</button>`;
   const fabs = `<button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
-      <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${a === "casa" ? DOOR : DOOR_OPEN}</button>`;
+      <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${a === "casa" ? DOOR : DOOR_OPEN}</button>${cta}`;
   // Balcone non ancora sbloccato: al posto dell'illustrazione, la stessa scheda "chiusa" dell'elenco
   if (!open) return `<div class="rwrap building" id="rwrap">${BUILDING}${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
-  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}${boxes}</svg>${ghosts}${marks}${pots}</div>
+  return `<div class="rwrap" id="rwrap"><div class="room${placeMode ? " placing" : ""}" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}${boxes}</svg>${ghosts}${marks}${pots}</div>
       ${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
 }
+// germoglio del bottone "Nuova pianta"
+const SPROUT_CTA = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 13C12 8.5 8.5 6 4 6.5 4 11 7.5 13.5 12 13z" fill="currentColor"/><path d="M12 11c0-4 3-6.5 8-6 0 4.5-3.5 6.5-8 6z" fill="currentColor" opacity=".75"/></svg>`;
 // (esportata anche per l'intestazione della serra)
 const NOTEBOOK = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5" fill="#E9A35E"/><rect x="5" y="3" width="4" height="18" rx="2" fill="#C97F3E"/><rect x="11" y="8" width="6" height="2" rx="1" fill="#fff"/><rect x="11" y="12" width="5" height="2" rx="1" fill="#fff" opacity=".8"/><circle cx="4.5" cy="7.5" r="1.4" fill="#173B26"/><circle cx="4.5" cy="12" r="1.4" fill="#173B26"/><circle cx="4.5" cy="16.5" r="1.4" fill="#173B26"/></svg>`;
 const BUILDING = `<div class="slot locked wide">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Il balcone è in costruzione</b><span class="line">Ci stanno lavorando. Lo finiscono quando completi la zona Casa tua, insieme al Mediterraneo.</span></div>`;
@@ -433,11 +446,13 @@ function sheetHTML(){
 // Clic della stanza (chiamato dal gestore principale dei clic di app.js). Restituisce true se l'ha gestito.
 function roomClick(t){
   if (t.dataset.view) { S.serraView = t.dataset.view; sheetPlant = null; save(); render(); return true; }
-  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; render(); return true; }
+  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; placeMode = false; render(); return true; }
+  if (t.dataset.placestart) { placeMode = true; sheetPlant = null; render(); return true; }
+  if (t.dataset.placecancel) { placeMode = false; render(); return true; }
   if (t.dataset.openlist) { sfx("page"); listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
   if (t.dataset.sheetclose) { sheetPlant = null; listOpen = false; render(); return true; }
   if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
-  if (t.dataset.plantSpot !== undefined) { pickSpot = +t.dataset.plantSpot; openPicker(roomArea); return true; }
+  if (t.dataset.plantSpot !== undefined) { placeMode = false; pickSpot = +t.dataset.plantSpot; render(); openPicker(roomArea); return true; }
   return false;
 }
 
