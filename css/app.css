@@ -1285,10 +1285,10 @@ main.serram{padding:0 !important}
 
 /* ---- Navbar alla Finch ----
    Niente bordo né "gradino" sotto: è una pillola del colore dello sfondo, un filo più scura (--navbg).
-   Sulle pagine bianche è un grigio chiarissimo; in serra fitRoom la colora come il pavimento.
+   Sulle pagine bianche è giallo chiaro, il colore dell'esperienza; in serra prende il colore del pavimento, nell'Erbario il marrone.
    Sta più in basso, a cavallo della zona della barra di iPhone. Le icone hanno un bordo bianco da adesivo,
    così si staccano da qualsiasi colore. */
-.tabs{--navbg-def:#e0e0dc;background:var(--navbg,var(--navbg-def));border:0;box-shadow:0 6px 22px rgba(45,35,15,.13);
+.tabs{--navbg-def:#ffe7a0;background:var(--navbg,var(--navbg-def));border:0;box-shadow:0 6px 22px rgba(45,35,15,.13);
   bottom:calc(6px + env(safe-area-inset-bottom,0px) * .4);transition:background-color .3s}
 .tabhl{background:color-mix(in srgb,var(--navbg,var(--navbg-def)) 86%,#fff)}   /* tono su tono: lo stesso colore del menu, più chiaro */
 .tabs button svg{filter:drop-shadow(2.2px 0 0 #fff) drop-shadow(-2.2px 0 0 #fff) drop-shadow(0 2.2px 0 #fff) drop-shadow(0 -2.2px 0 #fff)}
