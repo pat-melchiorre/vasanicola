@@ -799,29 +799,41 @@ function weekRow(){
 // Giorni fatti = cerchio bianco con la spunta; oggi = spunta che arriva con un'animazione;
 // il giorno della prossima tappa del fagiolo = cerchio luccicante; gli altri = pallino vuoto.
 function streakWeek(n){
+  // Come Duolingo: i giorni fatti di fila (oggi compreso) sono un'unica pillola verde con le spunte; gli altri sono cerchi grigi;
+  // il giorno della prossima tappa del fagiolo ha l'anello tratteggiato con le scintille.
   const st = S.streak, today = localDay(now()), names = ["D","L","M","M","G","V","S"], nx = nextBean(n);
   const goal = nx ? today + (nx.n - n) : null;
   const check = `<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const spark = `<svg class="spk" viewBox="0 0 24 24"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" fill="#fff"/></svg>`;
-  return `<div class="sweek">${Array.from({ length:7 }, (_, k) => { const d = today - 1 + k, wd = new Date((d * DAY) + 12 * 3600e3).getUTCDay();
-    const done = d < today && ((st.hist || []).includes(d) || (st.wet || []).includes(d));
-    const cls = d === today ? "today" : done ? "done" : d === goal ? "goal" : "";
-    return `<div class="${cls}"><span>${names[wd]}</span><i>${d === today || done ? check : ""}${d === goal ? spark + spark : ""}</i></div>`; }).join("")}</div>`;
+  const spark = `<svg class="spk" viewBox="0 0 24 24"><path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>`;
+  const days = Array.from({ length:7 }, (_, k) => today - 1 + k);
+  const on = days.map(d => d === today || (d < today && ((st.hist || []).includes(d) || (st.wet || []).includes(d))));
+  const letters = days.map(d => `<span${d === today ? ' class="now"' : ""}>${names[new Date((d * DAY) + 12 * 3600e3).getUTCDay()]}</span>`).join("");
+  // pillole: tratti di giorni fatti consecutivi; quella che finisce oggi si allunga fino a oggi quando compare la spunta
+  const cells = []; let k = 0;
+  while (k < 7) {
+    if (on[k]) { let e = k; while (e + 1 < 7 && on[e + 1]) e++;
+      const len = e - k + 1, grows = days[e] === today && len > 1;
+      cells.push(`<div class="spill${grows ? " grows" : ""}" style="grid-column:${k + 1}/span ${len};--n:${len}">${days.slice(k, e + 1).map(d => `<i${d === today ? ' class="t"' : ""}>${check}</i>`).join("")}</div>`);
+      k = e + 1; }
+    else { cells.push(`<div class="sdot${days[k] === goal ? " goal" : ""}" style="grid-column:${k + 1}">${days[k] === goal ? spark + spark : ""}</div>`); k++; }
+  }
+  return `<div class="sweek"><div class="swl">${letters}</div><div class="swc">${cells.join("")}</div></div>`;
 }
 function showStreak(info, done){
   const { n, b, grew } = info, st = beanStage(n), nx = nextBean(n);
   const sub = b ? b.msg : nx ? `Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}. Torna domani e il fagiolo cresce ancora.` : `Ormai il fagiolo vive tra le nuvole. Torna domani a trovarlo.`;
-  // Schermata a tutto colore con i raggi che girano: il fagiolo cresce, il numero scatta in avanti, la spunta di oggi arriva
+  // Metà Finch e metà Duolingo: fondo chiaro, il fagiolo con una piccola raggiera verde dietro, numero grande sfumato,
+  // la settimana con la pillola dei giorni di fila. Il fagiolo cresce, il numero scatta in avanti, la spunta di oggi arriva
   app.innerHTML = `<section class="sscreen">
     <div class="srays" aria-hidden="true"></div>
     <div class="sstage${grew ? " grow" : ""}">${grew && st > 0 ? `<div class="sold">${beanSVG(st - 1, 220)}</div>` : ""}<div class="snew">${beanSVG(st, 220)}</div></div>
     <div class="snumber" aria-label="${n} ${n === 1 ? "giorno" : "giorni"} di fila"><span class="sprev">${n - 1}</span><span class="scur">${n}</span></div>
-    <h1 class="slabel">${n === 1 ? "giorno di fila" : "giorni di fila"}</h1>
+    <h1 class="slabel">${n === 1 ? "giorno di fila!" : "giorni di fila!"}</h1>
     ${b ? `<div class="sstagename">${b.name}</div>` : ""}
     ${streakWeek(n)}
     <p class="ssub">${sub}</p>
     ${b && b.g ? `<div class="sprize">${ILL.drop}<b>+${b.g}</b> gocce in regalo</div>` : ""}
-    <button class="btn light sgo" id="sgo">Continua</button></section>`;
+    <button class="btn sgo" id="sgo">Continua</button></section>`;
   // il numero che cambia e la spunta di oggi fanno il loro suono quando compaiono
   setTimeout(() => sfx("grow"), 1150);
   setTimeout(() => sfx("ok", { streak: 2 }), 1700);
