@@ -185,14 +185,15 @@ function soilFeel(g){
   if (st === "assetata" || st === "appassita") return c.feelDry || "È secca e dura anche più in fondo: serve acqua, subito.";
   return c.feelReady || "È asciutta nei primi centimetri: è il momento giusto per annaffiare.";
 }
-/* --- Prova del dito: scena a tutto schermo (per ora basilico e menta) ---
+/* --- Prova del dito: scena a tutto schermo (per le piante ridisegnate, quelle in FINGER_AT) ---
    1. compare il vaso della pianta in grande; 2. un dito col guanto da giardinaggio scende e affonda nel terriccio;
    3. risale (sporco di terra se è bagnata); 4. al suo posto il verdetto in grande, il tempo di leggerlo, poi sparisce tutto.
    Il guanto evita di scegliere un colore di pelle e sta bene col tema. */
 // pianta -> punto (x) dove entra il dito: dove le foglie lasciano scoperta la terra
 // per ogni pianta: dove entra il dito (x, dove le foglie lasciano scoperta la terra) e a che altezza "sparisce" (cut):
 // per le piante con la chioma che arriva fino alla terra (menta) il taglio è più alto, così non si vede il dito sotto le foglie
-const FINGER_AT = { basilico: { x: 97 }, menta: { x: 146, cut: 73 }, spatifillo: { x: 122 }, pothos: { x: 134, cut: 74 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+const FINGER_AT = { basilico: { x: 97 }, menta: { x: 146, cut: 73 }, spatifillo: { x: 122 }, pothos: { x: 134, cut: 74 },
+  sansevieria: { x: 138 }, monstera: { x: 136 }, lavanda: { x: 132 }, olivo: { x: 136 }, alocasia: { x: 138 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
