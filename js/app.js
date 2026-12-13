@@ -301,7 +301,7 @@ function render(){
   document.documentElement.style.removeProperty("--navbg");   // il menu prende il colore della pagina; in serra quello del pavimento (fitRoom)
   // l'Erbario è marrone come la copertina di un quaderno da campo: tutta la pagina, e il menu un filo più scuro
   document.body.classList.toggle("erb", tab === "erbario");
-  if (tab === "erbario") document.documentElement.style.setProperty("--navbg", "#b98e61");
+  if (tab === "erbario") document.documentElement.style.setProperty("--navbg", "#6b452a");
   if (tab === "serra") fitRoom();
   if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)

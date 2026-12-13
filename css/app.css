@@ -1325,21 +1325,27 @@ main.serram{padding:0 !important}
 @keyframes pickPulse{50%{background:rgba(94,200,106,.3)}}
 @media (prefers-reduced-motion:reduce){.rghost.pick,.rcta{animation:none}}
 
-/* ---- Erbario sui toni del marrone: la pagina è la copertina (cartone kraft), le piante sono pagine bianche ----
-   Dentro le card niente verdino: cerchio grigio chiaro e barrette grigie. */
-body.erb{background:#c79d6f}
-body.erb .nb{--eb-ink:#3e2715;--eb-ink2:#75502f}
+/* ---- Erbario sui toni del marrone: la pagina è la copertina di cuoio del quaderno da campo, le piante sono pagine bianche ----
+   Le pagine ancora da scoprire e le loro sagome restano nei toni del marrone; barrette verdi come nel resto dell'app. */
+body.erb{background:#7e5332}
+body.erb .nb{--eb-ink:#fff3e3;--eb-ink2:#e2c3a0}
 body.erb .nb .sechead h1,body.erb .nbchap h2{color:var(--eb-ink)}
 body.erb .nbchap h2 small{color:var(--eb-ink2)}
-body.erb .pill.leafp{background:#fff6ea;color:var(--eb-ink2)}
-body.erb .nbpage{background:#fff;border:0;box-shadow:0 4px 0 #a57b4f}
-body.erb button.nbpage:active{box-shadow:0 0 0 #a57b4f}
-body.erb .nbart,body.erb .nbpage.full .nbart{background:#f0efec}
+body.erb .pill.leafp{background:#fff3e3;color:#6b4426}
+body.erb .nbpage{background:#fff;border:0;box-shadow:0 4px 0 #5c3a20}
+body.erb button.nbpage:active{box-shadow:0 0 0 #5c3a20}
+/* niente cerchio dietro al disegno: la pianta sta direttamente sulla pagina */
+body.erb .nbart,body.erb .nbpage.full .nbart{background:transparent}
 body.erb .nbname{color:#3a3633}
-body.erb .nbpage .kbars i{background:#e4e2de}
-body.erb .nbpage .kbars i.on{background:#9b9790}
-/* pagine ancora da scoprire: bianche ma velate, bordo tratteggiato chiaro, sagoma a matita */
-body.erb .nbpage.nbempty{background:rgba(255,255,255,.28);border:2px dashed rgba(255,255,255,.65);box-shadow:none}
+/* da scoprire: riquadro marrone un po' più scuro della copertina, tratteggio marrone chiaro, sagoma marrone chiaro appena accennata */
+body.erb .nbpage.nbempty{background:#6f4829;border:2px dashed #a5774f;box-shadow:none}
 body.erb .nbpage.nbempty .nbart{background:transparent}
 body.erb .nbpage.nbempty .nbname{color:var(--eb-ink2)}
-body.erb .nbsil{filter:grayscale(1) contrast(1.6) brightness(1.3);opacity:.12}
+body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) contrast(.9);opacity:.22}
+/* la scheda della pianta: stessi elementi, i verdi diventano marroni (le barrette restano verdi) */
+.nbmodal{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--leaf-shadow:#5c3a20;--line:#e6d8c6;--line-leaf:#dcc6ab}
+.nbmodal .kbars i.on{background:#2f9e55}
+.nbmodal,.nbmodal .sheet{color:var(--ink)}
+/* il titolo di esperto ancora vuoto: anello e germoglio da verdini a marroni */
+.nbmodal .xbadge [stroke="#C9D8BF"]{stroke:#dcc4a6}
+.nbmodal .xbadge [fill="#B7CDA8"]{fill:#c9a27a}
