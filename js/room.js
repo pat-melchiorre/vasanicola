@@ -309,9 +309,10 @@ function renderRoom(){
   // il "+" compare solo su tanti posti quanti sono i posti ancora piantabili, nell'ordine preferito
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
   const taken = new Set(busy.keys());
-  // prima le metà vuote delle balconiere già appese (lì si pianta la seconda pianta), poi i posti normali
-  const boxPlus = R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !busy.has(k) && halvesOf(R, R.spots[k].box).some(j => busy.has(j)));
-  const plusAt = new Set([...boxPlus, ...R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken))].slice(0, nFree));
+  // le metà vuote delle balconiere già appese hanno sempre il "+": la seconda pianta non occupa un posto, quindi c'è anche a serra piena.
+  // Poi i posti normali, quanti sono i posti liberi.
+  const boxPlus = open ? R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !busy.has(k) && halvesOf(R, R.spots[k].box).some(j => busy.has(j))) : [];
+  const plusAt = new Set([...boxPlus, ...R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken)).slice(0, nFree)]);
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
   // I posti appesi si segnano con un cerchio tratteggiato sopra il gancio (non all'altezza del vaso): visibile quando il gancio è libero
   const HOOK_D = 28, hookY = sp => sp.hang - 8;

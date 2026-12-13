@@ -76,8 +76,8 @@ const POT_SHOP = {
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
     fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
-  balconiera:{ name:"Balconiera di legno", cost:120, show:"geranio", effect:"Solo estetico: si aggancia al muretto del balcone e ci stanno due piante.", tag:"Due piante",
-    desc:"Si aggancia al muretto del balcone e ci stanno due piante. Il piccione l’ha già collaudata.",
+  balconiera:{ name:"Balconiera di legno", cost:120, show:"geranio", effect:"Si aggancia al muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
+    desc:"Due piante, un posto solo: la seconda entra gratis. Il piccione l’ha già collaudata.",
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
@@ -247,7 +247,10 @@ const inGarden = id => S.garden.some(g => g.plant === id);
 // Due aree: in casa solo piante da casa, sul balcone tutte. Il balcone si apre finendo la zona 1.
 const AREAS = { casa:{ title:"Casa", lead:"Il davanzale, dove stanno solo le piante da interni, come te d’inverno." }, balcone:{ title:"Balcone", lead:"Sole, vento e piccioni. Qui sta bene tutto, anche le piante da casa." } };
 const slotsOf = a => a === "casa" ? S.slots : S.balcSlots;
-const inArea = a => S.garden.filter(g => g.area === a).length;
+// Piante che occupano un posto: in una balconiera con due piante, la seconda non conta (due piante, un posto solo)
+const inArea = a => { const n = S.garden.filter(g => g.area === a).length; if (a !== "balcone") return n;
+  const R = ROOMS.balcone, held = new Set(S.garden.filter(g => g.area === "balcone" && Number.isInteger(g.spot) && R.spots[g.spot]?.box !== undefined).map(g => g.spot));
+  return n - R.spots.filter((sp, k) => { const h = halvesOf(R, k); return h.length && h.every(j => held.has(j)); }).length; };
 const freeSlots = a => slotsOf(a) - inArea(a);
 const balconyOpen = () => STEPS.filter(s => s.zone === "z1").every(s => S.done.includes(s.id));
 const fitsIn = (id, a) => a === "balcone" || PLANTS[id].indoor;
@@ -1265,14 +1268,14 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-sow]"); if (!t) return;
   const id = t.dataset.sow, free = id === "basilico" && !S.tutorialPlanted, cost = free ? 0 : PLANTS[id].cost;
   if (!fitsIn(id, pickArea) || !canPlant(id)) return;
-  if (freeSlots(pickArea) <= 0) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); return; }
-  if (S.gocce < cost) return;
+  // piantata nella metà di una balconiera: nasce già in balconiera; se accanto c'è già una pianta, non le serve un posto suo
+  const inBalc = pickArea === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
+  const pairs = inBalc && halvesOf(ROOMS.balcone, ROOMS.balcone.spots[pickSpot].box).some(j => S.garden.some(g => g.area === "balcone" && g.spot === j));
+  if (freeSlots(pickArea) <= 0 && !pairs) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); return; }
+  if (S.gocce < cost || (inBalc && !potFits("balconiera", id))) return;
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
   sfx("plant");
-  // piantata nella metà di una balconiera: nasce già in balconiera
-  const inBalc = pickArea === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
-  if (inBalc && !potFits("balconiera", id)) return;
   S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot, ...(inBalc ? { pot: "balconiera" } : {}) }); pickSpot = null;
   document.querySelector(".modal")?.remove(); render(); bump("#pGocce");
   toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
