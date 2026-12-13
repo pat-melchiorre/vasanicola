@@ -1297,3 +1297,6 @@ main.serram{padding:0 !important}
 .serrafull .rwrap.building .slot.locked{background:transparent;border:2px dashed var(--line);box-shadow:none}
 /* il riquadro sta tra il taccuino (sopra) e la porta (sotto), senza che i due pulsanti ci finiscano sopra */
 .serrafull .rwrap.building{padding:calc(env(safe-area-inset-top,0px) + 140px) 16px calc(var(--navspace,100px) + 64px)}
+
+/* piante che si colorano da sole con sete e troppa acqua (tillandsia): niente filtro di colore */
+.tint .leaves{filter:none !important}

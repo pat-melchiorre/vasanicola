@@ -324,3 +324,113 @@ const FLORA = {
   },
   alocasia: { draw: alocasiaSVG }
 };
+
+/* ---- Tillandsia (da Recraft, ridisegnata a foglie separate) ----
+   Ogni foglia è una linea centrale (curva di Bézier) con uno spessore che si assottiglia verso la punta,
+   in due toni: metà chiara (il lato in alto della foglia) e metà scura. Così ogni foglia si deforma da sola:
+   - sete: la foglia si arrotola (più stretta), la punta si arriccia di più verso il basso, il colore va verso il grigio;
+   - troppa acqua: marcisce dal centro, quindi le foglie cedono dalla base e cadono in fuori; la base diventa marrone;
+   - secca e marcita: le stesse deformazioni portate in fondo, con colori marroni.
+   Coordinate dei punti prese dal disegno di Recraft (metà scala, ritaglio da x 100, y 120): P() le porta nell'app.
+   Niente vaso: sta su un legnetto (tillWood), che è separato così in futuro può stare anche su altri supporti. */
+const TILL = (() => {
+  const P = (x, y) => [60 + (x - 220) * .26, 111 + (y - 370) * .26];
+  // [base, controllo 1, controllo 2, punta, mezza larghezza alla base, tipo]
+  // tipo: o = esterna (verde chiaro/medio), f = davanti (medio/scuro), c = centrale chiara, p = rosa
+  const L = (b, c1, c2, t, w, k) => ({ B: P(...b), C1: P(...c1), C2: P(...c2), T: P(...t), W: w, k });
+  return {
+    leaves: [
+      L([217,362],[200,240],[150,110],[72,140], 2.6, "p"),
+      L([233,362],[252,240],[300,110],[358,135], 2.6, "p"),
+      L([221,363],[203,250],[175,130],[140,88], 2.4, "p"),
+      L([231,363],[248,250],[275,130],[304,90], 2.4, "p"),
+      L([226,365],[228,250],[232,170],[236,96], 2.5, "p"),
+      L([222,366],[205,285],[188,225],[165,168], 3, "c"),
+      L([230,366],[250,285],[268,230],[284,172], 3, "c"),
+      L([215,362],[150,250],[40,140],[35,235], 3.4, "o"),
+      L([236,362],[300,250],[420,150],[400,215], 3.4, "o"),
+      L([212,366],[140,300],[18,232],[40,335], 3.3, "o"),
+      L([240,366],[320,300],[442,242],[410,305], 3.3, "o"),
+      L([218,370],[150,322],[66,282],[95,385], 3.2, "f"),
+      L([238,370],[300,322],[392,272],[385,355], 3.2, "f"),
+      L([224,372],[214,322],[200,282],[186,250], 2.9, "f"),
+      L([232,372],[245,322],[262,282],[276,250], 2.9, "f")
+    ],
+    flowerAfter: 4   // il fiore si disegna dopo le foglie rosa e prima delle altre
+  };
+})();
+function tillandsiaSVG(droop, state){
+  const wet = state === "zuppa" || state === "fradicia", dead = state === "secca", rot = state === "marcita";
+  // t: quanto è assetata (si arrotola e si arriccia), f: quanto cede per l'acqua (cade in fuori dalla base)
+  const t = dead ? 1.3 : rot ? .2 : wet ? 0 : droop, f = dead ? .25 : rot ? 1.15 : wet ? Math.min(1, droop / .6) : 0;
+  const hex = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16));
+  const mix = (a, b, u) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * Math.max(0, Math.min(1, u))).toString(16).padStart(2, "0")).join("");
+  // colori: [chiaro, medio] per lato; da secca e marcita la pianta cambia tavolozza
+  let PAL = { o: ["#C9D9B5", "#87A582"], f: ["#87A582", "#6B8969"], c: ["#D6E2C4", "#ABBD96"], p: ["#F28588", "#E36B77"], pb: ["#ABBD96", "#87A582"] };
+  const tint = (to, u, pinkTo) => { for (const k in PAL) PAL[k] = PAL[k].map(c => mix(c, k === "p" ? pinkTo : to, u)); };
+  if (dead) tint("#B89A68", .85, "#B98C6A");
+  else if (rot) tint("#6E6A40", .8, "#7A5A40");
+  else { if (t) tint("#B9B79A", .5 * t, "#D49C94"); if (f) tint("#A5A86A", .35 * f, "#C9787A"); }
+  const BASE_ROT = rot ? "#3E2C1C" : "#7A5A35";
+  const deg = Math.PI / 180, N = 22, lerp = (a, b, u) => a + (b - a) * u;
+  const smooth = pts => { let d = ""; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += `C${r1(p1[0] + (p2[0] - p0[0]) / 6)} ${r1(p1[1] + (p2[1] - p0[1]) / 6)} ${r1(p2[0] - (p3[0] - p1[0]) / 6)} ${r1(p2[1] - (p3[1] - p1[1]) / 6)} ${r1(p2[0])} ${r1(p2[1])}`; } return d; };
+  let out = "", i = 0;
+  for (const Lf of TILL.leaves) {
+    const k = i++, lean = Lf.T[0] < Lf.B[0] - 2 ? -1 : Lf.T[0] > Lf.B[0] + 2 ? 1 : (k % 2 ? -1 : 1);
+    // linea centrale campionata a lunghezza costante, poi ricostruita con gli angoli deformati
+    const bez = u => [0, 1].map(j => { const v = 1 - u; return v * v * v * Lf.B[j] + 3 * v * v * u * Lf.C1[j] + 3 * v * u * u * Lf.C2[j] + u * u * u * Lf.T[j]; });
+    const raw = Array.from({ length: 61 }, (_, j) => bez(j / 60)), cum = [0];
+    for (let j = 1; j < 61; j++) cum.push(cum[j - 1] + Math.hypot(raw[j][0] - raw[j - 1][0], raw[j][1] - raw[j - 1][1]));
+    const len = cum[60], at = s => { const g = s * len; let j = 1; while (j < 60 && cum[j] < g) j++; const u = (g - cum[j - 1]) / (cum[j] - cum[j - 1] || 1); return [lerp(raw[j - 1][0], raw[j][0], u), lerp(raw[j - 1][1], raw[j][1], u)]; };
+    // ogni foglia reagisce un po' diversamente dalle altre, così la pianta non cambia "in blocco"
+    const K = [1, .85, 1.1, .95, 1.05, .9][k % 6];
+    const sp = [at(0)], ang = [];
+    for (let j = 1; j <= N; j++) {
+      const a = at((j - 1) / N), b = at(j / N), s = (j - .5) / N;
+      const th = Math.atan2(b[1] - a[1], b[0] - a[0]) + lean * deg * K * (t * 40 * s * s + f * (22 + 38 * s));
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) * (1 - .06 * t);
+      const p = sp[j - 1], q = [p[0] + Math.cos(th) * l, p[1] + Math.sin(th) * l];
+      q[1] = Math.min(129, q[1]); sp.push(q); ang.push(th);
+    }
+    const frame = s => { const g = Math.min(N - 1e-6, s * N), j = Math.floor(g), u = g - j, th = ang[j];
+      return { p: [lerp(sp[j][0], sp[j + 1][0], u), lerp(sp[j][1], sp[j + 1][1], u)], n: [-Math.sin(th), Math.cos(th)] }; };
+    // mezza larghezza: piena alla base, si assottiglia fino alla punta; con la sete la foglia si arrotola e si stringe
+    const W = Lf.W * 2.05 * (1 - .42 * Math.min(1.2, t)), wd = s => W * Math.pow(1 - Math.pow(s, 2.2), .75) * Math.min(1, .7 + s * 2);
+    const S = [0, .05, .12, .2, .3, .4, .5, .6, .7, .79, .87, .93, .97];
+    const half = (side, s0, s1) => {   // metà foglia tra s0 e s1: dal centro verso un lato (side = 1 destra, -1 sinistra)
+      const ss = S.map(s => s0 + (s1 - s0) * s), edge = ss.map(s => { const F = frame(s); return [F.p[0] + F.n[0] * wd(s) * side, F.p[1] + F.n[1] * wd(s) * side]; });
+      const mid = ss.map(s => frame(s).p).reverse(), tip = frame(s1).p;
+      return `M${r1(mid[mid.length - 1][0])} ${r1(mid[mid.length - 1][1])}` + smooth([...edge, tip]) + smooth([tip, ...mid]) + "Z";
+    };
+    // il lato chiaro è quello in alto: per una foglia che va a sinistra è la destra del suo verso, e viceversa
+    const hi = -lean, [cL, cD] = PAL[Lf.k];
+    out += `<path d="${half(hi, 0, 1)}" fill="${cL}"/><path d="${half(-hi, 0, 1)}" fill="${cD}"/>`;
+    // le foglie rosa sono verdi alla base
+    if (Lf.k === "p") { const [bL, bD] = PAL.pb; out += `<path d="${half(hi, 0, .3)}" fill="${bL}"/><path d="${half(-hi, 0, .3)}" fill="${bD}"/>`; }
+    // troppa acqua: la base marcisce e diventa marrone
+    if (f > .35) { const o = Math.min(1, (f - .35) * 1.6).toFixed(2); out += `<path d="${half(1, 0, .1 + .08 * f)}" fill="${BASE_ROT}" opacity="${o}"/><path d="${half(-1, 0, .1 + .08 * f)}" fill="${BASE_ROT}" opacity="${o}"/>`; }
+    if (k === TILL.flowerAfter && !dead && !rot) out += tillFlower(f, t);
+  }
+  return out;
+}
+// Il fiore: spiga viola a tubo con due stami gialli. Con troppa acqua si inclina insieme alle foglie.
+function tillFlower(f, t){
+  const tilt = (f * 14 - t * 4).toFixed(1);
+  return `<g transform="rotate(${tilt} 60.5 106)"><path d="M60.3 104C60.6 90 61.2 74 60.9 58" stroke="#5A357F" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="translate(0 6)"><path d="M59.4 66C58.6 62 58.4 58 58.6 53L62.4 53C62.6 58 62.2 62 61.4 66Z" fill="#5A357F"/>` +
+    `<path d="M58.2 54C57.2 46 57.6 38 58.4 33L63 33C63.8 39 64 47 62.6 54Z" fill="#9F72BF"/><path d="M61.2 54C62.6 47 63.6 40 63 33L60.8 33C61.2 40 61 47 60 54Z" fill="#7D4EA5"/>` +
+    `<path d="M58.4 34C56 33 53.6 31.4 52.6 29.6C55.2 29.4 57.6 30.4 59.2 32.2ZM62.8 34C65 33 67.2 31 68 28.8C65.4 29 63.2 30.4 62 32.2ZM59.4 33C59 30.4 59.6 27.8 60.8 26C61.8 28 62 30.6 61.4 33Z" fill="#9F72BF"/>` +
+    `<path d="M59.6 31.5L57.2 24.8M61.4 31.5L62.6 23.8" stroke="#E5AF74" stroke-width=".9" stroke-linecap="round"/><circle cx="57" cy="24.4" r="1.4" fill="#E5AF74"/><circle cx="62.7" cy="23.4" r="1.4" fill="#E5AF74"/></g></g>`;
+}
+// Legnetto di mare: il "vaso" di partenza della tillandsia. Separato dalla pianta, così potrà avere altri supporti.
+// Con la pianta bagnata il legno si scurisce un po'.
+function tillWood(wet){
+  return `<path d="M13 116C13 110 18 107.5 26 107.6L58 108.4C70 107.4 84 106.2 94 106.4C101 106.6 105 109.6 105 114.6C105 121 101 124.6 93 125L52 127.4C38 128 24 128.2 18.5 126.4C14.6 125 13 121.6 13 116Z" fill="#B2774E"/>` +
+    `<path d="M14.8 112.6C16.2 109.2 20 107.6 26 107.6L58 108.4C70 107.4 84 106.2 94 106.4C99.6 106.6 103.4 108.6 104.4 112C96 114.4 82 115.6 64 115.6C44 115.6 26 114.6 14.8 112.6Z" fill="#CC905F"/>` +
+    `<path d="M18 110.2C21 108.4 24.6 107.8 30 107.9L46 108.3C40 109.4 34 110.4 28 111.8C24 111.6 20.6 111 18 110.2Z" fill="#E5AF74"/>` +
+    `<path d="M16.6 123C22 124.6 34 125.2 50 124.6L94 122.6C99 122.2 102.4 120.6 104 118.2C103 122.4 99.4 124.8 93 125L52 127.4C38 128 24 128.2 18.5 126.4C17.6 125.4 17 124.2 16.6 123Z" fill="#945F40"/>` +
+    `<ellipse cx="60.4" cy="111.4" rx="11" ry="2.4" fill="#B57B4E"/><ellipse cx="93" cy="118.6" rx="4.6" ry="1.9" fill="#A06A45"/>` +
+    (wet ? `<path d="M13 116C13 110 18 107.5 26 107.6L58 108.4C70 107.4 84 106.2 94 106.4C101 106.6 105 109.6 105 114.6C105 121 101 124.6 93 125L52 127.4C38 128 24 128.2 18.5 126.4C14.6 125 13 121.6 13 116Z" fill="#3a1f0c" opacity=".2"/>` : "");
+}
+// tint: i colori di sete e acqua li fa il disegno, non il filtro CSS (che renderebbe blu il fiore)
+FLORA.tillandsia = { draw: tillandsiaSVG, dry: true, rot: true, support: tillWood, baseY: 111, tint: true };
