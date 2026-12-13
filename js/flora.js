@@ -24,14 +24,15 @@ function basilSVG(droop = 0){
   const tan = t => { const [dx, dy] = [0, 1].map(i => 3 * (1 - t) ** 2 * (P[1][i] - P[0][i]) + 6 * t * (1 - t) * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i])); return Math.atan2(dy, dx) * 180 / Math.PI; };
   // Le foglie partono dal fusto e ne seguono la direzione, ma più la pianta è assetata
   // più si lasciano cadere verso il basso (90° = giù), e si accartocciano un po' (W più stretta)
-  const hang = th => { const diff = ((90 - th + 540) % 360) - 180; return th + diff * .75 * d; };
-  const pair = (t, dx, dy, ang, L, W, light, dark, vein) => {
+  // ogni foglia ha il suo K: le due foglie di una coppia e le coppie tra loro non cadono tutte uguali
+  const hang = (th, k = 1) => { const diff = ((90 - th + 540) % 360) - 180; return th + diff * Math.min(.95, .75 * d * k); };
+  const pair = (t, dx, dy, ang, L, W, light, dark, vein, K = 1) => {
     const [x, y] = at(t), rot = tan(t) + 90, rad = rot * Math.PI / 180, c = Math.cos(rad), si = Math.sin(rad);
     const w = W * (1 - .3 * d);
     const pet = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)})"><path d="M0 0Q${r1(dx * .4)} ${dy - 1} ${dx} ${dy}M0 0Q${r1(-dx * .4)} ${dy - 1} ${-dx} ${dy}" stroke="${STEM}" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`;
     const lf = side => {
       const bx = x + c * side * dx - si * dy, by = y + si * side * dx + c * dy;
-      const th = hang(side > 0 ? rot + ang : rot + 180 - ang);
+      const th = hang(side > 0 ? rot + ang : rot + 180 - ang, K * (side > 0 ? 1.1 : .88));
       // la foglia di sinistra è specchiata, così la faccia chiara resta sempre sopra
       const tr = side > 0 ? `rotate(${r1(th)})` : `scale(-1 1) rotate(${r1(180 - th)})`;
       return `<g transform="translate(${r1(bx)} ${r1(by)}) ${tr}">${basilLeaf(L, w, light, dark, vein)}</g>`;
@@ -41,8 +42,8 @@ function basilSVG(droop = 0){
   const [tx, ty] = at(1);
   return `<path d="M${P[0]}C${P[1].map(r1)} ${P[2].map(r1)} ${P[3].map(r1)}" stroke="${STEM}" stroke-width="3.4" stroke-linecap="round" fill="none"/>` +
     pair(.464, 3, -2, -55, 10, 9, "#7cc544", "#5fa93a", false) +   // germogli laterali
-    pair(.286, 5, -2, 26, 35, 30, "#86cc4b", "#62ad3c", true) +     // piano basso, foglie grandi che pendono
-    pair(.679, 4, -2, 8, 29, 24, "#97d758", "#73bd44", true) +      // piano medio
+    pair(.286, 5, -2, 26, 35, 30, "#86cc4b", "#62ad3c", true, 1.1) +     // piano basso, foglie grandi che pendono
+    pair(.679, 4, -2, 8, 29, 24, "#97d758", "#73bd44", true, .9) +      // piano medio
     pair(1, 2, -1, -30, 17, 14, "#ace36a", "#87cc4e", true) +       // cima giovane, più chiara
     `<g transform="translate(${r1(tx)} ${r1(ty)}) rotate(${r1(hang(tan(1)))})">${basilLeaf(13, 10 * (1 - .3 * d), "#b8e97a", "#93d257")}</g>`;
 }
@@ -64,12 +65,13 @@ function spathSVG(droop = 0){
   const rot = (px, py, cx, cy, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     return [cx + (px - cx) * c - (py - cy) * s, cy + (px - cx) * s + (py - cy) * c]; };
   // [x nella terra, base della lamina (x, y), punta (x, y), larghezza, chiaro, scuro]
-  const leaf = ([sx, bx, by, tx, ty, W, light, dark]) => {
-    const side = Math.sign(tx - 60) || 1;
+  // ogni foglia cede un po' diversamente dalle altre (K), così la pianta non si affloscia in blocco
+  const leaf = ([sx, bx, by, tx, ty, W, light, dark, K = 1]) => {
+    const side = Math.sign(tx - 60) || 1, dk = Math.min(1.15, d * K);
     // sete: tutta la foglia ruota verso l'esterno attorno al punto in cui esce dalla terra, poi la lamina cade ancora
-    [bx, by] = rot(bx, by, sx, 84, side * 32 * d);
-    [tx, ty] = rot(tx, ty, sx, 84, side * 32 * d);
-    [tx, ty] = rot(tx, ty, bx, by, side * 38 * d);
+    [bx, by] = rot(bx, by, sx, 84, side * 32 * dk);
+    [tx, ty] = rot(tx, ty, sx, 84, side * 32 * dk);
+    [tx, ty] = rot(tx, ty, bx, by, side * 38 * dk);
     const L = Math.hypot(tx - bx, ty - by), ang = Math.atan2(tx - bx, -(ty - by)) * 180 / Math.PI;
     // il gambo esce dritto dalla terra e arriva alla foglia già nella direzione della lamina (curva a S):
     // così stelo e foglia sono una linea sola, senza gomiti né riccioli. Dentro la foglia continua un attimo
@@ -78,11 +80,11 @@ function spathSVG(droop = 0){
     const h = Math.min(k * .3, 9), c1x = sx, c1y = 84 - (84 - by) * .6, c2x = bx - ux * h, c2y = by - uy * h;
     // stelo e lamina separati: prima si disegnano tutti gli steli, poi le foglie sopra (l'attacco resta nascosto)
     return { stem: `<path d="M${sx} 84C${r1(c1x)} ${r1(c1y)} ${r1(c2x)} ${r1(c2y)} ${r1(bx)} ${r1(by)}" stroke="${STEM}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`,
-      blade: `<g transform="translate(${r1(bx)} ${r1(by)}) rotate(${r1(ang)})">${spathLeaf(L, W * (1 - .2 * d), light, dark)}</g>` };
+      blade: `<g transform="translate(${r1(bx)} ${r1(by)}) rotate(${r1(ang)})">${spathLeaf(L, W * (1 - .2 * dk), light, dark)}</g>` };
   };
-  const back = [[57, 52, 52, 30, 34, 7.5, "#3f9a55", "#2e7d45"], [63, 67, 54, 90, 34, 7.5, "#3f9a55", "#2e7d45"]];
-  const mid = [[55, 44, 62, 13, 63, 7, "#46a05c", "#327f48"], [65, 76, 64, 107, 66, 7, "#46a05c", "#327f48"]];
-  const front = [[58, 50, 73, 27, 82, 6.5, "#4ea865", "#378a4e"]];
+  const back = [[57, 52, 52, 30, 34, 7.5, "#3f9a55", "#2e7d45", .8], [63, 67, 54, 90, 34, 7.5, "#3f9a55", "#2e7d45", 1.1]];
+  const mid = [[55, 44, 62, 13, 63, 7, "#46a05c", "#327f48", 1.05], [65, 76, 64, 107, 66, 7, "#46a05c", "#327f48", .85]];
+  const front = [[58, 50, 73, 27, 82, 6.5, "#4ea865", "#378a4e", 1.15]];
   // il fiore: gambo dritto, spata a goccia (bianco panna con i lati verdolini), spadice giallo a grani
   const fx = 63 + 7 * d, fy = 47 + 25 * d, fr = 105 * d;
   const grains = [-8, -11, -14, -17, -20, -23].map(y => `<circle cx="0" cy="${y}" r="2.3" fill="#f5cf45"/>`).join("");
@@ -102,14 +104,16 @@ function monsteraSVG(droop){
   const d = droop, rot = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], ang = v => Math.atan2(v[1], v[0]);
   let stems = "", leaves = "";
+  // ogni stelo cede un po' diversamente dagli altri (K), anche quelli che nel disegno sono a coppie simmetriche
+  const KM = { bl: .85, br: 1.1, y: 1, tl: 1.1, tr: .9 };
   for (const k of ["bl", "br", "y", "tl", "tr"]) {
     const m = MONSTERA[k], [B, C1, C2] = m.s, A = [m.v[0], m.v[1]], tip = [m.v[2], m.v[3]];
     // da appassita lo stelo ruota verso l'esterno partendo dal terriccio e si accorcia un po'
-    const e = Math.pow(d, 1.3), phi = m.side * m.max * Math.PI / 180 * e, L = Math.hypot(A[0] - B[0], A[1] - B[1]);
+    const e = Math.pow(Math.min(1, d * KM[k]), 1.3), phi = m.side * m.max * Math.PI / 180 * e, L = Math.hypot(A[0] - B[0], A[1] - B[1]);
     const r = rot([A[0] - B[0], A[1] - B[1]], phi), A2 = [B[0] + r[0] * (1 - .28 * e), B[1] + r[1] * (1 - .28 * e)];
     // arco: il primo controllo resta quasi dritto sopra la base, il secondo sta sopra e verso l'interno della punta
-    const c1 = mix(C1, [B[0] + rot([C1[0] - B[0], C1[1] - B[1]], phi * .3)[0], B[1] + rot([C1[0] - B[0], C1[1] - B[1]], phi * .3)[1]], d);
-    const c2 = mix(C2, [A2[0] - m.side * .1 * L, A2[1] - .26 * L], d);
+    const c1 = mix(C1, [B[0] + rot([C1[0] - B[0], C1[1] - B[1]], phi * .3)[0], B[1] + rot([C1[0] - B[0], C1[1] - B[1]], phi * .3)[1]], Math.min(1, d * KM[k]));
+    const c2 = mix(C2, [A2[0] - m.side * .1 * L, A2[1] - .26 * L], Math.min(1, d * KM[k]));
     stems += `<path d="M${r1(B[0])} ${r1(B[1])}C${r1(c1[0])} ${r1(c1[1])} ${r1(c2[0])} ${r1(c2[1])} ${r1(A2[0])} ${r1(A2[1])}" fill="none" stroke="#3a8c4a" stroke-width="2.6" stroke-linecap="round"/>`;
     // la foglia segue la punta dello stelo e poi cede alla gravità
     const t0 = ang([A[0] - C2[0], A[1] - C2[1]]), t1 = ang([A2[0] - c2[0], A2[1] - c2[1]]), th0 = ang([tip[0] - A[0], tip[1] - A[1]]);
@@ -136,20 +140,21 @@ function lavenderSVG(droop){
   const bez = (P, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]); };
   const bezT = (P, t) => { const u = 1 - t; return [0, 1].map(k => 3 * u * u * (P[1][k] - P[0][k]) + 6 * u * t * (P[2][k] - P[1][k]) + 3 * t * t * (P[3][k] - P[2][k])); };
   let leafS1 = "";
-  const MAX = [42, 34, 26, 26, 34, 42];
+  // ogni stelo cade di un angolo suo e con la sua velocità (K): niente ventaglio che si apre a specchio
+  const MAX = [44, 30, 22, 30, 38, 40], K = [1, .85, 1.1, .9, 1.05, .95];
   let stems = "", spikes = "";
   LAVENDER.stems.forEach((m, i) => {
     // steli più corti dell'originale: accorcio verso la base, le spighe restano della loro misura
     const B = m.B, C1 = short(B, m.C1), C2 = short(B, m.C2), T = short(B, m.T), side = m.T[0] < B[0] ? -1 : 1;
-    const L = Math.hypot(T[0] - B[0], T[1] - B[1]), phi = side * MAX[i] * Math.PI / 180 * e;
-    const r = rot([T[0] - B[0], T[1] - B[1]], phi), T2 = [B[0] + r[0] * (1 - .14 * e), B[1] + r[1] * (1 - .14 * e)];
-    const q = rot([C1[0] - B[0], C1[1] - B[1]], phi * .3), c1 = mix(C1, [B[0] + q[0], B[1] + q[1]], d);
-    const c2 = mix(C2, [T2[0] - side * .06 * L, T2[1] - .22 * L], e);
+    const ei = Math.pow(Math.min(1, d * K[i]), 1.8), L = Math.hypot(T[0] - B[0], T[1] - B[1]), phi = side * MAX[i] * Math.PI / 180 * ei;
+    const r = rot([T[0] - B[0], T[1] - B[1]], phi), T2 = [B[0] + r[0] * (1 - .14 * ei), B[1] + r[1] * (1 - .14 * ei)];
+    const q = rot([C1[0] - B[0], C1[1] - B[1]], phi * .3), c1 = mix(C1, [B[0] + q[0], B[1] + q[1]], Math.min(1, d * K[i]));
+    const c2 = mix(C2, [T2[0] - side * .06 * L, T2[1] - .22 * L], ei);
     stems += `<path d="M${r1(B[0])} ${r1(B[1])}C${r1(c1[0])} ${r1(c1[1])} ${r1(c2[0])} ${r1(c2[1])} ${r1(T2[0])} ${r1(T2[1])}" fill="none" stroke="#59a55e" stroke-width="10.5" stroke-linecap="round"/>`;
     // la spiga segue la punta dello stelo e poi pende per il suo peso
     const t0 = ang([T[0] - C2[0], T[1] - C2[1]]), t1 = ang([T2[0] - c2[0], T2[1] - c2[1]]);
     let dt = Math.atan2(Math.sin(t1 - t0), Math.cos(t1 - t0)), th = t0 + dt * .8;
-    th += Math.atan2(Math.sin(Math.PI / 2 - th), Math.cos(Math.PI / 2 - th)) * .25 * e;
+    th += Math.atan2(Math.sin(Math.PI / 2 - th), Math.cos(Math.PI / 2 - th)) * .25 * ei;
     if (i === 0) {
       // la foglia attaccata allo stelo di sinistra lo segue
       const t = .33, A = [m.B[0] + (m.T[0] - m.B[0]) * t, m.B[1] + (m.T[1] - m.B[1]) * t], P = bez([B, c1, c2, T2], t);
@@ -434,3 +439,78 @@ function tillWood(wet){
 }
 // tint: i colori di sete e acqua li fa il disegno, non il filtro CSS (che renderebbe blu il fiore)
 FLORA.tillandsia = { draw: tillandsiaSVG, dry: true, rot: true, support: tillWood, baseY: 111, tint: true };
+
+/* ---- Pothos e menta: foglie che ricadono una per una ----
+   Sono i tracciati di Recraft così come sono (tanti pezzi: foglia chiara, metà scura, venature, macchie gialle).
+   Qui ogni pezzo è assegnato alla sua foglia; ogni foglia ha un attacco (base) e una punta. Con la sete
+   (e con troppa acqua, che fa marcire le radici e l'effetto è lo stesso) la foglia ruota attorno all'attacco
+   verso il basso, ognuna un po' diversa dalle altre (K). Le foglie appese a una liana (pothos) si muovono con lei.
+   I pezzi restano nel loro ordine originale, così le sovrapposizioni non cambiano.
+   Se un pezzo copre due foglie (menta), lo si disegna due volte, ritagliato (clip) sulla parte di ciascuna. */
+function hangPlant(src, units){
+  const m = src.match(/<g transform="(matrix\([^)]*\))">/), M = m[1], paths = src.match(/<path [^>]*\/>/g);
+  const owner = paths.map(() => []);
+  Object.entries(units).forEach(([name, u]) => u.p.forEach(i => owner[i].push(name)));
+  const wrap = d => ((d + 540) % 360) - 180;
+  let uid = 0; const ids = {};
+  return droop => {
+    const d = droop, rot = {};
+    // angolo di ogni foglia: quanto ruota verso il basso (90°); le foglie dritte in su cadono dal lato di "lean"
+    const angle = name => {
+      if (rot[name] !== undefined) return rot[name];
+      const u = units[name];
+      if (!u.base) return (rot[name] = 0);
+      const th = Math.atan2(u.tip[1] - u.base[1], u.tip[0] - u.base[0]) * 180 / Math.PI;
+      let diff = wrap(90 - th); if (Math.abs(diff) > 150) diff = (u.lean || 1) * Math.abs(diff);
+      const a = Math.max(-(u.max || 65), Math.min(u.max || 65, diff * (u.f || .6) * d * (u.K || 1)));
+      return (rot[name] = a);
+    };
+    const tf = name => {   // trasformazione della foglia, compresa quella della liana a cui è appesa
+      const u = units[name]; if (!u.base) return "";
+      const s = 1 - .1 * d * (u.K || 1);
+      // ruota attorno al punto da cui parte il picciolo (pivot), così la foglia cade in fuori e in basso; si rimpicciolisce attorno al suo attacco
+      const pv = u.pivot || u.base;
+      const own = `rotate(${r1(angle(name))} ${pv[0]} ${pv[1]}) translate(${u.base[0]} ${u.base[1]}) scale(${r1(s * 100) / 100}) translate(${-u.base[0]} ${-u.base[1]})`;
+      return (u.parent ? tf(u.parent) + " " : "") + own;
+    };
+    return paths.map((p, i) => {
+      const inner = `<g transform="${M}">${p}</g>`;
+      return owner[i].length ? owner[i].map(name => {
+        const u = units[name], c = u.clip && u.clip[i];
+        let cl = "";
+        if (c) { const key = name + i; ids[key] = ids[key] || "hc" + (uid++); cl = `<clipPath id="${ids[key]}"><polygon points="${c}"/></clipPath>`; }
+        return `<g transform="${tf(name)}"${c ? ` clip-path="url(#${ids[name + i]})"` : ""}>${cl}${inner}</g>`;
+      }).join("") : inner;
+    }).join("");
+  };
+}
+// Pothos: tre foglie in alto (cima, sinistra, destra) appese ai loro piccioli, due foglie a metà e due in fondo alle liane.
+// Le liane pendono già e restano dove sono (le foglie in fondo oscillano appena); il cespo al centro resta fermo.
+FLORA.pothos.draw = hangPlant(FLORA.pothos.leaves, {
+  T:  { p: [5, 23, 24, 25, 26, 27], base: [65.5, 31], pivot: [65, 38], tip: [39, 14], K: 1, lean: -1, max: 40 },
+  UL: { p: [6, 33, 34, 35, 36, 37], base: [46, 44], pivot: [51, 64], tip: [17.7, 41], K: .9, f: .5 },
+  UR: { p: [38, 39, 40, 41, 42], base: [73, 44], pivot: [69, 60], tip: [100.4, 41], K: 1.1, f: .5 },
+  ML: { p: [28, 29, 30, 31, 32], base: [41, 53], pivot: [50, 66], tip: [20, 79], K: 1.15 },
+  BL: { p: [43, 44, 45, 46, 47, 48, 49], base: [24, 93], tip: [16, 118], K: .5 },
+  MR: { p: [16, 17, 18, 19, 20], base: [78, 53], pivot: [70, 64], tip: [100, 79], K: .95 },
+  BR: { p: [50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68], base: [96, 93], tip: [104, 118], K: .5 }
+});
+// Menta: ogni foglia ricade col suo rametto, che si piega dal fusto centrale (pivot); il fondo scuro (il cespo) resta fermo.
+// Il pezzo 4 (metà scura) copre la foglia in cima e quella in alto a destra, il 16 la foglia a destra e la piccola accanto.
+FLORA.menta.draw = hangPlant(FLORA.menta.leaves, {
+  // il fondo scuro (pezzo 0) ha anche le sagome dietro alla foglia in cima, a quella in alto a destra e a quella a destra:
+  // quelle parti vanno con le loro foglie, il resto resta fermo
+  CORE:{ p: [0], clip: { 0: "0,0 45,0 45,30 52,37 54,34 57,32 60,31.5 63,32 66,34 68,37 72,44 74.5,42.6 77,43.2 79,46 80.5,52 82,58 82,64 120,66 120,132 0,132" } },   // i tagli sono ad arco: dove una foglia se ne va il cespo resta tondo
+  TOP: { p: [0, 4, 8, 9, 10], base: [60, 38], pivot: [60.0, 52.0], tip: [58, 9], K: .8, lean: -1, max: 30, clip: { 0: "45,0 71,0 71,30 68,37 52,37 45,30", 4: "40,0 71,0 71,30 66,40 40,40" } },
+  UR:  { p: [0, 4, 5, 6, 7], base: [68, 45], pivot: [62.7, 59.0], tip: [94, 28], K: 1.1, clip: { 0: "71,0 120,0 120,46 79,46 72,44 68,37 71,30", 4: "71,0 120,0 120,75 40,75 40,40 66,40 71,30" } },
+  TINY:{ p: [11, 12], base: [61, 38], pivot: [60.3, 52.0], tip: [70, 31], K: .7 },
+  UL:  { p: [40, 41, 42, 43, 44, 45], base: [51, 40], pivot: [57.0, 54.0], tip: [28.5, 27], K: 1 },
+  L:   { p: [46, 47, 48], base: [41, 54], pivot: [53.7, 68.0], tip: [19.5, 46], K: 1.2 },
+  R:   { p: [0, 16, 17, 18, 19, 23], base: [79, 58], pivot: [66.3, 72.0], tip: [100.7, 49], K: .9, clip: { 0: "79,46 120,46 120,66 82,64", 16: "78,38 120,38 120,72 79,72" } },
+  SM:  { p: [16, 20, 21, 22, 24], base: [75, 61], pivot: [65.0, 75.0], tip: [72, 47], K: 1.05, lean: 1, clip: { 16: "60,38 78,38 79,72 60,72" } },
+  CF:  { p: [35, 36], base: [61, 60], pivot: [60.3, 74.0], tip: [56, 38], K: .75, lean: -1, max: 28 },
+  LB:  { p: [25, 26, 27, 28, 29], base: [43, 57], pivot: [54.3, 71.0], tip: [31, 81], K: 1.1 },
+  FL:  { p: [30, 31, 32, 37, 39], base: [46, 59], pivot: [55.3, 73.0], tip: [57, 82], K: .9 },
+  FR:  { p: [33, 34, 38], base: [74, 61], pivot: [64.7, 75.0], tip: [66, 78], K: 1 },
+  RB:  { p: [1, 2, 3], base: [80, 62], pivot: [66.7, 76.0], tip: [88, 80], K: 1.15 }
+});
