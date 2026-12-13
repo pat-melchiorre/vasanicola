@@ -76,8 +76,8 @@ const POT_SHOP = {
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
     fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
-  balconiera:{ name:"Balconiera di legno", cost:120, show:"geranio", effect:"Solo estetico.", tag:"Solo bellezza",
-    desc:"Cassetta da ringhiera per fiori e aromatiche. Le radici si allargano.",
+  balconiera:{ name:"Balconiera di legno", cost:120, show:"geranio", effect:"Solo estetico: si aggancia al muretto del balcone e ci stanno due piante.", tag:"Due piante",
+    desc:"Si aggancia al muretto del balcone e ci stanno due piante. Il piccione l’ha già collaudata.",
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
@@ -985,13 +985,16 @@ function renderSerra(){
 let pickArea = "casa";
 function openPicker(a){
   pickArea = a;
+  // stai piantando nella metà libera di una balconiera: vanno bene solo le piante che ci stanno
+  const box = a === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
   const list = Object.keys(PLANTS).filter(id => S.discovered.includes(id) && !inGarden(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
+    if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
     if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
     if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Pianta rara: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
-  modal(`<h2>Cosa piantiamo ${a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="lead" style="color:var(--ink-2);margin:6px 0 0;font-size:15px">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
+  modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="lead" style="color:var(--ink-2);margin:6px 0 0;font-size:15px">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
     <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai il primo step del percorso.</p>`}</div><button class="btn ghost" data-close="1">Chiudi</button>`);
 }
 function ask(title, text, okLabel, onOk, cancelLabel){
@@ -1231,9 +1234,12 @@ function openEmergency(g){
 function openPotPicker(i){
   const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => S.pots.includes(mo))];
   const rows = models.map(mo => {
-    const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo, fits = !mo || potFits(mo, g.plant);
+    const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo;
+    // la balconiera, oltre a piacere alla pianta, va appesa: solo sul balcone e solo se sul muretto c'è ancora posto
+    const where = mo === "balconiera" && !using ? (g.area !== "balcone" ? "Si aggancia al muretto del balcone: in casa non c’è dove appenderla." : !boxRoomFor(g) ? "Sul muretto non c’è più posto per appenderne un’altra." : "") : "";
+    const fits = !mo || (potFits(mo, g.plant) && !where);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
-    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? POT_SHOP[mo].why : POT_SHOP[mo].tag + ".";
+    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (potFits(mo, g.plant) ? where : POT_SHOP[mo].why) : POT_SHOP[mo].tag + ".";
     return `<div class="krow${!fits && !using ? " unknown" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
   // Nessun vaso comprato: al posto della lista, un invito al negozio
@@ -1264,7 +1270,10 @@ document.addEventListener("click", e => {
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
   sfx("plant");
-  S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot }); pickSpot = null;
+  // piantata nella metà di una balconiera: nasce già in balconiera
+  const inBalc = pickArea === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
+  if (inBalc && !potFits("balconiera", id)) return;
+  S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot, ...(inBalc ? { pot: "balconiera" } : {}) }); pickSpot = null;
   document.querySelector(".modal")?.remove(); render(); bump("#pGocce");
   toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
 });

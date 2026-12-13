@@ -53,7 +53,11 @@ const ROOMS = {
       { x:52, y:384, w:46, on:"panchetta" }, { x:100, y:384, w:46, on:"panchetta" },   // panchetta, gradino basso
       { x:260, y:317, w:56, on:"tavolino" },                                            // tavolino
       { x:108, y:510, w:96, on:"tappeto" }, { x:252, y:510, w:96, on:"tappeto" },
-      { x:224, y:276, w:62, on:"muretto" }   // 11-12 sul tappeto; 13 è il quarto posto sul muretto, messo in fondo così gli altri numeri non cambiano
+      { x:224, y:276, w:62, on:"muretto" },  // 11-12 sul tappeto; 13 è il quarto posto sul muretto, messo in fondo così gli altri numeri non cambiano
+      // 14-21: le due metà della balconiera appesa a ciascun posto del muretto (box = il posto del muretto).
+      // Le usano solo le piante in balconiera; se una metà è occupata, sul posto del muretto non ci va un vaso normale.
+      // y: la terra della pianta (86 nel suo disegno) cade sulla terra della balconiera appesa (295)
+      ...[3, 4, 5, 13].flatMap(k => [-20, 20].map(dx => ({ x: [48, 136, 312, 224][[3, 4, 5, 13].indexOf(k)] + dx, y: 314.5, w: 58, on: "balconiera", box: k })))
     ],
     order: [4, 10, 11, 13, 3, 6, 5, 12, 7, 8, 9, 1, 0, 2],
     // Pezzi separati, disegnati in quest'ordine. "cielo" (colore che segue l'ora, luna, stelle, nuvole) e "meteo"
@@ -256,25 +260,45 @@ const pct = (v, of) => (v / of * 100).toFixed(2) + "%";
 // Ogni pianta della zona ha un posto suo (g.spot): chi non ce l'ha (piante vecchie o appena piantate) prende il primo libero.
 // I ganci (posti con "hang") sono solo per le piante nel vaso appeso. Chi ha il vaso appeso va su un gancio libero, se c'è.
 const hangs = g => g.pot === "appeso";
-const spotOk = (g, sp) => !!sp && (!sp.hang || hangs(g));
+// In balconiera: solo sul balcone (si aggancia al muretto). Le sue piante stanno sulle metà (box), le altre mai.
+const inBox = g => g.pot === "balconiera" && g.area === "balcone";
+const spotOk = (g, sp) => !!sp && (!sp.hang || hangs(g)) && (sp.box === undefined ? !inBox(g) : inBox(g));
+const halvesOf = (R, k) => R.spots.map((s, j) => s.box === k ? j : -1).filter(j => j >= 0);
+// posto k in conflitto con quelli già presi: una metà di balconiera e il vaso normale sullo stesso posto del muretto si escludono
+const clash = (R, k, taken) => { const sp = R.spots[k]; return sp.box !== undefined ? taken.has(sp.box) : halvesOf(R, k).some(j => taken.has(j)); };
+// metà libere per una pianta in balconiera: prima quelle accanto a una pianta (si riempie la balconiera che c'è già),
+// poi le balconiere nuove, nell'ordine dei posti del muretto
+const boxOrder = (R, taken) => R.spots.map((s, k) => k).filter(k => R.spots[k].box !== undefined)
+  .sort((a, b) => { const full = k => halvesOf(R, R.spots[k].box).some(j => taken.has(j)) ? 0 : 1;
+    return full(a) - full(b) || R.order.indexOf(R.spots[a].box) - R.order.indexOf(R.spots[b].box) || a - b; });
 function ensureSpots(a){
   const R = ROOMS[a], used = new Set();
+  // in casa la balconiera non si appende da nessuna parte: chi l'aveva (salvataggi vecchi) torna nel vaso di base
+  if (a === "casa") S.garden.forEach(g => { if (g.area === "casa" && g.pot === "balconiera") g.pot = null; });
+  const ok = (g, k) => spotOk(g, R.spots[k]) && !used.has(k) && !clash(R, k, used);
   S.garden.forEach(g => { if (g.area !== a) return;
-    if (Number.isInteger(g.spot) && spotOk(g, R.spots[g.spot]) && !used.has(g.spot)) used.add(g.spot); else g.spot = null; });
+    if (Number.isInteger(g.spot) && ok(g, g.spot)) used.add(g.spot); else g.spot = null; });
   // vaso appeso appoggiato su una mensola, con un gancio libero: lo appendiamo
   S.garden.forEach(g => { if (g.area !== a || g.spot === null || !hangs(g) || R.spots[g.spot].hang) return;
     const k = R.order.find(k => R.spots[k].hang && !used.has(k)); if (k !== undefined) { used.delete(g.spot); g.spot = k; used.add(k); } });
   S.garden.forEach(g => { if (g.area !== a || g.spot !== null) return;
-    const free = R.order.filter(k => !used.has(k) && spotOk(g, R.spots[k]));
+    let free = (inBox(g) ? boxOrder(R, used) : R.order).filter(k => ok(g, k));
+    // balconiera senza più posto sul muretto (non dovrebbe succedere: la scelta del vaso lo controlla): torna nel vaso di base
+    if (inBox(g) && !free.length) { g.pot = null; free = R.order.filter(k => ok(g, k)); }
     const k = hangs(g) ? (free.find(k => R.spots[k].hang) ?? free[0]) : free[0];
     if (k !== undefined) { g.spot = k; used.add(k); } });
+}
+// C'è una metà di balconiera libera per la pianta g (lei esclusa)? Serve alla scelta del vaso.
+function boxRoomFor(g){
+  const R = ROOMS.balcone, taken = new Set(S.garden.filter(o => o !== g && o.area === "balcone" && Number.isInteger(o.spot)).map(o => o.spot));
+  return R.spots.some((sp, k) => sp.box !== undefined && !taken.has(k) && !clash(R, k, taken));
 }
 
 function roomPot(g, i, sp, H){
   const st = plantState(g);
   const flag = !g.dead && g.em ? `<span class="rflag em" aria-hidden="true">!</span>`
     : !g.dead && (st === "assetata" || st === "appassita") ? `<span class="rflag dry" aria-hidden="true">${ILL.drop}</span>` : "";
-  return `<button class="rpot" data-rp="${i}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, H)};width:${pct(sp.w, ROOM_W)}" aria-label="${esc(nameOf(g))}, ${g.dead ? "morta" : st}">${plantSVG(g.plant, 100, st, g.dead ? "adulta" : stageOf(g), g.pot)}${flag}</button>`;
+  return `<button class="rpot" data-rp="${i}" style="left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, H)};width:${pct(sp.w, ROOM_W)}" aria-label="${esc(nameOf(g))}, ${g.dead ? "morta" : st}">${plantSVG(g.plant, 100, st, g.dead ? "adulta" : stageOf(g), g.pot, sp.box !== undefined)}${flag}</button>`;
 }
 
 function renderRoom(){
@@ -284,7 +308,10 @@ function renderRoom(){
   const busy = new Map(); S.garden.forEach((g, i) => { if (g.area === a && Number.isInteger(g.spot) && R.spots[g.spot]) busy.set(g.spot, i); });
   // il "+" compare solo su tanti posti quanti sono i posti ancora piantabili, nell'ordine preferito
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
-  const plusAt = new Set(R.order.filter(k => !busy.has(k) && !R.spots[k].hang).slice(0, nFree));
+  const taken = new Set(busy.keys());
+  // prima le metà vuote delle balconiere già appese (lì si pianta la seconda pianta), poi i posti normali
+  const boxPlus = R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !busy.has(k) && halvesOf(R, R.spots[k].box).some(j => busy.has(j)));
+  const plusAt = new Set([...boxPlus, ...R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken))].slice(0, nFree));
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
   // I posti appesi si segnano con un cerchio tratteggiato sopra il gancio (non all'altezza del vaso): visibile quando il gancio è libero
   const HOOK_D = 28, hookY = sp => sp.hang - 8;
@@ -293,7 +320,7 @@ function renderRoom(){
     // forma: ellisse a terra (tappeto, pavimento, sgabello), rettangolo su davanzale e mensole; i ganci sono cerchi
     const shape = sp.on ? (sp.on === "tappeto" || sp.on === "sgabello" ? "ell" : "rect") : (sp.y > R.h * .85 ? "ell" : "rect");
     const pl = plusAt.has(k), pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
-    return `<span class="rspot ${shape}${busy.has(k) ? " taken" : ""}${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
+    return `<span class="rspot ${shape}${busy.has(k) || clash(R, k, taken) ? " taken" : ""}${pl ? " plus" : ""}" data-spot="${k}" style="${pos}">${pl ? `<button class="rplus" data-plant-spot="${k}" aria-label="Pianta qui">+</button>` : ""}</span>`; }).join("");
   // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
     const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
@@ -301,6 +328,12 @@ function renderRoom(){
   // Sul tappeto ogni vaso ha la sua ombra (solo dove c'è una pianta): la disegniamo sotto i vasi, dentro l'illustrazione
   const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && R.spots[k].on === "tappeto").map(([k, i]) => { const sp = R.spots[k];
     return `<ellipse class="rshadow" data-i="${i}" cx="${sp.x}" cy="${sp.y - 1}" rx="${(sp.w * .34).toFixed(1)}" ry="${(sp.w * .09).toFixed(1)}" fill="#8E3F37" opacity=".3"/>`; }).join("") : "";
+  // Le balconiere: una per ogni posto del muretto con almeno una metà occupata. I ganci passano sopra il bordo del muretto
+  // (y 273), la cassetta pende davanti; le piante ci stanno dentro senza vaso (roomPot le disegna "nude").
+  // Per farla pendere: la cassetta sta sotto il bordo del muretto (bordo superiore a y 294) e due ganci lunghi
+  // passano sopra il bordo (da y 271) e scendono fino a lei.
+  const hook = x => `<path d="M${r1(x - 2.8)} 296V274.5a2.8 2.8 0 0 1 5.6 0V296z" fill="#AFACAB"/><path d="M${r1(x + .4)} 296V271.8a2.8 2.8 0 0 1 2 2.7V296z" fill="#868282"/><path d="M${r1(x - 2.8)} 276.5h5.6v2h-5.6z" fill="#CAC8C7"/>`;
+  const boxes = open ? R.spots.map((sp, k) => halvesOf(R, k).some(j => busy.has(j)) ? hook(sp.x - 25.6) + hook(sp.x + 25.6) + balconieraArt(sp.x, 287.5, 84) : "").join("") : "";
   const pots = open ? [...busy.entries()].map(([k, i]) => roomPot(S.garden[i], i, R.spots[k], R.h)).join("") : "";
   // Segnaposto del trascinamento: la sagoma della pianta che ci starebbe, in piedi sul suo piano.
   // Tre tipi: sul davanzale e sulle mensole poggia e basta, a terra (tappeto, sgabello, pavimento) ha anche un'impronta,
@@ -317,7 +350,7 @@ function renderRoom(){
   // Balcone non ancora sbloccato: al posto dell'illustrazione, la stessa scheda "chiusa" dell'elenco
   if (!open) return `<div class="rwrap building" id="rwrap">${BUILDING}${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
-  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}</svg>${ghosts}${marks}${pots}</div>
+  return `<div class="rwrap" id="rwrap"><div class="room" id="room" data-area="${a}" style="aspect-ratio:${ROOM_W}/${R.h}"><svg class="rart" viewBox="0 0 ${ROOM_W} ${R.h}" preserveAspectRatio="none" aria-hidden="true">${roomArt(a)}${shadows}${strings}${boxes}</svg>${ghosts}${marks}${pots}</div>
       ${fabs}</div>
     ${sheetHTML()}${listSheetHTML()}`;
 }
@@ -420,7 +453,9 @@ roomRoot.addEventListener("pointerdown", e => {
       const g = S.garden[roomDrag.i], R = ROOMS[roomArea];
       room.querySelectorAll(".rspot").forEach(s => { const k = +s.dataset.spot, sp = R.spots[k];
         const other = S.garden.find(o => o !== g && o.area === g.area && o.spot === k);
-        s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && (!other || spotOk(other, R.spots[g.spot]))); });
+        // i posti presi dagli altri (né questa pianta né quella con cui si scambierebbe): una balconiera non può finire su un vaso
+        const rest = new Set(S.garden.filter(o => o !== g && o !== other && o.area === g.area && Number.isInteger(o.spot)).map(o => o.spot));
+        s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && !clash(R, k, rest) && (!other || (spotOk(other, R.spots[g.spot]) && !clash(R, g.spot, new Set([...rest, k]))))); });
       room.querySelectorAll(".rghost").forEach(gh => gh.classList.toggle("ok", !!room.querySelector(`.rspot.ok[data-spot="${gh.dataset.spot}"]`)));
       room.classList.add("dragging");
       try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); sfx("lift"); swayStart(roomDrag); }, 400) };
