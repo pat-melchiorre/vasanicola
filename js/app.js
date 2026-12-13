@@ -986,14 +986,19 @@ function renderSerra(){
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
-function openPicker(a){
-  pickArea = a;
+// fromRoom: arrivi dal bottone "Nuova pianta" della stanza. Scegli la pianta, poi il posto (solo quelli dove lei può stare),
+// e le gocce si pagano solo quando scegli il posto. Dall'elenco invece la pianta prende il primo posto libero.
+let pickFromRoom = false;
+function openPicker(a, fromRoom = false){
+  pickArea = a; pickFromRoom = fromRoom;
   // stai piantando nella metà libera di una balconiera: vanno bene solo le piante che ci stanno
   const box = a === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
   const list = Object.keys(PLANTS).filter(id => S.discovered.includes(id) && !inGarden(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
     if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
     if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
+    // dalla stanza: se per questa pianta non c'è nessun posto (serra piena e lei in balconiera non ci va), lo diciamo subito
+    if (fromRoom && ready && gateOk(id) && !placeSpots(a, id).length) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Per lei non c’è posto: quello libero è in balconiera, e lei lì non ci sta.</span></div><span class="tag study">Niente posto</span></div>`;
     if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Pianta rara: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
@@ -1266,20 +1271,31 @@ function openNick(g){
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-sow]"); if (!t) return;
-  const id = t.dataset.sow, free = id === "basilico" && !S.tutorialPlanted, cost = free ? 0 : PLANTS[id].cost;
-  if (!fitsIn(id, pickArea) || !canPlant(id)) return;
-  // piantata nella metà di una balconiera: nasce già in balconiera; se accanto c'è già una pianta, non le serve un posto suo
-  const inBalc = pickArea === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
-  const pairs = inBalc && halvesOf(ROOMS.balcone, ROOMS.balcone.spots[pickSpot].box).some(j => S.garden.some(g => g.area === "balcone" && g.spot === j));
-  if (freeSlots(pickArea) <= 0 && !pairs) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); return; }
-  if (S.gocce < cost || (inBalc && !potFits("balconiera", id))) return;
+  const id = t.dataset.sow, cost = id === "basilico" && !S.tutorialPlanted ? 0 : PLANTS[id].cost;
+  // dalla stanza: scelta la pianta, si torna nella stanza a scegliere il posto (si paga lì)
+  if (pickFromRoom) {
+    if (!fitsIn(id, pickArea) || !canPlant(id) || S.gocce < cost || !placeSpots(pickArea, id).length) return;
+    pickFromRoom = false; document.querySelector(".modal")?.remove(); placePlant = id; placeMode = true; render(); return;
+  }
+  document.querySelector(".modal")?.remove(); sowAt(id, pickArea, pickSpot); pickSpot = null;
+});
+// Pianta id nella zona area, nel posto spot (null = il primo libero). Paga, mette il seme, festeggia.
+function sowAt(id, area, spot){
+  const free = id === "basilico" && !S.tutorialPlanted, cost = free ? 0 : PLANTS[id].cost;
+  if (!fitsIn(id, area) || !canPlant(id)) return false;
+  // nella metà di una balconiera: nasce già in balconiera; se accanto c'è già una pianta, non le serve un posto suo
+  const R = ROOMS[area], sp = spot !== null && spot !== undefined ? R.spots[spot] : null, inBalc = area === "balcone" && sp?.box !== undefined;
+  const pairs = inBalc && halvesOf(R, sp.box).some(j => S.garden.some(g => g.area === area && g.spot === j));
+  if (freeSlots(area) <= 0 && !pairs) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); render(); return false; }
+  if (S.gocce < cost || (inBalc && !potFits("balconiera", id))) { render(); return false; }
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
   sfx("plant");
-  S.garden.push({ plant:id, area:pickArea, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: pickSpot, ...(inBalc ? { pot: "balconiera" } : {}) }); pickSpot = null;
-  document.querySelector(".modal")?.remove(); render(); bump("#pGocce");
+  S.garden.push({ plant:id, area, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: sp ? spot : null, ...(inBalc ? { pot: "balconiera" } : {}) });
+  render(); bump("#pGocce");
   toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
-});
+  return true;
+}
 render();
 /* --- All'apertura il percorso parte dalla casella in corso, non dall'inizio della prima zona ---
    Il browser di suo prova a rimettere la pagina dove l'avevi lasciata (e lo fa male): lo spegniamo e decidiamo noi.

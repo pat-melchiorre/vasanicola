@@ -255,8 +255,19 @@ setInterval(() => { const w = weatherNow();
   document.querySelectorAll(".rlamp").forEach(el => el.setAttribute("opacity", nightNow().toFixed(2)));
   [[".rsky", sky], [".rcloud", cloud], [".rtree1", t1], [".rtree2", t2]].forEach(([q, c]) => document.querySelectorAll(q).forEach(el => el.setAttribute("fill", c))); }, 60000);
 let roomArea = "casa", sheetPlant = null, sheetFresh = false, pickSpot = null, roomDrag = null, roomNoClick = false;
-// placeMode: hai toccato "Nuova pianta" e stai scegliendo il posto (si accendono i posti liberi)
-let placeMode = false;
+// Nuova pianta: tocchi il bottone, scegli la pianta (placePlant), poi il posto (placeMode: si accendono solo i posti dove lei può stare)
+let placeMode = false, placePlant = null;
+// Dove può andare la pianta id nella zona a: se c'è un posto libero, tutti i posti vuoti (non i ganci, che sono del vaso appeso);
+// se ci sta in balconiera, anche le metà libere delle balconiere già appoggiate (lì la seconda pianta non occupa un posto)
+function placeSpots(a, id){
+  const R = ROOMS[a]; if (a === "balcone" && !balconyOpen()) return [];
+  ensureSpots(a);
+  const taken = new Set(S.garden.filter(g => g.area === a && Number.isInteger(g.spot)).map(g => g.spot));
+  const box = a === "balcone" && (!id || potFits("balconiera", id))
+    ? R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !taken.has(k) && halvesOf(R, R.spots[k].box).some(j => taken.has(j))) : [];
+  const normal = freeSlots(a) > 0 ? R.order.filter(k => !taken.has(k) && !R.spots[k].hang && !clash(R, k, taken)) : [];
+  return [...box, ...normal];
+}
 const pct = (v, of) => (v / of * 100).toFixed(2) + "%";
 
 // Ogni pianta della zona ha un posto suo (g.spot): chi non ce l'ha (piante vecchie o appena piantate) prende il primo libero.
@@ -311,11 +322,8 @@ function renderRoom(){
   // il "+" compare solo su tanti posti quanti sono i posti ancora piantabili, nell'ordine preferito
   const nFree = open ? Math.max(0, slotsOf(a) - inArea(a)) : 0;
   const taken = new Set(busy.keys());
-  // le metà vuote delle balconiere: la seconda pianta non occupa un posto, quindi si può piantare anche a serra piena
-  const boxPlus = open ? R.spots.map((sp, k) => k).filter(k => R.spots[k].box !== undefined && !busy.has(k) && halvesOf(R, R.spots[k].box).some(j => busy.has(j))) : [];
-  // dove si può piantare: le metà libere delle balconiere già appoggiate (sempre) e, se hai un posto libero, tutti i posti vuoti
-  // (scegli tu quale: i ganci restano fuori, lì va solo il vaso appeso)
-  const plusAt = new Set([...boxPlus, ...(nFree > 0 ? R.order.filter(k => !busy.has(k) && !R.spots[k].hang && !clash(R, k, taken)) : [])]);
+  // posti accesi: con una pianta scelta, solo quelli dove lei può stare; senza, servono solo a sapere se mostrare il bottone
+  const plusAt = new Set(open ? placeSpots(a, placeMode ? placePlant : null) : []);
   // i segni dei posti: "+" dove puoi piantare (se hai posti liberi), un'ombra dove puoi appoggiare durante il trascinamento
   // I posti appesi si segnano con un cerchio tratteggiato sopra il gancio (non all'altezza del vaso): visibile quando il gancio è libero
   const HOOK_D = 28, hookY = sp => sp.hang - 8;
@@ -353,9 +361,9 @@ function renderRoom(){
   const go = a === "casa" ? ["balcone", "Esci in balcone"] : ["casa", "Rientra in casa"];
   // Al posto dei "+" sparsi sull'illustrazione: un bottone solo, in basso, quando c'è un posto dove piantare.
   // Lo tocchi, si accendono i posti liberi, scegli dove e poi quale pianta.
-  if (!open || !plusAt.size) placeMode = false;
+  if (!open || !plusAt.size) { placeMode = false; placePlant = null; }
   const cta = !open || !plusAt.size ? "" : placeMode
-    ? `<div class="rplace" role="status"><span>Scegli il posto</span><button class="rplace-x" data-placecancel="1">Annulla</button></div>`
+    ? `<div class="rplace" role="status"><span><b>${esc(PLANTS[placePlant].name)}</b>: scegli il posto</span><button class="rplace-x" data-placecancel="1">Annulla</button></div>`
     : `<button class="rcta" data-placestart="1">${SPROUT_CTA}Nuova pianta</button>`;
   const fabs = `<button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
       <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${a === "casa" ? DOOR : DOOR_OPEN}</button>${cta}`;
@@ -446,13 +454,13 @@ function sheetHTML(){
 // Clic della stanza (chiamato dal gestore principale dei clic di app.js). Restituisce true se l'ha gestito.
 function roomClick(t){
   if (t.dataset.view) { S.serraView = t.dataset.view; sheetPlant = null; save(); render(); return true; }
-  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; placeMode = false; render(); return true; }
-  if (t.dataset.placestart) { placeMode = true; sheetPlant = null; render(); return true; }
-  if (t.dataset.placecancel) { placeMode = false; render(); return true; }
+  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; placeMode = false; placePlant = null; render(); return true; }
+  if (t.dataset.placestart) { sheetPlant = null; pickSpot = null; openPicker(roomArea, true); return true; }
+  if (t.dataset.placecancel) { placeMode = false; placePlant = null; render(); return true; }
   if (t.dataset.openlist) { sfx("page"); listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
   if (t.dataset.sheetclose) { sheetPlant = null; listOpen = false; render(); return true; }
   if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
-  if (t.dataset.plantSpot !== undefined) { placeMode = false; pickSpot = +t.dataset.plantSpot; render(); openPicker(roomArea); return true; }
+  if (t.dataset.plantSpot !== undefined) { const id = placePlant; placeMode = false; placePlant = null; sowAt(id, roomArea, +t.dataset.plantSpot); return true; }
   return false;
 }
 
