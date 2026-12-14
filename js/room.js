@@ -15,7 +15,7 @@ const ROOMS = {
     // on: il pezzo d'arredo su cui sta il posto (quando ci saranno le varianti, ogni variante potrà spostare i suoi posti).
     // Gli indici non cambiano mai: i salvataggi ricordano il numero del posto, quindi un posto si sposta ma non si toglie.
     spots: [
-      { x:58,  y:127, w:56, hang:50, on:"ganci" }, { x:166, y:150, w:56, hang:51, on:"ganci" },   // appesi: il secondo ha il filo più lungo
+      { x:58,  y:127, w:66, hang:50, on:"ganci" }, { x:166, y:150, w:66, hang:51, on:"ganci" },   // appesi: il secondo ha il filo più lungo; larghi 66 perché il vaso appeso è piccolo nel suo riquadro
       { x:316, y:132, w:50, on:"mensole" },                              // mensola alta, a destra
       { x:38,  y:245, w:62, on:"finestra" }, { x:104, y:245, w:62, on:"finestra" },   // davanzale
       { x:246, y:132, w:50, on:"mensole" },                              // mensola alta, a sinistra
@@ -333,9 +333,9 @@ function renderRoom(){
     const shape = sp.on ? (sp.on === "tappeto" || sp.on === "sgabello" ? "ell" : "rect") : (sp.y > R.h * .85 ? "ell" : "rect");
     const pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
     return `<span class="rspot ${shape}${busy.has(k) || clash(R, k, taken) ? " taken" : ""}" data-spot="${k}" style="${pos}"></span>`; }).join("");
-  // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 2 su 132): dal gancio a lì scende un cordino solo
+  // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 1 su 132): dal gancio a lì scende un cordino solo
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
-    const top = sp.y - sp.w * 1.1 * (.962 - 2 / 132);
+    const top = sp.y - sp.w * 1.1 * (.962 - 1 / 132);
     return `<path d="M${sp.x} ${sp.hang}V${top.toFixed(1)}" stroke="#b08968" stroke-width="1.2"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2" fill="#b08968"/>`; }).join("") : "";
   // Sul tappeto ogni vaso ha la sua ombra (solo dove c'è una pianta): la disegniamo sotto i vasi, dentro l'illustrazione
   const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && R.spots[k].on === "tappeto").map(([k, i]) => { const sp = R.spots[k];
