@@ -792,12 +792,11 @@ html:has(.modal){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.zfixin .zone.swap{animation:none}}
 .sfbox{position:relative;width:64px;padding:8px 0 6px;border-radius:16px;background:var(--z);box-shadow:0 4px 0 var(--zs);color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .07s,box-shadow .07s}
 .sfbox:active{transform:translateY(4px);box-shadow:0 0 0 var(--zs)}
-/* Sfida illustrata: il disegno sporge sopra la mattonella (vaso dentro, lampeggiante fuori), la scritta resta sotto */
-.sfbox.sfart{margin-top:32px;padding-top:52px}
-.sfpic{position:absolute;left:50%;top:-28px;width:54px;transform:translateX(-50%);pointer-events:none}
-.sfpic svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
-/* i raggi stanno tutti sopra la mattonella, sullo sfondo della pagina: prendono il colore della zona per vedersi */
-.sfrays path{fill:var(--z)}
+/* Sfida illustrata: sempre rossa (non segue il colore della zona); il disegno sporge di poco sopra la mattonella */
+.sfbox.sfart{--z:#E8493F;--zs:#B8352C;margin-top:16px;padding-top:51px}
+.sfill{position:absolute;left:50%;top:-12px;width:46px;transform:translateX(-50%);pointer-events:none}
+.sfill svg{display:block;width:100%;height:auto;overflow:visible}
+.sfrays path{fill:#E8493F}
 @media (prefers-reduced-motion: no-preference){
   .sfrays{animation:sfblink 1.6s ease-in-out infinite}
   @keyframes sfblink{0%,55%,100%{opacity:1}70%,85%{opacity:.15}}
