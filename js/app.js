@@ -228,7 +228,7 @@ function fingerScene(g){
   const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso, ingrandito
   // perché il suo bordo (largo 66.8) coincida con quello del vaso grande (largo 140).
-  const k = 140 / 66.8, plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), g.pot, true)
+  const k = 140 / 66.8, plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), potOf(g), true)
     .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(30 - 26.6 * k)}" y="${r1(74.5 - 83 * k)}" width="${r1(120 * k)}" height="${r1(132 * k)}" viewBox="0 0 120 132" overflow="visible"`);
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}</svg>`;
   const fx = document.createElement("div");
@@ -343,7 +343,7 @@ function renderWelcome(alert = false){
   const ems = alert ? emPlants() : [];
   const rows = ems.length ? `<div class="wems">${ems.map(({ g, i }) => {
     const left = Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
-    return `<button class="wem" data-wem="${i}">${plantSVG(g.plant, 48, plantState(g), stageOf(g), g.pot)}<span><b>${esc(nameOf(g))}</b>${esc(EMERG[g.em.id].title)}<small>${left === 1 ? "Ultimo giorno" : `Ancora ${left} giorni`}</small></span>${IC("alert")}</button>`;
+    return `<button class="wem" data-wem="${i}">${plantSVG(g.plant, 48, plantState(g), stageOf(g), potOf(g))}<span><b>${esc(nameOf(g))}</b>${esc(EMERG[g.em.id].title)}<small>${left === 1 ? "Ultimo giorno" : `Ancora ${left} giorni`}</small></span>${IC("alert")}</button>`;
   }).join("")}</div>` : "";
   app.innerHTML = `<section class="welcome"><div class="wbody">
     <div class="wsay">${esc(says[Math.floor(Math.random() * says.length)])}</div>
@@ -935,7 +935,7 @@ function slotCard(g, i){
   return `<div class="slot plant${em ? " alarm" : ""}">
     ${!g.dead && !potBlock(g.plant) ? `<button class="corner left" data-pot="${i}" aria-label="Cambia vaso">${IC("pot")}</button>` : ""}
     <button class="corner" data-gift="${i}" aria-label="${g.dead ? "Libera il posto" : `Regala ${esc(nameOf(g))}`}">${g.dead ? IC("trash") : IC("gift")}</button>
-    <div class="sart">${plantSVG(g.plant, 92, st, g.dead ? "adulta" : stageOf(g), g.pot)}</div>
+    <div class="sart">${plantSVG(g.plant, 92, st, g.dead ? "adulta" : stageOf(g), potOf(g))}</div>
     <div class="sinfo">
       <div class="namerow"><h3>${esc(nameOf(g))}</h3>${g.dead ? "" : `<button class="nick" data-nick="${i}" aria-label="Dai un soprannome a ${esc(nameOf(g))}">${IC("pencil")}</button>`}</div>
       ${g.nick ? `<span class="species">${p.name}</span>` : ""}
@@ -1252,7 +1252,8 @@ function openPotPicker(i){
     ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta.</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
     : `<div class="pick">${rows}</div>`;
   const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
-  m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
+  m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; g.spider = g.pot === "appeso" && Math.random() < .35;   // il ragnetto: un vaso appeso su tre, a sorte
+    m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
   m.querySelector("[data-gotab]")?.addEventListener("click", () => { m.remove(); tab = "negozio"; render(); window.scrollTo(0, 0); });
 }
 function openNick(g){

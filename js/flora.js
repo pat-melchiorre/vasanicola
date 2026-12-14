@@ -486,6 +486,7 @@ function hangPlant(src, units){
 }
 // Pothos: tre foglie in alto (cima, sinistra, destra) appese ai loro piccioli, due foglie a metà e due in fondo alle liane.
 // Le liane pendono già e restano dove sono (le foglie in fondo oscillano appena); il cespo al centro resta fermo.
+FLORA.pothos.foot = 84;   // i piccioli finiscono 2 sopra la base standard: nei vasi con la terra a vista nascono così dal terriccio
 FLORA.pothos.draw = hangPlant(FLORA.pothos.leaves, {
   T:  { p: [5, 23, 24, 25, 26, 27], base: [65.5, 31], pivot: [65, 38], tip: [39, 14], K: 1, lean: -1, max: 40 },
   UL: { p: [6, 33, 34, 35, 36, 37], base: [46, 44], pivot: [51, 64], tip: [17.7, 41], K: .9, f: .5 },
