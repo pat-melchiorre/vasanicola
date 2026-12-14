@@ -1357,13 +1357,11 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 .serrafull .hbook svg,.serrafull .rdoor svg{width:30px;height:30px}
 .rcta{height:52px}
 
-/* ---- Notifiche a scomparsa alla Finch: barra marrone scuro larga come il menu, appena sopra di lui, angoli come i nostri ---- */
-.toast{top:auto;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px) * .4);transform:translateX(-50%);width:calc(100% - 24px);max-width:436px;box-sizing:border-box;
+/* ---- Notifiche a scomparsa alla Finch: barra marrone scuro larga come il menu, in alto, angoli come i nostri ---- */
+.toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:436px;box-sizing:border-box;
   background:#3b322d;color:#fff;padding:16px 22px;border-radius:24px;font-size:16px;font-weight:500;line-height:1.38;text-wrap:pretty;
   box-shadow:0 8px 24px rgba(30,20,10,.22);animation:toastIn .32s cubic-bezier(.3,1.4,.5,1)}
 .toast.out{animation:toastOut .26s ease-in forwards}
-/* dove il menu non c'è (lezioni) sta in fondo allo schermo */
-body:not(:has(nav.tabs)) .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.96)}}
-@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(10px)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-16px) scale(.96)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}
