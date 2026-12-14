@@ -606,15 +606,6 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .btn.water.holding::before{transform:scaleX(1);transition:transform .55s linear}
 .btn.water > *{position:relative}
 
-/* Modale delle gocce */
-button.pill.water{cursor:pointer;border:0;font:inherit;font-weight:700}
-.canhero{display:flex;justify-content:center;margin-bottom:4px}
-@media (prefers-reduced-motion: no-preference){
-  /* tre gocce, una dopo l'altra, una volta sola */
-  .cdrop{animation:cdrop .9s calc(.35s + var(--i) * .3s) ease-in both}
-  @keyframes cdrop{0%{transform:translateY(-6px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
-}
-
 /* Annaffia accanto a "Dito nella terra": stessa profondità. Il bottone chiaro ha bordo 2px + ombra 4px
    dello stesso colore (6px di "spessore"); qui un bordo invisibile dello stesso colore e ombra di 6px */
 .acts .btn.water{border:2px solid var(--water);box-shadow:0 6px 0 var(--water-dark)}
@@ -626,7 +617,6 @@ button.pill.water{cursor:pointer;border:0;font:inherit;font-weight:700}
 .btn.water{--sh:var(--water-dark)} .btn.sun{--sh:var(--sun-dark)} .btn.bad{--sh:var(--bad-dark)} .btn.ghost{--sh:var(--line)}
 .acts .btn.water{--d:6px}
 .btn:not(:disabled):active{transform:translateY(calc(var(--d) - 1.5px));box-shadow:0 1.5px 0 var(--sh)}
-@keyframes cdrop{0%{transform:translateY(-3px);opacity:0}20%{opacity:1}100%{transform:translateY(12px);opacity:0}}
 
 /* ===== Serra "stanza" (prova): interruttore, scena, vasi sui posti, scheda dal basso ===== */
 .vtoggle{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2,#eef3ea);margin:4px 0 14px}

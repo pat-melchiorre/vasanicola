@@ -268,7 +268,7 @@ function topbar(){
   const n = S.streak.n, lv = levelInfo(S.xp).n;
   return `<header class="top"><button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button><div class="tstats">
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
-    <button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button>
+    <span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span>
     <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
@@ -991,7 +991,7 @@ function renderNegozio(){
   const lids = S.streak.lids, full = lids >= SPRAY.max;
   const lid = `<div class="shopcard${full ? " owned" : ""}"><div class="sart">${sprayerSVG(80)}</div><div class="t"><h3>Spruzzino</h3><span class="tag ptag study">Salva il fagiolo</span><p>Se salti un giorno, tiene umido il cotone e i giorni di fila non si perdono. Si usa da solo.</p>
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
-  return `<section class="sec"><div class="sechead"><h1>Negozio</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><p class="lead">Spruzzini per i giorni no, vasi per sempre.</p>
+  return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per sempre.</p>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
     <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:-4px 0 12px">Si comprano una volta e valgono per sempre. Ma non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
 }
@@ -1000,7 +1000,7 @@ const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
   // La stanza (o il balcone) occupa tutto lo schermo; in alto un riquadro bianco con titolo e gocce, sotto il taccuino
-  return `<section class="sec serrafull"><div class="shead"><div class="hbox"><h1>La tua serra</h1><button class="pill water" id="pGocce" data-drops="1" aria-label="${S.gocce} gocce: cosa sono">${ILL.drop}${S.gocce}</button></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
+  return `<section class="sec serrafull"><div class="shead"><div class="hbox"><h1>La tua serra</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
@@ -1111,7 +1111,6 @@ app.addEventListener("click", e => {
   // lì il gesto è già intenzionale, quindi annaffia subito.
   if (roomClick(t)) return;
   if (t.dataset.water !== undefined) { if (e.detail === 0) tryWater(+t.dataset.water); return; }
-  if (t.dataset.drops) return openDrops();
   if (t.dataset.nick !== undefined) return openNick(S.garden[+t.dataset.nick]);
   if (t.dataset.pot !== undefined) return openPotPicker(+t.dataset.pot);
   if (t.dataset.gift !== undefined) { const g = S.garden[+t.dataset.gift];
@@ -1189,27 +1188,6 @@ app.addEventListener("pointercancel", e => stopHold(e, false));
 // se il dito scivola (stai scorrendo la pagina) l'annaffiatura si annulla senza suggerimenti
 app.addEventListener("pointermove", e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) stopHold(e, false); });
 app.addEventListener("contextmenu", e => { if (e.target.closest(".btn.water")) e.preventDefault(); });
-
-/* --- Modale delle gocce: cosa sono e a cosa servono --- */
-// Annaffiatoio nello stile delle icone illustrate (goccia, sole): due toni di blu, riflesso bianco, niente contorni.
-// Beccuccio e maniglia (dietro, dal lato opposto) partono da dentro il corpo, disegnato dopo: così sono attaccati.
-const CAN = `<svg viewBox="0 0 72 52" width="190" height="137" aria-hidden="true">
-  <path d="M37 37.5 57.6 14.4l4 3.4-20.6 25.6z" fill="#2589D6"/>
-  <ellipse cx="60.8" cy="14" rx="5.4" ry="3.2" transform="rotate(-48 60.8 14)" fill="#4AB0F5"/><ellipse cx="62.4" cy="15.6" rx="1.9" ry="3" transform="rotate(-48 62.4 15.6)" fill="#2589D6"/>
-  <path d="M14 21C2 20 2 39 14 39" stroke="#2589D6" stroke-width="4.4" fill="none" stroke-linecap="round"/>
-  <path d="M11 17h34l-2.2 26.5a4 4 0 0 1-4 3.5H17.2a4 4 0 0 1-4-3.5z" fill="#4AB0F5"/>
-  <path d="M12.6 36.5h30.8l-.6 7a4 4 0 0 1-4 3.5H17.2a4 4 0 0 1-4-3.5z" fill="#2589D6"/>
-  <rect x="9" y="14" width="38" height="6" rx="3" fill="#2589D6"/>
-  <ellipse cx="18.5" cy="27" rx="2.2" ry="5.4" transform="rotate(8 18.5 27)" fill="#fff" opacity=".75"/>
-  <path class="cdrop" style="--i:0" d="M64.5 22c1.6 2.2 2.6 3.4 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.2 1-2.4 2.6-4.6z" fill="#4AB0F5"/>
-  <path class="cdrop" style="--i:1" d="M68.5 18c1.6 2.2 2.6 3.4 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.2 1-2.4 2.6-4.6z" fill="#4AB0F5"/>
-  <path class="cdrop" style="--i:2" d="M60.5 25.5c1.6 2.2 2.6 3.4 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.2 1-2.4 2.6-4.6z" fill="#4AB0F5"/></svg>`;
-function openDrops(){
-  modal(`<div style="text-align:center"><div class="canhero">${CAN}</div>
-    <h2>Le gocce</h2><p style="color:var(--ink-2);margin:4px 0 6px">Sono l’acqua della tua serra, e anche i tuoi soldi. Le guadagni finendo le lezioni e le spendi per annaffiare, ripiantare e fare acquisti nel negozio.</p>
-    <p style="margin:0 0 6px">Ne hai <b>${S.gocce}</b>.</p></div>
-    <button class="btn" data-close="1">Ho capito</button>`);
-}
 
 function tryWater(i){
   const g = S.garden[i]; if (S.gocce < RULES.waterCost) return toast("Sei a zero gocce: fai una lezione e torna, la pianta ti aspetta ma non per molto.");
