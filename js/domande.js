@@ -46,34 +46,34 @@ const BANK = {
     { t:"mc", plant:"lavanda", q:"Balcone a sud, sole pieno tutto il giorno d’estate. Chi ci sta meglio?", o:["La lavanda","Lo spatifillo","La calathea"], a:0, why:"La lavanda è nata per il sole che spacca le pietre. Spatifillo e calathea lì si scotterebbero." },
     { t:"tf", plant:"olivo", q:"L’olivo perde tutte le foglie in autunno, come la vite.", a:false, why:"È sempreverde: le foglie durano due o tre anni e cadono poche alla volta, senza drammi." }
   ],[
-    { t:"mc", plant:"limone", q:"Il limone in vaso fa fiori ma pochi frutti. Cosa aiuta?", o:["Più sole e un concime per agrumi","Spostarlo in bagno","Togliere tutti i fiori"], a:0, why:"Luce e nutrimento giusto fanno allegare i frutti. In un angolo ombroso fa solo foglie." },
+    { t:"mc", plant:"limone", q:"Il limone in vaso fa fiori ma pochi frutti. Cosa aiuta?", o:["Più sole e un concime per agrumi","Spostarlo in bagno, per l’umidità","Togliere tutti i fiori, così si concentra"], a:0, why:"Luce e nutrimento giusto fanno allegare i frutti. In un angolo ombroso fa solo foglie." },
     { t:"tf", plant:"limone", q:"I fiori del limone si chiamano zagare e profumano moltissimo.", a:true, why:"Bianche, a volte rosate fuori, con un profumo che si sente da lontano. Il limone fiorisce più volte all’anno." },
     { t:"tf", plant:"salvia", q:"La salvia da cucina vuole mezz’ombra fitta per non bruciarsi.", a:false, why:"Le piace il sole pieno, che le concentra gli aromi. Solo nelle estati torride gradisce un po’ d’ombra nel pomeriggio." }
   ]],
   m2:[[
-    { t:"mc", plant:"rosmarino", q:"Il rosmarino ha gli aghi secchi e la terra è asciutta da settimane. Cosa fai?", o:["Lo annaffi a fondo, poi lasci asciugare di nuovo","Un goccio ogni giorno, per sicurezza","Lo pitturi di verde"], a:0, why:"Beve poco, ma non niente. Una bevuta abbondante e poi di nuovo terra asciutta: è il suo ritmo." },
+    { t:"mc", plant:"rosmarino", q:"Il rosmarino ha gli aghi secchi e la terra è asciutta da settimane. Cosa fai?", o:["Lo annaffi a fondo, poi lasci asciugare","Un goccio ogni giorno, per sicurezza","Lo pitturi di verde, nessuno se ne accorge"], a:0, why:"Beve poco, ma non niente. Una bevuta abbondante e poi di nuovo terra asciutta: è il suo ritmo." },
     { t:"tf", plant:"ficodindia", q:"Le pale raggrinzite del fico d’India possono voler dire che ha sete.", a:true, why:"Le pale sono la sua borraccia: quando si svuotano si raggrinziscono. Dopo una bella bevuta tornano lisce." },
     { t:"tf", plant:"lavanda", q:"D’estate la lavanda in vaso va annaffiata tutti i giorni, sempre.", a:false, why:"Solo quando la terra è asciutta. Con l’acqua continua le radici marciscono e la pianta si apre al centro." }
   ],[
     { t:"tf", plant:"limone", q:"D’estate al limone in vaso fa bene il sottovaso sempre pieno d’acqua.", a:false, why:"Beve tanto, ma il ristagno lo fa ingiallire e marcire. Fori larghi e sottovaso svuotato dopo ogni annaffiata." },
-    { t:"mc", plant:"limone", q:"A inizio estate il limone perde tanti limoncini appena formati. La causa più comune?", o:["Acqua irregolare: terra che passa da secca a fradicia","Troppi complimenti","La luna calante"], a:0, why:"Un po’ di caduta è normale, la pianta tiene i frutti che riesce a nutrire. Gli sbalzi d’acqua però la peggiorano parecchio." },
+    { t:"mc", plant:"limone", q:"A inizio estate il limone perde tanti limoncini appena formati. La causa più comune?", o:["Acqua irregolare: ora secca, ora fradicia","Troppi complimenti: si monta la testa","Troppo sole, i frutti si scottano"], a:0, why:"Un po’ di caduta è normale, la pianta tiene i frutti che riesce a nutrire. Gli sbalzi d’acqua però la peggiorano parecchio." },
     { t:"tf", plant:"salvia", q:"Se la salvia annerisce e marcisce alla base, può essere colpa di troppa acqua.", a:true, why:"Viene da terre secche e sassose: con la terra sempre bagnata il colletto marcisce." }
   ]],
   m3:[[
     { t:"tf", plant:"olivo", q:"I rametti che spuntano alla base dell’olivo vanno lasciati: danno forza alla pianta.", a:false, why:"Si chiamano polloni e rubano energia alla chioma: si tolgono appena spuntano." },
     { t:"tf", plant:"lavanda", q:"Le talee di lavanda radicano meglio da rametti senza fiori.", a:true, why:"Un rametto che sta fiorendo mette le energie nei fiori. Senza fiori le mette nelle radici." },
-    { t:"mc", q:"Con cosa si pota?", o:["Forbici affilate e pulite","Le mani, tirando forte","Un coltello da burro"], a:0, why:"Un taglio netto guarisce prima. Forbici sporche portano le malattie da una pianta all’altra." }
+    { t:"mc", q:"Con cosa si pota?", o:["Forbici affilate e pulite","Le mani, tirando forte","Il coltello del pane, quello seghettato"], a:0, why:"Un taglio netto guarisce prima. Forbici sporche portano le malattie da una pianta all’altra." }
   ],[
-    { t:"mc", plant:"salvia", q:"La salvia è diventata legnosa e spoglia alla base. Come la rinnovi?", o:["Con una talea dalle punte giovani","Tagliandola a raso terra d’inverno","Con il triplo del concime"], a:0, why:"Le salvie invecchiando si spogliano: una talea in primavera e ne hai una nuova. Il taglio drastico sul legno vecchio può ucciderla." },
+    { t:"mc", plant:"salvia", q:"La salvia è diventata legnosa e spoglia alla base. Come la rinnovi?", o:["Con una talea dalle punte giovani","Tagliandola a raso terra d’inverno","Con il triplo del concime, come doping"], a:0, why:"Le salvie invecchiando si spogliano: una talea in primavera e ne hai una nuova. Il taglio drastico sul legno vecchio può ucciderla." },
     { t:"tf", plant:"limone", q:"Il limone si pota corto ogni anno, come una siepe, per avere più limoni.", a:false, why:"Potato troppo fa legno e foglie invece di fiori. Basta togliere rami secchi, incrociati e troppo fitti." },
     { t:"tf", plant:"salvia", q:"Togliere i fiori della salvia aiuta a tenere le foglie più tenere e aromatiche.", a:true, why:"Mentre fiorisce mette le energie nei semi. Se ti interessano le foglie, i fiori si accorciano." }
   ]],
   m4:[[
     { t:"tf", plant:"olivo", q:"Contro il gelo si può avvolgere il vaso dell’olivo con un tessuto o con il pluriball.", a:true, why:"In vaso le radici sono le prime a gelare: proteggere il vaso conta quanto coprire la chioma con un telo traspirante." },
-    { t:"mc", plant:"lavanda", q:"D’inverno, sul balcone, la lavanda...", o:["Resta fuori, al sole, con pochissima acqua","Va in casa vicino al termosifone","Va chiusa in un sacchetto di plastica"], a:0, why:"Il freddo lo regge. Il caldo secco di casa e l’umidità chiusa nel sacchetto, molto meno." },
+    { t:"mc", plant:"lavanda", q:"D’inverno, sul balcone, la lavanda...", o:["Resta fuori, al sole, con pochissima acqua","Va in casa vicino al termosifone","Va in un sacchetto di plastica, al calduccio"], a:0, why:"Il freddo lo regge. Il caldo secco di casa e l’umidità chiusa nel sacchetto, molto meno." },
     { t:"tf", q:"Nella terracotta la terra resta umida più a lungo che nella plastica.", a:false, why:"È porosa e lascia evaporare l’acqua: asciuga prima. Ottima per mediterranee e grasse, meno per chi beve tanto." }
   ],[
-    { t:"mc", plant:"limone", q:"Il posto migliore per il limone che passa l’inverno in casa?", o:["Una stanza fresca e luminosa, lontana dal termosifone","Accanto alla stufa, così sta al caldo","In cantina, al buio"], a:0, why:"Vuole luce e fresco, intorno ai 10-15 gradi. Al caldo secco perde le foglie, al buio si deprime." },
+    { t:"mc", plant:"limone", q:"Il posto migliore per il limone che passa l’inverno in casa?", o:["Fresca e luminosa, lontana dal termosifone","Accanto alla stufa, così non patisce","In cantina, al buio, in letargo"], a:0, why:"Vuole luce e fresco, intorno ai 10-15 gradi. Al caldo secco perde le foglie, al buio si deprime." },
     { t:"tf", plant:"limone", q:"In primavera il limone che ha passato l’inverno in casa va messo subito in pieno sole.", a:false, why:"Dopo mesi al chiuso le foglie si scottano. Qualche giorno in mezz’ombra, poi il sole pieno." },
     { t:"tf", plant:"salvia", q:"D’inverno la salvia in vaso può perdere qualche foglia, ma in primavera riparte.", a:true, why:"Rallenta e si fa più spoglia. Con il caldo e la luce rimette foglie nuove." }
   ]],

@@ -61,54 +61,54 @@ const MORE = {
   // ---------- Zona 2: Mediterraneo ----------
   m1:[[
     V("olivo","Un olivo può vivere centinaia di anni.",true,"Ci sono olivi di oltre mille anni. Il tuo in vaso ha tutto il tempo per crescere."),
-    M("lavanda","Perché la lavanda profuma tanto?",["Ha oli essenziali nelle foglie e nei fiori","La annaffi con il profumo","Perché è contenta"],"Gli oli la proteggono dal caldo e da chi vorrebbe mangiarla. A noi profumano gli armadi."),
+    M("lavanda","Perché la lavanda profuma tanto?",["Ha oli essenziali in foglie e fiori","La annaffi con l’acqua profumata","Profuma solo se è contenta"],"Gli oli la proteggono dal caldo e da chi vorrebbe mangiarla. A noi profumano gli armadi."),
     V("lavanda","La lavanda attira api e farfalle.",true,"I suoi fiori sono un bar per impollinatori. Un balcone con la lavanda ronza tutta l’estate."),
-    M("olivo","Al Nord, dove metti l’olivo in vaso?",["Sul balcone più soleggiato, riparato dai venti freddi","In casa, al buio","In bagno"],"Sole pieno e riparo dal vento gelido d’inverno: le due cose che gli servono di più."),
+    M("olivo","Al Nord, dove metti l’olivo in vaso?",["Sul balcone più soleggiato e riparato","In casa, al buio, al calduccio","In bagno, dove fa più caldo"],"Sole pieno e riparo dal vento gelido d’inverno: le due cose che gli servono di più."),
     V("olivo","Un olivo in vaso al Nord non farà mai nemmeno un fiore.",false,"Con sole pieno e un inverno fresco ma non gelido fiorisce anche al Nord. Le olive sono un altro discorso.")
   ],[
     V("limone","Sullo stesso limone si possono trovare insieme fiori, limoni verdi e limoni maturi.",true,"Fiorisce più volte all’anno, quindi convivono tutte le età. È per questo che si chiama anche limone quattro stagioni."),
-    M("salvia","Quale salvia si usa in cucina?",["La salvia officinale, con foglie grigio-verdi e vellutate","La salvia rossa da aiuola","Qualsiasi foglia verde"],"Esistono tante salvie ornamentali. In padella va quella officinale, quella delle foglie vellutate."),
+    M("salvia","Quale salvia si usa in cucina?",["La salvia officinale, grigio-verde","La salvia rossa delle aiuole","Quella con le foglie più grandi e lucide"],"Esistono tante salvie ornamentali. In padella va quella officinale, quella delle foglie vellutate."),
     V("salvia","La salvia vuole la stessa luce del pothos.",false,"Il pothos si accontenta della luce indiretta, la salvia vuole il sole. Due mondi diversi."),
-    M("limone","Sul terrazzo, in un angolo poco luminoso, il limone ha foglie pallide e piccole. Cosa fai?",["Lo sposti dove prende più sole","Lo annaffi di più","Lo poti a zero"],"Senza sole non ha energia per foglie belle, fiori e frutti. Più luce, prima di tutto."),
+    M("limone","Sul terrazzo, in un angolo poco luminoso, il limone ha foglie pallide e piccole. Cosa fai?",["Lo sposti dove prende più sole","Lo annaffi di più, ha sete","Lo poti a zero: riparte più forte"],"Senza sole non ha energia per foglie belle, fiori e frutti. Più luce, prima di tutto."),
     V("salvia","Le piante mediterranee in genere sopportano meglio un po’ di secco che troppa acqua.",true,"Vengono da estati secche e terre sassose. L’acqua in eccesso è il loro nemico numero uno.")
   ]],
   m2:[[
-    M("ficodindia","Da dove viene, in origine, il fico d’India?",["Dalle Americhe, soprattutto dal Messico","Dalla Sicilia, da sempre","Dal Polo Nord"],"È arrivato in Europa dopo Colombo e si è trovato così bene da sembrare nato qui."),
+    M("ficodindia","Da dove viene, in origine, il fico d’India?",["Dalle Americhe, soprattutto dal Messico","Dalla Sicilia, da sempre e per sempre","Dal Nord Africa, con le carovane"],"È arrivato in Europa dopo Colombo e si è trovato così bene da sembrare nato qui."),
     V("rosmarino","Il rosmarino in vaso si annaffia quando la terra è asciutta per qualche centimetro.",true,"Né sempre bagnato né dimenticato: aspetta che la terra asciughi, poi una bevuta abbondante."),
     V("ficodindia","Il fico d’India in vaso vuole un terriccio ricco di torba e sempre umido.",false,"Vuole terra povera, sabbiosa e asciutta. La torba umida lo fa marcire."),
-    M("rosmarino","Il rosmarino ha la base del fusto molle e scura. La causa più probabile?",["Marciume da troppa acqua","Troppo sole","Troppo vento"],"Il rosmarino muore molto più spesso di acqua che di sete. Molle e scuro alla base è il segnale classico."),
-    M("ficodindia","Dove accumulano acqua le piante grasse?",["Nelle foglie, nei fusti o nelle radici","Solo nei fiori","Da nessuna parte"],"Ognuna ha la sua borraccia: il fico d’India nelle pale, l’echeveria nelle foglie, altre nelle radici.")
+    M("rosmarino","Il rosmarino ha la base del fusto molle e scura. La causa più probabile?",["Marciume da troppa acqua","Troppo sole sul fusto","Troppo vento, l’ha spettinato"],"Il rosmarino muore molto più spesso di acqua che di sete. Molle e scuro alla base è il segnale classico."),
+    M("ficodindia","Dove accumulano acqua le piante grasse?",["Nelle foglie, nei fusti o nelle radici","Solo nei fiori, finché fioriscono","In nessun posto: bevono e basta"],"Ognuna ha la sua borraccia: il fico d’India nelle pale, l’echeveria nelle foglie, altre nelle radici.")
   ],[
     V("limone","L’acqua piovana va benissimo per il limone.",true,"Non ha calcare, che il limone sopporta male. Se la puoi raccogliere, è un regalo."),
     V("salvia","La salvia appena piantata va annaffiata con regolarità finché non si ambienta.",true,"Le radici nuove devono ancora esplorare la terra. Dopo qualche settimana diventa molto più indipendente."),
-    M("salvia","In piena estate la salvia ha foglie molli e cadenti, con la terra secca da giorni. Cosa fai?",["La annaffi a fondo, al mattino o la sera","La poti a zero","Aspetti la pioggia di ottobre"],"Resiste alla sete, ma non per sempre. Una bella bevuta nelle ore fresche la rimette in piedi."),
+    M("salvia","In piena estate la salvia ha foglie molli e cadenti, con la terra secca da giorni. Cosa fai?",["La annaffi a fondo, al mattino o la sera","La poti a zero, così respira","Aspetti la pioggia, è mediterranea"],"Resiste alla sete, ma non per sempre. Una bella bevuta nelle ore fresche la rimette in piedi."),
     V("limone","Se la terra del limone è bagnata in superficie, è bagnata anche in fondo.",false,"Dopo un’annaffiata leggera solo la superficie si bagna, e in un vaso grande il fondo segue tempi suoi. Il dito va infilato bene."),
-    M("limone","Sul limone il ferro chelato si usa per...",["Curare le foglie gialle con le venature verdi","Far crescere le spine","Allontanare le formiche"],"Quel giallo con le venature verdi è clorosi: la pianta non riesce a prendere il ferro. Il chelato glielo porta.")
+    M("limone","Sul limone il ferro chelato si usa per...",["Curare le foglie gialle con venature verdi","Far crescere i limoni più grossi e succosi","Tenere lontane le formiche"],"Quel giallo con le venature verdi è clorosi: la pianta non riesce a prendere il ferro. Il chelato glielo porta.")
   ]],
   m3:[[
-    M("rosmarino","Quanto è lunga una buona talea di rosmarino?",["Circa 10 centimetri, togliendo gli aghi in basso","Mezzo metro","Un ago solo"],"Un rametto giovane, senza aghi nella parte che va in terra. In qualche settimana fa radici."),
+    M("rosmarino","Quanto è lunga una buona talea di rosmarino?",["Circa 10 cm, senza gli aghi in basso","Mezzo metro, così parte già grande","Un ago solo, ma con tanto amore"],"Un rametto giovane, senza aghi nella parte che va in terra. In qualche settimana fa radici."),
     V("lavanda","Una lavanda vecchia e legnosa a volte conviene sostituirla con una sua talea.",true,"Dopo qualche anno si spoglia e non si riprende. Una talea in tempo e la storia continua."),
     V("olivo","L’olivo fa le olive sui rami cresciuti l’anno prima.",true,"Per questo la potatura toglie i rami vecchi e lascia quelli giovani: lì nascono i fiori."),
     V("ficodindia","I frutti del fico d’India si raccolgono a mani nude senza problemi.",false,"Anche i frutti hanno ciuffetti di spine sottilissime. Guanti o pinze, e si sbucciano con forchetta e coltello."),
     V("lavanda","La lavanda si pota a fondo anche in autunno inoltrato.",false,"I tagli autunnali non fanno in tempo a chiudersi prima del freddo. Si pota dopo la fioritura, leggera.")
   ],[
     V("salvia","La salvia si può moltiplicare per talea in primavera.",true,"Un rametto giovane, terra leggera e un po’ di pazienza: in poche settimane una salvia nuova."),
-    M("limone","Il limone fa rami lunghissimi e sbilanciati. Cosa fai?",["Li accorci a fine inverno per riequilibrare la chioma","Li leghi tutti verso terra","Lo giri sottosopra"],"Una potatura leggera a fine inverno lo tiene in forma senza togliergli i fiori."),
+    M("limone","Il limone fa rami lunghissimi e sbilanciati. Cosa fai?",["Li accorci a fine inverno","Li leghi tutti verso terra","Lo concimi, così si irrobustiscono"],"Una potatura leggera a fine inverno lo tiene in forma senza togliergli i fiori."),
     V("limone","Le spine sui rami del limone sono normali in molte varietà.",true,"Molti agrumi hanno spine. Non sono un difetto, solo un consiglio: guanti quando lo poti."),
-    M("salvia","Quando si raccolgono le foglie di salvia più aromatiche?",["Poco prima della fioritura","Solo d’inverno","Quando sono già secche sulla pianta"],"Prima dei fiori la pianta ha il massimo degli oli nelle foglie. Poi li dirotta verso i semi."),
+    M("salvia","Quando si raccolgono le foglie di salvia più aromatiche?",["Poco prima della fioritura","Solo d’inverno, quando riposa","Quando sono già secche sulla pianta, pronte"],"Prima dei fiori la pianta ha il massimo degli oli nelle foglie. Poi li dirotta verso i semi."),
     V("salvia","La salvia vive per sempre senza bisogno di rinnovarla.",false,"Dopo qualche anno diventa legnosa e spoglia. Una talea ogni tanto la tiene giovane.")
   ]],
   m4:[[
     V("ficodindia","Al Nord, d’inverno, il fico d’India in vaso sta meglio al riparo dalla pioggia.",true,"Freddo e terra bagnata insieme sono il suo incubo. Sotto una tettoia, all’asciutto, regge molto meglio."),
-    M("olivo","D’inverno, quanta acqua dai all’olivo in vaso?",["Poca: solo quando la terra è asciutta","Come d’estate","Niente fino ad aprile, mai"],"Riposa e beve poco, ma le radici in vaso non devono seccarsi del tutto."),
+    M("olivo","D’inverno, quanta acqua dai all’olivo in vaso?",["Poca, solo a terra asciutta","Come d’estate, non si sa mai","Niente fino ad aprile, per carattere"],"Riposa e beve poco, ma le radici in vaso non devono seccarsi del tutto."),
     V("olivo","Il vento freddo d’inverno fa più danni all’olivo in vaso se è esposto a nord.",true,"Il vento gelido secca foglie e rami. Un angolo riparato fa una grande differenza."),
-    M(null,"Perché i vasi piccoli gelano prima di quelli grandi?",["Hanno meno terra a proteggere le radici","Sono più sfortunati","Non gelano mai"],"Poca terra si raffredda in fretta. Le radici nei vasi piccoli sono le prime a soffrire."),
+    M(null,"Perché i vasi piccoli gelano prima di quelli grandi?",["Hanno meno terra a proteggere le radici","Sono più sfortunati, statisticamente","La plastica sottile attira il freddo"],"Poca terra si raffredda in fretta. Le radici nei vasi piccoli sono le prime a soffrire."),
     V(null,"D’inverno le piante mediterranee in vaso vanno concimate di più per scaldarle.",false,"Il concime non scalda: d’inverno non serve e resta nella terra. Si riprende in primavera.")
   ],[
     V("limone","D’inverno, in casa vicino a una finestra soleggiata, il limone può continuare a fiorire.",true,"Con abbastanza luce e un ambiente non troppo caldo, regala zagare anche a gennaio."),
-    M("limone","In casa d’inverno il limone si riempie di insetti bianchi o di ragnatele sottili. Perché?",["Aria calda e secca favoriscono cocciniglia e ragnetto","Ha freddo","È normale per gli agrumi"],"Il riscaldamento crea il clima perfetto per questi parassiti. Fresco, luce e controlli frequenti."),
+    M("limone","In casa d’inverno il limone si riempie di insetti bianchi o di ragnatele sottili. Perché?",["Aria calda e secca: cocciniglia e ragnetto","Ha freddo e si copre di ragnatele","È normale, agli agrumi succede ogni inverno"],"Il riscaldamento crea il clima perfetto per questi parassiti. Fresco, luce e controlli frequenti."),
     V("salvia","D’inverno la salvia in vaso va portata in casa al caldo.",false,"La salvia comune regge il freddo. In casa al caldo si allunga e si indebolisce."),
-    M("limone","Un telo per proteggere le piante dal gelo deve essere...",["Traspirante, come il tessuto non tessuto","Di plastica chiusa","Bagnato"],"La plastica chiusa crea condensa e muffa. Il tessuto non tessuto protegge e lascia respirare."),
+    M("limone","Un telo per proteggere le piante dal gelo deve essere...",["Traspirante, come il tessuto non tessuto","Di plastica, ben chiuso, sigillato","Bagnato, così il gelo resta fuori"],"La plastica chiusa crea condensa e muffa. Il tessuto non tessuto protegge e lascia respirare."),
     V("salvia","La salvia comune resiste al freddo meglio del limone.",true,"La salvia regge diverse gelate, il limone soffre già intorno a zero gradi.")
   ]],
   // ---------- Zona 3: Giungla in salotto ----------
