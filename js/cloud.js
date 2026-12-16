@@ -24,7 +24,7 @@
        }
      }
 */
-const FB_V = "13.2.0";
+const FB_V = "13.5.1";   // la versione che la console di Firebase propone
 const CLOUD = { on: typeof FIREBASE_CONFIG !== "undefined" && !!FIREBASE_CONFIG, fb: null, user: null, ready: false, booted: false, timer: null, busy: false };
 
 async function cloudLib(){
