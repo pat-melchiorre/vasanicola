@@ -35,35 +35,35 @@ const PLANTS = {
 };
 const STEPS = [
   { id:"s1", zone:"z1", title:"Il basilico", icon:"leaf", items:[
-    { t:"mc", plant:"basilico", q:"Quante ore di luce al giorno vuole il basilico, almeno?", o:["Un paio, è timido","Almeno 6","Zero, vive di affetto"], a:1, why:"Almeno 6 ore, meglio se di sole diretto. Sul davanzale buio fa la fine che sai." },
+    { t:"mc", plant:"basilico", q:"Quante ore di luce al giorno vuole il basilico, almeno?", o:["Un paio, è timido","Almeno 6","Tre o quattro, non di più"], a:1, why:"Almeno 6 ore, meglio se di sole diretto. Sul davanzale buio fa la fine che sai." },
     { t:"tf", plant:"basilico", q:"Se togli le punte del basilico sopra una coppia di foglie, la pianta diventa più folta.", a:true, why:"Si chiama cimatura: la pianta risponde facendo due rametti dove prima ce n’era uno." },
-    { t:"mc", plant:"basilico", q:"Cosa conviene fare appena porti a casa il vasetto del supermercato?", o:["Annaffiarlo tantissimo per sicurezza","Dividere le piantine in gruppetti e rinvasarle","Lasciarlo nel cellophane"], a:1, why:"Separando le piantine dai a ognuna lo spazio per crescere. Il cellophane lo usiamo per il panino." },
+    { t:"mc", plant:"basilico", q:"Cosa conviene fare appena porti a casa il vasetto del supermercato?", o:["Annaffiarlo bene e lasciarlo nel suo vasetto","Dividere le piantine e rinvasarle","Tenerlo nel cellophane finché si abitua"], a:1, why:"Separando le piantine dai a ognuna lo spazio per crescere. Il cellophane lo usiamo per il panino." },
     { t:"tf", plant:"basilico", q:"Se il basilico muore dopo un anno, hai sbagliato tutto.", a:false, why:"È una pianta annuale: chiude il suo ciclo comunque. Stavolta non è colpa tua. Stavolta." }
   ]},
   { id:"s2", zone:"z1", title:"Luce", icon:"sun", items:[
     { t:"id", plant:"pothos", q:"Quale di queste è il pothos?", o:["sansevieria","pothos","menta","basilico"], a:"pothos", why:"Il pothos ha foglie a cuore e rami che ricadono. È la pianta che hai in ufficio e che nessuno annaffia." },
     { t:"tf", plant:"pothos", q:"Il pothos sopporta anche poca luce, ma le sue foglie diventano tutte verdi.", a:true, why:"Con poca luce perde le striature chiare: ha bisogno di più clorofilla per arrangiarsi." },
-    { t:"mc", q:"Fusti lunghi, sottili e pallidi che si allungano verso la finestra vogliono dire...", o:["Troppa luce","Poca luce","Che la pianta vuole uscire"], a:1, why:"La pianta si allunga per cercare la luce. Si risolve spostandola, o girando il vaso ogni tanto." },
+    { t:"mc", q:"Fusti lunghi, sottili e pallidi che si allungano verso la finestra vogliono dire...", o:["Troppa luce","Poca luce","Troppo concime"], a:1, why:"La pianta si allunga per cercare la luce. Si risolve spostandola, o girando il vaso ogni tanto." },
     { t:"id", plant:"sansevieria", q:"E questa? Quale è la sansevieria?", o:["menta","basilico","sansevieria","pothos"], a:"sansevieria", why:"Foglie dritte come spade, spesso con i bordi gialli. Indistruttibile, o quasi." },
-    { t:"mc", plant:"sansevieria", q:"Che luce preferisce la sansevieria?", o:["Solo buio totale","Luce indiretta e intensa, ma tollera anche poca luce","Solo sole diretto tutto il giorno"], a:1, why:"Sopravvive anche in un corridoio, ma dove c’è luce indiretta cresce davvero." }
+    { t:"mc", plant:"sansevieria", q:"Che luce preferisce la sansevieria?", o:["Buio quasi totale, come in un corridoio","Indiretta, ma regge anche la penombra","Sole pieno tutto il giorno, sul davanzale"], a:1, why:"Sopravvive anche in un corridoio, ma dove c’è luce indiretta cresce davvero." }
   ]},
   { id:"s3", zone:"z1", title:"Acqua", icon:"drop", items:[
-    { t:"mc", q:"Come capisci se è ora di annaffiare?", o:["Ogni giorno alla stessa ora, sempre","Infili un dito nella terra: se i primi centimetri sono asciutti, annaffi","Quando la pianta ti guarda male"], a:1, why:"La prova del dito vale più di qualsiasi calendario. Anche se la pianta che ti guarda male è un ottimo indizio." },
+    { t:"mc", q:"Come capisci se è ora di annaffiare?", o:["Ogni giorno alla stessa ora, per abitudine","Quando il primo dito di terra è asciutto","Quando le foglie cominciano ad afflosciarsi"], a:1, why:"La prova del dito vale più di qualsiasi calendario. Anche se la pianta che ti guarda male è un ottimo indizio." },
     { t:"tf", plant:"sansevieria", q:"La sansevieria va annaffiata ogni 2-3 giorni.", a:false, why:"Accumula acqua nelle foglie: ogni 2-3 settimane basta, d’inverno anche meno." },
-    { t:"mc", plant:"menta", q:"E la menta, come la vuole la terra?", o:["Sempre un po’ umida","Secca come il deserto","Allagata, è una pianta acquatica"], a:0, why:"La menta ama la terra leggermente umida. Non zuppa: leggermente." },
+    { t:"mc", plant:"menta", q:"E la menta, come la vuole la terra?", o:["Sempre un po’ umida","Asciutta del tutto tra un’annaffiatura e l’altra","Sempre allagata, con il sottovaso pieno"], a:0, why:"La menta ama la terra leggermente umida. Non zuppa: leggermente." },
     { t:"id", plant:"menta", q:"Riconosci la menta?", o:["menta","pothos","basilico","sansevieria"], a:"menta", why:"Foglie seghettate sul bordo e fusti dritti. E se la sfreghi, profuma di mojito." },
     { t:"tf", plant:"sansevieria", q:"Troppa acqua può far marcire la base delle foglie della sansevieria.", a:true, why:"È il modo più comune di uccidere una pianta indistruttibile." }
   ]},
   { id:"s4", zone:"z1", title:"Terriccio e vaso", icon:"pot", items:[
     { t:"tf", q:"Uno strato di ghiaia sul fondo del vaso migliora il drenaggio.", a:false, why:"È un mito: la ghiaia fa salire la zona di terra fradicia verso le radici. Serve il foro, non la ghiaia." },
-    { t:"mc", plant:"menta", q:"Perché la menta va in un vaso tutto suo?", o:["Perché è antipatica","Le sue radici corrono sotto terra e invadono tutto","Perché profuma troppo"], a:1, why:"Si allarga con radici striscianti. Se la metti con altre piante, in un mese il vaso è suo." },
-    { t:"mc", plant:"pothos", q:"Come si fa un nuovo pothos gratis?", o:["Con una talea: un pezzo di fusto con un nodo, in acqua","Seminando le foglie","Chiedendolo alla pianta per favore"], a:0, why:"Dal nodo spuntano le radici in poche settimane. Poi lo metti in terra e hai una pianta nuova." },
+    { t:"mc", plant:"menta", q:"Perché la menta va in un vaso tutto suo?", o:["Il suo profumo rovina quello delle altre piante","Le radici corrono e invadono tutto il vaso","Vuole molta più acqua di tutte le altre"], a:1, why:"Si allarga con radici striscianti. Se la metti con altre piante, in un mese il vaso è suo." },
+    { t:"mc", plant:"pothos", q:"Come si fa un nuovo pothos gratis?", o:["Con una talea di fusto, con un nodo, in acqua","Con una foglia staccata, in acqua","Con i semi che fa dopo la fioritura"], a:0, why:"Dal nodo spuntano le radici in poche settimane. Poi lo metti in terra e hai una pianta nuova." },
     { t:"match", q:"Abbina ogni pianta al suo vizio", pairs:[["Basilico","Vuole il sole"],["Sansevieria","Odia l’acqua in eccesso"],["Menta","Invade il vaso"],["Pothos","Ricade dai mobili"]] }
   ]},
   { id:"s5", zone:"z1", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"basilico", q:"Per sicurezza: quale è il basilico?", o:["pothos","basilico","menta","sansevieria"], a:"basilico", why:"Foglie lucide e tondeggianti, a coppie: è lui, la leggenda." },
     { t:"tf", plant:"pothos", q:"Il pothos è innocuo se il gatto lo mangia.", a:false, why:"È tossico per cani e gatti: meglio appeso in alto, dove la gravità vince sulla curiosità." },
-    { t:"mc", plant:"menta", q:"Come rendi più folta la menta?", o:["La cimi, come il basilico","La metti al buio","Le parli in dialetto"], a:0, why:"Cimare funziona con entrambe. Il dialetto aiuta solo l’umore." },
+    { t:"mc", plant:"menta", q:"Come rendi più folta la menta?", o:["La cimi, come il basilico","La lasci fiorire, così si irrobustisce","Le dai più concime ogni settimana"], a:0, why:"Cimare funziona con entrambe. Il dialetto aiuta solo l’umore." },
     { t:"mc", plant:"sansevieria", q:"Il modo migliore per uccidere una sansevieria è...", o:["Dimenticarla per due settimane","Annaffiarla troppo","Metterla in un angolo poco luminoso"], a:1, why:"Esatto: dimenticarla le va benissimo, annegarla no." },
     { t:"match", q:"Ultimo giro: abbina", pairs:[["Prova del dito","Quando annaffiare"],["Foro nel vaso","Drenaggio"],["Talea","Pianta nuova gratis"],["Cimatura","Pianta più folta"]] }
   ]}
