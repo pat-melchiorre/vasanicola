@@ -41,7 +41,7 @@ const fseed = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return 
 // Da che lato della casella i stanno i fiori (-1 sinistra, 1 destra), oppure null se lì non ce ne sono.
 // Lato a caso (non sempre lo stesso rispetto al sentiero), purché ci sia posto.
 function flowerSide(i){
-  if (fseed(i) < .4) return null;   // circa 4 caselle su 10 senza fiori: il prato non è una moquette
+  if (fseed(i) < .4 && !pathPlant(i)) return null;   // dove c'è una pianta della lezione il posto serve sempre   // circa 4 caselle su 10 senza fiori: il prato non è una moquette
   const off = offOf(i), pref = fseed(i + .5) < .5 ? -1 : 1;
   return [pref, -pref].find(side => slotX(off, side, 7) !== null) ?? null;
 }
@@ -58,6 +58,7 @@ function flowerPick(i, k){
 function flowersAt(i, off){
   const side = flowerSide(i); if (side === null) return "";
   if ((S.weeds || []).some(w => w.step === i && w.row === 1 && sideOf(w, off) === side)) return "";
+  const pp = pathPlant(i); if (pp) return pathPlantAt(i, off, side, pp);
   const pool = FLOWERS[STEPS[i].zone] || FLOWERS.z1;
   const n = fseed(i + .3) < .65 ? 1 : 2;   // quasi sempre uno solo, ogni tanto una coppia di fiori diversi
   const first = flowerPick(i, 0), cx = slotX(off, side, 7) + (fseed(i + .9) - .5) * 16;
@@ -71,6 +72,34 @@ function flowersAt(i, off){
     out += `<span class="flower" style="left:calc(50% + ${x.toFixed(0)}px);top:${y.toFixed(0)}px;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;--fl:${flip};--tilt:${tilt}deg;animation-delay:-${(r * 3).toFixed(2)}s" aria-hidden="true">${flowerSVG(sp)}</span>`;
   }
   return out;
+}
+
+/* ----- Piante della lezione sul percorso -----
+   Accanto a una casella, al posto dei fiori, c'è nel suo vaso la pianta di cui parla quella lezione:
+   piantina finché la lezione è da fare, adulta quando l'hai completata. Così il percorso cresce mentre studi,
+   e quando la pianta arriva in serra la riconosci. Solo nelle zone di PATH_PLANT_ZONES (per ora la prima, in prova).
+   Quale pianta: la più presente nelle domande della casella (lezioni extra comprese) tra quelle non ancora usate
+   nella zona, così ogni pianta compare una volta sola. Il Ripasso non ne ha: ripassa piante che hai già visto. */
+const PATH_PLANT_ZONES = new Set(["z1"]);
+let PATH_PLANTS = null;
+function pathPlant(i){
+  if (!PATH_PLANTS) {
+    PATH_PLANTS = {}; const used = {};
+    STEPS.forEach((s, k) => {
+      if (!PATH_PLANT_ZONES.has(s.zone) || s.icon === "star") return;
+      const n = {}, items = [...(s.items || []), ...((EXTRA[s.id] || []).flatMap(l => l.items || []))];
+      items.forEach(it => { if (it.plant && PLANTS[it.plant]) n[it.plant] = (n[it.plant] || 0) + 1; });
+      const u = used[s.zone] = used[s.zone] || new Set();
+      const pick = Object.keys(n).filter(p => !u.has(p)).sort((a, b) => n[b] - n[a])[0];
+      if (pick) { u.add(pick); PATH_PLANTS[k] = pick; }
+    });
+  }
+  return PATH_PLANTS[i] || null;
+}
+function pathPlantAt(i, off, side, id){
+  const done = S.done.includes(STEPS[i].id), size = 60;   // il vaso è lo stesso: cresce solo la pianta
+  const x = Math.max(-150 - off, Math.min(150 - off, slotX(off, side, 7))), y = 35 + WSLOT.ROWS[1] + 26;
+  return `<span class="pplant${done ? " grown" : ""}" style="left:calc(50% + ${x.toFixed(0)}px);top:${y}px;width:${size}px" aria-hidden="true">${plantSVG(id, size, "sana", done ? "adulta" : "piantina")}</span>`;
 }
 
 // Disegno: viewBox 40x40, base a y 38
