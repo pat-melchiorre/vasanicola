@@ -443,14 +443,22 @@ function renderPath(){
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
 
-// Anello a segmenti: n spicchi separati da una piccola fessura, dorati quelli completati
+// Anello a segmenti attorno alla casella: n tratti con le estremità arrotondate, dorati quelli completati.
+// È un SVG (prima era un conic-gradient, che fa solo tagli dritti): un rettangolo arrotondato percorso in senso orario
+// partendo dal centro in alto, e ogni segmento è un tratteggio di quel percorso. Il cappuccio tondo sporge di mezzo
+// spessore per lato, quindi ogni tratto è accorciato di uno spessore intero per lasciare la stessa fessura.
 function stepperRing(pr, n){
-  const seg = 360 / n, gap = n > 1 ? 7 : 0;
-  const parts = Array.from({ length: n }, (_, k) => {
-    const a = k * seg + gap / 2, b = (k + 1) * seg - gap / 2, c = k < pr ? "var(--sun)" : "var(--surface-2)";
-    return `transparent ${a - gap / 2}deg ${a}deg, ${c} ${a}deg ${b}deg, transparent ${b}deg ${(k + 1) * seg}deg`;
-  });
-  return `<span class="ring" style="background:conic-gradient(${parts.join(", ")})" aria-hidden="true"></span>`;
+  const W = 99, sw = 7, h = sw / 2, r = 34 - h, s = W - sw;           // riquadro 99×99, bordo 7, raggio esterno 34 come prima
+  const P = 4 * (s - 2 * r) + 2 * Math.PI * r;                         // lunghezza del percorso
+  const c = W / 2, x0 = h, x1 = W - h;
+  const d = `M${c} ${x0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${x0 + r}V${x1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${x1}H${x0 + r}A${r} ${r} 0 0 1 ${x0} ${x1 - r}V${x0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${x0}Z`;
+  const col = k => k < pr ? "var(--sun)" : "var(--surface-2)";
+  const seg = P / n, gap = 5;
+  const parts = n === 1 ? `<path d="${d}" style="stroke:${col(0)}"/>` : Array.from({ length: n }, (_, k) => {
+    const len = Math.max(seg - gap - sw, .1), start = k * seg + (gap + sw) / 2;
+    return `<path d="${d}" style="stroke:${col(k)}" stroke-dasharray="${len.toFixed(2)} ${P.toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}"/>`;
+  }).join("");
+  return `<svg class="ring" viewBox="0 0 ${W} ${W}" aria-hidden="true" fill="none" stroke-width="${sw}" stroke-linecap="round">${parts}</svg>`;
 }
 // Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
