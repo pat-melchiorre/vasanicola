@@ -47,7 +47,7 @@ const ROOMS = {
     // Gli indici dei posti restano quelli del vecchio balcone (i salvataggi ricordano il numero): 0-2 ganci, 3-5 muretto,
     // 6-9 panchetta (alto, alto, basso, basso), 10 tavolino, 11-12 a terra, 13 muretto (aggiunto dopo).
     spots: [
-      { x:75.0, y:135, w:56, hang:57.8, on:"ganci" }, { x:178.5, y:162, w:56, hang:57.7, on:"ganci" }, { x:282.6, y:146, w:56, hang:57.9, on:"ganci" },   // appesi alla pergola
+      { x:75.0, y:144, w:72, hang:57.8, on:"ganci" }, { x:178.5, y:172, w:72, hang:57.7, on:"ganci" }, { x:282.6, y:155, w:72, hang:57.9, on:"ganci" },   // appesi alla pergola
       { x:48, y:276, w:62, on:"muretto" }, { x:136, y:276, w:62, on:"muretto" }, { x:312, y:276, w:62, on:"muretto" },   // sul bordo del muretto (il quarto è il 13)
       { x:52, y:332, w:46, on:"panchetta" }, { x:100, y:332, w:46, on:"panchetta" },   // panchetta, gradino alto
       { x:52, y:384, w:46, on:"panchetta" }, { x:100, y:384, w:46, on:"panchetta" },   // panchetta, gradino basso
