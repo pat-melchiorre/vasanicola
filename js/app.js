@@ -202,19 +202,33 @@ function feelKind(g){
   return "asciutta";
 }
 const FEEL_HEAD = { fango:"Fango.", umida:"Umida.", asciutta:"Asciutta.", secca:"Secca." };
+// Prova del dito, vasi speciali: larghezza del vaso disegnato (coordinate normali) e colori della terra da ricolorare.
+// La balconiera manca apposta: resta ingrandita come il vaso di base ed esce dallo schermo.
+const FX_POTW = { terracotta:58.7, "terracotta:lucertola":58.7, autoirrigante:58, appeso:41.5, "appeso:ragno":41.5, coprivaso:60.2, coprivasoex:55.9 };
+// [colore della terra, quanto è più chiara o scura della terra principale]; la balconiera ha anche le zolle (path che partono da y 5xx)
+const FX_SOIL = { terracotta:[["#733826",1]], "terracotta:lucertola":[["#733826",1]], autoirrigante:[["#6D4025",1],["#5F3923",.88]],
+  appeso:[["#5E371F",1]], "appeso:ragno":[["#5E371F",1]], coprivaso:[["#593420",1],["#6A412B",1.18]], coprivasoex:[["#553322",1],["#6B412C",1.25]], balconiera:[["#684026",1]] };
+const soilTint = (svg, model, soil) => {
+  for (const [c, k] of FX_SOIL[model] || []) svg = svg.replace(new RegExp(c, "gi"), k === 1 ? soil : shade(soil, k));
+  return model === "balconiera" ? svg.replace(/fill="#744826"( d="M\d+ 5\d\d)/g, `fill="${shade(soil, 1.12)}"$1`) : svg;
+};
 function fingerScene(g){
   const kind = feelKind(g), text = soilFeel(g), ex = (FINGER_AT[g.plant] || {}).x || 97, cut = (FINGER_AT[g.plant] || {}).cut || 75.5;
-  // Inquadratura sul solo vaso: è il vaso di base della pianta (stesso colore, stesse macchie, la lumachina se ce l'ha), ingrandito.
-  // Il colore della terra anticipa già il risultato.
+  // Inquadratura sul solo vaso: è il vaso vero della pianta (base, terracotta, appeso, coprivasi, balconiera...), ingrandito,
+  // con tutto quello che ha nella serra: macchie, lumachina, ragnetto, lucertola. Il colore della terra anticipa già il risultato.
   const soil = { fango:"#3a2617", umida:"#5b3d26", asciutta:"#8a6a48", secca:"#a9845a" }[kind];
-  // s: quanto è ingrandito rispetto al vaso normale. Il punto dove nasce la pianta (60, 75.2) finisce in (100, 74.5),
-  // dove entra il dito; il vaso largo 56.8 diventa largo 130. Vaso e pianta usano la stessa trasformazione, così combaciano.
-  const s = 130 / 56.8, T = `translate(${r1(100 - 60 * s)} ${r1(74.5 - 75.2 * s)}) scale(${s.toFixed(4)})`;
-  const pal = POTPAL[POTCOL[g.plant]] || POTPAL.blu;
-  const pot = `<g transform="${T}">${basePotArt(pal, kind === "fango", g.plant === "orchidea", soil)}</g>` +
-    (kind === "fango" ? `<ellipse cx="80" cy="73.5" rx="14" ry="1.6" fill="#8fcaff" opacity=".7"/>` : "") +
+  const model = potOf(g), pd = potDrawing(g.plant, model, POTS[g.plant], kind === "fango", soil);
+  if (model === "base:lumaca") pd.over = BASE_SNAIL;
+  // Il vaso è disegnato nelle coordinate normali (viewBox 120x132). Lo ingrandiamo con un'unica trasformazione T:
+  // il punto dove nasce la pianta (60, terriccio del vaso) finisce in (100, 74.5), dove entra il dito, e il vaso diventa
+  // largo circa 130. La balconiera è lunga: la ingrandiamo come il vaso di base e lasciamo che esca dallo schermo.
+  // Pianta e pezzi davanti (over) usano la stessa T, così tutto combacia.
+  const sy = pd.soil || 85, s = 130 / ((model && FX_POTW[model]) || 56.8), T = `translate(${r1(100 - 60 * s)} ${r1(74.5 - sy * s)}) scale(${s.toFixed(4)})`;
+  const pot = `<g transform="${T}">${soilTint(pd.back + pd.front, model, soil)}</g>` +
     (kind === "secca" ? `<path d="M70 72l6 2-3 2M120 71l-5 3 4 2" stroke="#7d5f3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : "");
-  const snail = !g.pot && g.snail ? `<g transform="${T}">${BASE_SNAIL}</g>` : "";
+  // i pezzi del vaso che stanno davanti a pianta e dito: le due corde davanti del vaso appeso (il dito passa dietro),
+  // la lucertola, la lumachina
+  const front = pd.over ? `<g transform="${T}">${pd.over}</g>` : "";
   // Il dito: entra in diagonale dall'alto a destra (asse a 40°). È ritagliato sulla superficie della terra,
   // quindi la punta "sparisce" quando affonda. Pelle rosata, unghia sul lato in vista.
   const finger = `<g clip-path="url(#fxSoil)"><g transform="translate(${ex} 75) rotate(-40)"><g class="fx-finger">
@@ -226,10 +240,10 @@ function fingerScene(g){
   const bumps = [[9,6.5],[21,5],[30.5,4],[-9,4.5],[-16.5,3]].map(([x, r]) => [ex + x, r]).filter(([x, r]) => x + r < 156 && x - r > 44).map(([x, r], k) => `<path class="fx-crumb" style="--k:${k}" d="M${x - r} 75.5a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${soil}"/>`).join("");
   const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso,
-  // ingrandito come il vaso e sistemata sul terriccio del vaso di base.
-  const plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, true)
-    .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - 75.2 * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
-  const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${snail}</svg>`;
+  // con la stessa T del vaso (plantSVG la mette già sul terriccio di quel vaso, rimpicciolita nel vaso appeso).
+  const plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), model, true)
+    .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - sy * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
+  const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${front}</svg>`;
   const fx = document.createElement("div");
   fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Prova del dito: ${FEEL_HEAD[kind]} ${text}`);
   fx.innerHTML = `<div class="fx-scene">${art}</div><div class="fx-result"><span>Prova del dito</span><h2>${FEEL_HEAD[kind]}</h2><p>${esc(text)}</p></div>`;
