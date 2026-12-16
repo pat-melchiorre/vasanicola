@@ -1420,3 +1420,9 @@ button.prow:active{background:var(--surface)}
 .lvbig{font-family:var(--display);font-weight:600;font-size:54px;letter-spacing:.18em;margin:14px 0 6px;color:var(--ink)}
 .lvwho{color:var(--ink-2);font-weight:700;min-height:1.4em;margin:0 0 4px}
 .lvcode{text-align:center;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:.3em;text-transform:uppercase}
+/* Sirena della casella Sfida: due lampi dell'alone e uno scossone della cupola, poi una pausa (2,6 s in tutto) */
+.sfill .sfhalo{transform-box:view-box;transform-origin:512px 330px;animation:sfHalo 2.6s ease-in-out infinite}
+.sfill .sfsiren{transform-box:view-box;transform-origin:512px 470px;animation:sfRing 2.6s ease-in-out infinite}
+@keyframes sfHalo{0%,100%{transform:scale(.9);opacity:.35}12%{transform:scale(1.07);opacity:.75}26%{transform:scale(.92);opacity:.4}40%{transform:scale(1.07);opacity:.75}56%{transform:scale(.9);opacity:.35}}
+@keyframes sfRing{0%,52%,100%{transform:rotate(0)}58%{transform:rotate(-7deg)}64%{transform:rotate(6deg)}70%{transform:rotate(-4deg)}76%{transform:rotate(2deg)}82%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
