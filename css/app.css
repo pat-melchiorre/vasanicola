@@ -7,7 +7,7 @@
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
   --locked:#c7cfc4; --locked-dark:#a2ac9f;
-  --display:"Fredoka", "Rubik", "Avenir Next", system-ui, sans-serif;   /* titoli e numeri grandi; i testi da leggere restano in Rubik */
+  --display:"Fredoka", "Rubik", "Avenir Next", system-ui, sans-serif;   /* titoli e numeri grandi, solo SemiBold; i testi da leggere restano in Rubik */
   --body:"Rubik", "Avenir Next", system-ui, -apple-system, sans-serif;
   color-scheme:light;
   box-sizing:border-box;
@@ -24,11 +24,12 @@
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
 html.locked,html.locked body{overflow:hidden}
+html{font-synthesis-weight:none}
 body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:12px}
 .app{max-width:460px;margin:0 auto;min-height:var(--screen);display:flex;flex-direction:column;position:relative}
-h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:0em}
 
 @supports (height:100dvh){ :root{ --screen:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); } }
 /* ---- Bottoni "da tasto" ---- */
@@ -45,7 +46,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:-.01
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid var(--line)}
 .top::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 .brand{display:flex;align-items:center;gap:8px;margin-right:auto}
-.brand b{font-family:var(--display);font-weight:800;font-size:21px;color:var(--leaf-dark)}
+.brand b{font-family:var(--display);font-weight:800;font-size:21px;color:var(--leaf-dark);letter-spacing:.01em}
 .pill{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-weight:700;font-size:15px}
 .pill.water{background:var(--water-bg);color:var(--water)}
 .pill.sun{background:var(--sun-bg);color:var(--sun-dark)}
@@ -161,7 +162,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .reward{border-radius:18px;padding:14px;border:2px solid}
 .reward.water{border-color:var(--water);color:var(--water)}
 .reward.sun{border-color:var(--sun-dark);color:var(--sun-dark)}
-.reward b{display:block;font-family:var(--display);font-size:32px}
+.reward b{display:block;font-family:var(--display);font-size:32px;letter-spacing:.01em}
 .reward span{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
 .kl{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px}
 .krow{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
@@ -279,7 +280,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .wsub{margin:0;font-size:16px;color:var(--ink-2);font-style:italic;max-width:320px;line-height:1.4}
 .wchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
 .wchip{display:flex;align-items:baseline;gap:5px;padding:6px 12px;border-radius:999px;background:var(--surface-2);color:var(--leaf-dark);font-size:14px}
-.wchip b{font-family:var(--display);font-size:18px}
+.wchip b{font-family:var(--display);font-size:18px;letter-spacing:.01em}
 .wchip.water{background:var(--water-bg);color:var(--water)}.wchip.bad{background:var(--bad-bg);color:var(--bad)}.wchip.dead{background:var(--dry-bg);color:var(--dry)}
 .wacts{width:100%;margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:12px}
 /* ---- Avviso aggiornamento ---- */
@@ -396,7 +397,7 @@ button.pill{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .dbicon{grid-row:1/3;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--water);color:#fff;box-shadow:0 3px 0 var(--water-dark)}
 .dbicon svg{width:32px;height:32px}
 .dbt{display:flex;align-items:baseline;gap:8px;color:var(--water-dark)}
-.dbt b{font-family:var(--display);font-size:32px;line-height:1}
+.dbt b{font-family:var(--display);font-size:32px;line-height:1;letter-spacing:.01em}
 .dbt span{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
 .dbparts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink-2);font-weight:700}
 .dbparts li{display:flex;gap:4px}.dbparts b{color:var(--water-dark)}
@@ -785,7 +786,7 @@ html:has(.modal){overflow:hidden}
 .pathside{position:absolute;left:14px;top:100%;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
 .pathside > [hidden]{display:none}
 /* In mappa: l'etichetta che segna l'inizio di una zona, tra due linee (come Duolingo) */
-.zdiv{display:flex;align-items:center;gap:14px;margin:26px 24px 8px;color:var(--ink-2);font-family:var(--display);font-size:18px}
+.zdiv{display:flex;align-items:center;gap:14px;margin:26px 24px 8px;color:var(--ink-2);font-family:var(--display);font-size:18px;letter-spacing:.01em}
 .zdiv::before,.zdiv::after{content:"";flex:1;height:2px;background:var(--line)}
 .zdiv span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .zdiv.locked{opacity:.7}
@@ -808,12 +809,12 @@ html:has(.modal){overflow:hidden}
 .sfnote{font-size:14px;color:var(--ink-2);margin:4px 0 0}
 .sfres{text-align:center}
 .sfres h2{margin:10px 0 0}
-.sfscore{font-family:var(--display);font-size:22px;margin:4px 0}
+.sfscore{font-family:var(--display);font-size:22px;margin:4px 0;letter-spacing:.01em}
 .sfscore b{font-size:64px;color:var(--leaf)}
 .sfline{color:var(--ink-2);margin:0 0 16px}
 .sfvs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-radius:18px;background:#FFF3D6;margin-bottom:14px}
 .sfvs small{display:block;color:var(--ink-2);font-weight:800}
-.sfvs b{font-family:var(--display);font-size:34px}
+.sfvs b{font-family:var(--display);font-size:34px;letter-spacing:.01em}
 .sfvs span{font-weight:900}
 .sflist{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .sflist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--card,#F6F3EA)}
@@ -831,7 +832,7 @@ html:has(.modal){overflow:hidden}
 .sftime.low i{background:#E4483E}
 .sftime b{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:900;color:var(--ink,#1f3a2a)}
 .sfsc{text-align:center;min-width:54px;line-height:1}
-.sfsc b{display:block;font-family:var(--display);font-size:26px}
+.sfsc b{display:block;font-family:var(--display);font-size:26px;letter-spacing:.01em}
 .sfsc small{font-size:11px;font-weight:800;color:var(--ink-2);text-transform:uppercase}
 .sfmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:800;color:var(--ink-2);min-height:22px}
 .sfcombo.hot{color:#D9692A}
@@ -841,8 +842,8 @@ html:has(.modal){overflow:hidden}
 .sfpic{width:64px;height:64px;flex:none}
 .sfpat > div:nth-child(2){flex:1}
 .sfpat small{display:block;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;font-size:12px}
-.sfpat b{display:block;font-family:var(--display);font-size:21px}
-.sfval{font-family:var(--display);font-size:24px;color:#C9961A}
+.sfpat b{display:block;font-family:var(--display);font-size:21px;letter-spacing:.01em}
+.sfval{font-family:var(--display);font-size:24px;color:#C9961A;letter-spacing:.01em}
 .sfclues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .sfclue{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.35;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid var(--line,#E5E2D8)}
 .sfclue.new{animation:sfIn .3s ease-out}
@@ -852,11 +853,11 @@ html:has(.modal){overflow:hidden}
 .sfmore small{display:block;font-weight:700;font-size:13px;color:#B08A2A}
 .sfopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding:14px 0 8px}
 .sfopts .opt{min-height:64px;text-align:center;justify-content:center;font-size:16px}
-.sffx{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:var(--display);font-size:44px;opacity:0;pointer-events:none;z-index:30;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.sffx{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:var(--display);font-size:44px;opacity:0;pointer-events:none;z-index:30;text-shadow:0 3px 0 rgba(0,0,0,.12);letter-spacing:.01em}
 .sffx.show{animation:sfFx .7s ease-out forwards}
 .sffx.ok{color:var(--leaf)}.sffx.ko{color:#E4483E}
 @keyframes sfFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
-.sfcount{margin:auto;font-family:var(--display);font-size:120px;color:#E4483E}
+.sfcount{margin:auto;font-family:var(--display);font-size:120px;color:#E4483E;letter-spacing:.01em}
 .sfcount.pop{animation:sfPop .6s ease-out}
 @keyframes sfPop{from{transform:scale(1.6);opacity:0}}
 .sflist small{display:block;font-weight:700;color:#B8342C;font-size:13px}
@@ -900,7 +901,7 @@ html:has(.modal){overflow:hidden}
 /* Slider dei giorni */
 .sl{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:10px 4px}
 .slnum{text-align:center}
-.slnum b{font-family:var(--display);font-size:64px;line-height:1;color:var(--zs,var(--leaf-dark))}
+.slnum b{font-family:var(--display);font-size:64px;line-height:1;color:var(--zs,var(--leaf-dark));letter-spacing:.01em}
 .slnum span{display:block;font-weight:800;color:var(--ink-2)}
 .slnum.ok b{color:var(--leaf)}.slnum.ko b{color:var(--bad)}
 .slwrap{position:relative;padding:0 6px}
@@ -971,7 +972,7 @@ html:has(.modal){overflow:hidden}
 
 /* ===================== Erbario: il quaderno (js/erbario.js) ===================== */
 .nbcount{margin:2px 0 14px;color:var(--ink-2);font-weight:700}
-.nbcount b{color:var(--ink);font-family:var(--display);font-size:20px}
+.nbcount b{color:var(--ink);font-family:var(--display);font-size:20px;letter-spacing:.01em}
 .nbchap{margin-bottom:22px}
 .nbchap h2{font-size:22px;margin:0 0 12px;display:flex;flex-direction:column}
 .nbchap h2 small{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);font-family:inherit}
@@ -981,7 +982,7 @@ html:has(.modal){overflow:hidden}
   background:var(--bg);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);transition:transform .1s,box-shadow .1s}
 button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .nbart{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--surface)}
-.nbname{font-family:var(--display);font-size:16px;color:var(--ink);line-height:1.15}
+.nbname{font-family:var(--display);font-size:16px;color:var(--ink);line-height:1.15;letter-spacing:.01em}
 .nbpage.full{border-color:color-mix(in srgb,var(--ink) 16%,var(--line))}   /* completa: grigio un filo più deciso, le tre barrette piene fanno il resto */
 .nbpage.full .nbart{background:var(--surface-2)}
 .nbpage.nbempty{background:transparent;border-style:dashed;box-shadow:none}   /* non ".blank": è già il buco di "Completa la frase" */
@@ -1014,7 +1015,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
 .norig.lock{background:transparent;border:2px dashed var(--line)}
 .omapwrap{position:relative}
-.omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:48px;color:var(--ink-2)}
+.omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:48px;color:var(--ink-2);letter-spacing:.01em}
 .norig.lock p{color:var(--ink-2);font-size:14px}
 @media (prefers-reduced-motion:reduce){.plate.reveal svg{animation:none}.opulse{animation:none}}
 
@@ -1081,7 +1082,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes bfSway{50%{rotate:3deg}}
 @keyframes bfBlink{0%,92%,100%{scale:1 1}95%{scale:1 .1}}
 .onb2body{flex:1;margin-top:-1px;background:#43b05c;color:#fff;display:flex;flex-direction:column;gap:16px;padding:8px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
-.onb2body h1{font-family:var(--display);font-size:44px;line-height:1;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.onb2body h1{font-family:var(--display);font-size:44px;line-height:1;letter-spacing:0em;margin:0;text-transform:uppercase}
 .onb2body p{font-size:18px;line-height:1.45;margin:0;font-weight:700;opacity:.95}
 .onb2body .onbdots{margin-top:auto}
 .onb2body .onbdots i{background:rgba(255,255,255,.4)}.onb2body .onbdots i.on{background:#fff}
@@ -1187,13 +1188,13 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes sGrow{from{transform:scaleY(.3) scaleX(.8);opacity:0}}
 /* il numero: grande, bianco che sfuma appena nel verde chiarissimo, senza contorno */
 .snumber{position:relative;height:118px;width:100%;margin-top:0}
-.snumber span{position:absolute;inset:0;font-family:var(--display);font-weight:800;font-size:112px;line-height:118px;letter-spacing:-.03em;
+.snumber span{position:absolute;inset:0;font-family:var(--display);font-weight:800;font-size:112px;line-height:118px;letter-spacing:-0.02em;
   background:linear-gradient(180deg,#fff 40%,#d6f5d6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 var(--sgd))}
 .snumber .sprev{animation:sNumOut .3s 1s both}
 .snumber .scur{animation:sNumIn .5s cubic-bezier(.3,1.7,.5,1) 1.1s both}
 @keyframes sNumOut{to{transform:translateY(-30px);opacity:0}}
 @keyframes sNumIn{from{transform:translateY(40px) scale(.6);opacity:0}}
-.slabel{font-family:var(--display);font-weight:800;font-size:30px;margin:2px 0 0;color:#fff;animation:bfText .45s .3s both}
+.slabel{font-family:var(--display);font-weight:800;font-size:30px;margin:2px 0 0;color:#fff;animation:bfText .45s .3s both;letter-spacing:.01em}
 .sstagename{margin-top:8px;background:rgba(255,255,255,.22);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;animation:bfText .45s .4s both}
 /* settimana: lettere sopra, sotto la riga dei giorni (pillola bianca per quelli fatti di fila, cerchi scuri per gli altri) */
 .sweek{width:100%;max-width:340px;margin-top:28px;animation:bfText .45s .5s both}
