@@ -15,7 +15,15 @@ if (!S.lv) { const cost = (arr, n) => arr.slice(0, n).reduce((a, b) => a + b, 0)
     + S.pots.reduce((a, mo) => a + (({ coprivaso:80, appeso:110, balconiera:120, terracotta:150, autoirrigante:180 })[mo] || 0), 0)
     + S.garden.reduce((a, g) => a + (PLANTS[g.plant]?.cost || 0), 0); }
 delete S.sound;   // il vecchio interruttore dei suoni non c'è più: chi li aveva spenti li ritrova accesi
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+// Quando nasce questo giardiniere (per "Coltivi da..." nel Profilo): per chi giocava già, il giorno della pianta più vecchia
+if (!S.since) S.since = Math.min(Date.now(), ...S.garden.map(g => g.bornAt || Date.now()));
+// Salvataggio: scrive sul telefono solo se qualcosa è cambiato davvero, e in quel caso segna l'ora (S._t)
+// e avvisa l'account online (js/cloud.js), che invia con un piccolo ritardo.
+const DIRTY_AT_BOOT = (S._t || 0) > (S._sync || 0);   // modifiche mai inviate all'account, da prima di aprire l'app
+const stamp = () => JSON.stringify({ ...S, _t: 0, _sync: 0 });
+let lastSaved = stamp();
+const writeLocal = () => { try { lastSaved = stamp(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { const j = stamp(); if (j === lastSaved) return; S._t = Math.max(Date.now(), (S._sync || 0) + 1); writeLocal(); if (typeof cloudSoon === "function") cloudSoon(); };
 const now = () => Date.now() + S.offset;
 let tab = "path";
 
@@ -318,12 +326,12 @@ function topbar(){
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
 // che scivola da una voce all'altra quando cambi sezione.
-const TABS = ["path", "serra", "erbario", "negozio"];
+const TABS = ["path", "serra", "erbario", "negozio", "profilo"];
 let navFrom = null;   // sezione da cui arrivi: serve per far scivolare il riquadro e la pagina dal lato giusto
 function tabbar(){
   const cur = TABS.indexOf(tab), from = navFrom === null ? cur : TABS.indexOf(navFrom);
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}</button>`;
-  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}</nav>`;
+  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("profilo","Profilo",ILL.me)}</nav>`;
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); save();
@@ -334,7 +342,7 @@ function render(){
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
   // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
   ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
-  const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : renderErbario();
+  const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : tab === "profilo" ? renderProfilo() : renderErbario();
   // La barra in alto (fagiolo, gocce, livello) c'è solo nel Percorso, attaccata all'intestazione della zona
   // cambio di sezione: la pagina nuova entra con una dissolvenza e un piccolo scivolamento dal lato da cui arrivi
   const dir = navFrom && navFrom !== tab ? Math.sign(TABS.indexOf(tab) - TABS.indexOf(navFrom)) : 0;
@@ -413,7 +421,9 @@ function renderOnboarding(page = 0, fromHead = null){
       <div class="onbfoot"><div class="onbtext"><h1>Ciao, sono Vasanicola.</h1>
       <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p></div>
       <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
-      <button class="btn" id="onbNext">Avanti</button></div></section>`;
+      <button class="btn" id="onbNext">Avanti</button><button class="plink onbacc" id="onbLogin">Ho già un account</button></div></section>`;
+    // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
+    document.getElementById("onbLogin").onclick = () => typeof openSignIn === "function" && openSignIn();
     // Passaggio alla seconda schermata (tecnica "FLIP"): si disegna subito la schermata 2, poi la si rimpicciolisce
     // finché la testa del faccione combacia con la testa della mascotte piccola, e la si lascia tornare a grandezza piena.
     // Così non c'è un "cambio" a metà: è sempre lo stesso disegno che si avvicina.
@@ -1158,7 +1168,8 @@ function startPlantPractice(id){
    ========================================================= */
 app.addEventListener("click", e => {
   const t = e.target.closest("button, [data-ztop], [data-sheetclose]"); if (!t) return;
-  if (t.dataset.tab) { if (tab === t.dataset.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.tab) { if (tab === t.dataset.tab) { if (tab === "profilo" && profView !== "main") { profView = "main"; render(); } window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; profView = "main"; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.prof !== undefined) return profClick(t.dataset.prof);   // Profilo e impostazioni (js/profilo.js)
   if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci la casella precedente: le piante non saltano le tappe, e neanche tu."); return; } openNode(+t.dataset.step); return; }
   // Col dito si annaffia tenendo premuto (vedi sotto). Il click "vero" arriva solo da tastiera (Invio/Spazio):
   // lì il gesto è già intenzionale, quindi annaffia subito.

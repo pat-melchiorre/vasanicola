@@ -202,6 +202,7 @@ function showResult(seed, ev, from){
 }
 
 function withName(then){
+  if (!chState().name && S.profile?.name) chState().name = S.profile.name;   // il nome del Profilo vale anche qui
   if (chState().name) return then();
   const m = modal(`<h2>Come ti chiami?</h2><p style="color:var(--ink-2);margin:6px 0 14px">Così il tuo amico sa chi lo sta sfidando.</p><input class="sfname" id="sfName" maxlength="20" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn" id="sfOk">Continua</button>`);
   const inp = m.querySelector("#sfName"); setTimeout(() => inp.focus(), 50);
