@@ -7,7 +7,7 @@
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
   --locked:#c7cfc4; --locked-dark:#a2ac9f;
-  --display:"Rubik", "Avenir Next", system-ui, sans-serif;
+  --display:"Fredoka", "Rubik", "Avenir Next", system-ui, sans-serif;   /* titoli e numeri grandi; i testi da leggere restano in Rubik */
   --body:"Rubik", "Avenir Next", system-ui, -apple-system, sans-serif;
   color-scheme:light;
   box-sizing:border-box;
@@ -115,7 +115,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .prog{flex:1;height:16px;border-radius:999px;background:var(--surface-2);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--leaf);border-radius:999px;transition:width .4s ease;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
 .kind{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--leaf-dark);margin-bottom:6px}
-.q{font-family:var(--display);font-size:24px;line-height:1.2;margin-bottom:18px}
+.q{font-family:var(--body);font-weight:700;font-size:24px;line-height:1.2;margin-bottom:18px}
 .qbody{flex:1;display:flex;flex-direction:column}
 .card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px;font-size:17px;line-height:1.5;font-weight:700}
 .card .art{display:grid;place-items:center;margin:-6px 0 8px}
@@ -955,7 +955,7 @@ html:has(.modal){overflow:hidden}
 .lampo .lmdeck{flex:1;display:grid;place-items:center;padding:20px 4px;position:relative}
 .lmcard{position:relative;width:100%;min-height:230px;display:grid;place-items:center;padding:28px 22px;border-radius:24px;background:var(--bg);border:2px solid var(--line);box-shadow:0 6px 0 var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .3s ease,opacity .3s;cursor:grab;--yes:0;--no:0}
 .lmcard.drag{transition:none;cursor:grabbing}
-.lmcard p{font-family:var(--display);font-size:22px;line-height:1.25;margin:0;text-align:center}
+.lmcard p{font-family:var(--body);font-weight:700;font-size:22px;line-height:1.25;margin:0;text-align:center}
 .lmcard.ok{border-color:var(--leaf);opacity:0}
 .lmcard.ko{border-color:var(--bad);background:var(--bad-bg);opacity:0;transition-delay:.45s}
 .lmstamp{position:absolute;top:16px;padding:4px 12px;border-radius:10px;border:3px solid;font-weight:900;font-size:18px;text-transform:uppercase;transform:rotate(-12deg)}
