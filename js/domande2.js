@@ -114,166 +114,166 @@ const MORE = {
   // ---------- Zona 3: Giungla in salotto ----------
   j1:[[
     V("monstera","Più la monstera cresce, più le sue foglie fanno tagli e buchi.",true,"Le foglie giovani sono intere. Con l’età e la luce giusta arrivano i tagli che la rendono famosa."),
-    M("monstera","Quanto spazio serve a una monstera adulta?",["Tanto: può diventare alta e larga più di un metro","Uno scaffale piccolo","Un barattolo"],"In casa può diventare enorme. Meglio saperlo prima di metterla nell’angolo più stretto."),
+    M("monstera","Quanto spazio serve a una monstera adulta?",["Tanto: anche più di un metro","Uno scaffale piccolo, è discreta","Un barattolo, se le vuoi bene"],"In casa può diventare enorme. Meglio saperlo prima di metterla nell’angolo più stretto."),
     V("monstera","In natura la monstera fa frutti commestibili.",true,"Deliciosa non è un nome a caso: il frutto maturo è dolce. Acerbo invece irrita la bocca."),
     V("calathea","Molte calathee hanno la parte sotto delle foglie viola o rossastra.",true,"Sopra il disegno, sotto il colore. Girare una foglia di calathea è sempre una sorpresa."),
-    M(null,"Che differenza c’è tra luce diretta e luce indiretta?",["Diretta: i raggi del sole toccano la pianta. Indiretta: c’è luce ma non i raggi","Nessuna","Indiretta vuol dire buio"],"Se la pianta fa un’ombra netta, prende luce diretta. Se l’ombra è sfumata, è indiretta."),
+    M(null,"Che differenza c’è tra luce diretta e luce indiretta?",["Nella diretta i raggi toccano la pianta","Nessuna, sono due modi di dire","Indiretta vuol dire buio, in pratica"],"Se la pianta fa un’ombra netta, prende luce diretta. Se l’ombra è sfumata, è indiretta."),
     V("monstera","Le foglie della monstera vanno lucidate con l’olio per farle respirare.",false,"L’olio chiude i pori e attira polvere. Basta un panno umido.")
   ],[
     V("ficus","In natura il ficus elastica può diventare un albero enorme.",true,"Nelle foreste dell’Asia supera i 30 metri. In salotto per fortuna si accontenta di meno."),
-    M("ficus","Il ficus ha foglie che si abbassano e perdono lucentezza, con la terra secca da tempo. Cosa fai?",["Lo annaffi a fondo","Lo sposti al buio","Lo poti"],"Foglie spente e cadenti con la terra secca: sete. Una bella annaffiata e torna lucido."),
+    M("ficus","Il ficus ha foglie che si abbassano e perdono lucentezza, con la terra secca da tempo. Cosa fai?",["Lo annaffi a fondo","Lo sposti al buio, così si riposa","Lo poti, così beve meno"],"Foglie spente e cadenti con la terra secca: sete. Una bella annaffiata e torna lucido."),
     V("ficus","Il ficus elastica è innocuo per cani e gatti.",false,"Il suo lattice è irritante per gli animali. Meglio fuori dalla portata di zampe e denti."),
-    M("ficus","Come si fa un nuovo ficus elastica?",["Con una talea di punta o con la margotta","Seminando le foglie","Comprando un ficus e parlandogli"],"La margotta fa radicare un ramo mentre è ancora attaccato alla pianta. Lento ma sicuro."),
+    M("ficus","Come si fa un nuovo ficus elastica?",["Con una talea di punta o una margotta","Seminando le foglie cadute","Comprando un ficus e parlandogli tanto"],"La margotta fa radicare un ramo mentre è ancora attaccato alla pianta. Lento ma sicuro."),
     V("ficus","Le foglie grandi del ficus catturano più luce se sono pulite.",true,"Uno strato di polvere fa da tenda. Una passata con un panno umido ogni tanto è luce gratis.")
   ]],
   j2:[[
     V("felce","La felce di Boston è tra le felci più coltivate in casa.",true,"Fronde lunghe e arcuate che ricadono dal vaso. Bella e un po’ capricciosa con l’aria secca."),
-    M("calathea","Che umidità ama la calathea?",["Alta, come in una foresta tropicale","Bassissima, come nel deserto","Non le importa"],"Viene dal sottobosco umido. In casa d’inverno l’aria è un deserto, e lei lo fa capire."),
+    M("calathea","Che umidità ama la calathea?",["Alta, come in una foresta tropicale","Bassissima, come nel deserto","Non le importa, è una che si adatta"],"Viene dal sottobosco umido. In casa d’inverno l’aria è un deserto, e lei lo fa capire."),
     V("felce","La felce si annaffia solo quando la terra è secca da giorni.",false,"Vuole la terra sempre appena umida. Se si secca del tutto, perde fogliette a pioggia."),
-    M("calathea","D’inverno un umidificatore in casa aiuta soprattutto...",["Le piante tropicali che soffrono l’aria secca","Solo le piante grasse","Nessuna pianta"],"Calathea, felci e maranta lo adorano. I cactus non se ne accorgono nemmeno."),
+    M("calathea","D’inverno un umidificatore in casa aiuta soprattutto...",["Le piante tropicali","Le piante grasse, che soffrono la sete","Nessuna: le piante l’umidità la odiano"],"Calathea, felci e maranta lo adorano. I cactus non se ne accorgono nemmeno."),
     V("calathea","Un sottovaso con ghiaia e acqua, senza che il vaso tocchi l’acqua, alza un po’ l’umidità.",true,"L’acqua evapora intorno alla pianta e le radici restano asciutte. Un piccolo microclima."),
-    M("felce","Come si chiamano le fronde nuove della felce che si srotolano a spirale?",["Pastorali, come il bastone dei pastori","Bulbi","Fiori"],"Sembrano il ricciolo di un violino o il bastone di un pastore. Si srotolano piano piano.")
+    M("felce","Come si chiamano le fronde nuove della felce che si srotolano a spirale?",["Pastorali, come il bastone dei pastori","Bulbi, perché nascono arrotolati","Fiori, che si aprono a spirale"],"Sembrano il ricciolo di un violino o il bastone di un pastore. Si srotolano piano piano.")
   ],[
     V("tillandsia","La tillandsia ha bisogno di luce: al buio non sopravvive a lungo.",true,"Vive d’aria, non di buio. Le serve luce intensa ma indiretta."),
-    M("tillandsia","In casa, ogni quanto si bagna la tillandsia?",["Una o due volte a settimana, di più se l’aria è secca","Una volta all’anno","Mai"],"Un bagno o una spruzzata abbondante, poi asciugatura veloce. D’estate e col riscaldamento, più spesso."),
+    M("tillandsia","In casa, ogni quanto si bagna la tillandsia?",["Una o due volte a settimana","Una volta all’anno, a Ferragosto","Mai: si nutre d’aria, l’ha detto il nome"],"Un bagno o una spruzzata abbondante, poi asciugatura veloce. D’estate e col riscaldamento, più spesso."),
     V("tillandsia","La tillandsia si attacca a un legno con la colla a caldo bollente, senza problemi.",false,"La colla bollente brucia la base. Meglio un filo, o una colla adatta, e solo sulla base."),
-    M("tillandsia","Perché la tillandsia si chiama pianta dell’aria?",["Vive senza terra: prende acqua e nutrimento dall’aria","Perché vola","Perché è fatta d’aria"],"Con le sue squame cattura umidità e polvere nutriente. La terra non le serve."),
+    M("tillandsia","Perché la tillandsia si chiama pianta dell’aria?",["Vive senza terra","Perché vola via se apri la finestra","Perché è fatta d’aria, come le promesse"],"Con le sue squame cattura umidità e polvere nutriente. La terra non le serve."),
     V("tillandsia","Esistono tillandsie verdi, che vogliono più umidità di quelle argentate.",true,"Le argentate vengono da posti secchi, le verdi da foreste umide. Il colore è un indizio.")
   ]],
   j3:[[
     V("orchidea","La phalaenopsis è l’orchidea più comune nelle case.",true,"È quella del supermercato, con i fiori a farfalla. Tra le orchidee è la più facile."),
-    M("orchidea","Quanta luce vuole la phalaenopsis?",["Luce intensa ma indiretta","Sole pieno di mezzogiorno","Buio, come in una grotta"],"In natura vive all’ombra luminosa degli alberi. Il sole diretto le brucia le foglie."),
+    M("orchidea","Quanta luce vuole la phalaenopsis?",["Luce intensa ma indiretta","Sole pieno di mezzogiorno, d’estate","Buio, come in una grotta umida"],"In natura vive all’ombra luminosa degli alberi. Il sole diretto le brucia le foglie."),
     V("orchidea","L’orchidea va annaffiata ogni giorno con un bicchiere d’acqua.",false,"Si annaffia quando le radici sono argentate, di solito una volta a settimana. Ogni giorno le fa marcire."),
-    M("monstera","Come si fa una talea di monstera?",["Con un pezzo di fusto che abbia almeno un nodo, meglio con una radice aerea","Con una foglia sola","Con un buco della foglia"],"Senza nodo non nascono radici né foglie nuove. Il nodo è il motore della talea."),
+    M("monstera","Come si fa una talea di monstera?",["Con un pezzo di fusto con un nodo","Con una foglia sola, la più bella","Con un buco della foglia, ritagliato"],"Senza nodo non nascono radici né foglie nuove. Il nodo è il motore della talea."),
     V("monstera","Le radici aeree della monstera si possono infilare nel vaso.",true,"Se arrivano alla terra si trasformano in radici normali e aiutano la pianta a bere.")
   ],[
     V("tillandsia","Una pianta epifita ruba nutrimento all’albero su cui vive.",false,"Lo usa solo come appoggio, senza fargli male. Chi ruba si chiama parassita: è un’altra cosa."),
-    M("ficus","Perché il ficus elastica si chiama così?",["Dal suo lattice si ricavava una specie di gomma","Perché si allunga come un elastico","Perché è morbido"],"In inglese è la rubber plant, la pianta della gomma. Il lattice veniva usato davvero."),
+    M("ficus","Perché il ficus elastica si chiama così?",["Dal suo lattice si ricavava gomma","Perché i rami si allungano come elastici","Perché le foglie sono morbide e si piegano"],"In inglese è la rubber plant, la pianta della gomma. Il lattice veniva usato davvero."),
     V("tillandsia","In natura alcune tillandsie crescono anche sui fili della luce.",true,"Non hanno bisogno di terra né di alberi: basta un appoggio. Anche un filo elettrico."),
-    M("tillandsia","La tillandsia appesa al muro con un filo di rame...",["Rischia: il rame è tossico per lei","Sta benissimo","Diventa color rame"],"Il rame la avvelena lentamente. Meglio filo di nylon, spago o un supporto di legno."),
+    M("tillandsia","La tillandsia appesa al muro con un filo di rame...",["Rischia: il rame è tossico per lei","Sta benissimo, il rame la nutre","Diventa color rame, molto elegante"],"Il rame la avvelena lentamente. Meglio filo di nylon, spago o un supporto di legno."),
     V("ficus","Il ficus elastica è parente del fico che si mangia.",true,"Stesso genere, Ficus. Cugini lontani: uno fa i fichi, l’altro foglie lucide.")
   ]],
   j4:[[
-    M("orchidea","Quanto durano i fiori della phalaenopsis?",["Settimane, a volte due o tre mesi","Un giorno","Dieci anni"],"È uno dei motivi del suo successo: una fioritura dura tantissimo."),
+    M("orchidea","Quanto durano i fiori della phalaenopsis?",["Settimane, a volte anche due o tre mesi","Un giorno solo, come una farfalla","Dieci anni, se le vuoi bene"],"È uno dei motivi del suo successo: una fioritura dura tantissimo."),
     V("felce","Le felci esistevano già ai tempi dei dinosauri.",true,"Sono tra le piante più antiche. I dinosauri ci passeggiavano in mezzo."),
     V("orchidea","Un’orchidea in fiore va messa al sole pieno per farli durare di più.",false,"Al sole i fiori appassiscono prima e le foglie si scottano. Luce indiretta e fresco li fanno durare."),
-    M("calathea","Come si puliscono le foglie della calathea?",["Con un panno morbido e acqua, senza lucidanti","Con l’alcol","Con la cera per mobili"],"Le foglie sono delicate: niente prodotti, solo un panno umido e tanta gentilezza."),
+    M("calathea","Come si puliscono le foglie della calathea?",["Con un panno morbido e acqua","Con l’alcol, così disinfetti","Con la cera per mobili, per farle brillare"],"Le foglie sono delicate: niente prodotti, solo un panno umido e tanta gentilezza."),
     V("felce","La felce fa semi come le altre piante.",false,"Si riproduce con le spore, quei puntini marroni sotto le fronde. Niente fiori, niente semi.")
   ],[
     V("tillandsia","Un figlio della tillandsia si può lasciare attaccato alla madre: insieme formano un ciuffo.",true,"Lasciandoli tutti, col tempo si forma una palla di tillandsie. Bellissima."),
-    M("ficus","Ogni quanto si rinvasa un ficus elastica adulto?",["Ogni due o tre anni, in primavera","Ogni mese","Mai"],"Cresce piano e ama stare un po’ stretto. Quando le radici escono dai fori, è ora."),
+    M("ficus","Ogni quanto si rinvasa un ficus elastica adulto?",["Ogni due o tre anni, in primavera","Ogni mese, così ha sempre terra fresca","Mai: più è stretto, più è contento"],"Cresce piano e ama stare un po’ stretto. Quando le radici escono dai fori, è ora."),
     V("ficus","D’inverno il ficus vuole meno concime, o nessuno.",true,"Con poca luce cresce piano: il concime resterebbe nella terra. Si riprende in primavera."),
-    M("tillandsia","Dopo aver fatto i figli, la tillandsia madre...",["Piano piano si secca: ha finito il suo ciclo","Rifiorisce ogni mese","Diventa un albero"],"Fiorisce una volta, fa i figli e poi lascia il posto. I figli continuano la storia."),
+    M("tillandsia","Dopo aver fatto i figli, la tillandsia madre...",["Piano piano si secca: ha finito il suo ciclo","Rifiorisce ogni mese, più forte","Diventa un albero, con il tempo"],"Fiorisce una volta, fa i figli e poi lascia il posto. I figli continuano la storia."),
     V("tillandsia","Il fiore della tillandsia può durare settimane.",true,"Una volta sola nella vita, ma fa le cose con calma."),
     M("ficus","Lontano dalla finestra, il ficus fa foglie nuove piccole e distanziate. Cosa gli manca?",["Luce","Acqua salata","Un altro ficus per compagnia"],"Con poca luce si allunga e risparmia sulle foglie. Più vicino alla finestra torna compatto.")
   ]],
   // ---------- Zona 4: Fiori da balcone ----------
   f1:[[
     V("geranio","I gerani dei balconi vengono in gran parte dal Sudafrica.",true,"Da lì viene la loro resistenza al sole e alla sete. In Italia si sono trovati benissimo."),
-    M("petunia","Quante ore di sole vuole la petunia?",["Almeno 5-6","Una","Nessuna"],"Più sole prende, più fiori fa. All’ombra fa foglie e aspetta."),
+    M("petunia","Quante ore di sole vuole la petunia?",["Almeno 5-6","Una, di prima mattina","Nessuna: preferisce l’ombra"],"Più sole prende, più fiori fa. All’ombra fa foglie e aspetta."),
     V("ortensia","L’ortensia ama una terra fresca e sempre un po’ umida.",true,"Il suo nome dice acqua. Terra secca e sole forte la fanno svenire."),
-    M("ortensia","Sul balcone esposto a est, il sole arriva...",["Al mattino","Solo la sera","Mai"],"Il sole sorge a est: luce del mattino, più morbida. Perfetta per l’ortensia."),
+    M("ortensia","Sul balcone esposto a est, il sole arriva...",["Al mattino","Solo la sera, al tramonto","Mai, né sole né luce"],"Il sole sorge a est: luce del mattino, più morbida. Perfetta per l’ortensia."),
     V("petunia","D’estate le petunie al sole pieno vanno annaffiate spesso.",true,"Foglie tenere e tanti fiori: bevono parecchio. Con il caldo, anche ogni giorno."),
     V("geranio","D’inverno i gerani in casa senza luce fioriscono di continuo.",false,"Senza luce si allungano e smettono di fiorire. Al massimo resistono, aspettando la primavera.")
   ],[
     V("bouganville","La bouganville viene dal Sud America.",true,"Dal Brasile, soprattutto. Per questo ama il caldo e teme il gelo."),
-    M("bouganville","La bouganville ha le spine?",["Sì, sui rami: meglio i guanti","No, mai","Solo di notte"],"Le spine la aiutano ad arrampicarsi. Per potarla, guanti robusti."),
+    M("bouganville","La bouganville ha le spine?",["Sì, sui rami: meglio i guanti","No, mai, è tutta morbida","Solo di notte, per difendersi"],"Le spine la aiutano ad arrampicarsi. Per potarla, guanti robusti."),
     V("ortensia","Le ortensie a pannocchia sopportano più sole di quelle comuni.",true,"Le paniculata, con i fiori a cono, reggono il sole meglio delle classiche a palla."),
-    M("geranio","Il balcone esposto a ovest prende...",["Il sole caldo del pomeriggio","Solo il sole del mattino","Mai sole"],"Il sole del pomeriggio è il più caldo. Gerani e bouganville ringraziano, l’ortensia meno."),
+    M("geranio","Il balcone esposto a ovest prende...",["Il sole caldo del pomeriggio","Solo il sole gentile del mattino","Mai sole diretto, solo riflessi"],"Il sole del pomeriggio è il più caldo. Gerani e bouganville ringraziano, l’ortensia meno."),
     V("ortensia","L’ortensia in vaso soffre il caldo più di quella in piena terra.",true,"Poca terra si scalda e si asciuga in fretta. In vaso serve più attenzione all’acqua."),
     V("bouganville","La bouganville fiorisce bene anche in un angolo d’ombra.",false,"Senza sole pieno fa foglie e niente brattee. È una pianta da sole che spacca.")
   ]],
   f2:[[
-    M("petunia","Dopo un temporale i fiori della petunia sono appiccicosi e rovinati. Cosa fai?",["Togli quelli rovinati: ne arrivano di nuovi","La porti in casa per sempre","Li asciughi col phon"],"I fiori sono delicati, la pianta no. Pulita dai fiori rovinati, riparte in pochi giorni."),
+    M("petunia","Dopo un temporale i fiori della petunia sono appiccicosi e rovinati. Cosa fai?",["Togli quelli rovinati","La porti in casa per sempre, traumatizzata","Li asciughi uno a uno col phon"],"I fiori sono delicati, la pianta no. Pulita dai fiori rovinati, riparte in pochi giorni."),
     V("geranio","Se curato, il geranio fiorisce dalla primavera all’autunno.",true,"Sole, poca acqua ma regolare e fiori secchi tolti: mesi di colore."),
     V(null,"Più concime dai, più fiori ottieni, senza limiti.",false,"Il troppo concime brucia le radici e fa solo foglie. Si segue la dose della confezione."),
-    M("geranio","Ogni quanto si concima il geranio in piena fioritura?",["Ogni 1-2 settimane, con concime per fioriture","Ogni giorno, a manciate","Mai"],"Fiorisce tanto e consuma tanto. Un concime per fioriture, a dose giusta, lo tiene in forma."),
+    M("geranio","Ogni quanto si concima il geranio in piena fioritura?",["Ogni 1-2 settimane","Ogni giorno, a manciate, per incoraggiarlo","Mai: il concime brucia le radici"],"Fiorisce tanto e consuma tanto. Un concime per fioriture, a dose giusta, lo tiene in forma."),
     V("petunia","Le petunie si cimano per farle più folte.",true,"Accorciando le punte, la pianta ramifica e fa più fiori. Vale anche a metà estate.")
   ],[
     V("ortensia","Il nome scientifico dell’ortensia, Hydrangea, significa più o meno vaso d’acqua.",true,"Dal greco: acqua e vaso. Più chiaro di così."),
-    M("ortensia","Che acqua preferisce l’ortensia?",["Poco calcarea, meglio piovana","Salata","Gassata"],"Il calcare alza il pH della terra e cambia il colore dei fiori. La piovana è la sua preferita."),
+    M("ortensia","Che acqua preferisce l’ortensia?",["Poco calcarea, meglio piovana","Salata, come quella del mare","Gassata, per le bollicine"],"Il calcare alza il pH della terra e cambia il colore dei fiori. La piovana è la sua preferita."),
     V("bouganville","Le brattee colorate della bouganville cadono dopo qualche settimana e ne arrivano di nuove.",true,"Fiorisce a ondate: una ondata cade, la successiva arriva. Sotto la pianta si fa un tappeto colorato."),
-    M("ortensia","L’ortensia ha i bordi delle foglie bruciati e la terra secca. Cosa è successo?",["Sete e sole troppo forte","Troppa acqua","Freddo"],"Terra secca e sole forte insieme: i bordi sono i primi a cedere."),
+    M("ortensia","L’ortensia ha i bordi delle foglie bruciati e la terra secca. Cosa è successo?",["Sete e sole troppo forte","Troppa acqua, le radici sono marce","Freddo improvviso durante la notte"],"Terra secca e sole forte insieme: i bordi sono i primi a cedere."),
     V("bouganville","La bouganville in vaso fiorisce meglio in un vaso non troppo grande.",true,"Un po’ stretta mette le energie nei fiori invece che nelle radici.")
   ]],
   f3:[[
     V("ortensia","In terra acida le ortensie rosa tendono al blu o al viola.",true,"Il colore dipende dall’alluminio che riescono ad assorbire, e in terra acida ne assorbono di più."),
-    M("ortensia","Per avere un’ortensia rosa, la terra deve essere...",["Neutra o calcarea","Acida","Sabbia di mare"],"In terra calcarea l’alluminio resta bloccato e il fiore resta rosa."),
+    M("ortensia","Per avere un’ortensia rosa, la terra deve essere...",["Neutra o calcarea","Acida, come per le azalee","Sabbia di mare, ben lavata"],"In terra calcarea l’alluminio resta bloccato e il fiore resta rosa."),
     V("bouganville","Il nome della bouganville viene da un esploratore francese.",true,"Louis Antoine de Bougainville, che girò il mondo nel Settecento. La pianta è il suo souvenir più famoso."),
-    M("bouganville","Perché le brattee della bouganville sono così colorate?",["Per attirare gli impollinatori verso i piccoli fiori al centro","Per spaventare i gatti","Per caso"],"I fiori veri sono minuscoli: le brattee fanno da insegna luminosa."),
+    M("bouganville","Perché le brattee della bouganville sono così colorate?",["Per attirare gli impollinatori","Per spaventare i gatti del vicino","Per caso: i colori non servono a niente"],"I fiori veri sono minuscoli: le brattee fanno da insegna luminosa."),
     V("ortensia","Esistono ortensie metà blu e metà rosa.",true,"Se la terra cambia da un lato all’altro della pianta, anche i fiori cambiano. Un capolavoro di chimica.")
   ],[
     V("petunia","Esistono petunie quasi nere.",true,"Selezionate negli ultimi anni: viola scurissimo, quasi nero. Fanno sempre effetto."),
-    M("petunia","Che forma hanno i fiori della petunia?",["Una trombetta","Una stella marina","Una spiga"],"Un tubo che si apre a imbuto. Perfetta per farfalle e insetti dalla lingua lunga."),
+    M("petunia","Che forma hanno i fiori della petunia?",["Una trombetta","Una stella marina, a cinque punte","Una spiga lunga, come la lavanda"],"Un tubo che si apre a imbuto. Perfetta per farfalle e insetti dalla lingua lunga."),
     V("geranio","I fiori del geranio possono essere solo rossi.",false,"Rossi, rosa, bianchi, viola, aranciati, a due colori. Il rosso è solo il più famoso."),
-    M("geranio","Sotto le foglie del geranio compaiono pustole arancioni polverose. Cosa sono?",["Ruggine, un fungo: si tolgono le foglie colpite","Polline","Il colore normale"],"La ruggine ama l’umido. Foglie colpite via, e acqua alla terra invece che sulle foglie."),
+    M("geranio","Sotto le foglie del geranio compaiono pustole arancioni polverose. Cosa sono?",["Ruggine, un fungo","Polline caduto dai fiori vicini","Il colore normale delle foglie adulte"],"La ruggine ama l’umido. Foglie colpite via, e acqua alla terra invece che sulle foglie."),
     V("petunia","Alcune petunie profumano, soprattutto la sera.",true,"Il profumo serale attira le falene notturne. Non tutte le varietà, ma molte.")
   ]],
   f4:[[
-    M("geranio","Quanto lunga una talea di geranio?",["10-15 centimetri, togliendo le foglie in basso","Un metro","Un petalo"],"Un rametto sano, senza fiori, con le foglie solo in cima. Radica in poche settimane."),
+    M("geranio","Quanto lunga una talea di geranio?",["10-15 centimetri, senza le foglie in basso","Un metro, così parte già grande","Un petalo, se è bello carnoso"],"Un rametto sano, senza fiori, con le foglie solo in cima. Radica in poche settimane."),
     V("ortensia","D’inverno i rami dell’ortensia sembrano secchi, ma hanno già le gemme dei fiori.",true,"Per questo non si tagliano a caso: dentro quelle gemme c’è la fioritura dell’anno dopo."),
     V("bouganville","La bouganville si pota dopo una fioritura per farla rifiorire.",true,"Accorciando i rami fioriti, ne spuntano di nuovi che fioriranno. Una ricarica."),
-    M("geranio","Prima di piantarle, le talee di geranio...",["Si lasciano asciugare qualche ora","Si mettono nel latte","Si bagnano di colla"],"Il taglio si asciuga e si chiude: così in terra marcisce meno."),
+    M("geranio","Prima di piantarle, le talee di geranio...",["Si lasciano asciugare qualche ora","Si mettono a bagno nel latte una notte","Si incollano a un bastoncino"],"Il taglio si asciuga e si chiude: così in terra marcisce meno."),
     V("geranio","Il geranio a riposo d’inverno va concimato ogni settimana.",false,"A riposo non cresce e non consuma. Il concime si riprende in primavera.")
   ],[
-    M("petunia","A settembre le petunie sono stanche e spoglie. Cosa fai?",["Le accorci a metà e le concimi: possono rifiorire","Le annaffi il triplo","Niente"],"Una potatura e un po’ di concime regalano spesso un’ultima fioritura prima del freddo."),
+    M("petunia","A settembre le petunie sono stanche e spoglie. Cosa fai?",["Le accorci a metà e le concimi","Le annaffi il triplo, hanno sete di fine estate","Niente: aspetti che muoiano in pace"],"Una potatura e un po’ di concime regalano spesso un’ultima fioritura prima del freddo."),
     V("bouganville","Al Sud, la bouganville in piena terra può stare fuori tutto l’anno.",true,"Dove non gela, diventa un muro di colore. Al Nord serve riparo d’inverno."),
-    M("bouganville","Il gelo ha bruciato le punte della bouganville. Cosa fai?",["Aspetti la primavera, poi tagli le parti secche","Tagli subito tutto a terra","La annaffi tanto"],"Le parti bruciate proteggono quelle sotto. In primavera si vede cosa è vivo e si taglia il resto."),
+    M("bouganville","Il gelo ha bruciato le punte della bouganville. Cosa fai?",["Aspetti la primavera, poi tagli il secco","Tagli subito tutto a terra, via il dente","La annaffi tanto, così si scalda"],"Le parti bruciate proteggono quelle sotto. In primavera si vede cosa è vivo e si taglia il resto."),
     V("ortensia","D’inverno l’ortensia in vaso va tenuta al caldo in casa.",false,"Ha bisogno del freddo per riposare e fiorire. Fuori, al riparo dal gelo forte."),
     M("bouganville","Quale di queste piante da balcone sopporta peggio il gelo?",["La bouganville","L’ortensia","La lavanda"],"Ortensia e lavanda reggono il freddo. La bouganville no: viene dal caldo.")
   ]],
   // ---------- Zona 5: Piante carnivore ----------
   c1:[[
     V("dionea","Dentro la trappola della dionea ci sono dei peli sensibili.",true,"Sono i grilletti: quando un insetto li tocca, la trappola si prepara a scattare."),
-    M("dionea","Cosa hanno sui bordi le trappole della dionea?",["Ciglia che si incrociano come le sbarre di una gabbia","Denti veri","Ventose"],"Quando la trappola si chiude, le ciglia si intrecciano e l’insetto resta in gabbia."),
+    M("dionea","Cosa hanno sui bordi le trappole della dionea?",["Ciglia che si incrociano come sbarre","Denti veri, piccoli ma affilati","Ventose, come i tentacoli di un polpo"],"Quando la trappola si chiude, le ciglia si intrecciano e l’insetto resta in gabbia."),
     V("dionea","La dionea può mangiare un insetto più grande della trappola.",false,"Se la preda sporge, la trappola non si sigilla e marcisce. Meglio prede piccole."),
-    M("dionea","Una trappola della dionea cattura un pezzetto di formaggio. Cosa succede?",["Rischia di marcire e annerire","Lo digerisce benissimo","Diventa più forte"],"Non è fatta per i formaggi: il cibo sbagliato fa marcire la trappola."),
+    M("dionea","Una trappola della dionea cattura un pezzetto di formaggio. Cosa succede?",["Rischia di marcire e annerire","Lo digerisce benissimo, ama il formaggio","Diventa più forte, è un cibo proteico"],"Non è fatta per i formaggi: il cibo sbagliato fa marcire la trappola."),
     V("dionea","In natura la dionea è una specie protetta.",true,"Vive in un’area piccola e minacciata. Raccoglierla in natura è vietato: si compra coltivata."),
-    M("dionea","Quanto vive una dionea curata bene?",["Anni, anche decenni","Una settimana","Un giorno"],"Con letargo, luce e acqua giusta può accompagnarti per tantissimo tempo.")
+    M("dionea","Quanto vive una dionea curata bene?",["Anni, anche decenni","Una stagione, poi va ricomprata","Una settimana, se va bene"],"Con letargo, luce e acqua giusta può accompagnarti per tantissimo tempo.")
   ],[
     V("drosera","La drosera in italiano si chiama anche rosolida o erba della rugiada.",true,"Le goccioline sembrano rugiada che non evapora mai. Il nome viene da lì."),
-    M("sarracenia","Che forma hanno le foglie della sarracenia?",["A tromba o a imbuto","A pallina","A fiore di carta"],"Lunghe trombe che salgono dalla terra. Dentro, una scivolata senza ritorno."),
+    M("sarracenia","Che forma hanno le foglie della sarracenia?",["A tromba o a imbuto","A pallina, come una bacca","A fiore di carta, ripiegate"],"Lunghe trombe che salgono dalla terra. Dentro, una scivolata senza ritorno."),
     V("nepenthes","Alcune nepenthes giganti catturano anche piccoli animali, non solo insetti.",true,"Le specie più grandi hanno anfore capaci di intrappolare persino qualche piccolo roditore."),
-    M("drosera","Come possono essere le foglie della drosera?",["Rotonde, a spatola o lunghe e sottili, secondo la specie","Solo quadrate","Senza tentacoli"],"Esistono centinaia di drosere, con forme diversissime. I tentacoli appiccicosi ce li hanno tutte."),
+    M("drosera","Come possono essere le foglie della drosera?",["Rotonde, a spatola o sottili, secondo la specie","Solo quadrate, è una regola","Senza tentacoli, lisce come quelle del basilico"],"Esistono centinaia di drosere, con forme diversissime. I tentacoli appiccicosi ce li hanno tutte."),
     V("sarracenia","Le sarracenie vengono dal Nord America.",true,"Dalle paludi degli Stati Uniti e del Canada. Per questo reggono anche un po’ di freddo.")
   ]],
   c2:[[
     V("dionea","Per le carnivore va bene l’acqua minerale in bottiglia.",false,"Contiene sali minerali, proprio quelli che le fanno soffrire. Serve acqua piovana, demineralizzata o di osmosi."),
-    M("sarracenia","D’estate quanto beve la sarracenia?",["Tanto: la torba deve restare bagnata","Pochissimo","Niente"],"Al sole e al caldo beve tantissimo. Il sottovaso con acqua la tiene al sicuro."),
+    M("sarracenia","D’estate quanto beve la sarracenia?",["Tanto: la torba resta bagnata","Pochissimo, come una grassa","Niente: beve solo gli insetti"],"Al sole e al caldo beve tantissimo. Il sottovaso con acqua la tiene al sicuro."),
     V("drosera","La drosera ama un’aria più umida di quella che c’è di solito in casa.",true,"Con l’aria secca le goccioline si riducono. Un terrario aperto o un sottovaso con acqua aiutano."),
-    M("dionea","Dove raccogli l’acqua piovana per le carnivore?",["In un contenitore pulito, non dalle grondaie di metallo","Dalle pozzanghere","Dalla fontana del parco"],"Le grondaie di metallo e i tetti sporchi aggiungono proprio i minerali che vuoi evitare."),
+    M("dionea","Dove raccogli l’acqua piovana per le carnivore?",["In un contenitore pulito, non dalle grondaie","Dalle pozzanghere, che è gratis","Dalla fontana del parco, fresca"],"Le grondaie di metallo e i tetti sporchi aggiungono proprio i minerali che vuoi evitare."),
     V("drosera","L’acqua che produce il condizionatore si può usare per le carnivore.",true,"È acqua di condensa, quasi senza sali. Basta che il contenitore sia pulito.")
   ],[
-    M("nepenthes","Come si annaffia la nepenthes?",["Dall’alto, con la terra umida ma non a bagno","Lasciandola nel sottovaso pieno","Riempiendo le anfore"],"A differenza della dionea, non vuole i piedi a mollo. Terra umida e drenaggio."),
+    M("nepenthes","Come si annaffia la nepenthes?",["Dall’alto, con la terra umida ma non a bagno","Lasciandola nel sottovaso sempre pieno","Riempiendo le anfore con l’annaffiatoio"],"A differenza della dionea, non vuole i piedi a mollo. Terra umida e drenaggio."),
     V("nepenthes","Le anfore della nepenthes nascono sulla punta di un viticcio, in fondo alla foglia.",true,"La foglia si allunga in un filo, e in cima al filo si gonfia l’anfora."),
     V("nepenthes","La nepenthes viene dal Nord America, come la sarracenia.",false,"Viene dall’Asia tropicale: Borneo, Sumatra e dintorni. Per questo ama caldo e umidità."),
-    M("nepenthes","Le anfore basse e quelle alte della nepenthes...",["Spesso hanno forme diverse","Sono identiche","Quelle alte non esistono"],"Le basse sono tozze e catturano chi cammina, le alte sono slanciate e catturano chi vola."),
+    M("nepenthes","Le anfore basse e quelle alte della nepenthes...",["Spesso hanno forme diverse","Sono identiche, fatte in serie","Quelle alte non esistono, è un mito"],"Le basse sono tozze e catturano chi cammina, le alte sono slanciate e catturano chi vola."),
     V("nepenthes","Toccare l’interno di un’anfora per gioco può rovinarla.",true,"Le pareti hanno uno strato scivoloso e delicato. Si guarda, non si tocca.")
   ]],
   c3:[[
-    M("sarracenia","Al sole pieno le sarracenie diventano...",["Più colorate, con venature rosse","Bianche","Trasparenti"],"Il sole accende i colori delle trombe. All’ombra restano verdi e molli."),
+    M("sarracenia","Al sole pieno le sarracenie diventano...",["Più colorate, con venature rosse","Bianche, come se si scolorissero","Trasparenti, per non farsi vedere"],"Il sole accende i colori delle trombe. All’ombra restano verdi e molli."),
     V("dionea","In casa dietro un vetro, senza sole diretto, la dionea cresce benissimo.",false,"Le serve sole diretto, possibilmente all’aperto. In casa senza sole si allunga e si indebolisce."),
     V("sarracenia","La sarracenia vuole almeno qualche ora di sole diretto al giorno.",true,"Più sole prende, più trombe dritte e colorate fa."),
-    M("dionea","Dove sta meglio la dionea d’estate?",["Fuori, in pieno sole","In bagno","Nell’armadio"],"All’aperto prende sole, caccia da sola e si prepara al letargo."),
-    M("dionea","Perché le carnivore tenute in casa spesso deludono?",["Poca luce: vogliono molto sole","Troppi insetti","Troppa musica"],"La finestra di casa dà molta meno luce di quanto sembri. Per molte carnivore non basta.")
+    M("dionea","Dove sta meglio la dionea d’estate?",["Fuori, in pieno sole","In bagno, per l’umidità","Nell’armadio, al fresco e al buio"],"All’aperto prende sole, caccia da sola e si prepara al letargo."),
+    M("dionea","Perché le carnivore tenute in casa spesso deludono?",["Poca luce: vogliono molto sole","Troppi insetti: fanno indigestione","Troppa musica: non riescono a dormire"],"La finestra di casa dà molta meno luce di quanto sembri. Per molte carnivore non basta.")
   ],[
     V("drosera","La drosera cattura anche moscerini molto piccoli.",true,"È una ottima alleata contro i moscerini del terriccio delle altre piante."),
-    M("nepenthes","La nepenthes vicino a una finestra esposta a est...",["Prende il sole morbido del mattino: le piace","Muore subito","Diventa blu"],"Il sole del mattino è delicato: luce intensa senza bruciature. Una buona posizione."),
+    M("nepenthes","La nepenthes vicino a una finestra esposta a est...",["Prende il sole morbido del mattino: le piace","Muore in pochi giorni, troppa luce","Diventa blu, per via del sole"],"Il sole del mattino è delicato: luce intensa senza bruciature. Una buona posizione."),
     V("drosera","Le goccioline della drosera sono acqua di pioggia.",false,"Sono una colla dolce prodotta dalla pianta. Attira gli insetti e li tiene fermi."),
-    M("drosera","Drosera senza goccioline da giorni, in pieno sole e con la torba secca. Cosa fai?",["Riporti la torba a umida","La metti al buio","La concimi"],"Torba secca: niente colla. Con l’acqua giusta le goccioline tornano in pochi giorni."),
+    M("drosera","Drosera senza goccioline da giorni, in pieno sole e con la torba secca. Cosa fai?",["Riporti la torba a umida","La metti al buio per qualche giorno","La concimi per farla ripartire"],"Torba secca: niente colla. Con l’acqua giusta le goccioline tornano in pochi giorni."),
     V("nepenthes","Dietro una tenda leggera, in casa, la nepenthes può stare bene.",true,"Luce intensa ma filtrata, aria non troppo secca: per molte nepenthes è un buon compromesso.")
   ]],
   c4:[[
-    M("dionea","Quanto freddo serve alla dionea in letargo?",["Fresco, più o meno tra 0 e 10 gradi","Più di 25 gradi","Meno 30"],"Un inverno fresco ma senza gelo forte: è il suo segnale di riposo."),
+    M("dionea","Quanto freddo serve alla dionea in letargo?",["Fresco, più o meno tra 0 e 10 gradi","Più di 25 gradi, come in estate","Meno 30, come in Siberia"],"Un inverno fresco ma senza gelo forte: è il suo segnale di riposo."),
     V("sarracenia","In letargo la sarracenia si annaffia meno, ma la torba non deve seccarsi.",true,"Riposa, non muore di sete. Torba appena umida fino alla primavera."),
     V("dionea","Se salta il letargo per un anno, la dionea diventa più forte.",false,"Senza riposo si consuma e si indebolisce. Dopo uno o due anni così, spesso muore."),
-    M("drosera","D’inverno le drosere tropicali, come la capensis...",["Non vanno in letargo: stanno al caldo e alla luce","Vanno messe in frigo","Perdono tutto e muoiono"],"Non tutte le carnivore riposano. La capensis continua tutto l’anno, basta luce e calore."),
+    M("drosera","D’inverno le drosere tropicali, come la capensis...",["Non vanno in letargo: caldo e luce","Vanno messe in frigo, come le altre","Perdono tutto e muoiono, poverine"],"Non tutte le carnivore riposano. La capensis continua tutto l’anno, basta luce e calore."),
     V("dionea","La dionea si concima con il concime liquido delle piante verdi.",false,"Il concime normale le brucia le radici. Si nutre da sola con gli insetti.")
   ],[
     V("sarracenia","In primavera la sarracenia si può dividere per ottenere più piante.",true,"Il rizoma si taglia in pezzi, ognuno con qualche tromba e qualche radice. Torba nuova e via."),
-    M("dionea","Che torba vuole la dionea?",["Torba bionda acida, senza concime","Terriccio per gerani","Sabbia di mare"],"Torba pura o con perlite, senza concimi aggiunti. Esattamente il contrario di un terriccio normale."),
+    M("dionea","Che torba vuole la dionea?",["Torba bionda acida, senza concime","Terriccio per gerani, già concimato","Sabbia di mare, ben lavata"],"Torba pura o con perlite, senza concimi aggiunti. Esattamente il contrario di un terriccio normale."),
     V("nepenthes","La nepenthes cresce meglio in un vaso pieno di torba pressata.",false,"Le radici vogliono aria. La torba pressata le soffoca: meglio un mix arioso."),
-    M("dionea","Ogni quanto si rinvasa la dionea?",["Ogni uno o due anni, quando la torba si consuma","Ogni settimana","Mai, per nessun motivo"],"La torba col tempo si compatta e si acidifica troppo. Un cambio ogni tanto la rinfresca."),
+    M("dionea","Ogni quanto si rinvasa la dionea?",["Ogni uno o due anni","Ogni settimana, la torba si stanca","Mai, per nessun motivo al mondo"],"La torba col tempo si compatta e si acidifica troppo. Un cambio ogni tanto la rinfresca."),
     V("drosera","Per la drosera i vasi di plastica vanno bene.",true,"Non rilasciano sali e tengono la torba umida. Sono la scelta più comune per le carnivore.")
   ]],
   // ---------- Zona 6: Le dive di casa ----------
