@@ -261,6 +261,38 @@ const thirstyCount = () => S.garden.filter(g => g.em || ["assetata","appassita",
    ========================================================= */
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+// Colore delle fasce di sistema: guarda cosa c'è appena sotto la barra di stato e appena sopra la barra home,
+// risale fino al primo elemento della schermata con uno sfondo pieno e usa quel colore (e lo stesso per il theme-color
+// della barra di Safari). Salta toast, barra in alto e navbar, che galleggiano sopra la schermata e non sono il suo fondo.
+const SAFE = (() => { const p = document.createElement("div"); p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.documentElement.appendChild(p); const s = getComputedStyle(p); const r = { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0 }; p.remove(); return r; })();
+function edgeColor(y, side){
+  const skip = ".toast, .top, .shead, .tabs, .zfix, .hint, .update";
+  const hit = document.elementsFromPoint(innerWidth / 2, y).find(e => app.contains(e) && e !== app && !e.closest(skip));
+  for (let el = hit; el && el !== app; el = el.parentElement) {
+    const r = el.getBoundingClientRect();
+    if (r.width < innerWidth * .9) continue;                       // una casella, una card: contenuto, non il fondo della schermata
+    const cs = getComputedStyle(el);
+    if (cs.backgroundImage !== "none") return "";                    // fondi disegnati (la stanza della serra): li lasciamo stare
+    const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/), al = m && m[1].split(",")[3];
+    if (!m || (al !== undefined && +al < 1)) continue;
+    // se la schermata arriva già da sola sotto la barra, non serve colorarla
+    if (side === "t" ? r.top <= .5 : r.bottom >= innerHeight - .5) return "";
+    return cs.backgroundColor;
+  }
+  return "";
+}
+let edgeRaf = 0;
+function syncEdges(){
+  cancelAnimationFrame(edgeRaf);
+  edgeRaf = requestAnimationFrame(() => {
+    const t = edgeColor(SAFE.t + 2, "t"), b = edgeColor(innerHeight - SAFE.b - 2, "b"), root = document.documentElement.style;
+    t ? root.setProperty("--edge-t", t) : root.removeProperty("--edge-t");
+    b ? root.setProperty("--edge-b", b) : root.removeProperty("--edge-b");
+    document.querySelectorAll('meta[name="theme-color"]').forEach(mt => { mt.dataset.def ??= mt.content; mt.content = t || mt.dataset.def; });
+  });
+}
+new MutationObserver(syncEdges).observe(app, { childList: true });
+addEventListener("resize", syncEdges);
 function toast(msg, html){ document.querySelector(".toast")?.remove(); const t = document.createElement("div"); t.className = "toast"; if (html) t.innerHTML = msg; else t.textContent = msg; msg = t.textContent; document.body.appendChild(t); setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 260); }, Math.min(7000, 2000 + msg.length * 45)); }
 function bump(sel){ const el = document.querySelector(sel); if (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
 

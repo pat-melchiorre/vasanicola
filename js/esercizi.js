@@ -155,7 +155,7 @@ const EXTYPES = {
   water: { kind:"Annaffio o aspetto?",
     q: it => qText(it),
     body: it => `<div class="qfill wscene"><div class="wplant">${plantSVG(it.plant, 132)}</div><div class="wsoil" style="--soil:${EX_SOIL[it.wet ? "umida" : "asciutta"]}"><i></i><span>Terra in superficie</span><b>${it.wet ? "Umida" : "Asciutta"}</b></div></div>
-      <div class="tf wbtns"><button class="opt" data-k="annaffia" aria-pressed="false">${ILL.drop}Annaffio</button><button class="opt" data-k="aspetta" aria-pressed="false">${EX_WAIT}Aspetto</button></div>` },
+      <div class="tf wbtns"><button class="opt" data-k="annaffia" aria-pressed="false">${ILL.drop}Annaffio</button><button class="opt" data-k="aspetta" aria-pressed="false">${ILL.clock}Aspetto</button></div>` },
   slider: { kind:"Quanti giorni?", check:true,
     q: it => qText(it),
     body: it => {
@@ -170,7 +170,6 @@ const EXTYPES = {
     q: it => esc(it.q),
     body: it => `<div class="ids odd">${it.o.map(p => `<button class="opt" data-k="${p}" aria-pressed="false">${plantSVG(p, 80)}<span>${PLANTS[p].name}</span></button>`).join("")}</div>` }
 };
-const EX_WAIT = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 // Slider: si muove liberamente, "Controlla" conferma. Dopo, compare la fascia giusta sulla barra.
 function setupSlider(it, check){

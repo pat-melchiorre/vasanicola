@@ -25,6 +25,11 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
 html.locked,html.locked body{overflow:hidden}
 html{font-synthesis-weight:none}
+/* Le due fasce di sistema (barra di stato in alto, barra home in basso) prendono il colore della schermata che c'è sotto:
+   syncEdges() lo legge e lo mette in --edge-t / --edge-b. Se la schermata non ha un colore suo restano trasparenti. */
+html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:3;pointer-events:none}
+html::before{top:0;height:env(safe-area-inset-top,0px);background:var(--edge-t,transparent)}
+html::after{bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--edge-b,transparent)}
 body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:12px}
@@ -314,7 +319,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .term{font:inherit;color:var(--water-dark);background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline dotted 2px;text-underline-offset:5px;touch-action:manipulation}
 .term.new{color:#8e44ad}
 .term.open{background:var(--water-bg);border-radius:6px}
-.hint{position:fixed;z-index:60;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 0 var(--line),0 12px 30px rgba(0,0,0,.12);animation:fade .15s}
+.hint{position:fixed;z-index:60;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#fff;border:2px solid #e2e2de;box-shadow:0 6px 0 #e2e2de,0 12px 30px rgba(0,0,0,.10);animation:fade .15s}
 .hint b{font-size:15px;color:var(--ink)}.hint p{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--ink-2)}
 .hint .hart{flex:none}
 .kind.isnew{color:#8e44ad}
@@ -1356,6 +1361,10 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
   background:#3b322d;color:#fff;padding:16px 22px;border-radius:24px;font-size:16px;font-weight:500;line-height:1.38;text-wrap:pretty;
   box-shadow:0 8px 24px rgba(30,20,10,.22);animation:toastIn .32s cubic-bezier(.3,1.4,.5,1)}
 .toast.out{animation:toastOut .26s ease-in forwards}
+/* icone dentro i toast (la goccia del "+1"): alte quanto il testo, come il simbolo dell'esperienza nella barra in alto,
+   e tono su tono con il marrone del toast invece dei colori pieni */
+.toast svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:1px}
+.toast svg path:first-child{fill:#B9A493}.toast svg path+path{fill:#8F7C6C}.toast svg ellipse{fill:#E6D9CC;opacity:1}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-16px) scale(.96)}}
 @keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}
