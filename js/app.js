@@ -203,19 +203,18 @@ function feelKind(g){
 }
 const FEEL_HEAD = { fango:"Fango.", umida:"Umida.", asciutta:"Asciutta.", secca:"Secca." };
 function fingerScene(g){
-  const kind = feelKind(g), text = soilFeel(g), color = POTS[g.plant] || "#e0773a", dk = shade(color), ex = (FINGER_AT[g.plant] || {}).x || 97, cut = (FINGER_AT[g.plant] || {}).cut || 75.5;
-  // Inquadratura sul solo vaso, visto un po' dall'alto: si vede l'apertura ovale con la terra.
+  const kind = feelKind(g), text = soilFeel(g), ex = (FINGER_AT[g.plant] || {}).x || 97, cut = (FINGER_AT[g.plant] || {}).cut || 75.5;
+  // Inquadratura sul solo vaso: è il vaso di base della pianta (stesso colore, stesse macchie, la lumachina se ce l'ha), ingrandito.
   // Il colore della terra anticipa già il risultato.
   const soil = { fango:"#3a2617", umida:"#5b3d26", asciutta:"#8a6a48", secca:"#a9845a" }[kind];
-  // la fascia scura in fondo è ritagliata sulla sagoma del corpo, così combacia con la curva (niente doppia ombra)
-  const body = "M38 98H162V148Q162 172 138 172H62Q38 172 38 148z";
-  const pot = `<clipPath id="fxPot"><path d="${body}"/></clipPath><path d="${body}" fill="${color}"/>
-    <rect x="30" y="158" width="140" height="20" fill="${dk}" clip-path="url(#fxPot)"/><rect x="38" y="99" width="124" height="5" fill="${dk}"/>
-    <rect x="30" y="62" width="140" height="38" rx="9" fill="${color}"/>
-    <ellipse cx="100" cy="72" rx="62" ry="8.5" fill="${dk}"/>
-    <ellipse cx="100" cy="74.5" rx="57" ry="5.5" fill="${soil}"/>` +
-    (kind === "fango" ? `<ellipse cx="80" cy="74" rx="14" ry="1.6" fill="#8fcaff" opacity=".7"/>` : "") +
-    (kind === "secca" ? `<path d="M70 73l6 2-3 2M120 72l-5 3 4 2" stroke="#7d5f3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : "");
+  // s: quanto è ingrandito rispetto al vaso normale. Il punto dove nasce la pianta (60, 75.2) finisce in (100, 74.5),
+  // dove entra il dito; il vaso largo 56.8 diventa largo 130. Vaso e pianta usano la stessa trasformazione, così combaciano.
+  const s = 130 / 56.8, T = `translate(${r1(100 - 60 * s)} ${r1(74.5 - 75.2 * s)}) scale(${s.toFixed(4)})`;
+  const pal = POTPAL[POTCOL[g.plant]] || POTPAL.blu;
+  const pot = `<g transform="${T}">${basePotArt(pal, kind === "fango", g.plant === "orchidea", soil)}</g>` +
+    (kind === "fango" ? `<ellipse cx="80" cy="73.5" rx="14" ry="1.6" fill="#8fcaff" opacity=".7"/>` : "") +
+    (kind === "secca" ? `<path d="M70 72l6 2-3 2M120 71l-5 3 4 2" stroke="#7d5f3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : "");
+  const snail = !g.pot && g.snail ? `<g transform="${T}">${BASE_SNAIL}</g>` : "";
   // Il dito: entra in diagonale dall'alto a destra (asse a 40°). È ritagliato sulla superficie della terra,
   // quindi la punta "sparisce" quando affonda. Pelle rosata, unghia sul lato in vista.
   const finger = `<g clip-path="url(#fxSoil)"><g transform="translate(${ex} 75) rotate(-40)"><g class="fx-finger">
@@ -226,11 +225,11 @@ function fingerScene(g){
   // gobbe di terra che si sollevano dove entra il dito
   const bumps = [[9,6.5],[21,5],[30.5,4],[-9,4.5],[-16.5,3]].map(([x, r]) => [ex + x, r]).filter(([x, r]) => x + r < 156 && x - r > 44).map(([x, r], k) => `<path class="fx-crumb" style="--k:${k}" d="M${x - r} 75.5a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${soil}"/>`).join("");
   const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
-  // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso, ingrandito
-  // perché il suo bordo (largo 66.8) coincida con quello del vaso grande (largo 140).
-  const k = 140 / 66.8, plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), potOf(g), true)
-    .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(30 - 26.6 * k)}" y="${r1(74.5 - 83 * k)}" width="${r1(120 * k)}" height="${r1(132 * k)}" viewBox="0 0 120 132" overflow="visible"`);
-  const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}</svg>`;
+  // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso,
+  // ingrandito come il vaso e sistemata sul terriccio del vaso di base.
+  const plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, true)
+    .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - 75.2 * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
+  const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${snail}</svg>`;
   const fx = document.createElement("div");
   fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Prova del dito: ${FEEL_HEAD[kind]} ${text}`);
   fx.innerHTML = `<div class="fx-scene">${art}</div><div class="fx-result"><span>Prova del dito</span><h2>${FEEL_HEAD[kind]}</h2><p>${esc(text)}</p></div>`;
