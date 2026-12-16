@@ -278,161 +278,161 @@ const MORE = {
   ]],
   // ---------- Zona 6: Le dive di casa ----------
   d1:[[
-    M("calathea","Calathea con le foglie arrotolate al mattino e la terra asciutta da giorni. Prima mossa?",["Annaffiarla a fondo con acqua poco calcarea","Spostarla al sole","Concimarla"],"Foglie arrotolate più terra secca vuol dire sete. Acqua giusta e poi si controlla l’umidità dell’aria."),
-    M("monstera","Al mattino la monstera ha goccioline sulla punta delle foglie. Cosa vuol dire?",["Guttazione: ha acqua in abbondanza, meglio non esagerare","Sta piangendo","Ha sete"],"Le radici spingono acqua in più e la pianta la butta fuori dalle punte. Un segnale di terra molto bagnata."),
+    M("calathea","Calathea con le foglie arrotolate al mattino e la terra asciutta da giorni. Prima mossa?",["Annaffiarla a fondo","Spostarla al sole, così si apre","Concimarla, è debole"],"Foglie arrotolate più terra secca vuol dire sete. Acqua giusta e poi si controlla l’umidità dell’aria."),
+    M("monstera","Al mattino la monstera ha goccioline sulla punta delle foglie. Cosa vuol dire?",["Guttazione: ha acqua in abbondanza","Sta piangendo, qualcosa non va","Ha sete e cerca di bere l’aria"],"Le radici spingono acqua in più e la pianta la butta fuori dalle punte. Un segnale di terra molto bagnata."),
     V("spatifillo","Se lo spatifillo perde ogni tanto una foglia gialla in basso, di solito è ricambio normale.",true,"Le foglie vecchie lasciano il posto alle nuove. Si preoccupa chi ne vede tante insieme."),
-    M("pothos","Pothos con macchie marroni e molli sulle foglie e terra fradicia. Diagnosi?",["Troppa acqua, forse un’infezione: meno acqua e foglie colpite via","Sete","Troppo sole"],"Macchie molli e terra bagnata vanno insieme. Si toglie l’acqua, si tolgono le foglie malate."),
+    M("pothos","Pothos con macchie marroni e molli sulle foglie e terra fradicia. Diagnosi?",["Troppa acqua, forse un’infezione","Sete: le macchie sono foglie disidratate","Troppo sole: sono scottature"],"Macchie molli e terra bagnata vanno insieme. Si toglie l’acqua, si tolgono le foglie malate."),
     V("ficus","Un ficus che perde una foglia bassa al mese è in pericolo grave.",false,"Qualche foglia vecchia che cade è normale. Il pericolo è quando cadono tante foglie insieme, anche giovani.")
   ],[
     V("alocasia","L’alocasia viene dalle foreste tropicali dell’Asia.",true,"Caldo, umidità e luce filtrata dalle chiome degli alberi: è questo che cerca anche in casa."),
-    M("alocasia","Che terra vuole l’alocasia?",["Ariosa e drenante, che non resta fradicia","Pesante e argillosa","Nessuna, solo acqua"],"Le piace l’umido ma odia il ristagno. Un terriccio leggero con corteccia o perlite."),
+    M("alocasia","Che terra vuole l’alocasia?",["Ariosa e drenante","Pesante e argillosa, che tiene l’acqua","Nessuna: sta bene solo in acqua"],"Le piace l’umido ma odia il ristagno. Un terriccio leggero con corteccia o perlite."),
     V("alocasia","D’inverno l’alocasia vuole più acqua perché non cresce.",false,"Quando cresce poco beve poco. D’inverno si riduce l’acqua, altrimenti i tuberi marciscono."),
     M("alocasia","Come viene chiamata anche l’alocasia?",["Orecchie di elefante","Lingua di suocera","Pianta del denaro"],"Le sue foglie grandi a punta di freccia ricordano proprio le orecchie di un elefante."),
     V("alocasia","L’alocasia ama stare in pieno sole sul balcone.",false,"Il sole pieno le brucia le foglie. Luce intensa ma filtrata, e niente correnti.")
   ]],
   d2:[[
-    M("orchidea","Orchidea con le radici argentate, foglie sode e fiori aperti. Cosa fai?",["La annaffi: argentato vuol dire asciutto","La lasci, i fiori bastano","La metti in frigo"],"Radici argentate: hanno finito l’acqua. Anche in fiore, la sete è sete."),
-    M("zamioculcas","Zamioculcas appena comprata: terra bagnata e coprivaso pieno d’acqua. Cosa fai?",["Svuoti il coprivaso e non annaffi finché non asciuga","Annaffi subito","La metti al sole"],"Spesso al negozio la annaffiano troppo. Il primo regalo da farle è lasciarla asciugare."),
+    M("orchidea","Orchidea con le radici argentate, foglie sode e fiori aperti. Cosa fai?",["La annaffi: argentato vuol dire asciutto","La lasci, i fiori bastano a idratarla","La metti in frigo, così dura di più"],"Radici argentate: hanno finito l’acqua. Anche in fiore, la sete è sete."),
+    M("zamioculcas","Zamioculcas appena comprata: terra bagnata e coprivaso pieno d’acqua. Cosa fai?",["Svuoti il coprivaso e aspetti","Annaffi subito, per il trasloco","La metti al sole per asciugarla in fretta"],"Spesso al negozio la annaffiano troppo. Il primo regalo da farle è lasciarla asciugare."),
     V("basilico","Un basilico con la terra sempre bagnata può marcire alla base anche in piena estate.",true,"Beve tanto, ma non vuole stare a mollo. Il colletto marrone e molle è il segnale."),
-    M("sansevieria","Sansevieria con foglie raggrinzite e sottili, terra secca da due mesi. Cosa fai?",["La annaffi a fondo una volta, poi torni al solito ritmo","La annaffi ogni giorno per recuperare","La rinvasi subito in terra bagnata"],"Le foglie sono la borraccia: vuota, si raggrinzisce. Una bevuta abbondante e pazienza."),
+    M("sansevieria","Sansevieria con foglie raggrinzite e sottili, terra secca da due mesi. Cosa fai?",["La annaffi a fondo una volta","La annaffi ogni giorno per recuperare il tempo perso","La rinvasi subito in terra bagnata"],"Le foglie sono la borraccia: vuota, si raggrinzisce. Una bevuta abbondante e pazienza."),
     V("spatifillo","L’acqua fredda di frigorifero non dà problemi alle piante tropicali.",false,"Lo shock freddo alle radici può far comparire macchie e far cadere foglie. Acqua a temperatura ambiente.")
   ],[
-    M("fittonia","Dove sta bene la fittonia?",["Luce indiretta e aria umida","Sole pieno","Al buio"],"Viene dal sottobosco della foresta: luce filtrata e tanta umidità."),
+    M("fittonia","Dove sta bene la fittonia?",["Luce indiretta e aria umida","Sole pieno, per far brillare le venature","Al buio, così le venature si vedono meglio"],"Viene dal sottobosco della foresta: luce filtrata e tanta umidità."),
     V("fittonia","La fittonia è tossica per cani e gatti.",false,"È considerata sicura per gli animali. Una delle poche dive che non morde."),
-    M("fittonia","La fittonia ha le foglie croccanti ai bordi. Cosa le manca?",["Umidità nell’aria","Sole diretto","Sale"],"Bordi secchi e croccanti: l’aria è troppo secca. Un terrario o un sottovaso con acqua aiutano."),
+    M("fittonia","La fittonia ha le foglie croccanti ai bordi. Cosa le manca?",["Umidità nell’aria","Sole diretto, almeno al mattino","Sale nell’acqua, come al mare"],"Bordi secchi e croccanti: l’aria è troppo secca. Un terrario o un sottovaso con acqua aiutano."),
     V("fittonia","La fittonia resta piccola e bassa.",true,"Cresce strisciando, a pochi centimetri da terra. Perfetta per terrari e davanzali."),
     M("fittonia","Quale di queste piante condivide con la fittonia l’amore per l’aria umida?",["La calathea","Il fico d’India","La lavanda"],"Calathea e fittonia vengono entrambe dal sottobosco tropicale. Fico d’India e lavanda vivono di secco.")
   ]],
   d3:[[
-    M("spatifillo","Spatifillo davanti a una finestra a sud: foglie giallastre e sbiadite. La causa?",["Troppo sole diretto","Troppo poca luce","Freddo"],"Lo spatifillo vive in luce filtrata. Il sole pieno lo scolora e lo brucia."),
+    M("spatifillo","Spatifillo davanti a una finestra a sud: foglie giallastre e sbiadite. La causa?",["Troppo sole diretto","Troppo poca luce, si sta sbiadendo","Freddo, per via del vetro"],"Lo spatifillo vive in luce filtrata. Il sole pieno lo scolora e lo brucia."),
     V("calathea","Una calathea a due metri da una finestra a est, senza sole diretto, è in una buona posizione.",true,"Luce del mattino morbida e niente raggi sulle foglie: è quasi il suo posto ideale."),
-    M("orchidea","D’estate, sul davanzale a sud, l’orchidea ha foglie giallo chiaro con macchie secche. Cosa fai?",["La sposti in luce indiretta","La annaffi di più","La concimi"],"Sono scottature. Spostata in luce filtrata, le foglie nuove torneranno verdi."),
+    M("orchidea","D’estate, sul davanzale a sud, l’orchidea ha foglie giallo chiaro con macchie secche. Cosa fai?",["La sposti in luce indiretta","La annaffi di più, sta seccando","La concimi, le foglie sono affamate"],"Sono scottature. Spostata in luce filtrata, le foglie nuove torneranno verdi."),
     V("zamioculcas","Una zamioculcas abituata al buio, messa di colpo al sole pieno, può scottarsi.",true,"Ogni pianta va abituata ai cambi di luce un po’ alla volta. Anche le dure."),
-    M("basilico","Quante ore al giorno si tiene accesa una lampada per piante?",["Molte, ad esempio 10-12, con una pausa notturna","Cinque minuti","Sempre, giorno e notte, per anni"],"Le piante hanno bisogno anche del buio. Un timer rende tutto più facile.")
+    M("basilico","Quante ore al giorno si tiene accesa una lampada per piante?",["10-12 ore, poi buio","Cinque minuti, giusto per svegliarla","Sempre accesa, giorno e notte, senza pause"],"Le piante hanno bisogno anche del buio. Un timer rende tutto più facile.")
   ],[
     V("maranta","Molte marante hanno macchie scure lungo la venatura centrale delle foglie.",true,"Sembrano impronte di coniglio, infatti in inglese qualcuno la chiama così."),
-    M("maranta","Che luce vuole la maranta?",["Luce indiretta, mai sole forte","Sole pieno","Buio completo"],"Il sole forte le cancella i disegni. Il buio la rende pallida e lunga."),
+    M("maranta","Che luce vuole la maranta?",["Luce indiretta, mai sole forte","Sole pieno, come le aromatiche","Buio completo, come i funghi"],"Il sole forte le cancella i disegni. Il buio la rende pallida e lunga."),
     V("maranta","La maranta è tossica per cani e gatti.",false,"È considerata sicura per gli animali. Un bel sollievo per chi ha un gatto curioso."),
-    M("maranta","La maranta ha i fusti lunghi e cadenti. Cosa fai?",["Accorci i fusti: ricresce più folta","La butti","La metti al buio"],"Tagliando sopra un nodo, la pianta ramifica. E i pezzi tagliati diventano talee."),
+    M("maranta","La maranta ha i fusti lunghi e cadenti. Cosa fai?",["Accorci i fusti: ricresce più folta","La butti, ormai si è sfilata","La metti al buio, così si ricompatta"],"Tagliando sopra un nodo, la pianta ramifica. E i pezzi tagliati diventano talee."),
     V("maranta","La maranta si può tenere in un vaso appeso, con i rami che ricadono.",true,"Crescendo i fusti si allargano e scendono. In un vaso appeso sta benissimo.")
   ]],
   d4:[[
-    M("basilico","Il basilico ha buchi irregolari sulle foglie e c’è una lumachina sul vaso. Cosa fai?",["Togli a mano lumache e lumachine, la sera","Annaffi di più","Lo metti al buio"],"Escono di notte a mangiare. Un controllo con la torcia la sera e il problema si risolve."),
+    M("basilico","Il basilico ha buchi irregolari sulle foglie e c’è una lumachina sul vaso. Cosa fai?",["Togli a mano le lumache, la sera","Annaffi di più, così le scoraggi","Lo metti al buio, così non lo trovano"],"Escono di notte a mangiare. Un controllo con la torcia la sera e il problema si risolve."),
     V(null,"Il sapone molle potassico si usa contro afidi e cocciniglie.",true,"Scioglie lo strato protettivo degli insetti. Si diluisce bene e si prova prima su una foglia."),
-    M("spatifillo","Piccole mosche bianche si alzano in volo quando tocchi la pianta. Chi sono?",["Aleurodidi, le mosche bianche","Moscerini della frutta","Farfalle appena nate"],"Vivono sotto le foglie e succhiano la linfa. Trappole gialle adesive e controlli frequenti."),
+    M("spatifillo","Piccole mosche bianche si alzano in volo quando tocchi la pianta. Chi sono?",["Aleurodidi, le mosche bianche","Moscerini della frutta, in trasferta","Farfalle appena nate, molto timide"],"Vivono sotto le foglie e succhiano la linfa. Trappole gialle adesive e controlli frequenti."),
     V("calathea","L’olio di neem si usa come rimedio contro diversi insetti delle piante.",true,"Viene dai semi di un albero indiano. Si usa diluito e lontano dal sole forte."),
-    M("felce","Prima di portare a casa una pianta nuova conviene...",["Controllarla bene, anche sotto le foglie","Non guardarla, porta sfortuna","Annaffiarla al negozio"],"Molti parassiti arrivano con le piante nuove. Qualche giorno in isolamento è prudenza.")
+    M("felce","Prima di portare a casa una pianta nuova conviene...",["Controllarla bene, anche sotto le foglie","Non guardarla troppo, porta sfortuna","Annaffiarla al negozio, così parte carica"],"Molti parassiti arrivano con le piante nuove. Qualche giorno in isolamento è prudenza.")
   ],[
     V("begonia","La begonia maculata fa fiori bianchi, a volte rosati.",true,"Grappoli di fiori pendenti, delicati. Bonus oltre ai pois."),
-    M("begonia","Come cresce la begonia maculata?",["Con fusti dritti a canna, come piccoli bambù","Strisciando a terra","Sott’acqua"],"Si chiama begonia a canna: fusti eretti con nodi, da cui partono le foglie."),
+    M("begonia","Come cresce la begonia maculata?",["Con fusti dritti, come piccoli bambù","Strisciando a terra, come l’edera","Sott’acqua, come una pianta d’acquario"],"Si chiama begonia a canna: fusti eretti con nodi, da cui partono le foglie."),
     V("begonia","La begonia maculata ama la terra fradicia.",false,"Ama l’umido nell’aria, ma con la terra fradicia le canne marciscono alla base."),
-    M("begonia","La begonia maculata è troppo alta e spoglia in basso. Cosa fai?",["Accorci le canne: ricacciano da sotto","La lasci crescere fino al soffitto","La pieghi"],"Tagliando sopra un nodo, spuntano getti nuovi più in basso. E le punte diventano talee."),
+    M("begonia","La begonia maculata è troppo alta e spoglia in basso. Cosa fai?",["Accorci le canne: ricacciano da sotto","La lasci crescere fino al soffitto","La pieghi, così si ramifica"],"Tagliando sopra un nodo, spuntano getti nuovi più in basso. E le punte diventano talee."),
     V("begonia","I pois argentati della begonia maculata si cancellano se li tocchi.",false,"Sono nel disegno della foglia, non sopra. Toccarli non li rovina, ma le foglie meglio non maneggiarle troppo.")
   ]],
   // ---------- Zona 7: Sassi viventi e grasse rare ----------
   g1:[[
-    M("olivo","Olivo in vaso su un balcone a nord, all’ombra del palazzo di fronte. Cosa ti aspetti?",["Crescita lenta, rami lunghi, niente fiori","Tante olive","Che diventi più compatto"],"Senza sole l’olivo sopravvive, ma non fa quello per cui lo hai preso."),
+    M("olivo","Olivo in vaso su un balcone a nord, all’ombra del palazzo di fronte. Cosa ti aspetti?",["Crescita lenta, rami lunghi, niente fiori","Tante olive, per il fresco","Che diventi più compatto e ordinato"],"Senza sole l’olivo sopravvive, ma non fa quello per cui lo hai preso."),
     V("lavanda","Lavanda e rosmarino nello stesso vaso con un’ortensia vanno d’accordo.",false,"L’ortensia vuole terra sempre umida, lavanda e rosmarino la vogliono asciutta. Qualcuno soffrirà di sicuro."),
-    M("bouganville","Bouganville tenuta in casa d’inverno vicino al vetro: a marzo fa getti lunghi e pallidi. Perché?",["Poca luce e troppo caldo: crescita filata","Troppo freddo","Troppo concime per fioriture"],"Al caldo vuole crescere, ma la luce non basta. Ne escono rami molli: in primavera si accorciano."),
+    M("bouganville","Bouganville tenuta in casa d’inverno vicino al vetro: a marzo fa getti lunghi e pallidi. Perché?",["Poca luce e troppo caldo","Troppo freddo vicino al vetro","Troppo concime per fioriture"],"Al caldo vuole crescere, ma la luce non basta. Ne escono rami molli: in primavera si accorciano."),
     V("geranio","In una veranda luminosa e tiepida, un geranio può restare in fiore anche d’inverno.",true,"Con luce e temperature miti continua a fiorire, a ritmo più lento."),
-    M("rosmarino","Rosmarino spostato all’ombra perché prendeva troppo sole: dopo un mese è pallido e molle. Cosa fai?",["Lo riporti al sole, piano piano","Lo metti ancora più all’ombra","Lo annaffi di più"],"Il rosmarino non prende mai troppo sole. L’ombra lo ha indebolito: torna al sole per gradi.")
+    M("rosmarino","Rosmarino spostato all’ombra perché prendeva troppo sole: dopo un mese è pallido e molle. Cosa fai?",["Lo riporti al sole, piano piano","Lo metti ancora più all’ombra","Lo annaffi di più, è molle per la sete"],"Il rosmarino non prende mai troppo sole. L’ombra lo ha indebolito: torna al sole per gradi.")
   ],[
     V("echeveria","L’echeveria viene soprattutto dal Messico.",true,"Da altopiani assolati e secchi. Per questo vuole luce forte e poca acqua."),
-    M("echeveria","Che vaso per l’echeveria?",["Piccolo, con i fori, meglio di terracotta","Grande e senza fori","Una tazza di vetro chiusa"],"Poca terra asciuga in fretta: proprio quello che serve a una succulenta."),
+    M("echeveria","Che vaso per l’echeveria?",["Piccolo, con i fori, meglio di terracotta","Grande e senza fori, così non si sporca","Una tazza di vetro chiusa, come un terrario"],"Poca terra asciuga in fretta: proprio quello che serve a una succulenta."),
     V("echeveria","D’inverno l’echeveria va annaffiata come d’estate.",false,"D’inverno riposa: pochissima acqua, a volte quasi niente. L’acqua invernale è la sua trappola."),
-    M("echeveria","Le foglie basse dell’echeveria seccano una dopo l’altra, le altre stanno bene. È grave?",["No: è normale, la rosetta cresce dal centro","Sì, sta morendo","Sì, vuole più concime"],"Le foglie vecchie in basso si svuotano e seccano. Finché il centro è sodo, va tutto bene."),
+    M("echeveria","Le foglie basse dell’echeveria seccano una dopo l’altra, le altre stanno bene. È grave?",["No: è normale, cresce dal centro","Sì, sta morendo dal basso","Sì, vuole più concime per le foglie"],"Le foglie vecchie in basso si svuotano e seccano. Finché il centro è sodo, va tutto bene."),
     V("echeveria","L’echeveria fa fiori su lunghi steli che partono dalla rosetta.",true,"Steli arcuati con campanelle arancio o rosa. Un regalo inaspettato da una pianta così compatta.")
   ]],
   g2:[[
-    M("lavanda","Lavanda in balconiera con le petunie, annaffiata ogni giorno: si secca al centro. Perché?",["Troppa acqua per lei: le petunie bevono, la lavanda no","Troppo poca acqua","Troppo sole"],"Vicine di vaso con bisogni opposti: una delle due soffre per forza. Meglio vasi separati."),
+    M("lavanda","Lavanda in balconiera con le petunie, annaffiata ogni giorno: si secca al centro. Perché?",["Troppa acqua per lei","Troppo poca acqua, la rubano le petunie","Troppo sole, al centro si concentra"],"Vicine di vaso con bisogni opposti: una delle due soffre per forza. Meglio vasi separati."),
     V("ficodindia","Fico d’India con le pale raggrinzite a fine inverno: va annaffiato subito e tanto, anche se fa ancora freddo.",false,"Con il freddo l’acqua lo fa marcire. Si aspetta il caldo stabile, poi si riprende ad annaffiare piano."),
-    M("limone","Limone in vaso con la terra sempre umida e le foglie che ingialliscono dal centro della chioma. Prima mossa?",["Controllare il drenaggio e lasciar asciugare un po’","Annaffiare di più","Concimare forte"],"Radici sempre bagnate non respirano e non nutrono le foglie. Prima l’acqua, poi il resto."),
+    M("limone","Limone in vaso con la terra sempre umida e le foglie che ingialliscono dal centro della chioma. Prima mossa?",["Controllare il drenaggio","Annaffiare di più, la chioma è secca","Concimare forte, gli manca il ferro"],"Radici sempre bagnate non respirano e non nutrono le foglie. Prima l’acqua, poi il resto."),
     V("sansevieria","Una sansevieria in un vaso di ceramica smaltata senza fori è un rischio.",true,"L’acqua in più non ha via d’uscita. Per una pianta che odia il ristagno, è una trappola."),
-    M("salvia","Salvia in un vaso piccolo ad agosto: foglie molli ogni pomeriggio, ma la sera si riprende e la terra è umida. Cosa fai?",["Niente: è il caldo, non la sete","La annaffi il doppio","La poti"],"Se la terra è umida e la sera si riprende, è solo calore. Altra acqua la farebbe marcire.")
+    M("salvia","Salvia in un vaso piccolo ad agosto: foglie molli ogni pomeriggio, ma la sera si riprende e la terra è umida. Cosa fai?",["Niente: è il caldo, non la sete","La annaffi il doppio, anche di pomeriggio","La poti a metà, così beve meno"],"Se la terra è umida e la sera si riprende, è solo calore. Altra acqua la farebbe marcire.")
   ],[
     V("haworthia","L’haworthia viene dal Sudafrica.",true,"Da zone secche, spesso all’ombra di sassi e cespugli. Per questo tollera meno luce di altre grasse."),
-    M("haworthia","Che terriccio per l’haworthia?",["Per succulente, con sabbia o pomice","Torba bagnata","Terra di giardino pesante"],"Drenaggio prima di tutto. La torba bagnata è la via più breve per il marciume."),
+    M("haworthia","Che terriccio per l’haworthia?",["Per succulente, con sabbia o pomice","Torba bagnata, come per le carnivore","Terra di giardino pesante, ben pressata"],"Drenaggio prima di tutto. La torba bagnata è la via più breve per il marciume."),
     V("haworthia","D’estate l’haworthia vuole il sole pieno di mezzogiorno.",false,"Preferisce luce intensa ma filtrata. Il sole forte la arrossa e le secca le punte."),
-    M("haworthia","Le foglie dell’haworthia diventano molli e trasparenti alla base. Cosa vuol dire?",["Troppa acqua: rischio marciume","Ha sete","Sta per fiorire"],"Molle e traslucido alla base è il segnale classico dell’acqua in eccesso. Subito all’asciutto."),
+    M("haworthia","Le foglie dell’haworthia diventano molli e trasparenti alla base. Cosa vuol dire?",["Troppa acqua: rischio marciume","Ha sete e si sta svuotando","Sta per fiorire, si prepara"],"Molle e traslucido alla base è il segnale classico dell’acqua in eccesso. Subito all’asciutto."),
     V("haworthia","Molte haworthie hanno sulle foglie puntini o righe bianche in rilievo.",true,"Sembrano decorate a mano. La haworthia zebrata è la più famosa.")
   ]],
   g3:[[
-    M("lavanda","Dopo un inverno piovoso la lavanda ha la base nera e molle. Cosa fai?",["Salvi le parti sane con talee e cambi terriccio","Annaffi di più","Aspetti, si riprende da sola"],"La base marcia non si recupera. Le punte sane diventano talee: la lavanda continua in un altro vaso."),
+    M("lavanda","Dopo un inverno piovoso la lavanda ha la base nera e molle. Cosa fai?",["Salvi le parti sane con talee","Annaffi di più per lavare il nero","Aspetti, si riprende da sola in estate"],"La base marcia non si recupera. Le punte sane diventano talee: la lavanda continua in un altro vaso."),
     V("olivo","La cocciniglia sull’olivo si può togliere a mano, con un cotton fioc e un po’ d’alcol.",true,"Su un olivo piccolo funziona benissimo. Su uno grande serve pazienza o un prodotto specifico."),
-    M("geranio","Geranio con i fusti neri e molli alla base. Cosa è successo?",["Marciume da troppa acqua o terra pesante","Sole forte","Vento"],"Il geranio ha fusti carnosi: con l’umido continuo marciscono dal basso. Le punte sane diventano talee."),
+    M("geranio","Geranio con i fusti neri e molli alla base. Cosa è successo?",["Marciume: troppa acqua o terra pesante","Sole forte, che brucia i fusti","Vento freddo, che li ha anneriti"],"Il geranio ha fusti carnosi: con l’umido continuo marciscono dal basso. Le punte sane diventano talee."),
     V("ficodindia","Macchie marroni e secche su una pala del fico d’India sono sempre un fungo mortale.",false,"Spesso sono scottature, colpi di freddo o vecchie ferite. Si preoccupa se diventano molli e si allargano."),
-    M("salvia","Ad agosto la salvia ha foglie piene di puntini chiari e una tela sottile sotto. Chi è?",["Ragnetto rosso","Oidio","Afidi"],"Caldo secco: il suo clima preferito. Docce frequenti sotto le foglie e più umidità intorno.")
+    M("salvia","Ad agosto la salvia ha foglie piene di puntini chiari e una tela sottile sotto. Chi è?",["Ragnetto rosso","Oidio, un fungo bianco","Afidi, ma molto discreti"],"Caldo secco: il suo clima preferito. Docce frequenti sotto le foglie e più umidità intorno.")
   ],[
     V("mammillaria","La mammillaria viene soprattutto dal Messico.",true,"Ne esistono centinaia di specie, quasi tutte messicane. Piccoli cactus, grandi fioriture."),
-    M("mammillaria","Come possono essere le spine della mammillaria?",["Dritte, a uncino o piumose, secondo la specie","Sempre morbide","Di gomma"],"Alcune sembrano piume bianche, altre hanno un uncino che si aggancia ai vestiti. Attenzione."),
+    M("mammillaria","Come possono essere le spine della mammillaria?",["Dritte, a uncino o piumose","Sempre morbide, come peluche","Di gomma, per sicurezza"],"Alcune sembrano piume bianche, altre hanno un uncino che si aggancia ai vestiti. Attenzione."),
     V("mammillaria","D’inverno la mammillaria vuole la terra sempre umida.",false,"D’inverno riposa all’asciutto e al fresco. È proprio quel riposo a farla fiorire in primavera."),
-    M("mammillaria","Dove sta bene la mammillaria d’estate?",["Al sole, abituata un po’ alla volta","Al buio","In bagno"],"Ama il sole, ma dopo l’inverno va riabituata per gradi, come tutte le grasse."),
+    M("mammillaria","Dove sta bene la mammillaria d’estate?",["Al sole, abituata un po’ alla volta","Al buio, che è delicata","In bagno, per l’umidità"],"Ama il sole, ma dopo l’inverno va riabituata per gradi, come tutte le grasse."),
     V("mammillaria","Dopo i fiori alcune mammillarie fanno piccoli frutti rossi, simili a peperoncini.",true,"Decorano la pianta per mesi. Dentro ci sono i semi.")
   ]],
   g4:[[
-    M("lavanda","Lavanda da tre anni nello stesso vaso piccolo: radici dai fori e foglie gialle. Cosa fai in primavera?",["Vaso appena più grande, con terriccio drenante e povero","Vaso enorme con terriccio ricco","La lasci così"],"Un passo alla volta: un vaso poco più grande e una terra che non trattenga troppa acqua."),
+    M("lavanda","Lavanda da tre anni nello stesso vaso piccolo: radici dai fori e foglie gialle. Cosa fai in primavera?",["Vaso appena più grande, terra drenante","Vaso enorme con terriccio ricco","La lasci così, è abituata"],"Un passo alla volta: un vaso poco più grande e una terra che non trattenga troppa acqua."),
     V("bouganville","La bouganville ha radici delicate: al rinvaso il pane di terra va toccato il meno possibile.",true,"Radici disturbate, fioritura persa. Si sposta tutto il blocco di terra, senza sbriciolarlo."),
-    M("salvia","Salvia rinvasata in un vaso smaltato senza fori. Cosa rischi?",["Ristagno e marciume","Niente","Più fiori"],"Il vaso è bello, ma senza fori l’acqua resta sul fondo. Meglio usarlo come coprivaso."),
+    M("salvia","Salvia rinvasata in un vaso smaltato senza fori. Cosa rischi?",["Ristagno e marciume","Niente: lo smalto è impermeabile, meglio","Più fiori, per lo stress"],"Il vaso è bello, ma senza fori l’acqua resta sul fondo. Meglio usarlo come coprivaso."),
     V("limone","Il limone si rinvasa in piena estate per farlo crescere di più.",false,"Con il caldo forte il rinvaso lo stressa. Il momento giusto è la fine dell’inverno."),
-    M("sansevieria","Durante il rinvaso dividi la sansevieria in tre pezzi. Quando li annaffi?",["Dopo qualche giorno, quando le ferite si sono asciugate","Subito, abbondantemente","Mai più"],"Le ferite nel bagnato marciscono. Qualche giorno all’asciutto, poi si riprende piano.")
+    M("sansevieria","Durante il rinvaso dividi la sansevieria in tre pezzi. Quando li annaffi?",["Dopo qualche giorno","Subito, abbondantemente, per lo shock","Mai più, ora sono tre piante grasse"],"Le ferite nel bagnato marciscono. Qualche giorno all’asciutto, poi si riprende piano.")
   ],[
     V("lithops","I lithops vengono dall’Africa meridionale.",true,"Da deserti sassosi del Sudafrica e della Namibia. Lì sembrare un sasso salva la vita."),
-    M("lithops","Da dove spuntano i fiori del lithops?",["Dalla fessura tra le due foglie","Dalle radici","Da sotto il vaso"],"Un fiore giallo o bianco esce dalla fessura in autunno, a volte più grande della pianta."),
+    M("lithops","Da dove spuntano i fiori del lithops?",["Dalla fessura tra le due foglie","Dalle radici, spuntano dal foro","Da un rametto laterale, tipo geranio"],"Un fiore giallo o bianco esce dalla fessura in autunno, a volte più grande della pianta."),
     V("lithops","I lithops sono chiamati anche sassi viventi.",true,"Il nome viene dal greco: pietra e aspetto. Più chiaro di così."),
-    M("lithops","In primavera le foglie vecchie del lithops si raggrinziscono mentre dentro crescono le nuove. Cosa fai?",["Niente: le vecchie si svuotano per nutrire le nuove","Lo annaffi tanto","Lo rinvasi"],"È il suo cambio d’abito. L’acqua in questo momento fa solo danni."),
+    M("lithops","In primavera le foglie vecchie del lithops si raggrinziscono mentre dentro crescono le nuove. Cosa fai?",["Niente: le vecchie nutrono le nuove","Lo annaffi tanto, così le vecchie si riempiono","Lo rinvasi, è il momento giusto"],"È il suo cambio d’abito. L’acqua in questo momento fa solo danni."),
     V("lithops","Un lithops può stare nello stesso vaso di una pianta tropicale che vuole acqua spesso.",false,"Uno vuole il deserto, l’altra la foresta. Nello stesso vaso, il lithops marcisce.")
   ]],
   // ---------- Zona 8: Collezione rara ----------
   h1:[[
-    M("ortensia","Ortensia con foglie gialle e venature verdi, in terra calcarea. Cosa fai?",["Ferro chelato e acqua meno calcarea","Più acqua del rubinetto","Più sole"],"È clorosi: in terra calcarea non riesce a prendere il ferro. Si cura la causa, non solo il sintomo."),
+    M("ortensia","Ortensia con foglie gialle e venature verdi, in terra calcarea. Cosa fai?",["Ferro chelato e acqua meno calcarea","Più acqua del rubinetto, così si nutre","Più sole, così fa più clorofilla"],"È clorosi: in terra calcarea non riesce a prendere il ferro. Si cura la causa, non solo il sintomo."),
     V("petunia","Una petunia con le foglie pallide può avere bisogno di un concime con ferro.",true,"Anche la petunia soffre la clorosi. Un concime per fioriture con microelementi aiuta."),
-    M("bouganville","Bouganville in piena fioritura, rinvasata a luglio in un vaso più grande: perde le brattee. Perché?",["Lo stress del rinvaso in piena fioritura","Troppo sole","Troppo poco concime"],"Disturbare le radici in piena estate la manda in crisi. Il rinvaso si fa a fine inverno."),
+    M("bouganville","Bouganville in piena fioritura, rinvasata a luglio in un vaso più grande: perde le brattee. Perché?",["Lo stress del rinvaso in fioritura","Troppo sole nel vaso nuovo","Troppo poco concime, il vaso grande è povero"],"Disturbare le radici in piena estate la manda in crisi. Il rinvaso si fa a fine inverno."),
     V("ortensia","Fondi di caffè e aghi di pino rendono di colpo molto acida la terra.",false,"Agiscono poco e lentamente. Per correggere davvero servono terriccio per acidofile e acqua giusta."),
-    M("geranio","Geranio con i bordi delle foglie gialli e secchi dopo tanto concime. La causa?",["Concime in eccesso che brucia le radici","Poco concime","Freddo"],"Troppi sali nella terra bruciano le radici. Si lava la terra con tanta acqua e si sospende il concime.")
+    M("geranio","Geranio con i bordi delle foglie gialli e secchi dopo tanto concime. La causa?",["Concime in eccesso","Poco concime, si sta svuotando","Freddo improvviso, di notte"],"Troppi sali nella terra bruciano le radici. Si lava la terra con tanta acqua e si sospende il concime.")
   ],[
     V("gardenia","La gardenia è un’acidofila, come l’ortensia.",true,"Vuole terra acida e acqua poco calcarea. Altrimenti le foglie ingialliscono."),
-    M("gardenia","Che acqua per la gardenia?",["Poco calcarea, a temperatura ambiente","Gelida, dal frigorifero","Del rubinetto, molto calcarea"],"Calcare e acqua fredda sono i suoi due nemici. La piovana a temperatura ambiente è perfetta."),
+    M("gardenia","Che acqua per la gardenia?",["Poco calcarea, a temperatura ambiente","Gelida, dal frigorifero","Del rubinetto, la più calcarea che trovi"],"Calcare e acqua fredda sono i suoi due nemici. La piovana a temperatura ambiente è perfetta."),
     V("gardenia","Alla gardenia piace essere spostata spesso per vedere posti nuovi.",false,"Odia i cambiamenti: spostata spesso, si vendica lasciando cadere i boccioli."),
-    M("gardenia","Quando fiorisce la gardenia, di solito?",["Tra fine primavera ed estate","Solo a Natale","Mai"],"Con il caldo e la luce giusta apre i fiori uno dopo l’altro per settimane."),
+    M("gardenia","Quando fiorisce la gardenia, di solito?",["Tra fine primavera ed estate","Solo a Natale, come la stella","Mai: si tiene per le foglie lucide"],"Con il caldo e la luce giusta apre i fiori uno dopo l’altro per settimane."),
     V("gardenia","D’inverno in casa la gardenia vuole una stanza luminosa e non troppo calda.",true,"Fresco e luce la tengono in salute. Il caldo secco del termosifone la fa soffrire.")
   ]],
   h2:[[
-    M("olivo","Olivo in vaso tenuto in casa al caldo d’inverno: a febbraio si riempie di getti molli. Cosa fai?",["Lo sposti in un posto fresco e luminoso","Lo concimi","Lo annaffi di più"],"Il caldo lo sveglia troppo presto e con poca luce cresce molle. Ha bisogno del fresco invernale."),
+    M("olivo","Olivo in vaso tenuto in casa al caldo d’inverno: a febbraio si riempie di getti molli. Cosa fai?",["Lo sposti al fresco e alla luce","Lo concimi, così i getti si rinforzano","Lo annaffi di più, stanno crescendo"],"Il caldo lo sveglia troppo presto e con poca luce cresce molle. Ha bisogno del fresco invernale."),
     V("limone","Foglie del limone con gallerie argentate e contorte sono il segno di una piccola larva minatrice.",true,"Scava dentro le foglie giovani. Si tolgono le foglie più colpite: la pianta di solito supera l’attacco."),
-    M("petunia","Petunie con i fiori bucati e piccoli escrementi scuri sulle foglie. Chi è?",["Bruchi, spesso di una piccola farfalla","Ragnetti","La pioggia"],"Di giorno si nascondono, la sera mangiano. Si cercano e si tolgono a mano."),
+    M("petunia","Petunie con i fiori bucati e piccoli escrementi scuri sulle foglie. Chi è?",["Bruchi di una piccola farfalla","Ragnetti rossi, molto voraci","La pioggia, che buca i petali"],"Di giorno si nascondono, la sera mangiano. Si cercano e si tolgono a mano."),
     V("rosmarino","Al Nord un rosmarino in vaso supera meglio l’inverno con la terra asciutta.",true,"Freddo più umido è il mix che lo uccide. All’asciutto regge parecchio freddo."),
-    M("limone","Dopo una concimazione forte il limone ha foglie basse con il bordo bruciato. Cosa fai?",["Lavi la terra con molta acqua e sospendi il concime","Concimi ancora","Lo metti al buio"],"Troppi sali bruciano le radici. Tanta acqua che scorre via li porta fuori dal vaso.")
+    M("limone","Dopo una concimazione forte il limone ha foglie basse con il bordo bruciato. Cosa fai?",["Lavi la terra con molta acqua e sospendi il concime","Concimi ancora, è in carenza","Lo metti al buio, così si riposa"],"Troppi sali bruciano le radici. Tanta acqua che scorre via li porta fuori dal vaso.")
   ],[
     V("kumquat","Il kumquat viene dalla Cina.",true,"Il nome viene dal cantonese e vuol dire più o meno arancia d’oro."),
-    M("kumquat","Quanto sole vuole il kumquat?",["Tanto, come gli altri agrumi","Nessuno","Solo la luce di una candela"],"Più sole prende, più fiori e frutti fa. In ombra sopravvive e basta."),
+    M("kumquat","Quanto sole vuole il kumquat?",["Tanto, come gli altri agrumi","Nessuno: è un agrume da interno","Solo la luce di una candela"],"Più sole prende, più fiori e frutti fa. In ombra sopravvive e basta."),
     V("kumquat","Il kumquat in vaso può restare piccolo e compatto.",true,"È uno degli agrumi più adatti al vaso: cresce piano e si tiene in forma con poco."),
-    M("kumquat","Quando si raccolgono i kumquat?",["Quando sono arancioni e lucidi, di solito in inverno","In primavera, ancora verdi","Mai, sono solo decorativi"],"Maturano lentamente e danno il meglio d’inverno, quando gli altri frutti scarseggiano."),
+    M("kumquat","Quando si raccolgono i kumquat?",["Arancioni e lucidi, di solito in inverno","In primavera, ancora verdi","Mai: sono solo decorativi"],"Maturano lentamente e danno il meglio d’inverno, quando gli altri frutti scarseggiano."),
     V("kumquat","Il kumquat non soffre mai il ristagno d’acqua.",false,"Come tutti gli agrumi, con le radici a mollo ingiallisce e marcisce. Drenaggio sempre.")
   ]],
   h3:[[
-    M("dionea","Dionea del supermercato in un vasetto di torba compatta e bagnatissima, tenuta al buio. Prima mossa?",["Luce piena e acqua senza sali, poi in primavera torba nuova","Concime subito","Al caldo sul termosifone"],"Prima le si dà quello che le manca di più: luce. Il rinvaso si fa nel momento giusto."),
+    M("dionea","Dionea del supermercato in un vasetto di torba compatta e bagnatissima, tenuta al buio. Prima mossa?",["Luce piena e acqua senza sali","Concime subito, è debole","Al caldo sul termosifone, per asciugare la torba"],"Prima le si dà quello che le manca di più: luce. Il rinvaso si fa nel momento giusto."),
     V("sarracenia","Una sarracenia che salta il letargo per anni si indebolisce.",true,"Come la dionea, ha bisogno del freddo invernale per ricaricarsi."),
-    M("nepenthes","Nepenthes accanto al termosifone, con foglie gialle e anfore secche. Cosa fai?",["La allontani e alzi l’umidità","La annaffi con acqua del rubinetto","La metti in frigo"],"Il calore secco la prosciuga. Lontano dal termosifone e con più umidità si riprende."),
+    M("nepenthes","Nepenthes accanto al termosifone, con foglie gialle e anfore secche. Cosa fai?",["La allontani e alzi l’umidità","La annaffi con acqua del rubinetto","La metti in frigo, per rinfrescarla"],"Il calore secco la prosciuga. Lontano dal termosifone e con più umidità si riprende."),
     V("drosera","Quando la drosera fa un fiore consuma energie, ma di solito si riprende.",true,"Fiorire costa fatica. Se la pianta è debole, lo stelo si può tagliare."),
-    M("dionea","Dopo aver catturato una grossa mosca, la trappola della dionea si riapre nera. Cosa è successo?",["La preda era troppo grande e la trappola è marcita","Ha digerito troppo bene","È felice"],"Se la preda sporge, la trappola non si chiude bene e marcisce. La pianta però va avanti.")
+    M("dionea","Dopo aver catturato una grossa mosca, la trappola della dionea si riapre nera. Cosa è successo?",["La preda era troppo grande ed è marcita","Ha digerito troppo bene, si è abbronzata","È felice: il nero è soddisfazione"],"Se la preda sporge, la trappola non si chiude bene e marcisce. La pianta però va avanti.")
   ],[
     V("cephalotus","Le anfore del cephalotus hanno un coperchio, come piccole brocche.",true,"Il coperchio ha zone trasparenti che confondono gli insetti. Piccolo e geniale."),
-    M("cephalotus","D’inverno il cephalotus...",["Vuole fresco e un po’ meno acqua","Vuole il termosifone","Va tenuto al buio"],"Rallenta con il fresco. Meno acqua e niente caldo secco."),
+    M("cephalotus","D’inverno il cephalotus...",["Vuole fresco e un po’ meno acqua","Vuole il termosifone acceso","Va tenuto al buio, come in letargo"],"Rallenta con il fresco. Meno acqua e niente caldo secco."),
     V("cephalotus","Il cephalotus si moltiplica anche da talea di foglia.",true,"Una foglia piatta, appoggiata su torba umida con pazienza, può fare una pianta nuova."),
-    M("cephalotus","Quanto è grande il cephalotus?",["Piccolo: le anfore sono di pochi centimetri","Come un albero","Come un pothos enorme"],"Sta nel palmo di una mano. Piccolo, lento e pieno di dettagli."),
+    M("cephalotus","Quanto è grande il cephalotus?",["Piccolo: anfore di pochi centimetri","Come un albero, con il tempo","Come un pothos enorme, ricadente"],"Sta nel palmo di una mano. Piccolo, lento e pieno di dettagli."),
     V("cephalotus","Il cephalotus è tra le carnivore più facili per chi inizia.",false,"È delicato e lento: meglio arrivarci dopo aver fatto pratica con drosere e sarracenie.")
   ]],
   h4:[[
-    M("orchidea","Phalaenopsis con una sola foglia gialla in basso, tutte le altre sode. Cosa fai?",["Niente: è il ricambio normale di una foglia vecchia","La butti","La concimi forte"],"Una foglia vecchia che ingiallisce ogni tanto è normale. Il problema è quando ingialliscono le giovani."),
+    M("orchidea","Phalaenopsis con una sola foglia gialla in basso, tutte le altre sode. Cosa fai?",["Niente: è il ricambio di una foglia vecchia","La butti, è l’inizio della fine","La concimi forte, le manca qualcosa"],"Una foglia vecchia che ingiallisce ogni tanto è normale. Il problema è quando ingialliscono le giovani."),
     V("orchidea","Dopo il rinvaso la phalaenopsis va annaffiata subito e tanto.",false,"Si aspetta qualche giorno: le radici ferite nel bagnato marciscono."),
-    M("monstera","Le foglie nuove della monstera si strappano mentre si aprono. La causa più comune?",["Aria troppo secca","Troppa acqua","Troppa luce lunare"],"Con l’aria secca la foglia giovane si incolla e si strappa aprendosi. Più umidità aiuta."),
+    M("monstera","Le foglie nuove della monstera si strappano mentre si aprono. La causa più comune?",["Aria troppo secca","Troppa acqua, la foglia si gonfia e si rompe","Troppa luce lunare"],"Con l’aria secca la foglia giovane si incolla e si strappa aprendosi. Più umidità aiuta."),
     V("tillandsia","Appesa in un bagno con la finestra, la tillandsia spesso sta bene.",true,"Luce e umidità della doccia: una combinazione che le piace."),
-    M("orchidea","I boccioli della phalaenopsis ingialliscono e cadono prima di aprirsi. Cause tipiche?",["Sbalzi di temperatura, spifferi o spostamenti","Troppa luce lunare","Troppi fiori, è normale"],"I boccioli sono sensibili ai cambiamenti. Un posto stabile e niente spifferi.")
+    M("orchidea","I boccioli della phalaenopsis ingialliscono e cadono prima di aprirsi. Cause tipiche?",["Sbalzi di temperatura, spifferi o spostamenti","Troppa luce lunare","Troppi fiori: si alleggerisce, è normale"],"I boccioli sono sensibili ai cambiamenti. Un posto stabile e niente spifferi.")
   ],[
     V("vanda","La vanda viene dalle zone tropicali dell’Asia.",true,"Da foreste calde e umide, dove vive appesa ai rami con le radici all’aria."),
     M("vanda","Dopo il bagno, di che colore diventano le radici della vanda?",["Verdi","Rosse","Nere"],"Bagnate diventano verdi, asciutte tornano argentate. Un indicatore incorporato."),
     V("vanda","La vanda si coltiva come la phalaenopsis, in corteccia.",false,"Di solito si coltiva a radice nuda, in un cesto o in un vaso di vetro vuoto. Le radici vogliono aria."),
-    M("vanda","D’estate, ogni quanto si bagna la vanda?",["Anche ogni giorno, se fa caldo","Una volta al mese","Mai"],"A radice nuda asciuga in fretta: d’estate il bagno può diventare quotidiano."),
+    M("vanda","D’estate, ogni quanto si bagna la vanda?",["Anche ogni giorno, se fa caldo","Una volta al mese, a fondo","Mai: le radici bevono l’aria"],"A radice nuda asciuga in fretta: d’estate il bagno può diventare quotidiano."),
     V("vanda","La vanda vuole caldo: soffre sotto i 15 gradi circa.",true,"È una tropicale vera. Il freddo la blocca e le fa cadere i boccioli.")
   ]],
 };
