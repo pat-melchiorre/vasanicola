@@ -21,6 +21,18 @@
          match /users/{uid} {
            allow read, write: if request.auth != null && request.auth.uid == uid;
          }
+         // stanze di Turno di notte dal vivo (js/live.js)
+         match /rooms/{code} {
+           allow read: if request.auth != null;
+           allow create: if request.auth != null && request.resource.data.host.uid == request.auth.uid;
+           allow delete: if request.auth != null && resource.data.host.uid == request.auth.uid;
+           allow update: if request.auth != null && (
+             resource.data.host.uid == request.auth.uid
+             || resource.data.at < request.time.toMillis() - 86400000
+             || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest', 'ge', 'gd'])
+                 && ((resource.data.guest == null && request.resource.data.guest.uid == request.auth.uid)
+                     || (resource.data.guest != null && resource.data.guest.uid == request.auth.uid))));
+         }
        }
      }
 */
@@ -41,7 +53,9 @@ const userDoc = uid => CLOUD.fb.fs.doc(CLOUD.fb.db, "users", uid);
 // All'avvio: se c'è una sessione aperta, scarica l'account e decide chi vince
 function cloudStart(){
   if (!CLOUD.on) return;
-  cloudLib().then(fb => fb.auth.onAuthStateChanged(fb.au, async user => {
+  cloudLib().then(fb => fb.auth.onAuthStateChanged(fb.au, async u => {
+    // la sessione anonima (ospite che gioca dal vivo, js/live.js) non è un account: per il Profilo sei ancora ospite
+    const user = u && !u.isAnonymous ? u : null;
     CLOUD.user = user; CLOUD.ready = true;
     if (user && !CLOUD.booted) {
       try {
@@ -82,6 +96,14 @@ async function cloudPush(){
 }
 // quando chiudi l'app o passi a un'altra, invia subito quello che manca
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") cloudPush(); });
+
+// Una sessione qualsiasi, anche anonima: serve per giocare dal vivo (le regole di Firestore vogliono sapere chi scrive).
+// Se hai un account usa quello, altrimenti Firebase ti dà un'identità anonima che resta su questo telefono.
+async function cloudSession(){
+  const fb = await cloudLib();
+  if (fb.au.currentUser) return fb.au.currentUser;
+  return (await fb.auth.signInAnonymously(fb.au)).user;
+}
 
 /* ----- Azioni dell'account (le chiama js/profilo.js). Restituiscono un messaggio d'errore in italiano, o null. ----- */
 const AUTH_ERR = {

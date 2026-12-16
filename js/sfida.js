@@ -111,13 +111,15 @@ function openSfida(from){
     <li>Leggi il sintomo e <b>scegli la causa</b>. Se non sei sicuro, chiedi un altro sintomo.</li>
     <li>Prima rispondi, più punti: <b>3, 2 o 1</b>. Salvane 3 di fila e valgono <b>doppio</b>, 6 di fila <b>triplo</b>.</li>
     <li>Risposta sbagliata: <b>−${SF.WRONG_S} secondi</b> e la serie riparte da zero.</li></ol></div>
-    <button class="btn" id="sfGo">${from ? "Accetta la sfida" : "Inizia il turno"}</button>`);
+    <button class="btn" id="sfGo">${from ? "Accetta la sfida" : "Inizia il turno"}</button>${!from && typeof CLOUD !== "undefined" && CLOUD.on ? `<button class="btn ghost" id="sfLive">Sfida dal vivo</button>` : ""}`);
   m.querySelector("#sfGo").onclick = () => { m.remove(); startGame(seed, from); };
+  m.querySelector("#sfLive")?.addEventListener("click", () => openLive());   // due giocatori nello stesso momento (js/live.js)
 }
 
 // --- Partita -------------------------------------------------------------------------------------
-function startGame(seed, from){
-  G = { seed, from, q: makeQueue(seed), i: 0, shown: 1, ev: [], penalty: 0, t0: 0, busy: false, over: false };
+// live: partita dal vivo con un altro giocatore (js/live.js); al posto del fantasma ci sono i suoi punti veri
+function startGame(seed, from, live){
+  G = { seed, from, live, q: makeQueue(seed), i: 0, shown: 1, ev: [], penalty: 0, t0: 0, busy: false, over: false };
   app.innerHTML = `<section class="lesson sfgame"><div class="sfcount" aria-live="assertive">3</div></section>`;
   const el = app.querySelector(".sfcount"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let n = 3; const tick = () => { if (!G || G.seed !== seed) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else { G.t0 = performance.now(); drawPatient(); loop(); } };
@@ -133,8 +135,9 @@ function loop(){
   if (bar) { bar.style.width = (left / SF.TIME * 100) + "%"; bar.parentElement.classList.toggle("low", left < 15); }
   if (txt) txt.textContent = Math.ceil(left);
   // Fantasma: i punti che l'amico aveva a questo stesso secondo
-  if (G.from) { const gh = scoreOf(G.from.e, tenths()), me = scoreOf(G.ev).sc, el = app.querySelector(".sfghost");
-    if (el) el.innerHTML = `${esc(G.from.n)}: <b>${gh.sc}</b> <span class="${me > gh.sc ? "up" : me < gh.sc ? "down" : ""}">${me > gh.sc ? "sei davanti" : me < gh.sc ? "sei dietro" : "pari"}</span>`; }
+  const riv = G.live ? liveRival() : null;
+  if (G.from || riv) { const gh = riv ? scoreOf(riv.ev) : scoreOf(G.from.e, tenths()), who = riv ? riv.name : G.from.n, me = scoreOf(G.ev).sc, el = app.querySelector(".sfghost");
+    if (el) el.innerHTML = `${esc(who)}: <b>${gh.sc}</b> <span class="${me > gh.sc ? "up" : me < gh.sc ? "down" : ""}">${me > gh.sc ? "sei davanti" : me < gh.sc ? "sei dietro" : "pari"}</span>`; }
   if (left <= 0) return endGame();
   requestAnimationFrame(loop);
 }
@@ -144,7 +147,7 @@ function drawPatient(){
   const val = (4 - G.shown) * m;
   app.innerHTML = `<section class="lesson sfgame"><div class="sfhud"><button id="quit" aria-label="Esci dal turno">${ICON.x}</button>
       <div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b>${s.sc}</b><small>punti</small></div></div>
-    <div class="sfmeta"><span class="sfcombo${s.combo >= 3 ? " hot" : ""}">${s.combo ? `Serie ${s.combo}${m > 1 ? ` · ×${m}` : ""}` : "Nessuna serie"}</span>${G.from ? `<span class="sfghost"></span>` : ""}</div>
+    <div class="sfmeta"><span class="sfcombo${s.combo >= 3 ? " hot" : ""}">${s.combo ? `Serie ${s.combo}${m > 1 ? ` · ×${m}` : ""}` : "Nessuna serie"}</span>${G.from || G.live ? `<span class="sfghost"></span>` : ""}</div>
     <div class="sfpat"><div class="sfpic">${plantSVG(p.plant, 64)}</div><div><small>Paziente ${G.i + 1}</small><b>${PLANTS[p.plant].name}</b></div><div class="sfval" aria-label="Vale ${val} punti">+${val}</div></div>
     <ol class="sfclues">${p.clues.slice(0, G.shown).map((t, k) => `<li class="sfclue${k === G.shown - 1 && k ? " new" : ""}"><span class="sfn">${k + 1}</span>${esc(t)}</li>`).join("")}</ol>
     ${G.shown < 3 ? `<button class="sfmore" id="sfMore">${ICON_LENS}<span>Altro sintomo<small>Vale 1 punto in meno</small></span></button>` : ""}
@@ -152,7 +155,7 @@ function drawPatient(){
     <div class="sffx" aria-live="polite"></div></section>`;
   // Uscire mette in pausa il turno solo finché decidi: se resti, il tempo riparte da dove era
   document.getElementById("quit").onclick = () => { const pausedAt = performance.now(); G.over = true;
-    ask("Abbandoni il turno?", "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { G = null; render(); }, "Continuo");
+    ask("Abbandoni il turno?", G.live ? "La partita finisce qui per te: all’altro resta il punteggio che hai fatto finora." : "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { if (G?.live) { liveEnd(G.ev); liveStop(); } G = null; render(); }, "Continuo");
     // "Esci" azzera G prima che l'osservatore se ne accorga, quindi riprende solo se hai scelto di restare
     const m = document.querySelector(".modal"), resume = () => { if (!G || !G.over) return; G.t0 += performance.now() - pausedAt; G.over = false; loop(); };
     const obs = new MutationObserver(() => { if (!m.isConnected) { obs.disconnect(); setTimeout(resume, 0); } }); obs.observe(document.body, { childList: true }); };
@@ -166,6 +169,7 @@ function answer(b){
   const p = G.q[G.i], ok = b.dataset.c === p.cause;
   if (!ok) G.penalty += SF.WRONG_S;
   G.ev.push([tenths(), ok ? G.shown : -G.shown]);
+  if (G.live) liveSend(G.ev);   // l'altro vede subito i tuoi punti
   const s = scoreOf(G.ev), fx = app.querySelector(".sffx");
   b.classList.add(ok ? "ok" : "ko");
   if (!ok) app.querySelector(`.sfopts .opt[data-c="${p.cause}"]`)?.classList.add("ok");
@@ -178,27 +182,31 @@ function answer(b){
 
 function endGame(){
   if (!G) return; G.over = true;
-  const { seed, ev, from } = G; chState().played[seed] = ev; save();
-  G = null; showResult(seed, ev, from);
+  const { seed, ev, from, live } = G; chState().played[seed] = ev; save();
+  if (live) liveEnd(ev);
+  G = null; showResult(seed, ev, from, live);
 }
 
 // --- Fine turno ----------------------------------------------------------------------------------
-function showResult(seed, ev, from){
+function showResult(seed, ev, from, live){
   const me = scoreOf(ev), q = makeQueue(seed), lost = ev.filter(([, r]) => r < 0).length;
   let vs = "";
   if (from) { const him = scoreOf(from.e).sc;
     vs = `<div class="sfvs"><div><small>Tu</small><b>${me.sc}</b></div><span>${me.sc > him ? "Hai vinto" : me.sc < him ? "Ha vinto " + esc(from.n) : "Pareggio"}</span><div><small>${esc(from.n)}</small><b>${him}</b></div></div>`; }
+  if (live) vs = `<div class="sfvs live" data-me="${me.sc}"></div>`;   // lo riempie liveResultUpdate, anche quando l'altro finisce dopo di te
   // Riepilogo: le piante viste; per quelle perse solo il nome della causa giusta (niente spiegazioni)
   const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Fine turno</h2><p class="sfscore"><b>${me.sc}</b> punti</p>
     <p class="sfline">${me.saved} ${me.saved === 1 ? "salvata" : "salvate"} · ${lost} ${lost === 1 ? "persa" : "perse"} · serie migliore ${me.best}</p>
     ${vs}<ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button><button class="btn ghost" id="sfNew">Nuovo turno</button></div></section>`;
+    <div class="lfoot sfacts">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn ghost" id="sfNew">Nuovo turno</button></div></section>`;
   scrollTo(0, 0);
-  document.getElementById("quit").onclick = () => render();
+  if (live) liveResultUpdate();
+  document.getElementById("sfLiveAgain")?.addEventListener("click", () => { liveStop(); openLive(); });
+  document.getElementById("quit").onclick = () => { if (live) liveStop(); render(); };
   document.getElementById("sfNew").onclick = () => openSfida();
-  document.getElementById("sfShare").onclick = () => withName(() => share(seed, ev));
+  document.getElementById("sfShare")?.addEventListener("click", () => withName(() => share(seed, ev)));
 }
 
 function withName(then){

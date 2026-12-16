@@ -1415,3 +1415,8 @@ button.prow:active{background:var(--surface)}
 .pprivacy p{color:var(--ink-2);line-height:1.5;margin:10px 0}
 .pprivacy b{color:var(--ink)}
 .onbacc{display:block;margin:6px auto 0}
+/* Turno di notte dal vivo (js/live.js) */
+.lvwait{text-align:center}
+.lvbig{font-family:var(--display);font-weight:600;font-size:54px;letter-spacing:.18em;margin:14px 0 6px;color:var(--ink)}
+.lvwho{color:var(--ink-2);font-weight:700;min-height:1.4em;margin:0 0 4px}
+.lvcode{text-align:center;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:.3em;text-transform:uppercase}
