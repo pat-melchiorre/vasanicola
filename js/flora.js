@@ -1,6 +1,6 @@
 // Illustrazioni dettagliate delle piante.
 // "leaves" è la chioma (si anima), oppure "draw(droop)" se la pianta sa piegarsi da sola:
-// droop 0 = sana, 1 = appassita. Il vaso non sta qui: è lo stesso per tutte (floraPot in art.js).
+// droop 0 = sana, 1 = appassita. Il vaso non sta qui: è lo stesso per tutte (basePotArt in art.js).
 // La menta viene da Recraft: la matrice porta le sue coordinate (1024x1024) nel riquadro 120x132,
 // allineando il bordo del suo vaso al nostro (y 82, largo 66.8).
 
