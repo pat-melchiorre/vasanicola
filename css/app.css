@@ -1457,3 +1457,11 @@ button.prow:active{background:var(--surface)}
 .rfam{margin-top:14px;padding:12px;border-radius:16px;background:#fdf3dc;text-align:left}
 .rfam b{display:block;color:#8a5d12;margin-bottom:4px}
 .rfam span{font-size:14px;color:var(--ink-2)}
+/* Erbario: famiglie delle ricerche */
+.rlv{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.rlv i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.rlv i.on{background:#b57ad0}
+.nbk .rlv{justify-content:flex-start;margin:0 8px 0 0}
+.fbadge{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;font-family:inherit;padding:3px 10px;border-radius:999px;background:#fdf3dc;color:#8a5d12}
+.nbmys .nbart{display:flex;align-items:center;justify-content:center}
+.nbmys .nbart span{font-family:var(--display);font-size:44px;color:var(--ink-2);opacity:.35}

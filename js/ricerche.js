@@ -1,7 +1,7 @@
 /* --- Ricerche: catene di tappe a tema che danno semi di piante rare ---
    Le piante rare arrivano SOLO da qui, mai dal vivaio. Ogni ricerca appartiene a una famiglia di piante vicine:
    a fine ricerca esce un seme a caso della famiglia, con probabilità diverse per rarità (comune 60, rara 30, rarissima 10).
-   La rarissima diventa più probabile a ogni ricerca in cui non esce (pity), e quando esce si riparte da capo.
+   La rarissima diventa più probabile (+4 punti) a ogni ricerca in cui non esce (pity), e quando esce si riparte da capo.
    I doppioni si tengono: sono semi di scorta (una rara morta non si ricompra) e alzano il livello di conoscenza della pianta,
    che sblocca più curiosità. Famiglia completa: badge e un seme misterioso, che si svela solo quando germoglia.
    Stato: S.ric[id] = { s: tappa, n: avanzamento, keys, runs }, S.seeds[pianta] = semi, S.rare[pianta] = livello (1-4),
@@ -47,7 +47,7 @@ const isRare = id => !!(PLANTS[id] && PLANTS[id].fam);
 const seedsOf = id => (S.seeds || {})[id] || 0;
 const famPlants = fam => Object.keys(PLANTS).filter(id => PLANTS[id].fam === fam && !PLANTS[id].mystery);
 const FAMS = { sassi: { name:"Sassi viventi", mystery:"lithopsrossa" } };
-const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 8;
+const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 4;
 
 const RICERCHE = {
   namib: { title:"Spedizione nel Namib", fam:"sassi",

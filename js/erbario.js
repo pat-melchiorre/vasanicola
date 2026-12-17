@@ -45,6 +45,10 @@ const ORIGIN = {
   haworthia:  [24, -33, "Sudafrica", "Cresce all’ombra di sassi e cespugli: luce sì, sole cocente no."],
   mammillaria:[-104, 24, "Messico", "Deserti: tanta luce, acqua rarissima."],
   lithops:    [17, -27, "Namibia e Sudafrica", "Deserto: si mimetizza tra i sassi. Beve solo poche settimane l’anno."],
+  fenestraria:[16, -27.5, "Namibia meridionale e Namaqualand", "Sabbia e sole fortissimo: vive mezza sepolta, con pochissima acqua e tanta luce."],
+  pleiospilos:[24, -33, "Karoo, Sudafrica", "Altopiano secco con piogge rare: le foglie sono serbatoi, l’acqua va data poco."],
+  conophytum: [18.5, -30, "Succulent Karoo, tra Sudafrica e Namibia", "Piove d’inverno e l’estate è torrida: per questo d’estate dorme e non beve."],
+  lithopsrossa:[15.2, -26.6, "Costa del Namib, Namibia", "Deserto con le nebbie dall’oceano: tira avanti con pochissima acqua."],
   gardenia:   [112, 24, "Cina meridionale", "Boschi caldi e umidi: terra acida e luce senza sole forte."],
   kumquat:    [114, 27, "Cina meridionale", "Agrume rustico: regge il freddo meglio del limone."],
   cephalotus: [117, -34.5, "Australia sud-occidentale", "Paludi costiere: terra umida e tanta luce."],
@@ -95,25 +99,47 @@ function renderErbario(){
     // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
     if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;
     return `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span>${kBars(max)}</button>`; }).join("")}</div></div>`).join("");
-  return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}</section>`;
+  return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}${famChapters()}</section>`;
+}
+
+/* Le famiglie delle ricerche: una sezione ciascuna, come le zone. Le piante non ancora trovate sono sagome;
+   il seme misterioso compare solo quando l'hai visto germogliare. Sotto ogni pianta il livello di conoscenza (1-4, sale coi doppioni). */
+const rareDots = id => `<span class="rlv" role="img" aria-label="Conoscenza ${S.rare[id]} su ${RARE_MAX}">${Array.from({ length: RARE_MAX }, (_, i) => `<i class="${i < S.rare[id] ? "on" : ""}"></i>`).join("")}</span>`;
+function famChapters(){
+  S.rare = S.rare || {};
+  return Object.entries(FAMS).map(([fam, F]) => {
+    // il misterioso entra nel quaderno quando germoglia
+    if (!S.rare[F.mystery] && S.garden.some(g => g.plant === F.mystery && stageOf(g) !== "seme")) {
+      S.rare[F.mystery] = 1; S.knowledge[F.mystery] = RULES.knowledgeMax;
+      if (!S.discovered.includes(F.mystery)) { S.discovered.push(F.mystery); (S.discAt = S.discAt || {})[F.mystery] = now(); }
+      save();
+    }
+    const ids = famPlants(fam), got = ids.filter(id => S.rare[id]).length, done = !!(S.fams && S.fams[fam]);
+    const page = id => S.rare[id]
+      ? `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span>${rareDots(id)}</button>`
+      : `<div class="nbpage nbempty" aria-label="Pianta non ancora trovata"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da trovare</span></div>`;
+    const mys = S.rare[F.mystery] ? page(F.mystery) : done ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
+    return `<div class="nbchap fam"><h2><small>Famiglia · ${got} su ${ids.length}</small>${esc(F.name)}${done ? '<span class="fbadge">Completa</span>' : ""}</h2>
+      <div class="nbgrid">${ids.map(page).join("")}${mys}</div></div>`;
+  }).join("");
 }
 
 function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
   const p = PLANTS[id], k = kOf(id), max = RULES.knowledgeMax, o = ORIGIN[id], c = p.care;
-  const shown = Math.max(1, Math.round(k / max * p.facts.length));
+  const rare = isRare(id), shown = rare ? Math.min(p.facts.length, S.rare[id] || 1) : Math.max(1, Math.round(k / max * p.facts.length));
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
   const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre alla ${["", "prima", "seconda", "terza"][need]} barretta</span></div>`;
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 116)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${kBars(k)}<span>${kLabel(k)}</span></div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
+    <div class="nbtop">${plate(id, 116)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${rare ? `${rareDots(id)}<span>Conoscenza ${S.rare[id]} su ${RARE_MAX} · ${RAR[p.rar] || "Misteriosa"}</span>` : `${kBars(k)}<span>${kLabel(k)}</span>`}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
-    ${expertBox(id)}
+    ${rare ? "" : expertBox(id)}
     <div class="kind" style="margin:16px 0 8px">Curiosità</div>
-    <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>Rispondi bene nel percorso per scoprirla.</p></div>`).join("")}</div>
+    <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>${rare ? "Trova un altro seme di questa pianta per scoprirla." : "Rispondi bene nel percorso per scoprirla."}</p></div>`).join("")}</div>
     <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:12px">${k >= max ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
+    <div style="display:flex;flex-direction:column;gap:12px">${k >= max && !rare ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbtop .plate").classList.add("reveal");   // la tavola compare come se venisse disegnata
   m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
