@@ -488,7 +488,7 @@ function renderPath(){
       const ring = (current || partial) ? stepperRing(pr, n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
         <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
-        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}</div>`;
+        <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}${k < steps.length - 1 ? tilesAt(i, offsets[k % offsets.length], k === 0) : ""}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
     // (zoneBanner), e cambia zona quando l'etichetta gli passa sotto. La prima zona non ha etichetta: c'è il banner.

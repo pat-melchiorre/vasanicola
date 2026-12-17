@@ -171,3 +171,31 @@ function flowerSVG(sp){
   // i disegni occupano poco del riquadro: li ingrandisco tenendoli appoggiati alla base
   return `<svg viewBox="0 0 40 40"><g transform="translate(20 38) scale(1.45) translate(-20 -38)">${g}</g></svg>`;
 }
+
+/* ----- Quadratini del sentiero -----
+   Tra una casella e l'altra, nello spazio vuoto sotto la casella, qualche quadratino grigio chiaro: a coppie
+   (uno grande e uno piccolo in diagonale) o da solo. Fanno da "lastricato" del percorso, come le pietre
+   sparse di un vialetto. Sempre gli stessi per la stessa casella (fseed), dal lato libero dello zig-zag.
+   Non si toccano e non coprono niente: se la casella dopo ha un'erbaccia in alto proprio da quel lato, si saltano. */
+const TILE_SHAPES = [
+  [[0, 0, 24], [30, 28, 13]],    // grande, e piccolo in basso a destra
+  [[0, 0, 24], [-28, 30, 13]],   // grande, e piccolo in basso a sinistra
+  [[0, 0, 13]],                  // uno piccolo da solo
+  [[0, 0, 20]]                   // uno medio da solo
+];
+function tilesAt(i, off, first){
+  const fside = flowerSide(i), out = [];
+  // lato libero: opposto ai fiori di questa casella se ci sono, sennò opposto allo zig-zag; la prima della zona va a destra (a sinistra c'è la Sfida)
+  const main = first ? 1 : fside !== null ? -fside : off > 8 ? -1 : off < -8 ? 1 : (fseed(i + .7) < .5 ? -1 : 1);
+  const blocked = side => (S.weeds || []).some(w => w.step === i + 1 && w.row === 0 && sideOf(w, offOf(i + 1)) === side);
+  const cluster = (side, k, far) => {
+    if (blocked(side)) return;
+    const shape = TILE_SHAPES[Math.floor(fseed(i + k * .37 + .41) * TILE_SHAPES.length)];
+    const ax = far ? 125 + fseed(i + k + .9) * 40 : 55 + fseed(i + k + .9) * 70;
+    const x = Math.max(-170, Math.min(170, side * ax)) - off, y = (far ? 26 : 2) + Math.round(fseed(i + k + .13) * 16);
+    shape.forEach(([dx, dy, s]) => out.push(`<span class="ptsq" style="left:calc(50% + ${Math.round(x + dx - s / 2)}px);top:calc(100% + ${y + dy}px);width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px" aria-hidden="true"></span>`));
+  };
+  if (fseed(i + .23) > .15) cluster(main, 0, false);                        // quasi sempre uno vicino al sentiero
+  if (!first && fseed(i + .57) > .5) cluster(-main, 1, true);               // a volte un altro più in là, dall'altro lato
+  return out.join("");
+}

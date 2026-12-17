@@ -1427,3 +1427,4 @@ button.prow:active{background:var(--surface)}
 @keyframes sfHalo{0%,18%,100%{transform:scale(.96);opacity:.5}8%{transform:scale(1.04);opacity:.68}}
 @keyframes sfRing{0%,6%,22%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}14%{transform:rotate(2deg)}18%{transform:rotate(-.8deg)}}
 @media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
+.ptsq{position:absolute;background:#eeeae2;pointer-events:none;z-index:0}
