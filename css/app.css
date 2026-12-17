@@ -1422,11 +1422,11 @@ button.prow:active{background:var(--surface)}
 .lvbig{font-family:var(--display);font-weight:600;font-size:54px;letter-spacing:.18em;margin:14px 0 6px;color:var(--ink)}
 .lvwho{color:var(--ink-2);font-weight:700;min-height:1.4em;margin:0 0 4px}
 .lvcode{text-align:center;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:.3em;text-transform:uppercase}
-/* Sirena della casella Sfida: ogni 9 secondi un lampo morbido dell'alone e un dondolio leggero della cupola
+/* Sirena della casella Sfida: il bagliore pulsa piano di continuo; ogni 9 secondi la cupola dondola leggera
    (in tutto un secondo e mezzo), poi resta ferma: si nota senza dare fastidio */
-.sfill .sfhalo{transform-box:view-box;transform-origin:512px 330px;animation:sfHalo 9s ease-in-out infinite 2s}
+.sfill .sfhalo{transform-box:view-box;transform-origin:512px 330px;animation:sfHalo 2.6s ease-in-out infinite alternate}   /* il bagliore respira sempre, piano */
 .sfill .sfsiren{transform-box:view-box;transform-origin:512px 470px;animation:sfRing 9s ease-in-out infinite 2s}
-@keyframes sfHalo{0%,18%,100%{transform:scale(.96);opacity:.5}8%{transform:scale(1.04);opacity:.68}}
+@keyframes sfHalo{from{transform:scale(.93);opacity:.42}to{transform:scale(1.05);opacity:.7}}
 @keyframes sfRing{0%,6%,22%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}14%{transform:rotate(2deg)}18%{transform:rotate(-.8deg)}}
 @media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
 .ptsq{position:absolute;background:#eeeae2;pointer-events:none;z-index:0}
