@@ -612,23 +612,41 @@ const SALVIA_UNITS = {
   stelo_7: { pv: [226, 458], tip: [226, 410], f: .1, max: 6, lean: -1 },
   foglia_7:{ parent: "stelo_7", pv: [226, 416], tip: [262, 326], f: .55, max: 44, K: .85 }
 };
+// Gli steli non sono rigidi: ognuno è tagliato in SEG pezzi lungo il suo asse (base → punta), e ogni pezzo ruota
+// un po' attorno alla giuntura sotto di sé. Sommati, i pezzi fanno un arco, e la foglia in cima segue l'ultimo:
+// così la punta dello stelo resta sempre sotto la foglia invece di uscirle da sotto.
+// Lo stesso per lo stelo dei fiori. I tagli (clip) sono fasce larghe perpendicolari allo stelo, che si sovrappongono
+// un poco tra un pezzo e l'altro per non lasciare fessure nella curva.
+const SALVIA_STEMS = { stelo_1:"foglia_1", stelo_2:"foglia_2", stelo_3:"foglia_3", stelo_4:"foglia_4", stelo_5:"foglia_5", stelo_6:"foglia_6", stelo_7:"foglia_7", stelo_fiori:"fiori" };
+const SEG = 6, SALVIA_PRE = "sv" + Math.random().toString(36).slice(2, 6) + "_";
 FLORA.salvia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
-  const d = droop, memo = {};
-  const wrap = a => ((a + 540) % 360) - 180;
-  // stesso calcolo di hangPlant: ruota verso il basso, di più chi è più in alto, mai oltre max
-  const tf = id => {
-    if (memo[id] !== undefined) return memo[id];
-    const u = SALVIA_UNITS[id]; let t = u.parent ? tf(u.parent) + " " : "";
-    if (u.pv) {
-      const th = Math.atan2(u.tip[1] - u.pv[1], u.tip[0] - u.pv[0]) * 180 / Math.PI;
-      let diff = wrap(90 - th); if (Math.abs(diff) > 150) diff = (u.lean || 1) * Math.abs(diff);
-      const a = Math.max(-u.max, Math.min(u.max, diff * u.f * d * (u.K || 1))), k = u.K ? 1 - .08 * d * u.K : 1;
-      t += `rotate(${r1(a)} ${u.pv[0]} ${u.pv[1]})` + (k !== 1 ? ` translate(${u.pv[0]} ${u.pv[1]}) scale(${r1(k * 100) / 100}) translate(${-u.pv[0]} ${-u.pv[1]})` : "");
-    }
-    return (memo[id] = t);
-  };
+  const d = droop, wrap = a => ((a + 540) % 360) - 180;
+  // di quanti gradi cede un'unità (stesso calcolo di hangPlant: verso il basso, mai oltre max)
+  const ang = u => { const th = Math.atan2(u.tip[1] - u.pv[1], u.tip[0] - u.pv[0]) * 180 / Math.PI;
+    let diff = wrap(90 - th); if (Math.abs(diff) > 150) diff = (u.lean || 1) * Math.abs(diff);
+    return Math.max(-u.max, Math.min(u.max, diff * u.f * d * (u.K || 1))); };
   const gone = state === "secca" || state === "marcita";   // i fiori sono caduti
-  const svg = `<g transform="translate(18.2 1.1) scale(.185)">${SALVIA_ORDER.map(id => id === "fiori" && gone ? "" : `<g transform="${tf(id)}">${SALVIA[id]}</g>`).join("")}</g>`;
+  const out = {}, defs = [];
+  Object.entries(SALVIA_STEMS).forEach(([stem, leaf]) => {
+    const s = SALVIA_UNITS[stem], l = SALVIA_UNITS[leaf], [bx, by] = s.pv, [tx, ty] = s.tip;
+    const lean = ang(s), bend = stem === "stelo_fiori" ? 0 : ang(l);   // lean: tutto lo stelo dalla base; bend: l'arco che porta giù la foglia
+    const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, W = 140;
+    const P = t => [bx + dx * t, by + dy * t];
+    let tf = `rotate(${r1(lean)} ${bx} ${by})`, segs = "";
+    for (let k = 0; k < SEG; k++) {
+      const [jx, jy] = P(k / SEG); tf += ` rotate(${r1(bend / SEG)} ${r1(jx)} ${r1(jy)})`;
+      // fascia del pezzo k: dalla giuntura k alla k+1 (il primo scende sotto la base, l'ultimo va oltre la punta)
+      const a = k ? k / SEG - .02 : -.3, b = k === SEG - 1 ? 1.6 : (k + 1) / SEG + .02, [ax, ay] = P(a), [cx, cy] = P(b);
+      const poly = [[ax + nx * W, ay + ny * W], [cx + nx * W, cy + ny * W], [cx - nx * W, cy - ny * W], [ax - nx * W, ay - ny * W]].map(p => p.map(r1).join(",")).join(" ");
+      const id = SALVIA_PRE + stem + k; defs.push(`<clipPath id="${id}"><polygon points="${poly}"/></clipPath>`);
+      segs += `<g transform="${tf}" clip-path="url(#${id})">${SALVIA[stem]}</g>`;
+    }
+    out[stem] = segs;
+    // la foglia segue la punta dello stelo e intanto si rimpicciolisce un poco attorno al suo attacco
+    const kS = l.K ? 1 - .08 * d * l.K : 1, [px, py] = l.pv || s.tip;
+    out[leaf] = leaf === "fiori" && gone ? "" : `<g transform="${tf}${kS !== 1 ? ` translate(${px} ${py}) scale(${r1(kS * 100) / 100}) translate(${-px} ${-py})` : ""}">${SALVIA[leaf]}</g>`;
+  });
+  const svg = `<g transform="translate(18.2 1.1) scale(.185)"><defs>${defs.join("")}</defs>${SALVIA_ORDER.map(id => out[id]).join("")}</g>`;
   const C = {
     assetata:  { "#8ea18e":"#9fa585", "#6b8070":"#7a8166", "#b1c0b1":"#c2c4a8" },
     appassita: { "#8ea18e":"#b0a675", "#6b8070":"#8c8259", "#b1c0b1":"#cfc59c", "#76608f":"#8a7a86", "#af90cc":"#b7a5b5" },
