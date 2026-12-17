@@ -1425,7 +1425,7 @@ button.prow:active{background:var(--surface)}
 /* Sirena della casella Sfida: il bagliore pulsa piano di continuo; ogni 9 secondi la cupola dondola leggera
    (in tutto un secondo e mezzo), poi resta ferma: si nota senza dare fastidio */
 .sfill .sfhalo{transform-box:view-box;transform-origin:512px 330px;animation:sfHalo 2.6s ease-in-out infinite alternate}   /* il bagliore respira sempre, piano */
-.sfill .sfsiren{transform-box:view-box;transform-origin:512px 470px;animation:sfRing 9s ease-in-out infinite 2s}
+.sfill .sfsiren{transform-box:view-box;transform-origin:512px 560px;animation:sfRing 9s ease-in-out infinite 2s}
 @keyframes sfHalo{from{transform:scale(.93);opacity:.42}to{transform:scale(1.05);opacity:.7}}
 @keyframes sfRing{0%,6%,22%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}14%{transform:rotate(2deg)}18%{transform:rotate(-.8deg)}}
 @media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
