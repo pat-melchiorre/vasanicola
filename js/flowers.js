@@ -169,7 +169,9 @@ function flowerSVG(sp){
     g += stem(14) + `<path d="M20 26C14 26 9 22 9 16C15 16 20 20 20 26Z" fill="${c}"/><path d="M20 24C26 24 31 20 31 14C25 14 20 18 20 24Z" fill="${d}"/><path d="M20 24C18 20 19 16 21 14C22 17 22 21 20 24Z" fill="#9BD26B"/>`;
   }
   // i disegni occupano poco del riquadro: li ingrandisco tenendoli appoggiati alla base
-  return `<svg viewBox="0 0 40 40"><g transform="translate(20 38) scale(1.45) translate(-20 -38)">${g}</g></svg>`;
+  // l'ombra (la prima ellisse) sta ferma per terra; ondeggia solo la piantina (.fsw)
+  const sh = g.indexOf("/>") + 2;
+  return `<svg viewBox="0 0 40 40"><g transform="translate(20 38) scale(1.45) translate(-20 -38)">${g.slice(0, sh)}<g class="fsw">${g.slice(sh)}</g></g></svg>`;
 }
 
 /* ----- Quadratini del sentiero -----
