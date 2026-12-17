@@ -17,6 +17,9 @@ if (!S.lv) { const cost = (arr, n) => arr.slice(0, n).reduce((a, b) => a + b, 0)
 delete S.sound;   // il vecchio interruttore dei suoni non c'è più: chi li aveva spenti li ritrova accesi
 // Quando nasce questo giardiniere (per "Coltivi da..." nel Profilo): per chi giocava già, il giorno della pianta più vecchia
 if (!S.since) S.since = Math.min(Date.now(), ...S.garden.map(g => g.bornAt || Date.now()));
+// Vasi contati (dal 17/12): prima un vaso comprato si usava su tutte le piante, ora ogni vaso è un oggetto.
+// Chi aveva già dei vasi ne riceve tanti quante le piante che li usano adesso, più uno libero: nessuno perde niente.
+ensurePotInv();
 // Salvataggio: scrive sul telefono solo se qualcosa è cambiato davvero, e in quel caso segna l'ora (S._t)
 // e avvisa l'account online (js/cloud.js), che invia con un piccolo ritardo.
 const DIRTY_AT_BOOT = (S._t || 0) > (S._sync || 0);   // modifiche mai inviate all'account, da prima di aprire l'app
@@ -74,6 +77,18 @@ const daysSince = t => Math.floor((now() - t) / DAY);
 // Si asciuga di un livello ogni "soak" giorni senza acqua.
 // "soak" = per quanti giorni la terra resta bagnata dopo un'annaffiatura (dipende dalla pianta).
 // Catalogo del negozio. "fits" = piante adatte, con informazioni vere; "why" = perché non va bene per le altre.
+/* Inventario dei vasi: S.potInv[mo] = quanti ne hai. "In uso" si conta dalla serra: le piante che lo usano (anche morte,
+   finché non liberi il posto). Quando una pianta lascia il vaso, se ne va o muore e la togli, il vaso torna libero da solo.
+   La balconiera conta una volta per muretto: ci stanno due piante. */
+function potsUsed(mo){
+  const users = S.garden.filter(g => g.pot === mo);
+  if (mo !== "balconiera") return users.length;
+  return new Set(users.map(g => Number.isInteger(g.spot) && ROOMS.balcone.spots[g.spot]?.box !== undefined ? "b" + ROOMS.balcone.spots[g.spot].box : "p" + S.garden.indexOf(g))).size;
+}
+// (anche per i salvataggi che arrivano dall'account online, che possono essere di prima dei vasi contati)
+function ensurePotInv(){ if (!S.potInv) { S.potInv = {}; (S.pots || []).forEach(mo => { S.potInv[mo] = potsUsed(mo) + 1; }); } }
+const potsOwned = mo => { ensurePotInv(); return S.potInv[mo] || 0; };
+const potsFree = mo => potsOwned(mo) - potsUsed(mo);
 const POT_SHOP = {
   coprivaso:{ name:"Coprivaso della nonna", cost:80, show:"spatifillo", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Ceramica a fiorellini sopra il solito vaso col foro. La nonna approva.",
@@ -1045,18 +1060,18 @@ function unlockZone(zid){
 }
 function renderNegozio(){
   const cards = Object.entries(POT_SHOP).map(([mo, P]) => {
-    const owned = S.pots.includes(mo);
+    const owned = potsOwned(mo) > 0, free = potsFree(mo);
     const ok = Object.keys(PLANTS).filter(id => potFits(mo, id)), known = ok.filter(id => S.discovered.includes(id));
     // Solo i nomi delle piante già incontrate (massimo 3), il resto è un numero: niente liste chilometriche
-    return `<div class="shopcard${owned ? " owned" : ""}"><div class="sart">${plantSVG(P.show, 96, P.showState || "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
-      ${owned ? '<span class="tag planted">Tuo. Lo cambi dalla serra</span>' : ""}</div>${owned ? "" : `<button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>Compra ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
+    return `<div class="shopcard"><div class="sart">${plantSVG(P.show, 96, P.showState || "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
+      ${owned ? `<p class="pnote">Ne hai ${potsOwned(mo)}: ${free > 0 ? (free === 1 ? "uno libero" : free + " liberi") : "tutti in uso"}. Li cambi dalla serra.</p>` : ""}</div><button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>${owned ? "Un altro" : "Compra"} ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
   }).join("");
   const lids = S.streak.lids, full = lids >= SPRAY.max;
   const lid = `<div class="shopcard${full ? " owned" : ""}"><div class="sart">${sprayerSVG(80)}</div><div class="t"><h3>Spruzzino</h3><span class="tag ptag study">Salva il fagiolo</span><p>Se salti un giorno, tiene umido il cotone e i giorni di fila non si perdono. Si usa da solo.</p>
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
-  return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per sempre.</p>
+  return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per chi se li merita.</p>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
-    <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:-4px 0 12px">Si comprano una volta e valgono per sempre. Ma non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
+    <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:-4px 0 12px">Ogni vaso ospita una pianta alla volta. Non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
 }
 // Serra: due viste. "stanza" è la prova nuova (js/room.js), "elenco" quella di sempre. Si cambia con l'interruttore.
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
@@ -1182,8 +1197,9 @@ app.addEventListener("click", e => {
       S.garden.splice(S.garden.indexOf(g), 1); render(); toast(g.dead ? "Il posto è libero, si ricomincia." : "Regalata, e chi l’ha ricevuta non sa cosa l’aspetta."); }, "Tienila"); }
   if (t.dataset.buylid) { if (S.gocce < SPRAY.cost || S.streak.lids >= SPRAY.max) return;
     S.gocce -= SPRAY.cost; S.streak.lids++; render(); bump("#pGocce"); toast("Spruzzino in scorta: ora puoi permetterti di dimenticarci per un giorno, uno solo."); return; }
-  if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c || S.pots.includes(mo)) return; sfx("buy");
-    S.gocce -= c; S.pots.push(mo); render(); bump("#pGocce"); toast(`${POT_SHOP[mo].name}: è tuo, vai in serra a sfoggiarlo.`); return; }
+  if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c) return; sfx("buy");
+    S.gocce -= c; S.potInv[mo] = potsOwned(mo) + 1; if (!S.pots.includes(mo)) S.pots.push(mo); render(); bump("#pGocce");
+    toast(potsOwned(mo) === 1 ? `${POT_SHOP[mo].name}: è tuo, vai in serra a sfoggiarlo.` : `${POT_SHOP[mo].name}: ora ne hai ${potsOwned(mo)}.`); return; }
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
   if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
@@ -1300,14 +1316,19 @@ function openEmergency(g){
   });
 }
 function openPotPicker(i){
-  const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => S.pots.includes(mo))];
+  const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0)];
+  // c'è già una balconiera sul muretto con una metà libera? Allora per entrarci non serve un'altra balconiera
+  const R = ROOMS.balcone, halfFree = S.garden.some(o => o !== g && o.pot === "balconiera" && Number.isInteger(o.spot) && R.spots[o.spot]?.box !== undefined
+    && halvesOf(R, R.spots[o.spot].box).some(j => !S.garden.some(x => x !== g && x.area === "balcone" && x.spot === j)));
   const rows = models.map(mo => {
     const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo;
     // la balconiera, oltre a piacere alla pianta, va appesa: solo sul balcone e solo se sul muretto c'è ancora posto
     const where = mo === "balconiera" && !using ? (g.area !== "balcone" ? "Va sul muretto del balcone: in casa non c’è dove metterla." : !boxRoomFor(g) ? "Sul muretto non c’è più posto per un’altra balconiera." : "") : "";
-    const fits = !mo || (potFits(mo, g.plant) && !where);
+    // un vaso libero: quelli contati sono tutti sulle altre piante? (la balconiera va bene anche se c'è una metà libera)
+    const none = mo && !using && potsFree(mo) <= 0 && !(mo === "balconiera" && halfFree) ? (potsOwned(mo) === 1 ? "Ce l’hai già su un’altra pianta. Un altro lo trovi nel negozio." : `Sono tutti su altre piante: ne hai ${potsOwned(mo)}. Un altro lo trovi nel negozio.`) : "";
+    const fits = !mo || (potFits(mo, g.plant) && !where && !none);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
-    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (potFits(mo, g.plant) ? where : POT_SHOP[mo].why) : POT_SHOP[mo].tag + ".";
+    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where || none) : POT_SHOP[mo].tag + (using ? "." : ` · ${potsFree(mo) === 1 ? "uno libero" : (mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? "c’è posto accanto a un’altra" : potsFree(mo) + " liberi")}.`);
     return `<div class="krow${!fits && !using ? " unknown" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
   // Nessun vaso comprato: al posto della lista, un invito al negozio
