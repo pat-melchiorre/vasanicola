@@ -1195,7 +1195,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* il numero: grande, bianco che sfuma appena nel verde chiarissimo, senza contorno */
 .snumber{position:relative;height:118px;width:100%;margin-top:0}
 .snumber span{position:absolute;inset:0;font-family:var(--display);font-weight:800;font-size:112px;line-height:118px;letter-spacing:-0.02em;
-  background:linear-gradient(180deg,#fff 40%,#d6f5d6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 var(--sgd))}
+  color:#fff;filter:drop-shadow(0 4px 0 var(--sgd))}
 .snumber .sprev{animation:sNumOut .3s 1s both}
 .snumber .scur{animation:sNumIn .5s cubic-bezier(.3,1.7,.5,1) 1.1s both}
 @keyframes sNumOut{to{transform:translateY(-30px);opacity:0}}

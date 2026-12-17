@@ -305,6 +305,8 @@ const SAFE = (() => { const p = document.createElement("div"); p.style.cssText =
 function edgeColor(y, side){
   const skip = ".toast, .top, .shead, .tabs, .zfix, .hint, .update";
   const hit = document.elementsFromPoint(innerWidth / 2, y).find(e => app.contains(e) && e !== app && !e.closest(skip));
+  // le schermate a tutto colore con decorazioni sopra (la raggiera del fagiolo) dicono loro il colore: data-edge
+  const own = hit && hit.closest("[data-edge]"); if (own) return own.dataset.edge;
   for (let el = hit; el && el !== app; el = el.parentElement) {
     const r = el.getBoundingClientRect();
     if (r.width < innerWidth * .9) continue;                       // una casella, una card: contenuto, non il fondo della schermata
@@ -909,7 +911,7 @@ function showStreak(info, done){
   const sub = b ? b.msg : nx ? `Prossima tappa: ${nx.name.toLowerCase()}, tra ${nx.n - n} ${nx.n - n === 1 ? "giorno" : "giorni"}. Torna domani e il fagiolo cresce ancora.` : `Ormai il fagiolo vive tra le nuvole. Torna domani a trovarlo.`;
   // Metà Finch e metà Duolingo: fondo verde pieno, il fagiolo con una piccola raggiera dietro, numero grande bianco,
   // la settimana con la pillola dei giorni di fila. Il fagiolo cresce, il numero scatta in avanti, la spunta di oggi arriva
-  app.innerHTML = `<section class="sscreen">
+  app.innerHTML = `<section class="sscreen" data-edge="#3aab5c">
     <div class="srays" aria-hidden="true"></div>
     <div class="sstage${grew ? " grow" : ""}">${grew && st > 0 ? `<div class="sold">${beanSVG(st - 1, 220)}</div>` : ""}<div class="snew">${beanSVG(st, 220)}</div></div>
     <div class="snumber" aria-label="${n} ${n === 1 ? "giorno" : "giorni"} di fila"><span class="sprev">${n - 1}</span><span class="scur">${n}</span></div>
