@@ -150,7 +150,7 @@ function pullWeed(k, el){
   sfx("pull");
   const w = S.weeds[k]; if (!w) return;
   const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0], r = Math.random(), gain = WEED_PRIZE.find(([p]) => r < p)[1], o = sp.f ? "a" : "o";
-  S.weeds.splice(k, 1); S.gocce += gain; save();
+  S.weeds.splice(k, 1); S.gocce += gain; save(); missEv("weed");
   const line = st === 0 ? `${sp.name} estirpat${o} sul nascere.` : st === 1 ? `${sp.name} estirpat${o}, appena in tempo!` : `${sp.name} estirpat${o}. Era diventat${o} un cespuglio!`;
   el?.classList.add("gone");
   navigator.vibrate?.(15);

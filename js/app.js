@@ -99,7 +99,7 @@ const POT_SHOP = {
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
     fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
-  balconiera:{ name:"Balconiera di legno", cost:600, show:"geranio", effect:"Si appoggia sul muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
+  balconiera:{ name:"Balconiera di legno", cost:250, show:"geranio", effect:"Si appoggia sul muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
     desc:"Due piante, un posto solo: la seconda entra gratis. Il piccione l’ha già collaudata.",
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
@@ -337,7 +337,7 @@ function topbar(){
   return `<header class="top"><button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button><div class="tstats">
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
     <span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span>
-    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
+    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button>${missPill()}</div></header>`;
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
 // che scivola da una voce all'altra quando cambi sezione.
@@ -973,6 +973,9 @@ function finishLesson(){
   if (stepDone(L.step) && !S.done.includes(L.step.id)) S.done.push(L.step.id);
   const unblocked = S.garden.filter(x => x.em && x.em.retryAt > now() && EMERG[x.em.id].step === L.step.id);
   unblocked.forEach(x => x.em.retryAt = 0);
+  if (!L.replay && !practice) missEv("lesson");
+  if (perfect && !L.replay && !practice) missEv("perfect");
+  if (L.replay || practice) missEv("review");
   save();
   const rows = Object.keys(L.gained).map(p => { const k = kOf(p), full = k >= RULES.knowledgeMax;
     return `<div class="kcard">${plantSVG(p, 46)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
@@ -1208,7 +1211,7 @@ app.addEventListener("click", e => {
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }
   if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai lo step dove si impara a curarla."); render(); return; }
   if (t.dataset.feel !== undefined) {
-    const i = +t.dataset.feel, g = S.garden[i]; sfx("feel");
+    const i = +t.dataset.feel, g = S.garden[i]; sfx("feel"); missEv("feel", g.plant);
     // Con la scena a tutto schermo il risultato si legge lì: niente riga "Prova del dito" sulla card
     if (FINGER_PLANTS.has(g.plant) && !matchMedia("(prefers-reduced-motion: reduce)").matches) return fingerScene(g);
     felt.set(g, Date.now() + FEEL_MS); render();
@@ -1282,6 +1285,7 @@ function water(g, level){
   const c = care(g), dead = level >= c.rot, n = nameOf(g);
   const wasDry = ["assetata", "appassita"].includes(plantState(g));
   if (dead) kill(g, "marcita");
+  missEv(level ? "waterWet" : "waterOk");
   render(); bump("#pGocce");
   if (!dead) splashWater(S.garden.indexOf(g), wasDry && !level);
   toast(!level ? `${n} ha bevuto e ti perdona, per ora.`
@@ -1305,7 +1309,7 @@ function openEmergency(g){
     const ok = +b.dataset.cure === e.a;
     m.querySelectorAll("[data-cure]").forEach(x => x.disabled = true);
     b.classList.add(ok ? "ok" : "ko");
-    if (ok) { delete g.em; g.calmUntil = now() + EM.calm * DAY; S.gocce += EM.cureGocce; S.xp += EM.cureXp; }
+    if (ok) { delete g.em; g.calmUntil = now() + EM.calm * DAY; S.gocce += EM.cureGocce; S.xp += EM.cureXp; missEv("cure"); }
     else g.em.retryAt = now() + DAY;
     save();
     m.querySelector("#emOut").innerHTML = ok

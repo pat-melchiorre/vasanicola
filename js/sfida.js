@@ -186,6 +186,7 @@ function endGame(){
   if (!G) return; G.over = true;
   const { seed, ev, from, live } = G; chState().played[seed] = ev; save();
   if (live) liveEnd(ev);
+  missEv("sfida");
   G = null; showResult(seed, ev, from, live);
 }
 
