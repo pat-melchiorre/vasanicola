@@ -129,7 +129,8 @@ function potCare(c, model){
 }
 const care = g => potCare(PLANTS[g.plant].care, g.pot);
 const wetLevel = g => Math.max(0, (g.wet || 0) - Math.floor(daysSince(g.wateredAt) / care(g).soak));
-const nameOf = g => g.nick || PLANTS[g.plant].name;
+// il seme misterioso non dice cosa sia finché non germoglia
+const nameOf = g => g.nick || (PLANTS[g.plant].mystery && stageOf(g) === "seme" ? "Seme misterioso" : PLANTS[g.plant].name);
 // Accordo maschile/femminile in base alla pianta (il basilico, la menta...)
 const gen = (id, m, f) => PLANTS[id].g === "m" ? m : f;
 function plantState(g){ if (g.dead) return g.cause === "marcita" ? "marcita" : "secca";
@@ -161,7 +162,7 @@ function settleMilestones(){
 // Dopo la risemina la pianta ricresce: giorni di gioco per tornare adulta, in proporzione alla realtà
 const GROW_DAYS = { basilico:6, menta:6, petunia:8, felce:12, spatifillo:10, calathea:12, salvia:10, geranio:10, rosmarino:14, lavanda:14,
   pothos:10, ortensia:14, zamioculcas:20, sansevieria:21, ficus:18, monstera:18, bouganville:25, ficodindia:25, tillandsia:25, orchidea:30, limone:35, olivo:40, drosera:14, dionea:30, sarracenia:30, nepenthes:30,
-  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40 };
+  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40 };
 const STAGES = [[.15, "seme", "Seme"], [.45, "germoglio", "Germoglio"], [1, "piantina", "Piantina"]];
 const growDays = g => GROW_DAYS[g.plant] || 10;
 const growFrac = g => g.growAt ? (now() - g.growAt) / (growDays(g) * DAY) : 1;
@@ -608,8 +609,8 @@ function withNewPlants(items){
     const at = out.findIndex(x => x.plant === p), idq = out.findIndex(x => x.t === "id" && x.a === p);
     let nw;
     if (idq >= 0) { nw = { ...out[idq], isNew:true }; out.splice(idq, 1); }
-    else { const pool = Object.keys(PLANTS).filter(x => x !== p && S.discovered.includes(x));
-      const others = shuffle(pool.length >= 2 ? pool : Object.keys(PLANTS).filter(x => x !== p)).slice(0, 2);
+    else { const pool = Object.keys(PLANTS).filter(x => x !== p && !isRare(x) && S.discovered.includes(x));
+      const others = shuffle(pool.length >= 2 ? pool : Object.keys(PLANTS).filter(x => x !== p && !isRare(x))).slice(0, 2);
       nw = { t:"id", plant:p, isNew:true, q:`Quale è ${artOf(p)}${PLANTS[p].name[0].toLowerCase() + PLANTS[p].name.slice(1)}?`, o:shuffle([p, ...others]), a:p, why:PLANT_HINT[p] }; }
     out.splice(at, 0, nw); });
   return out;
@@ -714,7 +715,7 @@ const titleOf = id => expertOf(id) ? `${EXPERT[expertOf(id)]} ${delOf(id)}` : ""
 // Piante rare: per piantarle serve un titolo sulla "cugina facile"
 const gateOk = id => !PLANTS[id].gate || expertOf(PLANTS[id].gate.plant) >= PLANTS[id].gate.grade;
 const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.grade]} ${delOf(gt.plant)}`; };
-const canPlant = id => isReady(id) && gateOk(id);
+const canPlant = id => isRare(id) ? seedsOf(id) > 0 : isReady(id) && gateOk(id);   // le rare: basta avere il seme
 const OK_TITLES = ["Giusto!","Esatto, chi te l’ha insegnato?","Pollice verde, in prova.","Corretto, e Vasanicola annuisce."];
 const KO_TITLES = ["Ehm, no.","Ci sei quasi, ma no.","La pianta ha visto tutto.","No, ma detto con convinzione."];
 function feedback(ok, why, plant, lvl = 1){
@@ -1064,7 +1065,7 @@ function unlockZone(zid){
 function renderNegozio(){
   const cards = Object.entries(POT_SHOP).map(([mo, P]) => {
     const owned = potsOwned(mo) > 0, free = potsFree(mo);
-    const ok = Object.keys(PLANTS).filter(id => potFits(mo, id)), known = ok.filter(id => S.discovered.includes(id));
+    const ok = Object.keys(PLANTS).filter(id => !isRare(id) && potFits(mo, id)), known = ok.filter(id => S.discovered.includes(id));
     // Solo i nomi delle piante già incontrate (massimo 3), il resto è un numero: niente liste chilometriche
     return `<div class="shopcard"><div class="sart">${plantSVG(P.show, 96, P.showState || "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
       ${owned ? `<p class="pnote">Ne hai ${potsOwned(mo)}: ${free > 0 ? (free === 1 ? "uno libero" : free + " liberi") : "tutti in uso"}. Li cambi dalla serra.</p>` : ""}</div><button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>${owned ? "Un altro" : "Compra"} ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
@@ -1092,12 +1093,16 @@ function openPicker(a, fromRoom = false){
   pickArea = a; pickFromRoom = fromRoom;
   // stai piantando nella metà libera di una balconiera: vanno bene solo le piante che ci stanno
   const box = a === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
-  const list = Object.keys(PLANTS).filter(id => S.discovered.includes(id) && !inGarden(id));
+  // le rare ci sono finché hai semi, anche se una è già in serra; le altre una per specie
+  const list = Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id) && !inGarden(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
     if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
     if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
     // dalla stanza: se per questa pianta non c'è nessun posto (serra piena e lei in balconiera non ci va), lo diciamo subito
     if (fromRoom && ready && gateOk(id) && !placeSpots(a, id).length) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Per lei non c’è posto: quello libero è in balconiera, e lei lì non ci sta.</span></div><span class="tag study">Niente posto</span></div>`;
+    if (isRare(id)) { const mys = PLANTS[id].mystery, n = seedsOf(id);
+      return `<div class="krow">${mys ? plantSVG(id, 46, "sana", "seme") : plantSVG(id, 46)}<div class="t"><b>${mys ? "Seme misterioso" : PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${mys ? "Cosa sia lo scopri quando germoglia." : `${RAR[PLANTS[id].rar]}. ${n === 1 ? "Hai un seme" : `Hai ${n} semi`}.`}</span></div>
+      <button class="btn small water" style="width:auto" data-sow="${id}">Semina</button></div>`; }
     if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Pianta rara: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
@@ -1375,6 +1380,7 @@ function sowAt(id, area, spot){
   if (freeSlots(area) <= 0 && !pairs) { toast("Non c’è posto: la serra è piena come un monolocale in sei."); render(); return false; }
   if (S.gocce < cost || (inBalc && !potFits("balconiera", id))) { render(); return false; }
   S.gocce -= cost; if (free) S.tutorialPlanted = true;
+  if (isRare(id)) S.seeds[id]--;   // ogni seme raro si usa una volta
   // Ogni pianta nuova parte dal seme, anche quella "presa dal fioraio": la crescita la vedi tu, fase per fase
   sfx("plant");
   S.garden.push({ plant:id, area, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: sp ? spot : null, snail: !inBalc && Math.random() < .25, ...(inBalc ? { pot: "balconiera" } : {}) });

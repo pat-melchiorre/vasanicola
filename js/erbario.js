@@ -79,7 +79,7 @@ function chapters(){
   ZONES.forEach(z => { const ids = [];
     STEPS.filter(s => s.zone === z.id).forEach(s => stepPlants(s).forEach(p => { if (!seen.has(p)) { seen.add(p); ids.push(p); } }));
     if (ids.length) out.push({ z, ids }); });
-  const rest = Object.keys(PLANTS).filter(p => !seen.has(p));
+  const rest = Object.keys(PLANTS).filter(p => !seen.has(p) && !isRare(p));   // le rare hanno le loro sezioni per famiglia
   if (rest.length) out.push({ z: { id:"x", title:"Fuori dal percorso", color:"#8A7F6B", shade:"#6B6252" }, ids: rest });
   return out;
 }
@@ -90,7 +90,7 @@ const plate = (id, size) => `<div class="plate">${plantSVG(id, size)}</div>`;
 
 function renderErbario(){
   // nel quaderno contano solo le piante conosciute del tutto (tre barrette)
-  const tot = Object.keys(PLANTS).length, max = RULES.knowledgeMax, found = Object.keys(PLANTS).filter(id => kOf(id) >= max).length;
+  const all = Object.keys(PLANTS).filter(id => !isRare(id)), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
     // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
     if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${plantSVG(id, 72)}</div></div><span class="nbname">Da scoprire</span></div>`;

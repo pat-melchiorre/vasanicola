@@ -29,7 +29,7 @@ function renderProfMain(){
     tile(ILL.sun, lv.n, esc(lv.L.name)),
     tile(ILL.drop, S.gocce, "Gocce"),
     tile(ILL.serra, alive, alive === 1 ? "Pianta in serra" : "Piante in serra"),
-    tile(ILL.book, `${S.discovered.length}<small>/${Object.keys(PLANTS).length}</small>`, "Piante conosciute"),
+    tile(ILL.book, `${S.discovered.filter(id => !isRare(id)).length}<small>/${Object.keys(PLANTS).filter(id => !isRare(id)).length}</small>`, "Piante conosciute"),
     tile(ILL.path, `${S.done.length}<small>/${STEPS.length}</small>`, "Caselle completate"),
     tile(ILL.clock, Object.keys(SEEN.q || {}).length, "Domande viste")
   ].join("");

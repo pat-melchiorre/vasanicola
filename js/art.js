@@ -288,10 +288,11 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     leaves = `<circle cx="60" cy="68" r="19" fill="#5c8a4a"/><ellipse cx="54" cy="62" rx="6" ry="9" fill="#6f9e5b"/>` +
       Array.from({ length: 22 }, (_, k) => { const a = k * 2.4, d = 4 + (k % 4) * 4; return `<circle cx="${(60 + Math.cos(a) * d).toFixed(1)}" cy="${(68 + Math.sin(a) * d).toFixed(1)}" r="1.1" fill="#f8f9fa"/>`; }).join("") +
       Array.from({ length: 8 }, (_, k) => { const a = Math.PI + k * Math.PI / 7; return `<circle cx="${(60 + Math.cos(a) * 15).toFixed(1)}" cy="${(64 + Math.sin(a) * 12).toFixed(1)}" r="3" fill="#ff70a6"/>`; }).join("");
-  } else if (id === "lithops") {
+  } else if (id === "lithops" || (PLANTS[id] && PLANTS[id].like === "lithops")) {
     // due coppie di "sassi": due mezze cupole unite, con una fessura in mezzo
     const pair = (x, y, c) => `<path d="M${x - 11} ${y + 8}c0-12 5-16 10-16v16z" fill="${c}"/><path d="M${x + 11} ${y + 8}c0-12-5-16-10-16v16z" fill="${c}"/><path d="M${x - 8} ${y - 3}c2-2 4-3 6-3M${x + 3} ${y - 4}c2 0 4 1 6 3" stroke="#7a6a4f" stroke-width="1.6" fill="none"/>`;
-    leaves = pair(48, 78, "#c2ab84") + pair(73, 77, "#b39c7a") + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
+    const tn = (PLANTS[id] && PLANTS[id].tones) || ["#c2ab84", "#b39c7a"];   // le rare provvisorie: stesso sasso, altri colori
+    leaves = pair(48, 78, tn[0]) + pair(73, 77, tn[1]) + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
   } else if (id === "gardenia") {
     // cespuglio di foglie lucide scure e fiori bianchi a rosa
     const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="9" transform="rotate(${r} ${x} ${y})" fill="#1b4332"/>`;

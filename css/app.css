@@ -1445,7 +1445,15 @@ button.prow:active{background:var(--surface)}
 .mrow.done .mbar span{color:#fff}
 .mg{display:flex;align-items:center;gap:2px;font-weight:700;color:var(--water);font-size:14px;white-space:nowrap}
 .mg svg{width:16px;height:16px}
-.mside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:52px}
-.mswap{border:0;background:none;color:var(--water);font-weight:700;font-size:13px;padding:4px 0;cursor:pointer;text-decoration:underline}
-.mleft{float:right;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink-2)}
-.mnote{font-size:13px;color:var(--ink-2);margin:8px 0 0}
+/* Ricerche */
+.msub{display:block;font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.35}
+.mrow.lock{opacity:.7}
+.mrow.ric{border-color:#e7c77a}
+.rfind{display:flex;justify-content:center;margin:6px 0 0}
+.tag.rar{display:inline-block}
+.tag.rar.r0{background:#eef0ec;color:#5d6a5f}
+.tag.rar.r1{background:#dfeefc;color:#1c6fc0}
+.tag.rar.r2{background:#f6e3fb;color:#8a3aa6}
+.rfam{margin-top:14px;padding:12px;border-radius:16px;background:#fdf3dc;text-align:left}
+.rfam b{display:block;color:#8a5d12;margin-bottom:4px}
+.rfam span{font-size:14px;color:var(--ink-2)}
