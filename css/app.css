@@ -593,6 +593,14 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .fx-scene > svg{width:min(86vw,380px);height:auto;overflow:visible}
 .fx-scene svg svg{overflow:visible}
 .fx-finger{animation:fxPoke 2s cubic-bezier(.5,0,.3,1) forwards}
+/* Scuotila: la pianta oscilla dalla base, sempre meno; intanto cade quello che deve cadere */
+.fx-shake{transform-box:view-box;transform-origin:100px 118px;animation:fxShake 1.6s .25s ease-in-out both}
+@keyframes fxShake{0%{transform:rotate(0)}9%{transform:rotate(-15deg)}21%{transform:rotate(14deg)}33%{transform:rotate(-12deg)}45%{transform:rotate(10deg)}57%{transform:rotate(-7deg)}70%{transform:rotate(4deg)}84%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.fx-swish{opacity:0;animation:fxSwish 1.2s .1s ease-in-out}
+@keyframes fxSwish{15%,70%{opacity:.5}100%{opacity:0}}
+.fx-drop{opacity:0;transform-box:fill-box;animation:fxDrop .9s var(--d) cubic-bezier(.35,.1,.7,1) forwards}
+.fx-drop.flake{animation-duration:1.3s}
+@keyframes fxDrop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),70px) rotate(25deg)}}
 .fx-dirt{opacity:0;animation:fxShow .2s 1.1s forwards}
 .fx-crumb{opacity:0;animation:fxCrumb .3s calc(.65s + var(--k) * .06s) cubic-bezier(.3,1.6,.6,1) forwards}
 .fx-result{opacity:0;pointer-events:none;gap:8px;max-width:420px;margin:0 auto}

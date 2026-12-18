@@ -280,6 +280,33 @@ function fingerScene(g){
   timers.push(setTimeout(() => fx.classList.add("show-result"), 2100), setTimeout(close, 2100 + read));
 }
 
+/* --- Scuotila: la prova al posto del dito per le piante senza terra (la tillandsia vive appesa e beve dall'aria) ---
+   Si capisce dal peso e da cosa cade: se gocciola è ancora fradicia, se è pesante ha bevuto da poco, se è leggera
+   è ora del bagno, se è leggerissima e frusciante ha sete da troppo. Stessa scena a tutto schermo del dito. */
+const NOSOIL = new Set(["tillandsia"]);
+const SHAKE_HEAD = { fango:"Gocciola.", umida:"Pesante.", asciutta:"Leggera.", secca:"Leggerissima." };
+function shakeScene(g){
+  const kind = feelKind(g), text = soilFeel(g);
+  // cosa cade mentre la scuoti: gocce se è bagnata, pezzetti secchi se ha sete da troppo, niente se è leggera e basta
+  const drops = { fango: 7, umida: 2, asciutta: 0, secca: 0 }[kind], flakes = kind === "secca" ? 3 : 0;
+  const fall = [...Array(drops)].map((_, k) => { const dx = (k % 2 ? 1 : -1) * (14 + 9 * (k >> 1)), x = 100 + (k % 2 ? 1 : -1) * (6 + 3 * k);
+      return `<path class="fx-drop" style="--d:${(.35 + k * .13).toFixed(2)}s;--dx:${dx}px" d="M${x} 84c3.5 6 6 9.5 6 13a6 6 0 0 1-12 0c0-3.5 2.5-7 6-13z" fill="#8fcaff"/>`; }).join("")
+    + [...Array(flakes)].map((_, k) => `<path class="fx-drop flake" style="--d:${(.5 + k * .25).toFixed(2)}s;--dx:${(k - 1) * 22}px" d="M${88 + k * 12} 92l11-5-3 10z" fill="#b89a63"/>`).join("");
+  // righette del movimento ai lati
+  const swish = `<g class="fx-swish" fill="none" stroke="var(--ink-2)" stroke-width="2.4" stroke-linecap="round" opacity=".5"><path d="M40 70q-8 16 0 32M30 76q-5 10 0 20"/><path d="M160 70q8 16 0 32M170 76q5 10 0 20"/></g>`;
+  // la pianta senza il suo <svg> esterno, dentro un <g>: un <svg> annidato non si lascia ruotare dalle animazioni CSS
+  const raw = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, true);
+  const plant = `<g transform="translate(10 -40) scale(1.5)">${raw.slice(raw.indexOf(">") + 1, raw.lastIndexOf("</svg>"))}</g>`;
+  const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${swish}<g class="fx-shake">${plant}</g>${fall}</svg>`;
+  const fx = document.createElement("div");
+  fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Scuotila: ${SHAKE_HEAD[kind]} ${text}`);
+  fx.innerHTML = `<div class="fx-scene">${art}</div><div class="fx-result"><span>Scuotila</span><h2>${SHAKE_HEAD[kind]}</h2><p>${esc(text)}</p></div>`;
+  document.body.append(fx); document.documentElement.classList.add("locked");
+  const read = Math.max(2400, text.length * 70), timers = [];
+  const close = () => { timers.forEach(clearTimeout); fx.classList.add("out"); document.documentElement.classList.remove("locked"); setTimeout(() => fx.remove(), 260); };
+  timers.push(setTimeout(() => fx.classList.add("show-result"), 2100), setTimeout(close, 2100 + read));
+}
+
 const kOf = id => S.knowledge[id] || 0;
 const isReady = id => kOf(id) >= RULES.knowledgeMax;
 const inGarden = id => S.garden.some(g => g.plant === id);
@@ -1010,11 +1037,11 @@ const restLine = (g, i) => g.em ? "" : pickLine(plantState(g), i);
 function slotCard(g, i){
   const st = plantState(g), p = PLANTS[g.plant], c = care(g);
   const line = g.dead ? `${g.rip ? `Addio, ${esc(g.rip)}. ` : ""}Ha vissuto ${ageOf(g)} ${ageOf(g) === 1 ? "giorno" : "giorni"}. ${g.note || (g.cause === "marcita" ? c.wetTip : c.dryTip)}`
-    : feltNow(g) ? `<b class="feel">Prova del dito:</b> ${soilFeel(g)}` : restLine(g, i);
+    : feltNow(g) ? `<b class="feel">${NOSOIL.has(g.plant) ? "Scuotila" : "Prova del dito"}:</b> ${soilFeel(g)}` : restLine(g, i);
   const em = !g.dead && g.em ? `<button class="emerg" data-em="${i}">${IC("alert")}<span><b>Emergenza</b>${esc(EMERG[g.em.id].title)}</span></button>` : "";
   const action = g.dead
     ? `<button class="btn small" data-replant="${i}" ${S.gocce < RULES.replantCost ? "disabled" : ""}>Ripianta il seme ${RULES.replantCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button>`
-    : `<div class="acts"><button class="btn small ghost" data-feel="${i}">Dito nella terra</button><button class="btn small water" data-water="${i}" ${S.gocce < RULES.waterCost ? "disabled" : ""}>Annaffia ${RULES.waterCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
+    : `<div class="acts"><button class="btn small ghost" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < RULES.waterCost ? "disabled" : ""}>Annaffia ${RULES.waterCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
   const growing = !g.dead && g.growAt;
   const grow = growing ? `<span class="tag study">${stageLabel(g)}</span>` : "";
   // Layout: in alto a destra l'icona per regalare/liberare; a sinistra disegno + vaso; a destra nome, stato, frase;
@@ -1232,7 +1259,10 @@ app.addEventListener("click", e => {
   if (t.dataset.feel !== undefined) {
     const i = +t.dataset.feel, g = S.garden[i]; sfx("feel"); missEv("feel", g.plant);
     // Con la scena a tutto schermo il risultato si legge lì: niente riga "Prova del dito" sulla card
-    if (FINGER_PLANTS.has(g.plant) && !matchMedia("(prefers-reduced-motion: reduce)").matches) return fingerScene(g);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (NOSOIL.has(g.plant)) return shakeScene(g);
+      if (FINGER_PLANTS.has(g.plant)) return fingerScene(g);
+    }
     felt.set(g, Date.now() + FEEL_MS); render();
     // allo scadere, sfuma la riga e rimette la frase normale (solo se la riga è ancora a schermo)
     setTimeout(() => { const el = document.getElementById("line-" + i); if (!el || feltNow(g)) return;
