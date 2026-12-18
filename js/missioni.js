@@ -62,26 +62,30 @@ function missEv(ev, key){
   }, 400);
 }
 
-const MISS_ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="18" height="23" rx="3" fill="#F6CF6E" stroke="#B58220" stroke-width="2"/><rect x="12" y="3" width="8" height="5" rx="1.5" fill="#B58220"/><path d="M11 14l2 2 4-4M11 22h10" stroke="#8a5d12" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// Le missioni sono post-it attaccati al frigo: la lista delle cose da fare per le piante.
+const MISS_ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v14l-6 6H6z" fill="#FFE58A" stroke="#C9A23A" stroke-width="2" stroke-linejoin="round"/><path d="M26 20h-6v6" fill="#F2CD5C" stroke="#C9A23A" stroke-width="2" stroke-linejoin="round"/><path d="M10 12h11M10 16.5h8" stroke="#9a7a1c" stroke-width="2" stroke-linecap="round"/></svg>`;
 function missPill(){
   if (!missOn()) return "";
   const M = missState(), D = M.list.filter(m => m.n >= MISS[m.id].n).length, all = D === M.list.length;
   return `<button class="pill miss${all ? " all" : ""}" id="pMiss" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte">${MISS_ICON}${D}/${M.list.length}</button>`;
 }
 
-function missRow(m, D){
-  const done = m.n >= D.n, pct = Math.round(Math.min(m.n, D.n) / D.n * 100);
-  return `<div class="mrow${done ? " done" : ""}"><div class="mt"><b>${esc(D.t)}</b>
-    <div class="mbar"><i style="width:${pct}%"></i><span>${done ? "Fatta" : `${Math.min(m.n, D.n)} su ${D.n}`}</span></div></div>
-    <div class="mg">+${D.g}${ILL.drop}</div></div>`;
+// Avanzamento come caselle da spuntare (fino a 3), oltre come "2 su 5"
+const ticks = (n, max) => `<span class="pticks" role="img" aria-label="${Math.min(n, max)} su ${max}">${max <= 3
+  ? Array.from({ length: max }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("") : `${Math.min(n, max)} su ${max}`}</span>`;
+const PI_COL = ["#FFE58A", "#FFC9D6", "#CDEFB8", "#BFE3F5"], PI_ROT = [-2.2, 1.8, -1.1, 2.4];
+function postIt(m, D, i){
+  const done = m.n >= D.n;
+  return `<div class="pit${done ? " done" : ""}" style="--pc:${PI_COL[i % PI_COL.length]};--pr:${PI_ROT[i % PI_ROT.length]}deg">
+    <p>${esc(D.t)}</p><div class="pfoot">${done ? '<span class="pstamp">Fatta</span>' : ticks(m.n, D.n)}<span class="pg">+${D.g}${ILL.drop}</span></div></div>`;
 }
 function openMissions(){
   const M = missState(), h = 23 - new Date().getHours();
-  modal(`<h2 style="margin-bottom:2px">Missioni</h2>
-    <p style="color:var(--ink-2);margin:0 0 14px;font-size:14px">Premiano chi cura bene, non chi clicca tanto. Quelle non finite scadono e basta.</p>
-    <div class="kind" style="margin:0 0 8px">Oggi <span style="float:right;text-transform:none;letter-spacing:0;color:var(--ink-2)">${h ? `nuove tra ${h} ${h === 1 ? "ora" : "ore"}` : "nuove tra meno di un’ora"}</span></div>
-    <div class="mlist">${M.list.map(x => missRow(x, MISS[x.id])).join("")}</div>
+  const m = modal(`<h2 style="margin-bottom:2px">Missioni</h2>
+    <p class="fsub">${h ? `Nuove tra ${h} ${h === 1 ? "ora" : "ore"}.` : "Nuove tra meno di un’ora."} Premiano chi cura bene, non chi clicca tanto: quelle non finite scadono e basta.</p>
+    <div class="pits">${M.list.map((x, i) => postIt(x, MISS[x.id], i)).join("")}</div>
     ${ricSection()}
-    <button class="btn" data-close="1" style="margin-top:18px">Ok</button>`);
+    <button class="btn" data-close="1">Ok</button>`);
+  m.querySelector(".panel").classList.add("frigo");
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-miss]")) { e.stopPropagation(); openMissions(); } }, true);

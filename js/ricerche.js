@@ -119,14 +119,15 @@ function showFind(R, { id, first, full }){
     </div><button class="btn" data-close="1" style="margin-top:16px">Evviva</button>`);
 }
 
-// Nella finestra delle missioni, sotto quelle di oggi
+// Nella finestra delle missioni, sotto i post-it: un foglio a righe tenuto da due calamite
 function ricSection(){
   return Object.entries(RICERCHE).map(([rid, R]) => {
-    if (!R.open()) return `<div class="kind" style="margin:20px 0 8px">Ricerca</div><div class="mrow lock"><div class="mt"><b>${esc(R.title)}</b><span class="msub">${esc(R.lock)}</span></div></div>`;
-    const r = ricOf(rid), T = R.steps[r.s], pct = Math.round(r.n / T.n * 100);
-    return `<div class="kind" style="margin:20px 0 8px">Ricerca <span style="float:right;text-transform:none;letter-spacing:0;color:var(--ink-2)">Tappa ${r.s + 1} di ${R.steps.length}</span></div>
-      <div class="mrow ric"><div class="mt"><span class="msub" style="margin:0 0 4px">${esc(R.title)}</span><b>${esc(T.t)}</b>
-      <div class="mbar"><i style="width:${pct}%"></i><span>${r.n} su ${T.n}</span></div>
-      <span class="msub">Alla fine: un seme a caso dei ${esc(FAMS[R.fam].name)}.</span></div></div>`;
+    if (!R.open()) return `<div class="rcard lock"><span class="rmag l"></span><span class="rmag r"></span>
+      <span class="rkind">Ricerca</span><b>${esc(R.title)}</b><p>${esc(R.lock)}</p></div>`;
+    const r = ricOf(rid), T = R.steps[r.s];
+    return `<div class="rcard"><span class="rmag l"></span><span class="rmag r"></span>
+      <span class="rkind">Ricerca · tappa ${r.s + 1} di ${R.steps.length}</span><b>${esc(R.title)}</b>
+      <p>${esc(T.t)}</p><div class="pfoot">${ticks(r.n, T.n)}</div>
+      <p class="rnote">Alla fine: un seme a caso dei ${esc(FAMS[R.fam].name)}.</p></div>`;
   }).join("");
 }
