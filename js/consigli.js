@@ -26,7 +26,7 @@ function coach(k, el){
   // lo spot viene ritagliato dentro lo schermo: un elemento più alto dello schermo (la stanza) resta comunque leggibile
   const top = Math.max(r.top - pad, 4), bot = Math.min(r.bottom + pad, innerHeight - 4);
   c.innerHTML = `<div class="coachspot" style="left:${r.left - pad}px;top:${top}px;width:${r.width + pad * 2}px;height:${bot - top}px"></div>
-    <div class="coachbub"><div class="coachm">${mascot(54, "happy")}</div><p>${TIPS[k]}</p><button class="btn small" id="coachOk">Ok</button></div>`;
+    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${TIPS[k]}</p><button class="btn small" id="coachOk">Ok</button></div>`;
   document.body.appendChild(c);
   // Il fumetto va dove c'è più spazio; se non ci sta né sopra né sotto, si appoggia in basso sopra l'elemento
   const b = c.querySelector(".coachbub"), h = b.offsetHeight;
@@ -36,7 +36,8 @@ function coach(k, el){
   const close = () => { c.classList.add("out"); setTimeout(() => c.remove(), 200); };
   c.querySelector("#coachOk").onclick = close;
   c.addEventListener("click", e => { if (e.target === c || e.target.classList.contains("coachspot")) close(); });
-  setTimeout(() => c.querySelector("#coachOk").focus(), 50);
+  // il fuoco va al fumetto (per chi usa il lettore di schermo), non al bottone: su iPhone il bottone si prendeva l'anello blu
+  setTimeout(() => c.querySelector(".coachbub").focus(), 50);
   return true;
 }
 

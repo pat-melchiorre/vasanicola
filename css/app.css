@@ -793,9 +793,11 @@ html:has(.modal){overflow:hidden}
 .pathside > [hidden]{display:none}
 .pathside.r{left:auto;right:14px}
 /* Missioni: gemella della Sfida, a destra. Viola, con il blocchetto di post-it che sporge in alto e il conto in un bollino */
-.sfbox.msbox{--z:#8A5CC8;--zs:#6A43A0;width:70px;margin-top:22px;padding-top:62px}
+.sfbox.msbox{--z:#8A5CC8;--zs:#6A43A0;width:70px;margin-top:22px;padding-top:38px}
 .msbox .sfill{top:-26px;width:60px}
-.mscount{position:absolute;top:-10px;right:-8px;min-width:26px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fff;color:#6A43A0;
+.coachbub:focus{outline:none}
+/* il conto sta tra il disegno e la scritta */
+.mscount{position:relative;margin-bottom:3px;min-width:30px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fff;color:#6A43A0;
   font-family:var(--display);font-weight:600;font-size:13px;line-height:22px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .msbox.all .mscount{background:#2e8b48;color:#fff}
 /* In mappa: l'etichetta che segna l'inizio di una zona, tra due linee (come Duolingo) */
