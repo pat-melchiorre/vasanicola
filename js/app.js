@@ -305,8 +305,6 @@ const SAFE = (() => { const p = document.createElement("div"); p.style.cssText =
 function edgeColor(y, side){
   const skip = ".toast, .top, .shead, .tabs, .zfix, .hint, .update";
   const hit = document.elementsFromPoint(innerWidth / 2, y).find(e => app.contains(e) && e !== app && !e.closest(skip));
-  // le schermate a tutto colore con decorazioni sopra (la raggiera del fagiolo) dicono loro il colore: data-edge
-  const own = hit && hit.closest("[data-edge]"); if (own) return own.dataset.edge;
   for (let el = hit; el && el !== app; el = el.parentElement) {
     const r = el.getBoundingClientRect();
     if (r.width < innerWidth * .9) continue;                       // una casella, una card: contenuto, non il fondo della schermata
@@ -324,7 +322,10 @@ let edgeRaf = 0;
 function syncEdges(){
   cancelAnimationFrame(edgeRaf);
   edgeRaf = requestAnimationFrame(() => {
-    const t = edgeColor(SAFE.t + 2, "t"), b = edgeColor(innerHeight - SAFE.b - 2, "b"), root = document.documentElement.style;
+    // una schermata a tutto colore (data-edge) decide da sola, senza cercare cosa c'è sotto le barre:
+    // su iPhone la ricerca per punti a volte non la trovava (fasce bianche sulla schermata del fagiolo)
+    const own = app.querySelector(":scope > [data-edge]")?.dataset.edge;
+    const t = own || edgeColor(SAFE.t + 2, "t"), b = own || edgeColor(innerHeight - SAFE.b - 2, "b"), root = document.documentElement.style;
     t ? root.setProperty("--edge-t", t) : root.removeProperty("--edge-t");
     b ? root.setProperty("--edge-b", b) : root.removeProperty("--edge-b");
     document.querySelectorAll('meta[name="theme-color"]').forEach(mt => { mt.dataset.def ??= mt.content; mt.content = t || mt.dataset.def; });
