@@ -1174,6 +1174,9 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 :where(button,[role=button]):not(:disabled){transition:translate .07s ease-out,box-shadow .07s ease-out}
 :where(button,[role=button]):not(:disabled,.btn,.node,.opt,.corner,.rplus,.rcta,.rghost,.rfab,.sfbox,.albox,.nbpage,.nbshare,.weed,.rpot,[data-rp]):active{translate:0 3px;box-shadow:0 0 0 transparent}
 .corner:active{transform:none;translate:0 2px}
+/* la maniglia delle modali non si "schiaccia" come i bottoni: premuta resta ferma e diventa solo un po' più scura */
+.grab:active{translate:none}
+.grab:active::before{background:color-mix(in srgb,var(--line) 70%,var(--ink-2))}
 .albox:active{translate:0 4px}
 .rfab:active{transform:none;translate:0 4px;box-shadow:0 0 0 transparent}
 
