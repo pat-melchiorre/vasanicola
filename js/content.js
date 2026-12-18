@@ -78,7 +78,7 @@ Object.assign(PLANTS, {
     "Sopporta bene la potatura: è così che resta a misura di vaso.",
     "In vaso teme il gelo: le radici non hanno la terra intorno a proteggerle."] },
   rosmarino:{ name:"Rosmarino", g:"m", indoor:false, sci:"Salvia rosmarinus, il rosmarino", cost:30,
-    care:{ soak:4, thirsty:8, wilt:16, dead:30, rot:2, rule:"Poca: ogni 7-10 giorni, a terra asciutta",
+    care:{ soak:4, thirsty:8, wilt:16, dead:30, rot:2, rule:"Poca: ogni 7-10 giorni, a terra asciutta", feelDamp:"Ancora umida: il rosmarino odia i piedi bagnati, aspetta che asciughi.", feelReady:"Asciutta anche due dita sotto: ora sì, dagli da bere.",
       dryTip:"Il rosmarino è un duro, ma in vaso anche lui ha un limite.", wetTip:"Il rosmarino marcisce con i piedi bagnati: vuole terra sabbiosa e drenante." }, facts:[
     "Pieno sole e poca acqua: le sue condizioni preferite.",
     "Vuole terra drenante: sabbia o ghiaino mescolati al terriccio, non sul fondo.",
@@ -92,7 +92,7 @@ Object.assign(PLANTS, {
     "Dal legno vecchio e spoglio raramente ributta.",
     "D’inverno beve pochissimo: terra fredda e bagnata le fa marcire le radici."] },
   ficodindia:{ name:"Fico d’India", g:"m", indoor:false, sci:"Opuntia ficus-indica, il fico d’India", cost:35,
-    care:{ soak:10, thirsty:18, wilt:35, dead:60, rot:2, rule:"Molto poca: ogni 2-3 settimane",
+    care:{ soak:10, thirsty:18, wilt:35, dead:60, rot:2, rule:"Molto poca: ogni 2-3 settimane", feelDamp:"Ancora umida: un cactus con la terra bagnata rischia di marcire, aspetta.", feelReady:"Secca fino in fondo: per il fico d’India è il momento giusto, ma poca acqua.", feelDry:"Secca da settimane e le pale si raggrinziscono: dagli acqua, senza esagerare.",
       dryTip:"Accumula acqua nelle pale: per seccarlo ci vuole impegno.", wetTip:"Freddo e umidità insieme lo fanno marcire: poca acqua, sempre." }, facts:[
     "È un cactus arrivato dalle Americhe secoli fa.",
     "Le pale sono fusti piatti che accumulano acqua; le spine sono foglie trasformate.",
@@ -153,7 +153,7 @@ Object.assign(PLANTS, {
     "Punte marroni e foglie arricciate: aria troppo secca o acqua troppo calcarea.",
     "Non è tossica per cani e gatti."] },
   orchidea:{ name:"Orchidea", g:"f", indoor:true, sci:"Phalaenopsis, l’orchidea farfalla", cost:35,
-    care:{ soak:5, thirsty:8, wilt:14, dead:30, rot:2, rule:"Circa una volta a settimana, per immersione, quando le radici sono argentate",
+    care:{ soak:5, thirsty:8, wilt:14, dead:30, rot:2, rule:"Circa una volta a settimana, per immersione, quando le radici sono argentate", feelDamp:"La corteccia è ancora umida: aspetta che le radici tornino argentate.",
       feelWet:"Corteccia fradicia e radici verde scuro. Niente acqua per un po’.", feelReady:"Corteccia asciutta e radici argentate: è il momento di immergerla.",
       dryTip:"L’orchidea accumula acqua nelle foglie spesse, ma non all’infinito.", wetTip:"L’acqua ferma tra la corteccia fa marcire le radici: dopo l’immersione va scolata bene." }, facts:[
     "Non vive nella terra: in natura sta aggrappata agli alberi, nel vaso ha la corteccia.",
@@ -228,14 +228,14 @@ Object.assign(PLANTS, {
     "La vela bianca è una brattea: i fiori veri sono sulla spiga al centro.",
     "È irritante per bocca e stomaco di cani e gatti."] },
   limone:{ name:"Limone", g:"m", indoor:false, sci:"Citrus limon, il limone", cost:40,
-    care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"Ogni 3-5 giorni d’estate, quando la superficie è asciutta",
+    care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"Ogni 3-5 giorni d’estate, quando la superficie è asciutta", feelDamp:"Fresca e umida: il limone sta bene così, ripassa tra qualche giorno.", feelReady:"Asciutta nei primi centimetri: annaffia bene, finché l’acqua esce dal foro.",
       dryTip:"In vaso il limone si secca in fretta: le foglie si arrotolano, poi cadono.", wetTip:"Con l’acqua ferma il limone perde le foglie: vuole acqua regolare, mai ristagni." }, facts:[
     "Vuole pieno sole: senza, niente fiori e niente limoni.",
     "Foglie gialle con le venature verdi: manca ferro, spesso per colpa del calcare.",
     "D’inverno, al Nord, va in un posto riparato e luminoso: teme il gelo.",
     "I rami dritti che spuntano dalla base vengono dal portainnesto: si tagliano."] },
   salvia:{ name:"Salvia", g:"f", indoor:false, sci:"Salvia officinalis, la salvia", cost:25,
-    care:{ soak:3, thirsty:6, wilt:12, dead:24, rot:2, rule:"Poca: ogni 5-7 giorni, in terra drenante",
+    care:{ soak:3, thirsty:6, wilt:12, dead:24, rot:2, rule:"Poca: ogni 5-7 giorni, in terra drenante", feelDamp:"Ancora umida: la salvia marcisce in fretta, lasciala asciugare.", feelReady:"Asciutta in superficie e appena fresca sotto: puoi annaffiare.",
       dryTip:"La salvia è resistente, ma in un vaso piccolo e sotto il sole ha un limite.", wetTip:"Con la terra sempre bagnata la salvia marcisce: drenaggio, sempre." }, facts:[
     "Le foglie grigie e vellutate la aiutano a perdere meno acqua al sole.",
     "È parente stretta del rosmarino, che dal 2017 si chiama Salvia rosmarinus.",
