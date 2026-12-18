@@ -70,7 +70,7 @@ function missBox(){
   if (!missOn()) return "";
   const M = missState(), D = M.list.filter(m => m.n >= MISS[m.id].n).length, all = D === M.list.length;
   return `<button class="sfbox msbox${all ? " all" : ""}" id="missBox" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte">
-    <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? "✓" : `${D}/${M.list.length}`}</span><span>Missioni</span></button>`;
+    <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? "✓" : `${D} / ${M.list.length}`}</span><span>Missioni</span></button>`;
 }
 
 // Icone disegnate per i post-it, nello stile delle altre illustrate dell'app (pieni, ombra in basso, un riflesso bianco)

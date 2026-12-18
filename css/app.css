@@ -799,8 +799,8 @@ html:has(.modal){overflow:hidden}
 .pathside > [hidden]{display:none}
 .pathside.r{left:auto;right:14px}
 /* Missioni: gemella della Sfida, a destra. Viola, con il blocchetto di post-it che sporge in alto e il conto in un bollino */
-.sfbox.msbox{--z:#8A5CC8;--zs:#6A43A0;width:70px;margin-top:22px;padding-top:38px}
-.msbox .sfill{top:-28px;width:64px}
+.sfbox.msbox{--z:#8A5CC8;--zs:#6A43A0;width:70px;margin-top:22px;padding-top:39px}
+.msbox .sfill{top:-24px;width:54px}
 .coachbub:focus{outline:none}
 /* il conto sta tra il disegno e la scritta */
 .mscount{position:relative;align-self:stretch;margin:0 6px 3px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fff;color:#6A43A0;
