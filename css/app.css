@@ -1394,8 +1394,22 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 .prof .picon:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .prof .pback{justify-content:flex-start}
 .pcard{display:flex;gap:16px;align-items:center;margin:16px 0 4px}
-.pavatar{width:96px;height:96px;flex:none;border-radius:50%;background:#e9f6e6;border:3px solid #cfe9c8;display:grid;place-items:center;overflow:hidden}
-.pavatar svg{margin-top:26px}
+/* Avatar: cerchio nei toni della pianta scelta (--avbg/--avbd da js/avatar.js), con la matita per dire che si cambia */
+.avin,.avbig,.avcell{--avbg:#e9f6e6;--avbd:#cfe9c8;flex:none;border-radius:50%;background:var(--avbg);border:3px solid var(--avbd);display:grid;place-items:center;overflow:hidden;padding:0}
+.pavatar{position:relative;flex:none;width:96px;height:96px;padding:0;background:none}
+.avin{width:100%;height:100%}
+.avin > svg.mascot,.avbig > svg.mascot,.avcell > svg.mascot{margin-top:28%}   /* la mascotte: si vede la testa, il vaso esce sotto */
+.avfit{display:grid;place-items:center}
+.avedit{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);color:var(--ink-2);display:grid;place-items:center}
+.avprev{display:flex;gap:16px;align-items:center;margin:14px 0 18px}
+.avbig{width:108px;height:108px}
+.avtxt small{display:block;font-size:13px;color:var(--ink-2)}
+.avtxt b{display:block;font-family:var(--display);font-weight:600;font-size:20px;line-height:1.2;margin:2px 0 6px}
+.avtxt p{margin:0;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;justify-items:center}
+.avcell{width:64px;height:64px;padding:0}
+.avcell.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--leaf)}
+.avcell.lock{--avbg:var(--line);--avbd:var(--line);opacity:.7}
 .pinfo{min-width:0}
 .pinfo h2{margin:0;font-size:24px;line-height:1.15}
 .pwho{margin:4px 0 0;color:var(--ink-2);font-size:14px;line-height:1.35;overflow-wrap:anywhere}

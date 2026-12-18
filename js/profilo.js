@@ -16,7 +16,8 @@ function renderProfilo(){ return profView === "settings" ? renderSettings() : re
 function renderProfMain(){
   const name = profName(), d = new Date(S.since || Date.now());
   const who = logged() ? esc(CLOUD.user.email) : "Ospite: i progressi stanno solo su questo telefono";
-  const head = `<div class="pcard"><div class="pavatar">${mascot(78)}</div><div class="pinfo">
+  setTimeout(() => fitAvatars(app), 0);   // stringe il disegno della pianta nel cerchio, appena è a schermo
+  const head = `<div class="pcard">${avatarCircle()}<div class="pinfo">
       <h2>${name ? esc(name) : "Senza nome"}</h2><p class="pwho">${who}</p><p class="psince">Coltivi da ${MESI[d.getMonth()]} ${d.getFullYear()}</p></div></div>`;
   const cta = logged() ? (CLOUD.user.emailVerified ? "" : `<div class="pnotice"><b>Conferma la tua email</b><span>Ti abbiamo scritto a ${esc(CLOUD.user.email)}. Serve per recuperare la password se un giorno la dimentichi.</span><button class="btn small ghost" data-prof="verify">Invia di nuovo</button></div>`)
     : `<div class="pjoin"><h3>Crea un profilo</h3><p>Così la serra non muore insieme al telefono, e la ritrovi ovunque entri con la tua email.</p>
@@ -127,6 +128,7 @@ function openPrivacy(){
 function profClick(a){
   if (a === "settings") { profView = "settings"; render(); window.scrollTo(0, 0); return; }
   if (a === "back") { profView = "main"; render(); window.scrollTo(0, 0); return; }
+  if (a === "avatar") return openAvatar();
   if (a === "signup") return openSignUp();
   if (a === "signin") return openSignIn();
   if (a === "rename") return openRename();
