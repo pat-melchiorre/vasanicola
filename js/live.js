@@ -17,7 +17,7 @@ const liveName = () => chState().name || S.profile?.name || "Un amico";
 const otherRole = r => r === "host" ? "guest" : "host";
 const evOf = (room, role) => { try { return JSON.parse(room?.[role[0] + "e"] || "[]"); } catch (e) { return []; } };
 
-function liveStop(){ LV?.unsub?.(); LV = null; }
+function liveStop(){ LV?.unsub?.(); clearInterval(LV?.poll); LV = null; }
 
 // Ingresso: crea o entra
 function openLive(){
@@ -69,8 +69,10 @@ async function liveJoin(code){
       const r = snap.data();
       if (r.host.uid === me.uid) return "Questa stanza l’hai creata tu: il codice va mandato all’altro.";
       if (r.guest && r.guest.uid !== me.uid) return "In questa stanza stanno già giocando in due.";
-      if (r.state !== "wait" && !(r.guest && r.guest.uid === me.uid)) return "Questa partita è già finita.";
-      tx.update(roomRef(code), { guest: { uid: me.uid, name: liveName() } });
+      // già partita: si può (ri)entrare finché l'host sta giocando, per esempio se eri uscito per sbaglio.
+      // Riparti da zero con gli stessi pazienti, e l'altro ti vede salire.
+      if (r.state !== "wait" && (r.hd || Date.now() - (r.at || 0) > 15 * 60e3)) return "Questa partita è già finita.";
+      tx.update(roomRef(code), { guest: { uid: me.uid, name: liveName() }, gd: false, ge: "[]" });
       return null;
     });
     if (msg) return msg;
@@ -95,30 +97,40 @@ function liveWaiting(code, guest){
   const cancel = () => { const was = LV; liveStop(); m.remove();
     if (was?.role === "host") CLOUD.fb.fs.deleteDoc(roomRef(was.code)).catch(() => {});
     else if (was) CLOUD.fb.fs.updateDoc(roomRef(was.code), { guest: null }).catch(() => {}); };
-  m.querySelector("#lvCancel").onclick = cancel; m.cancel = cancel;
+  // si esce solo con Annulla: un tocco fuori o il trascinamento in giù chiudevano la stanza senza volerlo
+  m.querySelector("#lvCancel").onclick = cancel; m.cancel = () => {};
   m.classList.add("lvmodal");
   return m;
 }
 
-// Ascolta la stanza: entra l'altro → si parte; durante la partita aggiorna i suoi punti; alla fine il confronto
+// Ascolta la stanza: entra l'altro → si parte; durante la partita aggiorna i suoi punti; alla fine il confronto.
+// Due strade per sapere cosa succede, perché su alcuni telefoni (i browser dentro WhatsApp o Instagram) l'ascolto
+// in tempo reale di Firestore si blocca senza dire niente: l'ascolto (onSnapshot) e, in più, una lettura ogni 2 secondi.
+// Arrivano le stesse notizie due volte: il gestore è fatto per non fare mai due volte la stessa cosa.
 function liveListen(code, role){
   liveStop();
+  const fs = CLOUD.fb.fs, ref = roomRef(code);
   LV = { code, role, room: null };
-  LV.unsub = CLOUD.fb.fs.onSnapshot(roomRef(code), snap => {
+  const onRoom = snap => {
     if (!LV || LV.code !== code) return;
     if (!snap.exists()) { liveStop(); document.querySelector(".lvmodal")?.remove(); if (!G) toast("La stanza è stata chiusa."); return; }
-    const r = LV.room = snap.data();
+    const r = LV.room = snap.data(), me = CLOUD.fb.au?.currentUser?.uid;
     const wait = document.querySelector(".lvmodal");
     if (r.state === "wait") {
       const who = wait?.querySelector(".lvwho");
-      if (who) who.textContent = role === "host" ? (r.guest ? `${r.guest.name} è entrato. Si parte!` : "In attesa di un avversario…") : `Contro ${r.host.name}. Si parte!`;
-      // parte l'host, appena c'è un avversario: una pausa per leggere il nome
-      if (role === "host" && r.guest && !LV.starting) { LV.starting = true; setTimeout(() => LV && CLOUD.fb.fs.updateDoc(roomRef(code), { state: "go" }).catch(() => {}), 1500); }
+      if (who) who.textContent = role === "host" ? (r.guest ? (r.guest.ready ? `${r.guest.name} è entrato. Si parte!` : `${r.guest.name} sta entrando…`) : "In attesa di un avversario…") : `Contro ${r.host.name}. Si parte!`;
+      // l'ospite dice "ci sono" appena vede la stanza: così l'host sa che lo sta ascoltando davvero
+      if (role === "guest" && r.guest && r.guest.uid === me && !r.guest.ready && !LV.readySent) { LV.readySent = true; fs.updateDoc(ref, { guest: { ...r.guest, ready: true } }).catch(() => { LV && (LV.readySent = false); }); }
+      // parte l'host, quando l'altro è pronto: una pausa per leggere il nome
+      if (role === "host" && r.guest?.ready && !LV.starting) { LV.starting = true; setTimeout(() => LV && fs.updateDoc(ref, { state: "go" }).catch(() => { LV && (LV.starting = false); }), 1500); }
+      if (role === "host" && !r.guest) LV.starting = false;   // è uscito prima di partire: si torna ad aspettare
     }
     if (r.state === "go" && !LV.started) { LV.started = true; wait?.remove(); startGame(r.seed, null, { code, role }); }
     // durante la partita i punti dell'altro li legge loop(); a partita finita ridisegniamo il confronto
     if (LV.ended) liveResultUpdate();
-  });
+  };
+  LV.unsub = fs.onSnapshot(ref, onRoom, () => {});   // se l'ascolto si rompe, resta la lettura ogni 2 secondi
+  LV.poll = setInterval(() => { if (LV?.code === code) fs.getDoc(ref).then(onRoom).catch(() => {}); }, 2000);
 }
 
 // Le chiamate dalla partita (js/sfida.js)
@@ -132,7 +144,9 @@ function liveRival(){
   const o = otherRole(LV.role), r = LV.room;
   return { name: r[o]?.name || "L’altro", ev: evOf(r, o), done: !!r[o[0] + "d"] };
 }
-function liveEnd(ev){ if (!LV) return; LV.ended = true; liveSend(ev, true); }
+function liveEnd(ev){ if (!LV) return; LV.ended = true; liveSend(ev, true);
+  // se l'altro non finisce mai (è uscito), dopo 3 minuti smettiamo di ascoltare: le letture gratuite hanno un tetto
+  const code = LV.code; setTimeout(() => { if (LV?.code === code && LV.ended) liveStop(); }, 180e3); }
 function liveResultUpdate(){
   const box = document.querySelector(".sfvs.live"), riv = liveRival(); if (!box || !riv) return;
   const me = +box.dataset.me, him = scoreOf(riv.ev).sc;
