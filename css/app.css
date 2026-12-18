@@ -1452,10 +1452,10 @@ button.prow:active{background:var(--surface)}
 /* post-it giallo: bordo come le card del DS ma senza lo spessore sotto (non è cliccabile); striscia adesiva più scura,
    separata dal resto con una linea netta (la piega) */
 .pit{--py:#FFF1A8;--py2:#F8DE73;--pyl:#E7C653;--pink:#5A4410;flex:0 0 calc(50% - 7px);display:flex;flex-direction:column;min-height:172px;background:var(--py);
-  border:2px solid var(--pyl);border-radius:14px;overflow:hidden;transform:rotate(var(--pr))}
+  border-radius:14px;overflow:hidden;transform:rotate(var(--pr))}
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;background:var(--py2);border-bottom:2px solid var(--pyl)}
 .ptop span:first-child{font-family:var(--display);font-weight:600;font-size:14px;color:#8A6A12}
-.pg{display:flex;align-items:center;gap:3px;font-family:var(--display);font-weight:600;font-size:14px;color:#9A6B05}
+.pg{display:flex;align-items:center;gap:3px;font-family:var(--display);font-weight:600;font-size:14px;color:var(--water-dark)}
 .pbody{flex:1;display:flex;flex-direction:column;padding:12px}
 .pit p{margin:0 0 12px;flex:1;font-size:16px;line-height:1.3;color:var(--pink)}
 .pit.done p{text-decoration:line-through;text-decoration-thickness:2px;color:#9A7F35}
@@ -1467,7 +1467,7 @@ button.prow:active{background:var(--surface)}
 .mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:600;font-size:12px;line-height:18px;color:var(--ink)}
 /* nel post-it la barra prende i toni del giallo: binario più scuro della carta, riempimento ambra */
 .pit .mbar{background:var(--py2)}
-.pit .mbar i{background:#E0A526}
+.pit .mbar i{background:var(--leaf)}
 .pit .mbar span{color:var(--pink)}
 .rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 0 22px;padding:20px 16px;border:2px solid var(--line);border-radius:20px}   /* niente spessore: non si tocca */
 .rcard.lock{border-style:dashed}
