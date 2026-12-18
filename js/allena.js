@@ -156,7 +156,7 @@ function sideFor(zi){
 function zoneBanner(){
   const b = zoneBannerInner(0);
   return `<div class="zfix" id="zfix" data-zi="0" style="--z:${b.z.color};--zs:${b.z.shade}"><div class="zfixin">${b.html}</div>
-    <div class="pathside" id="pathside">${sideFor(0)}</div></div>`;
+    <div class="pathside" id="pathside">${sideFor(0)}</div><div class="pathside r" id="pathsideR">${missBox()}</div></div>`;
 }
 function updatePathSide(){
   const head = document.getElementById("zfix"); if (!head || tab !== "path") return;

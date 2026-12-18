@@ -340,7 +340,7 @@ function topbar(){
   return `<header class="top"><button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button><div class="tstats">
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
     <span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span>
-    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button>${missPill()}</div></header>`;
+    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
 // che scivola da una voce all'altra quando cambi sezione.

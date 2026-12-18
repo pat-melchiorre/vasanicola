@@ -10,7 +10,8 @@ const TIPS = {
   serra:   "Questa è la tua serra. Quando conosci una pianta fino alla terza barretta la puoi seminare qui, e il primo basilico te lo regalo io. Per spostare un vaso tienilo premuto finché non si solleva, poi trascinalo su un posto libero.",
   erbario: "Ogni pianta che incontri finisce in questo quaderno. All’inizio è uno schizzo a matita e si colora man mano che la conosci.",
   allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
-  sfida:   "Con la Sfida mandi un link a un amico: gioca i tuoi stessi pazienti e vince chi ne salva di più."
+  sfida:   "Con la Sfida mandi un link a un amico: gioca i tuoi stessi pazienti e vince chi ne salva di più.",
+  missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove."
 };
 const tipSeen = k => (S.tips || {})[k];
 
@@ -50,5 +51,5 @@ function tipForTab(){
 }
 function firstTimeSide(head){
   if (document.querySelector(".coach")) return;
-  coach("sfida", head.querySelector(".sfbox:not(.albox)")) || coach("allena", head.querySelector(".albox"));
+  coach("missioni", head.querySelector(".msbox")) || coach("sfida", head.querySelector(".sfart")) || coach("allena", head.querySelector(".albox"));
 }

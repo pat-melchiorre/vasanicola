@@ -56,18 +56,23 @@ function missEv(ev, key){
   save();
   const tot = won.reduce((a, D) => a + D.g, 0);
   setTimeout(() => {
-    const p = document.getElementById("pMiss"); if (p) p.outerHTML = missPill();
-    bump("#pMiss"); bump("#pGocce");
+    const p = document.getElementById("missBox"); if (p) p.outerHTML = missBox();
+    bump("#missBox"); bump("#pGocce");
     toast(`Missione compiuta: <b>+${tot}</b> ${ILL.drop}`, true);
   }, 400);
 }
 
-// Le missioni sono post-it attaccati al frigo: la lista delle cose da fare per le piante.
-const MISS_ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20v14l-6 6H6z" fill="#FFE58A" stroke="#C9A23A" stroke-width="2" stroke-linejoin="round"/><path d="M26 20h-6v6" fill="#F2CD5C" stroke="#C9A23A" stroke-width="2" stroke-linejoin="round"/><path d="M10 12h11M10 16.5h8" stroke="#9a7a1c" stroke-width="2" stroke-linecap="round"/></svg>`;
-function missPill(){
+// Le missioni sono post-it attaccati al frigo. Si aprono da una casella sul percorso, a destra, gemella di quella
+// della Sfida a sinistra: un blocchetto di post-it che sporge dal bordo in alto, e il conto di quelle fatte.
+const MISS_ART = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(9 50 55)"><path d="M22 18h60v52l-14 14H22z" fill="#FFC9D6"/></g>
+<g transform="rotate(-6 50 55)"><path d="M18 20h62v50l-14 14H18z" fill="#FFE58A"/><path d="M80 70H66v14z" fill="#E9C65A"/>
+<rect x="38" y="13" width="24" height="12" fill="#fff" opacity=".7"/><path d="M28 38h40M28 50h30M28 62h22" stroke="#B8932C" stroke-width="5" stroke-linecap="round"/>
+<path d="M52 63l6 6 12-14" stroke="#2e8b48" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+function missBox(){
   if (!missOn()) return "";
   const M = missState(), D = M.list.filter(m => m.n >= MISS[m.id].n).length, all = D === M.list.length;
-  return `<button class="pill miss${all ? " all" : ""}" id="pMiss" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte">${MISS_ICON}${D}/${M.list.length}</button>`;
+  return `<button class="sfbox msbox${all ? " all" : ""}" id="missBox" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte">
+    <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? "✓" : `${D}/${M.list.length}`}</span><span>Missioni</span></button>`;
 }
 
 // Avanzamento come caselle da spuntare (fino a 3), oltre come "2 su 5"

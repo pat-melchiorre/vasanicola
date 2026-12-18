@@ -791,6 +791,13 @@ html:has(.modal){overflow:hidden}
 /* Sfida e Allenati: sempre sotto il banner, a sinistra */
 .pathside{position:absolute;left:14px;top:100%;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
 .pathside > [hidden]{display:none}
+.pathside.r{left:auto;right:14px}
+/* Missioni: gemella della Sfida, a destra. Viola, con il blocchetto di post-it che sporge in alto e il conto in un bollino */
+.sfbox.msbox{--z:#8A5CC8;--zs:#6A43A0;width:70px;margin-top:22px;padding-top:62px}
+.msbox .sfill{top:-26px;width:60px}
+.mscount{position:absolute;top:-10px;right:-8px;min-width:26px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fff;color:#6A43A0;
+  font-family:var(--display);font-weight:600;font-size:13px;line-height:22px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.msbox.all .mscount{background:#2e8b48;color:#fff}
 /* In mappa: l'etichetta che segna l'inizio di una zona, tra due linee (come Duolingo) */
 .zdiv{display:flex;align-items:center;gap:14px;margin:26px 24px 8px;color:var(--ink-2);font-family:var(--display);font-size:18px;letter-spacing:.01em}
 .zdiv::before,.zdiv::after{content:"";flex:1;height:2px;background:var(--line)}
@@ -1431,9 +1438,6 @@ button.prow:active{background:var(--surface)}
 @media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
 .ptsq{position:absolute;background:#eeeae2;pointer-events:none;z-index:0}
 /* Missioni: post-it sul frigo */
-.pill.miss{background:#fff5d6;color:#8a6a12;gap:3px;padding:4px 9px 4px 5px}
-.pill.miss svg{width:22px;height:22px}
-.pill.miss.all{background:#e9f6e6;color:#2e8b48}
 .panel.frigo{background:color-mix(in srgb,var(--bg) 82%,#8fa9b6)}
 .frigo .mfoot{background:inherit}
 .fsub{color:var(--ink-2);margin:0 0 18px;font-size:14px}
