@@ -79,7 +79,6 @@ function missBox(){
 // e nei toni del giallo/ambra del post-it: orologio = in corso, coccarda con la spunta = fatta, goccia ambra per il premio.
 const MI_CLOCK = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M7.5 6.5 4 10M24.5 6.5 28 10" stroke="#A8770C" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="17" r="11.5" fill="#D99A1B"/><path d="M4.6 18.5a11.5 11.5 0 0 0 22.8 0 11.5 11.5 0 0 1-22.8 0z" fill="#A8770C"/><circle cx="16" cy="17" r="8.2" fill="#FFF8DA"/><path d="M16 12v5.4l3.4 2.4" stroke="#6B4E0A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="11" cy="10.5" rx="2.2" ry="1.2" transform="rotate(-35 11 10.5)" fill="#fff" opacity=".7"/></svg>`;
 const MI_DONE = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="#E0A526"/><path d="M3.6 17.6a12.5 12.5 0 0 0 24.8 0 12.5 12.5 0 0 1-24.8 0z" fill="#B8820F"/><circle cx="16" cy="16" r="9" fill="#F2C443"/><path d="M11.2 16.4l3.4 3.4 6.4-7" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="10.4" cy="9.4" rx="2.6" ry="1.3" transform="rotate(-35 10.4 9.4)" fill="#fff" opacity=".6"/></svg>`;
-const MI_DROP = ILL.drop.replace("<svg", '<svg width="18" height="18"');   // la goccia azzurra di sempre: le gocce sono una sola cosa in tutta l'app
 // Barra di avanzamento come quella delle lezioni (.prog), con il conto scritto dentro
 const mbar = (n, max) => `<div class="mbar" role="img" aria-label="${Math.min(n, max)} su ${max}"><i style="width:${Math.round(Math.min(n, max) / max * 100)}%"></i><span>${Math.min(n, max)} / ${max}</span></div>`;
 // Il post-it: giallo, con la striscia in alto più scura (la parte adesiva, attaccata al frigo) separata da una linea netta:
@@ -88,7 +87,7 @@ const PI_ROT = [-1.2, 1, .8, -.9];
 function postIt(m, D, i){
   const done = m.n >= D.n;
   return `<div class="pit${done ? " done" : ""}" style="--pr:${PI_ROT[i % PI_ROT.length]}deg">
-    <div class="ptop"><span>To do list:</span><span class="pg">+${D.g}${MI_DROP}</span></div>
+    <div class="ptop"><span>To do list:</span><span class="pg">+${D.g} gocce</span></div>
     <div class="pbody"><p>${esc(D.t)}</p><div class="pfoot">${mbar(m.n, D.n)}<span class="pico" aria-label="${done ? "Fatta" : "In corso"}">${done ? MI_DONE : MI_CLOCK}</span></div></div></div>`;
 }
 function openMissions(){
