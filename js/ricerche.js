@@ -127,6 +127,6 @@ function ricSection(){
     if (!R.open()) return `<div class="rcard lock">${kind("Ricerca")}<b>${esc(R.title)}</b><p>${esc(R.lock)}</p></div>`;
     const r = ricOf(rid), T = R.steps[r.s];
     return `<div class="rcard">${kind(`Ricerca · tappa ${r.s + 1} di ${R.steps.length}`)}<b>${esc(R.title)}</b>
-      <p>${esc(T.t)}</p>${mbar(r.n, T.n)}<p class="rnote">Alla fine: un seme a caso dei ${esc(FAMS[R.fam].name)}.</p></div>`;
+      <p>${esc(T.t)}</p>${mbar(r.n, T.n)}</div>`;   // cosa si trova alla fine è una sorpresa: non lo diciamo
   }).join("");
 }
