@@ -75,22 +75,25 @@ function missBox(){
     <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? "✓" : `${D}/${M.list.length}`}</span><span>Missioni</span></button>`;
 }
 
-// Avanzamento come caselle da spuntare (fino a 3), oltre come "2 su 5"
-const ticks = (n, max) => `<span class="pticks" role="img" aria-label="${Math.min(n, max)} su ${max}">${max <= 3
-  ? Array.from({ length: max }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("") : `${Math.min(n, max)} su ${max}`}</span>`;
-const PI_COL = ["#FFE58A", "#FFC9D6", "#CDEFB8", "#BFE3F5"], PI_ROT = [-2.2, 1.8, -1.1, 2.4];
+// Icone di linea (stesso tratto delle altre dell'app): orologio = in corso, pollice = fatta, mappa = ricerca
+const MI_CLOCK = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const MI_THUMB = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 21H4.5A1.5 1.5 0 0 1 3 19.5v-7A1.5 1.5 0 0 1 4.5 11H7m0 10V11m0 10h10.2a2 2 0 0 0 2-1.7l1.2-7A2 2 0 0 0 18.4 10H14V5.5A2.5 2.5 0 0 0 11.5 3L7 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// Barra di avanzamento come quella delle lezioni (.prog), con il conto scritto dentro
+const mbar = (n, max) => `<div class="mbar" role="img" aria-label="${Math.min(n, max)} su ${max}"><i style="width:${Math.round(Math.min(n, max) / max * 100)}%"></i><span>${Math.min(n, max)} / ${max}</span></div>`;
+// Il post-it: bianco, con la striscia in alto un po' più scura (la parte adesiva, che resta attaccata al frigo)
+// e il resto che si stacca appena (l'ombra sotto la piega). Ognuno storto a modo suo.
+const PI_ROT = [-1.2, 1, .8, -.9];
 function postIt(m, D, i){
   const done = m.n >= D.n;
-  return `<div class="pit${done ? " done" : ""}" style="--pc:${PI_COL[i % PI_COL.length]};--pr:${PI_ROT[i % PI_ROT.length]}deg">
-    <p>${esc(D.t)}</p><div class="pfoot">${done ? '<span class="pstamp">Fatta</span>' : ticks(m.n, D.n)}<span class="pg">+${D.g}${ILL.drop}</span></div></div>`;
+  return `<div class="pit${done ? " done" : ""}" style="--pr:${PI_ROT[i % PI_ROT.length]}deg">
+    <div class="ptop"><span>To do list:</span><span class="pg">+${D.g}${ILL.drop}</span></div>
+    <div class="pbody"><p>${esc(D.t)}</p><div class="pfoot">${mbar(m.n, D.n)}<span class="pico" aria-label="${done ? "Fatta" : "In corso"}">${done ? MI_THUMB : MI_CLOCK}</span></div></div></div>`;
 }
 function openMissions(){
   const M = missState(), h = 23 - new Date().getHours();
-  const m = modal(`<h2 style="margin-bottom:2px">Missioni</h2>
-    <p class="fsub">${h ? `Nuove tra ${h} ${h === 1 ? "ora" : "ore"}.` : "Nuove tra meno di un’ora."} Premiano chi cura bene, non chi clicca tanto: quelle non finite scadono e basta.</p>
+  modal(`<div class="mhead"><h2>Missioni</h2><span>${h ? `Scadono tra ${h} ${h === 1 ? "ora" : "ore"}` : "Scadono tra poco"}${MI_CLOCK}</span></div>
     <div class="pits">${M.list.map((x, i) => postIt(x, MISS[x.id], i)).join("")}</div>
     ${ricSection()}
-    <button class="btn" data-close="1">Ok</button>`);
-  m.querySelector(".panel").classList.add("frigo");
+    <button class="btn" data-close="1">Meno male che ho i post-it</button>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-miss]")) { e.stopPropagation(); openMissions(); } }, true);

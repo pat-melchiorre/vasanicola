@@ -1441,33 +1441,34 @@ button.prow:active{background:var(--surface)}
 @media (prefers-reduced-motion:reduce){.sfill .sfhalo,.sfill .sfsiren{animation:none}}
 .ptsq{position:absolute;background:#eeeae2;pointer-events:none;z-index:0}
 /* Missioni: post-it sul frigo */
-.panel.frigo{background:color-mix(in srgb,var(--bg) 82%,#8fa9b6)}
-.frigo .mfoot{background:inherit}
-.fsub{color:var(--ink-2);margin:0 0 18px;font-size:14px}
-.pits{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;padding:4px 2px 8px}
-.pit{position:relative;flex:0 0 calc(50% - 7px);box-sizing:border-box;aspect-ratio:1;max-width:200px;padding:22px 14px 12px;background:var(--pc);color:#3b3320;
-  transform:rotate(var(--pr));display:flex;flex-direction:column;box-shadow:0 1px 1px rgba(0,0,0,.08),0 8px 14px -8px rgba(0,0,0,.35);
-  clip-path:polygon(0 0,100% 0,100% 100%,14% 100%,0 calc(100% - 10px))}
-.pit::before{content:"";position:absolute;top:-7px;left:50%;width:52px;height:16px;margin-left:-26px;background:rgba(255,255,255,.55);transform:rotate(calc(var(--pr) * -1.6))}
-.pit p{margin:0;flex:1;font-size:15px;font-weight:600;line-height:1.3}
-.pit.done p{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(59,51,32,.55);color:rgba(59,51,32,.6)}
-.pfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
-.pticks{display:flex;gap:5px;font-size:13px;font-weight:700}
-.pticks i{width:16px;height:16px;border:2px solid rgba(59,51,32,.6);border-radius:3px;box-sizing:border-box;position:relative}
-.pticks i.on::after{content:"";position:absolute;left:3px;top:-3px;width:6px;height:11px;border:solid #2e8b48;border-width:0 3px 3px 0;transform:rotate(40deg)}
-.pg{display:flex;align-items:center;gap:2px;font-weight:700;font-size:14px;color:#1c6fc0}
-.pg svg{width:16px;height:16px}
-.pstamp{padding:2px 8px;border:2px solid #2e8b48;border-radius:6px;color:#2e8b48;font-family:var(--display);font-weight:600;font-size:13px;transform:rotate(12deg);opacity:.85}
-.rcard{position:relative;margin:14px 2px 6px;padding:20px 16px 14px 30px;background:#fffdf7;color:#3b3320;transform:rotate(-.6deg);
-  background-image:linear-gradient(90deg,transparent 18px,#f2a7a7 18px 20px,transparent 20px),repeating-linear-gradient(transparent 0 25px,#d8e6f2 25px 26px);
-  box-shadow:0 1px 1px rgba(0,0,0,.08),0 8px 14px -8px rgba(0,0,0,.35)}
-.rcard b{display:block;font-family:var(--display);font-weight:600;font-size:19px;margin:2px 0 6px}
-.rcard p{margin:0;font-size:15px;line-height:1.35}
-.rcard .rnote{margin-top:10px;font-size:13px;color:#6b6250}
-.rcard.lock{opacity:.75}
-.rkind{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#9a7a1c}
-.rmag{position:absolute;top:-8px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#d9443a 60%,#a92f28);box-shadow:0 2px 3px rgba(0,0,0,.3)}
-.rmag.l{left:22px}.rmag.r{right:22px;background:radial-gradient(circle at 35% 30%,#8fc6ff,#3b82d6 60%,#245fa6)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px}
+.mhead span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}
+.pits{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-bottom:24px}
+/* card del DS (bordo --line, angoli 20, ombra piena sotto), bianca; la striscia in alto più scura è la parte incollata */
+.pit{display:flex;flex-direction:column;min-height:172px;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);
+  overflow:hidden;transform:rotate(var(--pr))}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;background:color-mix(in srgb,var(--line) 55%,var(--bg))}
+.ptop span:first-child{font-family:var(--display);font-weight:600;font-size:14px;color:var(--ink-2)}
+.pg{display:flex;align-items:center;gap:2px;font-family:var(--display);font-weight:600;font-size:14px;color:var(--water)}
+.pg svg{width:15px;height:15px}
+/* la piega: un'ombra morbida dove il foglio si stacca dalla striscia */
+.pbody{flex:1;display:flex;flex-direction:column;padding:12px 12px 12px;background:linear-gradient(rgba(0,0,0,.06),transparent 12px)}
+.pit p{margin:0 0 12px;flex:1;font-size:16px;line-height:1.3;color:var(--ink)}
+.pit.done p{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink-2)}
+.pfoot{display:flex;align-items:center;gap:8px}
+.pico{display:flex;color:var(--ink-2)}
+.pit.done .pico{color:var(--leaf)}
+/* barra come quella delle lezioni, con il conto dentro */
+.mbar{position:relative;flex:1;height:18px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.mbar i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:999px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);transition:width .4s ease}
+.mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:600;font-size:12px;line-height:18px;color:var(--ink)}
+.rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 0 22px;padding:20px 16px;border:2px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line)}
+.rcard.lock{border-style:dashed;box-shadow:none}
+.rcard b{font-family:var(--display);font-weight:600;font-size:22px;color:var(--ink)}
+.rcard p{margin:0;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.rcard .mbar{width:100%;flex:none;margin-top:6px}
+.rcard .rnote{font-size:13px}
+.rkind{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink-2)}
 .rfind{display:flex;justify-content:center;margin:6px 0 0}
 .tag.rar{display:inline-block}
 .tag.rar.r0{background:#eef0ec;color:#5d6a5f}

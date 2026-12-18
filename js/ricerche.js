@@ -51,7 +51,7 @@ const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 4;
 
 const RICERCHE = {
   namib: { title:"Spedizione nel Namib", fam:"sassi",
-    lock:"Si apre quando conosci bene il Lithops, con tutte e tre le barrette piene.",
+    lock:"Studia per bene il Lithops, c’è il rischio di fare danni altrimenti.",
     open: () => kOf("lithops") >= RULES.knowledgeMax,
     steps: [
       { t:"Prima di partire: finisci 2 lezioni senza errori", ev:"perfect", n:2 },
@@ -119,15 +119,14 @@ function showFind(R, { id, first, full }){
     </div><button class="btn" data-close="1" style="margin-top:16px">Evviva</button>`);
 }
 
-// Nella finestra delle missioni, sotto i post-it: un foglio a righe tenuto da due calamite
+// Nella finestra delle missioni, sotto i post-it: un riquadro tratteggiato (ancora da conquistare) o pieno (in corso)
+const MI_MAP = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V11M9 4v14M9 4l6 2v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17.5" cy="15.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m19.4 17.4 2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 function ricSection(){
   return Object.entries(RICERCHE).map(([rid, R]) => {
-    if (!R.open()) return `<div class="rcard lock"><span class="rmag l"></span><span class="rmag r"></span>
-      <span class="rkind">Ricerca</span><b>${esc(R.title)}</b><p>${esc(R.lock)}</p></div>`;
+    const kind = s => `<span class="rkind">${MI_MAP}${s}</span>`;
+    if (!R.open()) return `<div class="rcard lock">${kind("Ricerca")}<b>${esc(R.title)}</b><p>${esc(R.lock)}</p></div>`;
     const r = ricOf(rid), T = R.steps[r.s];
-    return `<div class="rcard"><span class="rmag l"></span><span class="rmag r"></span>
-      <span class="rkind">Ricerca · tappa ${r.s + 1} di ${R.steps.length}</span><b>${esc(R.title)}</b>
-      <p>${esc(T.t)}</p><div class="pfoot">${ticks(r.n, T.n)}</div>
-      <p class="rnote">Alla fine: un seme a caso dei ${esc(FAMS[R.fam].name)}.</p></div>`;
+    return `<div class="rcard">${kind(`Ricerca · tappa ${r.s + 1} di ${R.steps.length}`)}<b>${esc(R.title)}</b>
+      <p>${esc(T.t)}</p>${mbar(r.n, T.n)}<p class="rnote">Alla fine: un seme a caso dei ${esc(FAMS[R.fam].name)}.</p></div>`;
   }).join("");
 }
