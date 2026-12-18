@@ -25,7 +25,7 @@ const POTPAL = {"blu": ["#92B5F3", "#6998E7", "#5987D6", "#476EB8", "#4464A6"], 
 const BASE_T = "translate(26.13 58.95) scale(0.07)";
 /* Vaso di vetro dell'orchidea (disegnato da Pat, tavola 1195x1316). Strati dal fondo: interno, corteccia, radici, bordo,
    acqua, vetro, fondo, riflessi. Pat li ha fatti pieni; la trasparenza la diamo qui.
-   - Radici dentro: cambiano colore come quelle aeree (ORCH_ROOT_C in js/flora.js): argento = sete, verdi = ha bevuto, marroni = marciscono.
+   - Radici dentro: al 60%, così non rubano la scena a quelle aeree; cambiano colore come quelle aeree (ORCH_ROOT_C in js/flora.js): argento = sete, verdi = ha bevuto, marroni = marciscono.
    - Acqua sul fondo: niente da asciutta, un velo da zuppa, alta da fradicia e marcita (il ristagno è ciò che fa marcire le orchidee).
    - Corteccia: più scura quando è bagnata, come il terriccio.
    Il vaso è rimpicciolito fino all'altezza del vaso base (da y 68.5 a 127) e centrato. */
@@ -36,7 +36,7 @@ function glassPotArt(state, wet){
   const G = GLASSPOT, rc = ORCH_ROOT_C[state], level = state === "fradicia" || state === "marcita" ? 1 : wet ? .65 : 0;
   // il livello dell'acqua: lo stesso disegno, schiacciato verso il fondo del vaso (y 1036)
   const water = level ? `<g opacity=".75" transform="translate(0 ${1036 * (1 - level)}) scale(1 ${level})">${G.acqua}</g>` : "";
-  return `<g transform="${GLASS_T}">${G.interno}${wet ? recolor(G.corteccia, BARK_WET) : G.corteccia}${rc ? recolor(G.radici, rc) : G.radici}`
+  return `<g transform="${GLASS_T}">${G.interno}${wet ? recolor(G.corteccia, BARK_WET) : G.corteccia}<g opacity=".6">${rc ? recolor(G.radici, rc) : G.radici}</g>`
     + `<g opacity=".85">${G.bordo}</g>${water}<g opacity=".3">${G.vetro}</g><g opacity=".8">${G.fondo}</g><g opacity=".8">${G.riflessi}</g></g>`;
 }
 // soil: colore della terra imposto da fuori (la prova del dito lo usa per anticipare com'è la terra)
