@@ -1120,7 +1120,7 @@ function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
   // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
   const prevM = document.querySelector(".modal"), prevSheet = sheetPlant, prevList = listOpen;
-  document.querySelectorAll(".modal, .hint").forEach(x => x.remove());
+  document.querySelectorAll(".modal, .hint").forEach(x => (x._kill || x.remove).call(x));   // una modale che ne sostituisce un'altra: cambio secco, niente discesa
   if (sheetPlant !== null || listOpen) { sheetPlant = null; listOpen = false; document.querySelectorAll(".rsheet, .rsheet-bg").forEach(x => x.remove()); }
   // ...però si ricorda da dove arrivi: se chiudi senza fare niente (Annulla, Ci penso dopo, tocco fuori, trascini giù)
   // torni lì. La scheda della pianta si ridisegna da capo, quindi è sempre aggiornata. Una modale precedente invece
@@ -1130,6 +1130,15 @@ function modal(html, opt = {}){
   else if (prevSheet !== null) back = () => { sheetPlant = prevSheet; sheetFresh = true; render(); };
   else if (prevList) back = () => { listOpen = true; listFresh = true; render(); };
   const m = document.createElement("div"); m.className = "modal";
+  // Chiudendo, il pannello scende veloce invece di sparire. La modale vera esce subito dalla pagina (così il resto del codice,
+  // che controlla se c'è una ".modal", vede subito che è chiusa) e al suo posto resta una copia finta che scivola giù e se ne va.
+  m._kill = () => Element.prototype.remove.call(m);
+  m.remove = () => { if (!m.isConnected) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) return m._kill();
+    const g = m.cloneNode(true), gp = g.querySelector(".panel"), from = m.querySelector(".panel")?.style.transform || "translateY(0)";
+    g.className = "mghost"; g.setAttribute("aria-hidden", "true"); m.replaceWith(g);
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-in", fill: "forwards" });
+    (gp ? gp.animate([{ transform: from }, { transform: "translateY(105%)" }], { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).finished : Promise.resolve()).then(() => g.remove(), () => g.remove()); };
   // Chiusura "indietro". Chi va avanti (es. il tasto Conferma) usa m.remove() e non torna da nessuna parte.
   m.cancel = () => { m.remove(); if (back && !document.querySelector(".modal")) back(); };
   // Su iPhone la tastiera copre la pagina senza rimpicciolirla: con visualViewport la finestra

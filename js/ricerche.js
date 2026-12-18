@@ -120,7 +120,7 @@ function showFind(R, { id, first, full }){
 }
 
 // Nella finestra delle missioni, sotto i post-it: un riquadro tratteggiato (ancora da conquistare) o pieno (in corso)
-const MI_MAP = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V11M9 4v14M9 4l6 2v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17.5" cy="15.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m19.4 17.4 2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const MI_MAP = `<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 8l8-3 10 3 8-3v19l-8 3-10-3-8 3z" fill="#F3E3B5"/><path d="M11 5v19l10 3V8z" fill="#E6CF8E"/><path d="M3 24l8-3 10 3 8-3v3l-8 3-10-3-8 3z" fill="#CDB06A"/><path d="M6 19c3-1 4-5 8-5s5 3 9 1" stroke="#C0563B" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="2.2 2.6"/><path d="M22.5 9.5l3 3m0-3l-3 3" stroke="#C0563B" stroke-width="2" stroke-linecap="round"/></svg>`;
 function ricSection(){
   return Object.entries(RICERCHE).map(([rid, R]) => {
     const kind = s => `<span class="rkind">${MI_MAP}${s}</span>`;

@@ -23,7 +23,9 @@
   --water-bg:#10283f; --sun-bg:#3a2e0b; --bad-bg:#3b1517; --dry-bg:#33280f; --soak:#4cc9c3; --soak-bg:#0f2d2b; --locked:#3a463d; --locked-dark:#2a332c; color-scheme:dark; }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
-html.locked,html.locked body{overflow:hidden}
+/* Pagina ferma sotto le modali: overflow solo su html. Se lo mettevamo anche su body, body diventava lui il contenitore
+   che scorre (fermo in cima) e l'header "sticky" tornava al suo posto in cima alla pagina, cioè fuori dallo schermo. */
+html.locked{overflow:hidden}
 html{font-synthesis-weight:none}
 /* Le due fasce di sistema (barra di stato in alto, barra home in basso) prendono il colore della schermata che c'è sotto:
    syncEdges() lo legge e lo mette in --edge-t / --edge-b. Se la schermata non ha un colore suo restano trasparenti. */
@@ -261,6 +263,9 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sil svg{filter:brightness(0) invert(1);opacity:.25} }
 :root[data-theme="dark"] .sil svg{filter:brightness(0) invert(1);opacity:.25}
 .modal{position:fixed;inset:0;box-sizing:border-box;background:rgba(10,30,15,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s;overscroll-behavior:contain}
+/* la copia che scende quando chiudi una modale (vedi modal() in js/app.js) */
+.mghost{position:fixed;inset:0;box-sizing:border-box;background:rgba(10,30,15,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.mghost .panel{animation:none}
 @keyframes fade{from{opacity:0}}
 .panel{width:100%;max-width:460px;max-height:92%;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s ease;overscroll-behavior:contain;position:relative}
 .potempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:18px 0 14px;padding:18px 16px;border:2px dashed var(--line);border-radius:18px}
@@ -1443,27 +1448,29 @@ button.prow:active{background:var(--surface)}
 /* Missioni: post-it sul frigo */
 .mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px}
 .mhead span{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}
-.pits{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-bottom:24px}
-/* card del DS (bordo --line, angoli 20, ombra piena sotto), bianca; la striscia in alto più scura è la parte incollata */
-.pit{display:flex;flex-direction:column;min-height:172px;background:var(--bg);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);
-  overflow:hidden;transform:rotate(var(--pr))}
-.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;background:color-mix(in srgb,var(--line) 55%,var(--bg))}
-.ptop span:first-child{font-family:var(--display);font-weight:600;font-size:14px;color:var(--ink-2)}
-.pg{display:flex;align-items:center;gap:2px;font-family:var(--display);font-weight:600;font-size:14px;color:var(--water)}
-.pg svg{width:15px;height:15px}
-/* la piega: un'ombra morbida dove il foglio si stacca dalla striscia */
-.pbody{flex:1;display:flex;flex-direction:column;padding:12px 12px 12px;background:linear-gradient(rgba(0,0,0,.06),transparent 12px)}
-.pit p{margin:0 0 12px;flex:1;font-size:16px;line-height:1.3;color:var(--ink)}
-.pit.done p{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink-2)}
+.pits{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px;margin-bottom:24px}   /* a coppie; la terza da sola, al centro */
+/* post-it giallo: bordo come le card del DS ma senza lo spessore sotto (non è cliccabile); striscia adesiva più scura,
+   separata dal resto con una linea netta (la piega) */
+.pit{--py:#FFF1A8;--py2:#F8DE73;--pyl:#E7C653;--pink:#5A4410;flex:0 0 calc(50% - 7px);display:flex;flex-direction:column;min-height:172px;background:var(--py);
+  border:2px solid var(--pyl);border-radius:14px;overflow:hidden;transform:rotate(var(--pr))}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;background:var(--py2);border-bottom:2px solid var(--pyl)}
+.ptop span:first-child{font-family:var(--display);font-weight:600;font-size:14px;color:#8A6A12}
+.pg{display:flex;align-items:center;gap:3px;font-family:var(--display);font-weight:600;font-size:14px;color:#9A6B05}
+.pbody{flex:1;display:flex;flex-direction:column;padding:12px}
+.pit p{margin:0 0 12px;flex:1;font-size:16px;line-height:1.3;color:var(--pink)}
+.pit.done p{text-decoration:line-through;text-decoration-thickness:2px;color:#9A7F35}
 .pfoot{display:flex;align-items:center;gap:8px}
-.pico{display:flex;color:var(--ink-2)}
-.pit.done .pico{color:var(--leaf)}
+.pico{display:flex}
 /* barra come quella delle lezioni, con il conto dentro */
 .mbar{position:relative;flex:1;height:18px;border-radius:999px;background:var(--surface-2);overflow:hidden}
 .mbar i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:999px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);transition:width .4s ease}
 .mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:600;font-size:12px;line-height:18px;color:var(--ink)}
-.rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 0 22px;padding:20px 16px;border:2px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line)}
-.rcard.lock{border-style:dashed;box-shadow:none}
+/* nel post-it la barra prende i toni del giallo: binario più scuro della carta, riempimento ambra */
+.pit .mbar{background:var(--py2)}
+.pit .mbar i{background:#E0A526}
+.pit .mbar span{color:var(--pink)}
+.rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 0 22px;padding:20px 16px;border:2px solid var(--line);border-radius:20px}   /* niente spessore: non si tocca */
+.rcard.lock{border-style:dashed}
 .rcard b{font-family:var(--display);font-weight:600;font-size:22px;color:var(--ink)}
 .rcard p{margin:0;font-size:15px;line-height:1.4;color:var(--ink-2)}
 .rcard .mbar{width:100%;flex:none;margin-top:6px}
