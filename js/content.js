@@ -146,7 +146,7 @@ Object.assign(PLANTS, {
     "Le radici che escono dal fusto servono ad aggrapparsi: si possono guidare verso un tutore.",
     "È tossica per cani e gatti, come il suo parente pothos."] },
   calathea:{ name:"Calathea", g:"f", indoor:true, sci:"Calathea, oggi spesso chiamata Goeppertia", cost:35,
-    care:{ soak:2, thirsty:4, wilt:7, dead:12, rot:3, rule:"Ogni 3-4 giorni: terra appena umida, mai zuppa",
+    care:{ soak:2, thirsty:4, wilt:7, dead:12, rot:3, rule:"Ogni 3-4 giorni: terra appena umida, mai zuppa", feelDamp:"Ancora umida sotto: alla calathea piace così, ripassa domani.", feelReady:"Asciutta nei primi centimetri: adesso sì, acqua non fredda.",
       dryTip:"La calathea non perdona la terra secca: arriccia le foglie e si arrende presto.", wetTip:"La calathea vuole terra umida, non fradicia: le radici devono respirare." }, facts:[
     "Di sera alza le foglie e al mattino le riabbassa: per questo la chiamano pianta della preghiera.",
     "Vuole luce indiretta: il sole diretto sbiadisce i disegni delle foglie.",
