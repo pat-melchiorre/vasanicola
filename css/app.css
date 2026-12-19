@@ -833,11 +833,10 @@ html:has(.modal){overflow:hidden}
 .albox{background:#2B86C9;box-shadow:0 4px 0 #1D6399}
 /* Ripasso: stessa forma della Sfida (illustrazione che esce dal bordo in alto, stessa altezza). Il pomodoro è largo e basso,
    quindi esce meno della sirena; margine in più sopra perché le foglie non tocchino la Sfida */
-.sfbox.albox{width:70px;margin-top:14px;padding-top:66px}
-.albox .sfill{top:-12px;width:58px}
-.pathside .albox:first-child{margin-top:22px}
-.albox .albadge{z-index:1}
-.albox .rptimer{transform-box:view-box;transform-origin:484px 979px;animation:rpRing 9s ease-in-out infinite 6.5s}
+.sfbox.albox{width:70px;margin-top:22px;padding-top:39px}
+.albox .sfill{top:-20px;width:54px}
+.albox .mscount{color:#1D6399}
+.albox .rptimer{transform-box:view-box;transform-origin:484px 945px;animation:rpRing 9s ease-in-out infinite 6.5s}
 @keyframes rpRing{0%,88%,100%{transform:none}90%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}94%{transform:rotate(-4deg)}96%{transform:rotate(2deg)}}
 .albox.go .rptimer{animation:rpWind .38s ease-out}
 .albox.go .rp-tacche{animation:rpTicks .38s ease-in-out}
@@ -973,7 +972,6 @@ html:has(.modal){overflow:hidden}
 
 /* ===== Fase 2: Allenati (js/allena.js), Dove la metto, pianta nel riquadro ===== */
 
-.albadge{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#E4483E;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
 .alcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;margin:12px 0 0;border-radius:18px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:var(--bg)}
 .alcard:disabled{opacity:.6}
 .alcard b{display:block;font-size:18px}
