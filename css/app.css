@@ -1545,7 +1545,7 @@ button.prow:active{background:var(--surface)}
 .mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:600;font-size:12px;line-height:18px;color:var(--ink)}
 /* nel post-it la barra prende i toni del giallo: binario più scuro della carta, riempimento ambra */
 .pit .mbar{background:var(--py2)}
-.pit .mbar i{background:#FFFEF7;box-shadow:inset 0 -4px 0 rgba(180,130,15,.14)}   /* il pieno è più chiaro della carta */
+.pit .mbar i{background:#E39A14;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}   /* come la barra dell’esperienza: l’ambra dello spessore del badge */
 .pit .mbar span{color:var(--pink)}
 .rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 0 22px;padding:20px 16px;border:2px solid var(--line);border-radius:20px}   /* niente spessore: non si tocca */
 .rcard.lock{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
