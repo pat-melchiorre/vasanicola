@@ -295,8 +295,9 @@ function shakeScene(g){
     + [...Array(flakes)].map((_, k) => `<path class="fx-drop flake" style="--d:${(.5 + k * .25).toFixed(2)}s;--dx:${(k - 1) * 22}px" d="M${88 + k * 12} 92l11-5-3 10z" fill="#b89a63"/>`).join("");
   // righette del movimento ai lati
   const swish = `<g class="fx-swish" fill="none" stroke="var(--ink-2)" stroke-width="2.4" stroke-linecap="round" opacity=".5"><path d="M40 70q-8 16 0 32M30 76q-5 10 0 20"/><path d="M160 70q8 16 0 32M170 76q5 10 0 20"/></g>`;
-  // la pianta senza il suo <svg> esterno, dentro un <g>: un <svg> annidato non si lascia ruotare dalle animazioni CSS
-  const raw = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, true);
+  // la pianta senza il suo <svg> esterno, dentro un <g>: un <svg> annidato non si lascia ruotare dalle animazioni CSS.
+  // Con il suo supporto (la corteccia della tillandsia): è il suo vaso, e si scuote tutto insieme
+  const raw = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, false);
   const plant = `<g transform="translate(10 -40) scale(1.5)">${raw.slice(raw.indexOf(">") + 1, raw.lastIndexOf("</svg>"))}</g>`;
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${swish}<g class="fx-shake">${plant}</g>${fall}</svg>`;
   const fx = document.createElement("div");
