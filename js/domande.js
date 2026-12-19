@@ -176,7 +176,7 @@ const BANK = {
     { t:"mc", plant:"dionea", q:"Quante prede bisogna dare a una dionea che vive all’aperto?", o:["Nessuna: le cattura da sola","Una al giorno, data a mano con la pinzetta","Una bistecca la domenica, come premio"], a:0, why:"All’aperto si arrangia benissimo. Nutrirla a mano è un passatempo, non un obbligo." }
   ],[
     { t:"tf", plant:"nepenthes", q:"La nepenthes si può appendere vicino a una finestra luminosa, con le anfore che pendono.", a:true, why:"In natura si arrampica e lascia penzolare le anfore. In un vaso appeso si vede tutta la sua stranezza." },
-    { t:"mc", plant:"drosera", q:"Dove sta meglio una drosera tenuta in casa?", o:["Sul davanzale più luminoso","In un armadio, tanto riposa","Accanto al termosifone, al calduccio"], a:0, why:"Senza tanta luce perde le goccioline e si allunga. Il termosifone le secca l’aria e la torba." },
+    { t:"place", plant:"drosera", q:"Dove sta meglio una drosera tenuta in casa?", a:["sole"], why:"Senza tanta luce perde le goccioline e si allunga. Il termosifone le secca l’aria e la torba." },
     { t:"tf", plant:"drosera", q:"La drosera capensis è una delle carnivore più facili da tenere in casa.", a:true, why:"Non va in letargo, cresce in fretta e perdona parecchio. Basta acqua senza sali e tanta luce." }
   ]],
   c4:[[
@@ -222,7 +222,7 @@ const BANK = {
     { t:"mc", q:"Trovi la cocciniglia su una pianta. Prima cosa da fare?", o:["Isolarla dalle altre piante","Metterla tra le altre, per farle compagnia","Annaffiarla di più, così li annega"], a:0, why:"Prima si ferma il contagio, poi si cura: cotton fioc con alcol, o un prodotto adatto." }
   ],[
     { t:"tf", plant:"begonia", q:"Sotto, le foglie della begonia maculata sono rosse.", a:true, why:"Sopra pois argentati, sotto rosso intenso. Una pianta che si veste bene da tutte e due le parti." },
-    { t:"mc", plant:"begonia", q:"Dove sta bene la begonia maculata?", o:["In luce intensa ma indiretta","Sole pieno sul balcone, d’estate","Al buio, in cantina, al fresco"], a:0, why:"Il sole diretto le brucia le foglie, il buio le spegne i pois. Una via di mezzo luminosa." },
+    { t:"place", plant:"begonia", q:"Dove sta bene la begonia maculata?", a:["luce"], why:"Il sole diretto le brucia le foglie, il buio le spegne i pois. Una via di mezzo luminosa." },
     { t:"tf", plant:"begonia", q:"La begonia maculata è tossica per cani e gatti.", a:true, why:"Soprattutto le radici e i fusti. Meglio su una mensola, lontana da zampe e musi curiosi." }
   ]],
   // ---------- Zona 7: Sassi viventi e grasse rare ----------
@@ -269,7 +269,7 @@ const BANK = {
     { t:"mc", plant:"petunia", q:"Petunia con foglie gialle in basso e terra sempre bagnata, in una balconiera senza fori. Cosa fai?", o:["Fori e terra che drena","Concime, le foglie gialle sono fame","Ancora più acqua, ha sete d’estate"], a:0, why:"Senza fori l’acqua resta sul fondo e le radici marciscono. Il concime non salva radici annegate." }
   ],[
     { t:"tf", plant:"gardenia", q:"I fiori della gardenia sono bianchi e profumatissimi, e invecchiando diventano color crema.", a:true, why:"Il profumo riempie una stanza. Dopo qualche giorno il bianco ingiallisce: è normale." },
-    { t:"mc", plant:"gardenia", q:"Dove sta bene la gardenia d’estate?", o:["Luce intensa, ma riparata nelle ore calde","Sole pieno tutto il giorno, è estiva","Al buio, al fresco, come in cantina"], a:0, why:"Le serve luce per fiorire, ma il sole rovente la stressa e le fa perdere i boccioli." },
+    { t:"place", plant:"gardenia", q:"Dove sta bene la gardenia d’estate?", a:["luce"], why:"Le serve luce per fiorire, ma il sole rovente la stressa e le fa perdere i boccioli." },
     { t:"tf", plant:"gardenia", q:"La gardenia vuole la terra sempre fradicia, perché ama l’umidità.", a:false, why:"Aria umida sì, radici a mollo no. Un sottovaso con ghiaia e acqua, senza toccare il vaso, aiuta." }
   ]],
   h2:[[
@@ -296,7 +296,7 @@ const BANK = {
     { t:"mc", plant:"tillandsia", q:"Tillandsia con la base nera e molle che si sfalda. La causa?", o:["È rimasta bagnata troppo a lungo","Troppa luce, si è bruciata dal basso","Troppo poca acqua, si sta sfaldando"], a:0, why:"Dopo il bagno va scolata e asciugata in fretta, a testa in giù. L’acqua ferma alla base la marcisce." }
   ],[
     { t:"tf", plant:"vanda", q:"Le radici della vanda possono diventare lunghissime, anche più di mezzo metro.", a:true, why:"Pendono nell’aria come una tenda. Per questo si tiene appesa, in un cesto o in un vaso alto di vetro." },
-    { t:"mc", plant:"vanda", q:"Dove sta bene la vanda d’estate?", o:["Luminoso e arieggiato, sole del mattino","Al buio, in bagno, per l’umidità","Sopra il termosifone spento, al riparo"], a:0, why:"Tanta luce e aria che circola. Il buio non la fa fiorire, l’aria ferma le fa marcire le radici." },
+    { t:"place", plant:"vanda", q:"Dove sta bene la vanda d’estate?", a:["luce"], why:"Tanta luce e aria che circola. Il buio non la fa fiorire, l’aria ferma le fa marcire le radici." },
     { t:"tf", plant:"vanda", q:"Con aria ferma e umida la vanda soffre: le radici vogliono asciugare tra un bagno e l’altro.", a:true, why:"Bagnate e poi asciutte, come sui rami dove vive. Sempre umide, marciscono." }
   ]],
 };

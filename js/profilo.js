@@ -16,7 +16,7 @@ function renderProfilo(){ return profView === "settings" ? renderSettings() : re
 function renderProfMain(){
   const name = profName(), d = new Date(S.since || Date.now());
   const who = logged() ? esc(CLOUD.user.email) : "Ospite: i progressi stanno solo su questo telefono";
-  setTimeout(() => fitAvatars(app), 0);   // stringe il disegno della pianta nel cerchio, appena è a schermo
+  setTimeout(() => fitAvatars(app), 0);   // rete di sicurezza: di solito lo ha già fatto render(), subito (js/app.js)
   const head = `<div class="pcard">${avatarCircle()}<div class="pinfo">
       <h2>${name ? esc(name) : "Senza nome"}</h2><p class="pwho">${who}</p><p class="psince">Coltivi da ${MESI[d.getMonth()]} ${d.getFullYear()}</p></div></div>`;
   const cta = logged() ? (CLOUD.user.emailVerified ? "" : `<div class="pnotice"><b>Conferma la tua email</b><span>Ti abbiamo scritto a ${esc(CLOUD.user.email)}. Serve per recuperare la password se un giorno la dimentichi.</span><button class="btn small ghost" data-prof="verify">Invia di nuovo</button></div>`)

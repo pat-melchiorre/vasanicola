@@ -411,6 +411,8 @@ function render(){
   if (tab === "erbario") document.documentElement.style.setProperty("--navbg", "#6b452a");
   const bar = app.querySelector(".top"); if (bar) document.documentElement.style.setProperty("--toph", bar.offsetHeight + "px");
   if (tab === "serra") fitRoom();
+  // il disegno dell'avatar si stringe nel cerchio prima che lo schermo si ridisegni: prima lo faceva un attimo dopo e si vedeva un sussulto
+  if (tab === "profilo" && typeof fitAvatars === "function") fitAvatars(app);
   if (tab === "path") requestAnimationFrame(updatePathSide);   // Sfida e Allenati sotto il banner giusto (js/allena.js)
   tipForTab();   // fumetto della prima volta in serra ed erbario (js/consigli.js)
 }
@@ -1068,7 +1070,7 @@ function finishLesson(){
   if (L.replay || practice) missEv("review");
   save();
   const rows = Object.keys(L.gained).map(p => { const k = kOf(p), full = k >= RULES.knowledgeMax;
-    return `<div class="kcard">${plantSVG(p, 46)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
+    return `<div class="kcard">${plantSVG(p, 64)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>

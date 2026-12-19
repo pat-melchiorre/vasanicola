@@ -171,7 +171,7 @@ Object.assign(PLANTS, {
 PLANTS.sansevieria.care.feelReady = "Asciutta anche in profondità. Adesso sì, si può annaffiare.";
 STEPS.push(
   { id:"j1", zone:"z3", title:"Luce filtrata", icon:"sun", items:[
-    { t:"mc", plant:"monstera", q:"Dove sta meglio la monstera?", o:["Vicino a una finestra, senza sole diretto","Sul balcone in pieno sole d’agosto","In un corridoio, tanto si arrangia"], a:0, why:"Luce indiretta e intensa. Il sole diretto le brucia le foglie, il buio la fa crescere storta e senza buchi." },
+    { t:"place", plant:"monstera", q:"Dove sta meglio la monstera?", a:["luce"], why:"Luce indiretta e intensa. Il sole diretto le brucia le foglie, il buio la fa crescere storta e senza buchi." },
     { t:"tf", plant:"monstera", q:"Le foglie giovani della monstera sono già piene di buchi.", a:false, why:"I buchi arrivano con l’età e con la luce giusta: le prime foglie sono intere. Se continuano a uscire intere, chiede più luce." },
     { t:"id", plant:"calathea", q:"Quale è la calathea?", o:["monstera","calathea","orchidea","felce"], a:"calathea", why:"Foglie larghe e decorate, come disegnate a pennarello. Sembrano finte, ma pretendono attenzioni vere." },
     { t:"tf", plant:"calathea", q:"Il sole diretto rende più belli i disegni delle foglie della calathea.", a:false, why:"Li sbiadisce e brucia le foglie. Vuole luce indiretta." },
@@ -180,7 +180,7 @@ STEPS.push(
   { id:"j2", zone:"z3", title:"Aria umida", icon:"drop", items:[
     { t:"mc", plant:"calathea", q:"Punte delle foglie marroni e secche sulla calathea vogliono dire...", o:["Aria secca, o acqua troppo calcarea","Troppa luce della luna piena","Che sta per fiorire, finalmente"], a:0, why:"È il segnale classico. Si taglia la parte secca e si cerca di dare più umidità." },
     { t:"tf", plant:"felce", q:"Spruzzare acqua sulle foglie ogni tanto risolve il problema dell’aria secca.", a:false, why:"L’effetto dura pochi minuti. Funziona meglio raggruppare le piante, o mettere il vaso su un sottovaso con argilla espansa e acqua, senza che il fondo tocchi l’acqua." },
-    { t:"mc", plant:"felce", q:"Dove sta bene una felce in casa?", o:["In un bagno luminoso, dove l’aria è umida","Sopra il termosifone, al calduccio","Sul balcone, in pieno sole d’agosto"], a:0, why:"Il bagno, se ha una finestra, è il suo paradiso: umido e luminoso. Il termosifone è il suo inferno." },
+    { t:"place", plant:"felce", q:"Dove sta bene una felce in casa?", a:["bagno"], why:"Il bagno, se ha una finestra, è il suo paradiso: umido e luminoso. Il termosifone è il suo inferno." },
     { t:"id", plant:"felce", q:"Riconosci la felce?", o:["orchidea","felce","calathea","monstera"], a:"felce", why:"Fronde lunghe e arcuate, piene di fogliette. È più antica dei dinosauri, e si vede." },
     { t:"tf", plant:"felce", q:"Se la terra della felce si secca, perde fogliette a pioggia.", a:true, why:"Ama la terra sempre un po’ umida. Se si secca, te lo dice spargendo foglioline sul pavimento." }
   ]},
@@ -316,7 +316,7 @@ Object.assign(EXTRA, {
     { t:"mc", plant:"spatifillo", q:"Lo spatifillo è diventato un cespuglio enorme. Puoi...", o:["Dividerlo in ciuffi con le loro radici","Tagliarlo a metà con le forbici, foglie comprese","Lasciarlo crescere finché esplode"], a:0, why:"Si divide il cespo con le radici: da una pianta ne ottieni due o tre." }
   ]}],
   m1:[{ title:"Agrumi e salvia", items:[
-    { t:"mc", plant:"limone", q:"Dove sta bene il limone in vaso d’estate?", o:["In pieno sole, al riparo dal vento","In un angolo d’ombra fresca, tipo cantina","In casa, vicino alla finestra della cucina"], a:0, why:"Sole pieno: senza, niente fiori e niente limoni. Solo foglie e delusione." },
+    { t:"place", plant:"limone", q:"Dove sta bene il limone in vaso d’estate?", a:["sole"], why:"Sole pieno: senza, niente fiori e niente limoni. Solo foglie e delusione." },
     { t:"id", plant:"limone", q:"Quale è il limone?", o:["salvia","olivo","limone","lavanda"], a:"limone", why:"Foglie lucide e ovali, e i limoni appesi. Con i limoni è facile, ammettiamolo." },
     { t:"id", plant:"salvia", q:"Riconosci la salvia?", o:["rosmarino","salvia","limone","lavanda"], a:"salvia", why:"Foglie ovali, grigio-verdi e vellutate. Profumo di burro e salvia." },
     { t:"tf", plant:"salvia", q:"Le foglie vellutate e grigie aiutano la salvia a perdere meno acqua al sole.", a:true, why:"I peli sottili riflettono la luce e trattengono umidità: la stessa strategia dell’olivo." },
@@ -341,7 +341,7 @@ Object.assign(EXTRA, {
     { t:"mc", plant:"salvia", q:"Perché salvia e limone d’inverno si trattano in modo diverso?", o:["Il limone teme il gelo, la salvia no","La salvia è più delicata e va in casa","Il limone va in letargo come gli orsi"], a:0, why:"Stessa zona, caratteri diversi: il limone è freddoloso, la salvia no." }
   ]}],
   j1:[{ title:"Il ficus permaloso", items:[
-    { t:"mc", plant:"ficus", q:"Dove sta bene il ficus elastica?", o:["In un posto luminoso, senza sole diretto","Al buio, tanto è robusto e non si lamenta","Sul balcone in pieno inverno, temprato"], a:0, why:"Luce indiretta e intensa. Al buio si allunga e perde le foglie in basso." },
+    { t:"place", plant:"ficus", q:"Dove sta bene il ficus elastica?", a:["luce"], why:"Luce indiretta e intensa. Al buio si allunga e perde le foglie in basso." },
     { t:"tf", plant:"ficus", q:"Se sposti spesso il ficus, può perdere le foglie per protesta.", a:true, why:"Odia i cambi di luce e di posto: trovagli un angolo buono e lascialo in pace." },
     { t:"id", plant:"ficus", q:"Quale è il ficus elastica?", o:["monstera","ficus","calathea","felce"], a:"ficus", why:"Un fusto dritto con foglie grandi, ovali e lucidissime. E una punta rossa da cui esce la foglia nuova." },
     { t:"mc", plant:"ficus", q:"Le foglie del ficus sono piene di polvere. Perché è un problema?", o:["La polvere ruba luce alla foglia","Gli viene l’allergia e starnutisce","Non è un problema: è stile vintage"], a:0, why:"La polvere fa da tenda: un panno umido sulle foglie ogni tanto e torna a respirare." }
@@ -368,7 +368,7 @@ Object.assign(EXTRA, {
 // Zona 4: Fiori da balcone
 STEPS.push(
   { id:"f1", zone:"z4", title:"Sole e fioriture", icon:"sun", items:[
-    { t:"mc", plant:"geranio", q:"Quanto sole vuole il geranio?", o:["Tanto: almeno mezza giornata","Pochissimo, è timido e arrossisce","Luce indiretta, come le piante d’appartamento"], a:0, why:"Più sole, più fiori. All’ombra fa foglie e basta." },
+    { t:"place", plant:"geranio", q:"Dove metti il geranio?", a:["sole"], why:"Più sole, più fiori. All’ombra fa foglie e basta." },
     { t:"tf", plant:"geranio", q:"Il geranio dei balconi in realtà è un Pelargonium.", a:true, why:"Il vero geranio è un’altra pianta, più da prato. Ma ormai lo chiamiamo così tutti." },
     { t:"id", plant:"petunia", q:"Quale è la petunia?", o:["geranio","petunia","ortensia","bouganville"], a:"petunia", why:"Fiori a trombetta, tantissimi, che ricadono dal vaso. E foglie un po’ appiccicose." },
     { t:"mc", plant:"petunia", q:"La petunia in vaso d’estate beve...", o:["Tanto: a volte ogni giorno","Pochissimo, una volta al mese","Solo quando piove, si arrangia"], a:0, why:"In un vaso piccolo e al sole si secca in fretta. D’estate controllala ogni giorno." },
@@ -402,7 +402,7 @@ STEPS.push(
 );
 Object.assign(EXTRA, {
   f1:[{ title:"Chi vuole il sole, chi no", items:[
-    { t:"mc", plant:"ortensia", q:"Dove metti l’ortensia sul balcone?", o:["In mezz’ombra, con il sole del mattino","Nel punto più assolato, a cuocere","Dentro casa, vicino alla finestra"], a:0, why:"Sole del mattino e ombra nel pomeriggio: il suo compromesso ideale." },
+    { t:"place", plant:"ortensia", q:"Dove metti l’ortensia?", a:["luce"], why:"Sole del mattino e ombra nel pomeriggio: vicino a una finestra a est, o in mezz’ombra sul balcone." },
     { t:"id", plant:"ortensia", q:"Riconosci l’ortensia?", o:["bouganville","geranio","petunia","ortensia"], a:"ortensia", why:"Grandi palle di fiori, blu o rosa, e foglie larghe seghettate. La nonna ne aveva una, sicuro." },
     { t:"mc", plant:"bouganville", q:"Di cosa ha bisogno la bouganville per fiorire tanto?", o:["Sole pieno e caldo","Ombra e umidità, da sottobosco","Concime tutti i giorni e musica classica"], a:0, why:"Viene da posti caldi e soleggiati: più sole prende, più si copre di colore." },
     { t:"id", plant:"bouganville", q:"Quale è la bouganville?", o:["ortensia","bouganville","petunia","geranio"], a:"bouganville", why:"Rami lunghi e legnosi, coperti di “fiori” fucsia come carta velina." },
@@ -477,7 +477,7 @@ STEPS.push(
     { t:"mc", plant:"drosera", q:"La torba della drosera si sta asciugando. Cosa fai?", o:["Riempi il sottovaso con acqua piovana","Aspetti che si secchi del tutto, come per una grassa","Le dai acqua del rubinetto con un po’ di concime"], a:0, why:"Piante di palude: la torba deve restare bagnata. La sansevieria qui non fa testo." }
   ]},
   { id:"c3", zone:"z5", title:"Sole e trappole", icon:"sun", items:[
-    { t:"mc", plant:"sarracenia", q:"Dove sta bene la sarracenia?", o:["Sul balcone in pieno sole","In un angolo buio del soggiorno, tranquilla","In bagno, per l’umidità, anche senza finestre"], a:0, why:"Pieno sole, anche tutto il giorno. Per una carnivora di palude non è mai troppo." },
+    { t:"place", plant:"sarracenia", q:"Dove sta bene la sarracenia?", a:["sole"], why:"Pieno sole, anche tutto il giorno. Per una carnivora di palude non è mai troppo." },
     { t:"tf", plant:"dionea", q:"Più sole prende, più l’interno delle trappole della dionea diventa rosso.", a:true, why:"Con poca luce le trappole restano verdi e deboli. Il rosso è il segno che sta bene." },
     { t:"mc", plant:"dionea", q:"Cosa succede se fai scattare le trappole della dionea per gioco?", o:["Spreca energia e la trappola può annerire","Diventa più forte, come in palestra","Niente: si diverte anche lei"], a:0, why:"Ogni chiusura le costa fatica, e una trappola si chiude solo poche volte nella sua vita. Purtroppo non è un giocattolo." },
     { t:"tf", plant:"dionea", q:"La trappola della dionea scatta al primo tocco di un solo pelo.", a:false, why:"Servono due tocchi sui peli sensibili in una ventina di secondi: così non spreca energia per una goccia di pioggia." }
@@ -511,7 +511,7 @@ Object.assign(EXTRA, {
     { t:"tf", plant:"nepenthes", q:"Le anfore della nepenthes contengono un liquido che digerisce gli insetti.", a:true, why:"Il liquido lo produce la pianta: chi ci cade dentro non ne esce più." }
   ]}],
   c3:[{ title:"Luce per tutte", items:[
-    { t:"mc", plant:"drosera", q:"Dove metti una drosera in casa?", o:["Sul davanzale più luminoso","In corridoio, lontano dalla finestra","In cantina, che c’è umido e fresco"], a:0, why:"Più luce ha, più goccioline fa. Al buio smette di cacciare." },
+    { t:"place", plant:"drosera", q:"Dove metti una drosera in casa?", a:["sole"], why:"Più luce ha, più goccioline fa. Al buio smette di cacciare." },
     { t:"mc", plant:"nepenthes", q:"La nepenthes non fa più anfore. Cosa le manca, di solito?", o:["Luce e umidità","Carne, una fettina a settimana","Musica classica e un po’ di affetto"], a:0, why:"Con poca luce o aria secca smette di fare anfore e fa solo foglie. La musica è facoltativa." },
     { t:"tf", plant:"drosera", q:"Le goccioline della drosera spariscono se l’aria è troppo secca o la luce troppo poca.", a:true, why:"Senza goccioline non caccia: è il suo modo di dirti che qualcosa non va." },
     { t:"mc", q:"Perché le trappole di molte carnivore sono rosse?", o:["Il rosso attira gli insetti","Perché sono arrabbiate e si vede","Perché è il sangue delle vittime"], a:0, why:"Rosso e nettare fanno da insegna luminosa. Col sole pieno l’insegna si accende di più." }
@@ -837,7 +837,7 @@ const PRACTICE = {
     { t:"tf", plant:"olivo", q:"L’olivo può stare tutto l’anno in casa, lontano dalle finestre.", a:false, why:"Vuole sole pieno e aria: in casa al buio perde le foglie e deperisce." },
     { t:"mc", plant:"lavanda", q:"Quante ore di sole diretto vuole la lavanda per fiorire bene?", o:["Almeno 6","Una, di passaggio","Nessuna, le basta la lampada"], a:0, why:"È una pianta di sole pieno: con meno luce fiorisce poco e si allunga." },
     { t:"tf", plant:"limone", q:"Il limone è sempreverde: tiene le foglie anche d’inverno.", a:true, why:"Se le perde d’inverno è un segnale: freddo, buio o acqua sbagliata." },
-    { t:"mc", plant:"salvia", q:"Dove sta meglio la salvia sul balcone?", o:["Al sole","Nell’angolo più buio, al fresco","Dentro un mobile, lontano dal vento"], a:0, why:"Come le altre aromatiche mediterranee vuole tanto sole: le foglie restano più aromatiche." }
+    { t:"place", plant:"salvia", q:"Dove sta meglio la salvia sul balcone?", a:["sole"], why:"Come le altre aromatiche mediterranee vuole tanto sole: le foglie restano più aromatiche." }
   ],
   m2:[
     { t:"mc", plant:"rosmarino", q:"Rosmarino in vaso: aghi gialli dal basso e terra sempre bagnata. Cosa succede?", o:["Troppa acqua: le radici soffrono","Troppo poca acqua, gli aghi seccano","Troppo sole, che brucia dal basso"], a:0, why:"Il rosmarino teme i ristagni più della sete. Terra drenante e acqua solo quando è asciutta." },

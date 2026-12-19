@@ -396,7 +396,8 @@ button.pill{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 @keyframes lvIn{from{opacity:0;transform:scale(.7) translateY(20px)}}
 @keyframes lvRays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.lvfx,.lvfxin,.lvfxbadge,.lvfxrays,.lvbadgebox.pop{animation:none}.lvfx .confetti{display:none}}
-.lres .lvres{border:0;background:#FFF1A8}.lres .lvres .bar{background:#F8DE73}.lres .lvres .bar i{background:#FFFEF7}
+.lres .lvres{border:0;background:#FFF1A8}.lres .lvres .bar{height:14px;background:#F8DE73}
+.lres .lvres .bar i{background:#E39A14;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
 .lres .lvres .lvhead b{color:#7A5A0E}.lres .lvres .lvhead em{color:#9A7A2A}
 @media (prefers-reduced-motion: reduce){.bstage.grow .bold,.bstage.grow .bnew{animation:none}.bstage.grow .bold{opacity:0}}
 /* ---- Erbario: curiosità a carosello ---- */
@@ -454,8 +455,9 @@ i.lvsun{font-style:normal;color:inherit}
 .result.lres .kl{gap:8px}
 .kcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scroll-padding:0 16px;scrollbar-width:none}
 .kcar::-webkit-scrollbar{display:none}
-.kcard{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 12px;border:2px solid var(--line);border-radius:16px;background:var(--surface);text-align:center}
-.kcard .t{width:100%}.kcard .t b{display:block;font-size:15px;margin-bottom:6px}
+/* come le pagine dell'erbario (bianche, nome nel font dei titoli), ma piatte: qui non si toccano */
+.kcard{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border:2px solid var(--line);border-radius:18px;background:var(--bg);text-align:center}
+.kcard .t{width:100%}.kcard .t b{display:block;font-family:var(--display);font-weight:600;font-size:16px;line-height:1.15;letter-spacing:.01em;margin-bottom:6px}
 .kcard .bar{height:10px}
 .kcard .tag{font-size:12px}
 .kcar:has(.kcard:only-child) .kcard{flex-basis:100%;flex-direction:row;text-align:left}
