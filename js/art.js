@@ -125,6 +125,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   // (le radici fradice non respirano e la pianta cede come se avesse sete)
   const droop = { assetata: .45, appassita: 1, zuppa: .25, fradicia: .6 }[state] || 0, own = (fl && fl.draw ? " own" : "") + (fl && fl.tint ? " tint" : "");
   // chi ha un disegno secco suo (dry) lo usa al posto del moncherino generico
+  // chi ha un disegno suo anche da giovane (young: la tillandsia) lo usa al posto di seme, germoglio e piantina generici
+  if (fl && fl.young && stage !== "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}${own}">${potBack}${P(`<g class="leaves">${fl.young(stage, droop, state)}</g>`)}${potSvg}</svg>`;
   if (state === "secca" && fl && fl.dry && stage === "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-secca">${potBack}${P(`<g class="leaves">${fl.draw(1, "secca")}</g>`)}${potSvg}</svg>`;
   if (state === "marcita" && fl && fl.rot && stage === "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-marcita">${potBack}${P(`<g class="leaves">${fl.draw(1, "marcita")}</g>`)}${potSvg}</svg>`;
   if (state === "secca") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">${potBack}${potSvg}${P(`<ellipse cx="60" cy="80" rx="7" ry="5" fill="#8a5a2b"/><path d="M60 76c0-6 4-9 8-9-1 5-4 8-8 9z" fill="#9db86a" opacity=".85"/>`)}</svg>`;

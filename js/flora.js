@@ -364,7 +364,7 @@ const TILL = (() => {
     flowerAfter: 4   // il fiore si disegna dopo le foglie rosa e prima delle altre
   };
 })();
-function tillandsiaSVG(droop, state){
+function tillandsiaSVG(droop, state, keep){   // keep: le foglie da disegnare (da giovane); senza, la pianta intera col fiore
   const wet = state === "zuppa" || state === "fradicia", dead = state === "secca", rot = state === "marcita";
   // t: quanto è assetata (si arrotola e si arriccia), f: quanto cede per l'acqua (cade in fuori dalla base)
   const t = dead ? 1.3 : rot ? .2 : wet ? 0 : droop, f = dead ? .25 : rot ? 1.15 : wet ? Math.min(1, droop / .6) : 0;
@@ -382,7 +382,9 @@ function tillandsiaSVG(droop, state){
     d += `C${r1(p1[0] + (p2[0] - p0[0]) / 6)} ${r1(p1[1] + (p2[1] - p0[1]) / 6)} ${r1(p2[0] - (p3[0] - p1[0]) / 6)} ${r1(p2[1] - (p3[1] - p1[1]) / 6)} ${r1(p2[0])} ${r1(p2[1])}`; } return d; };
   let out = "", i = 0;
   for (const Lf of TILL.leaves) {
-    const k = i++, lean = Lf.T[0] < Lf.B[0] - 2 ? -1 : Lf.T[0] > Lf.B[0] + 2 ? 1 : (k % 2 ? -1 : 1);
+    const k = i++;
+    if (keep && !keep.has(k)) continue;
+    const lean = Lf.T[0] < Lf.B[0] - 2 ? -1 : Lf.T[0] > Lf.B[0] + 2 ? 1 : (k % 2 ? -1 : 1);
     // linea centrale campionata a lunghezza costante, poi ricostruita con gli angoli deformati
     const bez = u => [0, 1].map(j => { const v = 1 - u; return v * v * v * Lf.B[j] + 3 * v * v * u * Lf.C1[j] + 3 * v * u * u * Lf.C2[j] + u * u * u * Lf.T[j]; });
     const raw = Array.from({ length: 61 }, (_, j) => bez(j / 60)), cum = [0];
@@ -415,7 +417,7 @@ function tillandsiaSVG(droop, state){
     if (Lf.k === "p") { const [bL, bD] = PAL.pb; out += `<path d="${half(hi, 0, .3)}" fill="${bL}"/><path d="${half(-hi, 0, .3)}" fill="${bD}"/>`; }
     // troppa acqua: la base marcisce e diventa marrone
     if (f > .35) { const o = Math.min(1, (f - .35) * 1.6).toFixed(2); out += `<path d="${half(1, 0, .1 + .08 * f)}" fill="${BASE_ROT}" opacity="${o}"/><path d="${half(-1, 0, .1 + .08 * f)}" fill="${BASE_ROT}" opacity="${o}"/>`; }
-    if (k === TILL.flowerAfter && !dead && !rot) out += tillFlower(f, t);
+    if (k === TILL.flowerAfter && !dead && !rot && !keep) out += tillFlower(f, t);
   }
   return out;
 }
@@ -438,7 +440,13 @@ function tillWood(wet){
     (wet ? `<path d="M13 116C13 110 18 107.5 26 107.6L58 108.4C70 107.4 84 106.2 94 106.4C101 106.6 105 109.6 105 114.6C105 121 101 124.6 93 125L52 127.4C38 128 24 128.2 18.5 126.4C14.6 125 13 121.6 13 116Z" fill="#3a1f0c" opacity=".2"/>` : "");
 }
 // tint: i colori di sete e acqua li fa il disegno, non il filtro CSS (che renderebbe blu il fiore)
-FLORA.tillandsia = { draw: tillandsiaSVG, dry: true, rot: true, support: tillWood, baseY: 111, tint: true };
+// Da giovane: non nasce da seme (in casa si compra già fatta, o nasce come figlio della pianta madre), quindi gli stadi
+// restano quelli di tutte, ma al posto di seme e germoglio c'è una tillandsia piccolissima che cresce aggiungendo foglie.
+// Solo verdi: le foglie rosa e il fiore arrivano da adulta, quando fiorisce. Indici delle foglie in TILL.leaves.
+const TILL_YOUNG = { seme: [.42, [5, 6, 11, 12, 13, 14]], germoglio: [.58, [5, 6, 7, 8, 11, 12, 13, 14]], piantina: [.78, [5, 6, 7, 8, 9, 10, 11, 12, 13, 14]] };
+const tillYoung = (stage, droop, state) => { const [k, ids] = TILL_YOUNG[stage];
+  return `<g transform="translate(60 111) scale(${k}) translate(-60 -111)">${tillandsiaSVG(droop, state, new Set(ids))}</g>`; };
+FLORA.tillandsia = { draw: tillandsiaSVG, young: tillYoung, dry: true, rot: true, support: tillWood, baseY: 111, tint: true };
 
 /* ---- Pothos e menta: foglie che ricadono una per una ----
    Sono i tracciati di Recraft così come sono (tanti pezzi: foglia chiara, metà scura, venature, macchie gialle).

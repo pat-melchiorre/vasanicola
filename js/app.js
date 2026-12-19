@@ -168,7 +168,9 @@ const growDays = g => GROW_DAYS[g.plant] || 10;
 const growFrac = g => g.growAt ? (now() - g.growAt) / (growDays(g) * DAY) : 1;
 // Stadio attuale: "adulta" se non sta crescendo, altrimenti il primo stadio la cui soglia non è ancora superata
 function stageOf(g){ const f = growFrac(g); const st = STAGES.find(([t]) => f < t); return st ? st[1] : "adulta"; }
-const stageLabel = g => (STAGES.find(([, k]) => k === stageOf(g)) || [,, "Adulta"])[2];
+// la tillandsia non passa da seme e germoglio: parte già pianta, piccolissima
+const STAGE_NAMES = { tillandsia: { seme:"Piccolissima", germoglio:"Piccola" } };
+const stageLabel = g => (STAGE_NAMES[g.plant] || {})[stageOf(g)] || (STAGES.find(([, k]) => k === stageOf(g)) || [,, "Adulta"])[2];
 function settleGrowth(){
   S.garden.forEach(g => { if (!g.dead && g.growAt && growFrac(g) >= 1) { delete g.growAt; cheers.push(g.again ? `${nameOf(g)} è di nuovo una pianta adulta: il ciclo della vita ricomincia, in vaso.` : `${nameOf(g)} è una pianta adulta, cresciuta da seme senza nemmeno un tutorial su YouTube.`); delete g.again; } });
 }
@@ -1432,7 +1434,9 @@ function sowAt(id, area, spot){
   sfx("plant");
   S.garden.push({ plant:id, area, wateredAt: now(), bornAt: now(), growAt: now(), mile: 0, dead:false, spot: sp ? spot : null, snail: !inBalc && Math.random() < .25, ...(inBalc ? { pot: "balconiera" } : {}) });
   render(); bump("#pGocce");
-  toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta." : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
+  toast(id === "basilico" ? "Seme di basilico piantato. Stavolta andrà diversamente, o almeno così diciamo ogni volta."
+    : id === "tillandsia" ? "Tillandsia sistemata sulla corteccia. È piccolissima: niente terra, e niente fretta."
+    : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
   return true;
 }
 render();
