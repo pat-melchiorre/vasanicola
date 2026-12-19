@@ -4,7 +4,7 @@
    Conta solo una lezione nuova FINITA (se esci a metà non la perdi). Si azzera a mezzanotte, ora locale.
    Si può comprare un po' di tempo in più con le gocce, ma il prezzo sale in fretta: dalla terza non conviene più.
    Stato salvato in S.giorno = { day, used, extra }. */
-const GIORNO_LEZ = 5;
+const GIORNO_LEZ = 3;
 const GIORNO_COSTI = [150, 300];   // la prima e la seconda lezione comprata nello stesso giorno; dopo, basta fino a domani
 const giornoCost = k => GIORNO_COSTI[k];   // undefined = per oggi non se ne comprano più
 // La zona 1 è libera: serve a innamorarsi dell'app. Le sue lezioni non consumano tempo libero e non vengono mai fermate
