@@ -28,7 +28,6 @@ function cupSVG(full){
     <path d="M26 16.5h2a3.6 3.6 0 0 1 0 7.2h-3" fill="none" stroke="#E4D8CA" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M7.5 13.5h19v4.5a9.5 9.5 0 0 1-9.5 9.5 9.5 9.5 0 0 1-9.5-9.5z" fill="#FFFDF9"/>
     <path d="M22 13.5h4.5v4.5a9.5 9.5 0 0 1-9.5 9.5c4.5-1.6 5-6 5-14z" fill="#EDE3D7"/>
-    <path d="M7.6 17.4h18.8v2.2H7.6z" fill="var(--leaf)"/>
     <ellipse cx="17" cy="13.5" rx="9.5" ry="2.6" fill="#E4D8CA"/>
     ${full ? `<ellipse cx="17" cy="13.7" rx="8" ry="1.9" fill="#6B4226"/><ellipse cx="15.2" cy="13.3" rx="3" ry=".7" fill="#A9744A"/>`
       : `<ellipse cx="17" cy="13.8" rx="8" ry="1.9" fill="#D6C7B6"/><ellipse cx="18.5" cy="14.1" rx="2.4" ry=".6" fill="#9B6B48" opacity=".55"/>`}
