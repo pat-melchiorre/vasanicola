@@ -5,8 +5,10 @@
    Si può comprare un po' di tempo in più con le gocce, ma il prezzo sale in fretta: dalla terza non conviene più.
    Stato salvato in S.giorno = { day, used, extra }. */
 const GIORNO_LEZ = 5;
-const GIORNO_COSTI = [40, 150, 900];   // prima, seconda, terza lezione comprata nello stesso giorno; poi ×4 ogni volta
-const giornoCost = k => k < GIORNO_COSTI.length ? GIORNO_COSTI[k] : GIORNO_COSTI[GIORNO_COSTI.length - 1] * 4 ** (k - GIORNO_COSTI.length + 1);
+const GIORNO_COSTI = [150, 300];   // la prima e la seconda lezione comprata nello stesso giorno; dopo, basta fino a domani
+const giornoCost = k => GIORNO_COSTI[k];   // undefined = per oggi non se ne comprano più
+// La zona 1 è libera: serve a innamorarsi dell'app. Le sue lezioni non consumano tempo libero e non vengono mai fermate
+const giornoFree = step => step && step.zone === ZONES[0].id;
 
 function giorno(){
   const today = localDay(now());
@@ -15,8 +17,8 @@ function giorno(){
 }
 const giornoTot = () => GIORNO_LEZ + giorno().extra;
 const giornoLeft = () => Math.max(0, giornoTot() - giorno().used);
-// chiamata da finishLesson per ogni lezione nuova finita
-function giornoUse(){ giorno().used++; }
+// chiamata da finishLesson per ogni lezione nuova finita (fuori dalla zona 1)
+function giornoUse(step){ if (!giornoFree(step)) giorno().used++; }
 
 // I pallini della giornata: pieni quelli usati, vuoti quelli ancora liberi
 function giornoDots(){
@@ -38,15 +40,16 @@ const GIORNO_FINE = [
 
 // Al posto della scheda della casella, quando il tempo libero è finito
 function openGiornoFinito(i){
-  const g = giorno(), cost = giornoCost(g.extra), can = S.gocce >= cost;
+  const g = giorno(), cost = giornoCost(g.extra), can = cost !== undefined && S.gocce >= cost;
   const m = modal(`<div class="nodecard gend"><div class="kind" style="margin:0">La tua giornata</div><h2>Per oggi hai dato</h2>${giornoDots()}
     <p>${GIORNO_FINE[g.day % GIORNO_FINE.length]}</p>
     <p class="gnote">Ripassi, sfide e serra restano aperti. Le lezioni nuove tornano domani.</p>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <button class="btn ghost" id="gBuy"${can ? "" : " disabled"}>${can ? `Rubo un’altra ora · ${cost} ${ILL.drop}` : `Un’altra ora costa ${cost} ${ILL.drop}`}</button>
+      ${cost === undefined ? `<p class="gnote">Hai già rubato due ore alla giornata: per oggi la lavatrice non ne cede altre.</p>`
+        : `<button class="btn ghost" id="gBuy"${can ? "" : " disabled"}>${can ? `Rubo un’altra ora · ${cost} ${ILL.drop}` : `Un’altra ora costa ${cost} ${ILL.drop}`}</button>`}
       <button class="btn" data-close="1">Va bene, a domani</button></div></div>`);
-  m.querySelector("#gBuy").onclick = () => {
-    if (S.gocce < cost) return;
+  const buy = m.querySelector("#gBuy"); if (buy) buy.onclick = () => {
+    if (!can) return;
     S.gocce -= cost; g.extra++; save(); m.remove(); bump("#pGocce");
     toast(g.extra >= 2 ? "Ora rubata. Il bucato non si piega da solo, ma va bene così." : "Ora rubata alla lavatrice.");
     startLesson(i);

@@ -541,7 +541,7 @@ function renderPath(){
       // Lo stepper si vede sulla casella in corso: un segmento per lezione, pieni quelli fatti
       const ring = (current || partial) ? stepperRing(pr, n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
-        <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${!giornoLeft() ? "Domani" : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
+        <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${!giornoLeft() && !giornoFree(s) ? "Domani" : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}${k < steps.length - 1 ? tilesAt(i, offsets[k % offsets.length], k === 0) : ""}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
@@ -573,12 +573,12 @@ function stepperRing(pr, n){
 // Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
   const st = STEPS[i], pr = progOf(st), n = lessonCount(st), done = pr >= n;
-  if (!done && !giornoLeft()) return openGiornoFinito(i);   // tempo libero finito: al posto della casella, la fine della giornata
+  if (!done && !giornoFree(st) && !giornoLeft()) return openGiornoFinito(i);   // tempo libero finito: al posto della casella, la fine della giornata
   const bar = `<div class="steps" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < pr ? "on" : ""}"></i>`).join("")}</div>`;
   const text = done ? `Casella completata. Il ripasso pesca a caso dalle sue domande (e porta qualche goccia).`
     : pr === n - 1 ? `<b>Lezione ${n} di ${n}:</b> ${st.icon === "star" ? "ripasso a sorpresa, con domande da tutta la zona." : "allenamento a sorpresa, con domande da tutta la casella."}`
     : `<b>Lezione ${pr + 1} di ${n}:</b> ${esc(lessonTitle(st, pr))}.`;
-  const m = modal(`<div class="nodecard"><div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>${esc(st.title)}</h2>${bar}<p>${text}</p>${done ? "" : giornoDots()}
+  const m = modal(`<div class="nodecard"><div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>${esc(st.title)}</h2>${bar}<p>${text}</p>${done || giornoFree(st) ? "" : giornoDots()}
     <div style="display:flex;flex-direction:column;gap:12px"><button class="btn ${done ? "sun" : ""}" id="nodeGo">${done ? "Ripassa" : pr ? "Continua" : "Inizia"}</button><button class="btn ghost" data-close="1">Non ora</button></div></div>`);
   m.querySelector("#nodeGo").onclick = () => { m.remove(); startLesson(i, done ? "review" : undefined); };
 }
@@ -591,7 +591,7 @@ function startLesson(i, li){
   // "review" = ripasso di una casella finita: domande pescate a caso da tutta la casella
   const review = li === "review";
   if (review || li === undefined) li = Math.min(progOf(step), lessonCount(step) - 1);   // di default: la prossima da fare
-  if (!review && li >= progOf(step) && !giornoLeft()) return openGiornoFinito(i);   // da qualunque ingresso: niente lezioni nuove oltre il tempo libero
+  if (!review && li >= progOf(step) && !giornoFree(step) && !giornoLeft()) return openGiornoFinito(i);   // da qualunque ingresso: niente lezioni nuove oltre il tempo libero
   L = { i, li, step, items: review ? practiceItems(step) : withNewPlants(lessonItems(step, li)), idx: 0, mistakes: 0, gained:{}, before:{}, seen:[],
     replay: review || li < progOf(step), title: review ? "Ripasso a sorpresa" : lessonTitle(step, li) };
   showItem();
@@ -1063,7 +1063,7 @@ function finishLesson(){
   const lvBar = `<div class="lvres"><div class="lvbadgebox">${levelBadge(lv0.n, 58)}</div><div class="lvmain"><div class="lvhead"><b>${lvTxt(lv0.n)}</b><em>${esc(lv0.L.name)}</em></div><div class="bar"><i data-to="${lvUp ? 100 : frac(S.xp, la)}" style="width:${frac(xpBefore, lb)}%"></i></div></div></div>`;
   const before = L.before;
   L.seen.forEach(p => { if (!S.discovered.includes(p)) { S.discovered.push(p); (S.discAt = S.discAt || {})[p] = now(); } });   // discAt: il timbro sulla pagina dell'erbario
-  if (!L.replay) { S.prog[L.step.id] = L.li + 1; giornoUse(); }   // una lezione nuova finita usa un po' del tempo libero di oggi (js/giornata.js)
+  if (!L.replay) { S.prog[L.step.id] = L.li + 1; giornoUse(L.step); }   // una lezione nuova finita usa un po' del tempo libero di oggi (js/giornata.js)
   const nodeDone = stepDone(L.step) && !S.done.includes(L.step.id);
   if (stepDone(L.step) && !S.done.includes(L.step.id)) S.done.push(L.step.id);
   const unblocked = S.garden.filter(x => x.em && x.em.retryAt > now() && EMERG[x.em.id].step === L.step.id);
