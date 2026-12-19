@@ -761,7 +761,7 @@ const OK_TITLES = ["Giusto!","Esatto, chi te l’ha insegnato?","Pollice verde, 
 const KO_TITLES = ["Ehm, no.","Ci sei quasi, ma no.","La pianta ha visto tutto.","No, ma detto con convinzione."];
 /* Gocce durante la lezione: ogni risposta giusta +1, dalla terza giusta di fila +2; ogni errore -1 (mai sotto zero).
    Una lezione di 8 domande tutte giuste fa 14 gocce, come prima con il bonus "zero errori". */
-const STREAK_X2 = 3;
+const STREAK_X2 = 3, GOCCE_MIN = 8;   // GOCCE_MIN: il minimo di gocce per una lezione finita, anche piena di errori
 function dropsFor(ok){
   L.drops = L.drops || 0; L.dPlus = L.dPlus || 0; L.dBonus = L.dBonus || 0; L.dMinus = L.dMinus || 0;
   if (ok) { const b = L.streak >= STREAK_X2 ? 1 : 0; L.dPlus++; L.dBonus += b; L.drops += 1 + b; return 1 + b; }
@@ -1046,7 +1046,8 @@ function finishLesson(){
   // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
   const practice = !L.replay && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
   // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
-  const zoneB = hardZone && !L.replay ? 2 : 0, g = (L.drops || 0) + zoneB;
+  // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
+  const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, GOCCE_MIN - (L.drops || 0)), g = (L.drops || 0) + floorB + zoneB;
   const x = L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = bumpStreak(), ups = settleLevel();
@@ -1074,7 +1075,7 @@ function finishLesson(){
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
-    ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
+    ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && ["Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:12px">

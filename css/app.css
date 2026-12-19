@@ -1446,7 +1446,6 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 /* icone dentro i toast (la goccia del "+1"): alte quanto il testo, come il simbolo dell'esperienza nella barra in alto,
    e tono su tono con il marrone del toast invece dei colori pieni */
 .toast svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:1px}
-.toast svg path:first-child{fill:#B9A493}.toast svg path+path{fill:#8F7C6C}.toast svg ellipse{fill:#E6D9CC;opacity:1}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-16px) scale(.96)}}
 @keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none}}

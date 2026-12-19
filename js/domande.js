@@ -269,7 +269,7 @@ const BANK = {
     { t:"mc", plant:"petunia", q:"Petunia con foglie gialle in basso e terra sempre bagnata, in una balconiera senza fori. Cosa fai?", o:["Fori e terra che drena","Concime, le foglie gialle sono fame","Ancora più acqua, ha sete d’estate"], a:0, why:"Senza fori l’acqua resta sul fondo e le radici marciscono. Il concime non salva radici annegate." }
   ],[
     { t:"tf", plant:"gardenia", q:"I fiori della gardenia sono bianchi e profumatissimi, e invecchiando diventano color crema.", a:true, why:"Il profumo riempie una stanza. Dopo qualche giorno il bianco ingiallisce: è normale." },
-    { t:"place", plant:"gardenia", q:"Dove sta bene la gardenia d’estate?", a:["luce"], why:"Le serve luce per fiorire, ma il sole rovente la stressa e le fa perdere i boccioli." },
+    { t:"place", plant:"gardenia", area:"balcone", q:"Dove sta bene la gardenia d’estate, sul balcone?", a:["mattino"], why:"Le serve luce per fiorire, ma il sole rovente la stressa e le fa perdere i boccioli." },
     { t:"tf", plant:"gardenia", q:"La gardenia vuole la terra sempre fradicia, perché ama l’umidità.", a:false, why:"Aria umida sì, radici a mollo no. Un sottovaso con ghiaia e acqua, senza toccare il vaso, aiuta." }
   ]],
   h2:[[
@@ -296,7 +296,7 @@ const BANK = {
     { t:"mc", plant:"tillandsia", q:"Tillandsia con la base nera e molle che si sfalda. La causa?", o:["È rimasta bagnata troppo a lungo","Troppa luce, si è bruciata dal basso","Troppo poca acqua, si sta sfaldando"], a:0, why:"Dopo il bagno va scolata e asciugata in fretta, a testa in giù. L’acqua ferma alla base la marcisce." }
   ],[
     { t:"tf", plant:"vanda", q:"Le radici della vanda possono diventare lunghissime, anche più di mezzo metro.", a:true, why:"Pendono nell’aria come una tenda. Per questo si tiene appesa, in un cesto o in un vaso alto di vetro." },
-    { t:"place", plant:"vanda", q:"Dove sta bene la vanda d’estate?", a:["luce"], why:"Tanta luce e aria che circola. Il buio non la fa fiorire, l’aria ferma le fa marcire le radici." },
+    { t:"place", plant:"vanda", area:"balcone", q:"Dove sta bene la vanda d’estate, sul balcone?", a:["mattino"], why:"Tanta luce e aria che circola. Il buio non la fa fiorire, l’aria ferma le fa marcire le radici." },
     { t:"tf", plant:"vanda", q:"Con aria ferma e umida la vanda soffre: le radici vogliono asciugare tra un bagno e l’altro.", a:true, why:"Bagnate e poi asciutte, come sui rami dove vive. Sempre umide, marciscono." }
   ]],
 };

@@ -118,6 +118,14 @@ const SPOTS = {
   bagno: { t:"Bagno luminoso", s:"Caldo e umido, con finestra", ic:`<path d="M5 17h22v3a7 7 0 0 1-7 7h-8a7 7 0 0 1-7-7z" fill="#8FC9EA"/><path d="M8 17V8a3 3 0 0 1 6 0" fill="none" stroke="#7A8A96" stroke-width="2.4" stroke-linecap="round"/><path d="M19 6q2 3 0 6M23 5q2 3 0 6" stroke="#8FC9EA" stroke-width="2" fill="none" stroke-linecap="round"/>` },
   ombra: { t:"Angolo in penombra", s:"Lontano dalle finestre", ic:`<path d="M6 27V6l10 5v16z" fill="#9A8C7A"/><path d="M16 11l10-5v21H16z" fill="#7C705F"/><circle cx="24" cy="9" r="3.5" fill="#5C6A7A"/>` }
 };
+// Sul balcone i posti sono diversi: conta quanto sole prende quel lato (domande con area:"balcone")
+const SPOTS_BALC = {
+  pieno:   { t:"Pieno sole", s:"Lato sud, sole tutto il giorno", ic: SPOTS.sole.ic },
+  mattino: { t:"Sole del mattino", s:"Lato est, ombra il pomeriggio", ic:`<path d="M5 22a11 11 0 0 1 22 0z" fill="#F2C230"/><path d="M16 5v4M6.5 9.5l2.6 2.6M25.5 9.5l-2.6 2.6" stroke="#F2C230" stroke-width="2.6" stroke-linecap="round"/><path d="M3 24h26" stroke="#8A6A48" stroke-width="2.6" stroke-linecap="round"/>` },
+  ombra:   { t:"All’ombra", s:"Lato nord, il sole non arriva", ic:`<path d="M9 23a5 5 0 0 1-.6-10A7 7 0 0 1 22 11.5 5.8 5.8 0 0 1 23 23z" fill="#A9B4BE"/><path d="M9 23h14a5.8 5.8 0 0 0 4.4-2" fill="none" stroke="#8A96A1" stroke-width="2.2" stroke-linecap="round"/>` },
+  dentro:  { t:"Dentro casa", s:"Vicino alla finestra", ic: SPOTS.luce.ic }
+};
+const spotsOf = it => it.area === "balcone" ? SPOTS_BALC : SPOTS;
 const PLACE = {
   basilico:["sole"], menta:["sole","luce"], rosmarino:["sole"], lavanda:["sole"], olivo:["sole"], limone:["sole"], salvia:["sole"], kumquat:["sole"],
   geranio:["sole"], petunia:["sole"], bouganville:["sole"], ficodindia:["sole"], echeveria:["sole"], dionea:["sole"], sarracenia:["sole"],
@@ -164,7 +172,7 @@ const EXTYPES = {
       return `<div class="qfill sl"><div class="slnum"><b id="slv">${v}</b><span>giorni</span></div><div class="slwrap"><div class="slband" hidden></div><input type="range" id="slr" min="${it.min}" max="${it.max}" value="${v}" aria-label="Giorni"><div class="slticks"><span>${it.min}</span><span>${Math.round((it.min + it.max) / 2)}</span><span>${it.max}</span></div></div></div>`; } },
   place: { kind:"Dove la metto?", custom:true,
     q: it => qText(it),
-    body: it => `<div class="qfill plwrap"><div class="plroom">${Object.entries(SPOTS).map(([k, sp]) => `<button class="opt plspot" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">${sp.ic}</svg><b>${sp.t}</b><small>${sp.s}</small></button>`).join("")}</div>
+    body: it => `<div class="qfill plwrap"><div class="plroom">${Object.entries(spotsOf(it)).map(([k, sp]) => `<button class="opt plspot" data-k="${k}" aria-pressed="false"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">${sp.ic}</svg><b>${sp.t}</b><small>${sp.s}</small></button>`).join("")}</div>
       <div class="pltoken" aria-hidden="true">${plantSVG(it.plant, 84)}<span>Trascinala, o tocca un posto</span></div></div>` },
   odd: { kind:"Trova l’intrusa",
     q: it => esc(it.q),
