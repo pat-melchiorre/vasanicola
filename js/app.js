@@ -1238,6 +1238,11 @@ function modal(html, opt = {}){
     (gp ? gp.animate([{ transform: from }, { transform: "translateY(105%)" }], { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).finished : Promise.resolve()).then(() => g.remove(), () => g.remove()); };
   // Chiusura "indietro". Chi va avanti (es. il tasto Conferma) usa m.remove() e non torna da nessuna parte.
   m.cancel = () => { m.remove(); if (back && !document.querySelector(".modal")) back(); };
+  // Su iPhone, toccando un bottone mentre scrivi, il primo tocco chiude la tastiera: il pannello scende e il tocco
+  // finisce nel vuoto, così il bottone sembra spento (succedeva a "Salva" del soprannome). Tenendo il fuoco nel campo
+  // il pannello resta fermo e il tocco arriva al bottone.
+  m.addEventListener("pointerdown", e => { const b = e.target.closest("button"), f = document.activeElement;
+    if (b && f && m.contains(f) && /^(INPUT|TEXTAREA)$/.test(f.tagName)) e.preventDefault(); });
   // Su iPhone la tastiera copre la pagina senza rimpicciolirla: con visualViewport la finestra
   // si adatta allo spazio che resta sopra la tastiera
   const vv = window.visualViewport;
@@ -1470,7 +1475,8 @@ function openNick(g){
     <label for="nickIn" class="kind" style="display:block;margin-top:16px">Soprannome</label><input id="nickIn" class="field" style="margin-top:4px" maxlength="20" autocomplete="off" value="${esc(g.nick || "")}" placeholder="${PLANTS[g.plant].name}">
     <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" type="submit">Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
   const input = m.querySelector("#nickIn"); input.focus();
-  const done = v => { g.nick = v || undefined; m.remove(); render();
+  const done = v => { if (v === (g.nick || "")) return m.cancel();   // niente di cambiato: si chiude e basta
+    g.nick = v || undefined; m.remove(); render();
     toast(v ? `Da oggi si chiama ${v}, quindi se muore è un lutto vero.` : `Torna a chiamarsi ${PLANTS[g.plant].name}, come un estraneo.`); };
   m.querySelector("#nickForm").onsubmit = e => { e.preventDefault(); done(input.value.trim().replace(/\s+/g, " ")); };
   m.querySelector("#nickOff")?.addEventListener("click", () => done(""));

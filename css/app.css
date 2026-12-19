@@ -1334,11 +1334,8 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @media (prefers-color-scheme:dark){.tabhl{background:#1d3626}}
 /* la pagina nuova entra dal lato da cui arrivi (solo opacità nel Percorso, che ha barre fisse) */
 main.pagein{animation:pageFade .24s ease-out}
-.notop.pagein.fromr{animation:pageR .26s cubic-bezier(.2,.8,.3,1)}
-.notop.pagein.froml{animation:pageL .26s cubic-bezier(.2,.8,.3,1)}
+/* cambio sezione: solo dissolvenza. Lo scivolamento di lato faceva "assestare" la pagina a ogni tocco del menu */
 @keyframes pageFade{from{opacity:0}}
-@keyframes pageR{from{opacity:0;transform:translateX(18px)}}
-@keyframes pageL{from{opacity:0;transform:translateX(-18px)}}
 @media (prefers-reduced-motion:reduce){.tabs.moved .tabhl,.tabs.moved button svg,main.pagein{animation:none}}
 /* navbar bianca, solo icone (il nome resta nell'aria-label per gli screen reader) */
 .tabs{background:#fff}
