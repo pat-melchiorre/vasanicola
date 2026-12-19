@@ -1132,7 +1132,8 @@ function renderArea(a){
   if (a === "balcone" && !balconyOpen()) return `<div class="area"><h2>${A.title}</h2>${BUILDING}</div>`;
   const slots = [];
   S.garden.forEach((g, i) => { if (g.area === a) slots.push(slotCard(g, i)); });
-  for (let k = inArea(a); k < slotsOf(a); k++) slots.push(`<button class="slot empty" data-plant-here="${a}"><span class="plus">+</span><b>Posto libero</b><span class="line">${a === "casa" ? "Una pianta da casa che conosci bene." : "Qualsiasi pianta che conosci bene."}</span></button>`);
+  // un solo "Posto libero" anche se ce ne sono di più: quando ci pianti, se ne resta un altro ricompare
+  if (inArea(a) < slotsOf(a)) slots.push(`<button class="slot empty" data-plant-here="${a}"><span class="plus">+</span><b>Posto libero</b><span class="line">${a === "casa" ? "Una pianta da casa che conosci bene." : "Qualsiasi pianta che conosci bene."}</span></button>`);
   const nx = nextSlotLevel(a);
   if (nx) slots.push(`<div class="slot locked">${IC("lock").replace("<svg", '<svg width="34" height="34"')}<b>Posto bloccato</b><span class="line">Si apre al livello ${nx.n}<i class="lvsun">${ICON.sun}</i>, ${esc(nx.L.name)}.</span></div>`);
   return `<div class="area"><h2>${A.title}</h2><p class="lead">${A.lead}</p><div class="grid">${slots.join("")}</div></div>`;
