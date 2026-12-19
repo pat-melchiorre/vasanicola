@@ -1573,9 +1573,13 @@ button.prow:active{background:var(--surface)}
 
 /* La giornata: i pallini del tempo libero (nella scheda della casella e a fine giornata) */
 .gday{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;border-radius:14px;background:var(--surface)}
-.gdots{display:flex;gap:5px;flex:none}
-.gdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--leaf);box-sizing:border-box}
-.gdots i.on{background:var(--leaf)}
+.gcups{display:flex;gap:2px;flex:none}
+.cup{width:40px;height:38px;overflow:visible}
+.cup:not(.full){opacity:.75}
+.cup .fumo{animation:fumo 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.cup:nth-child(2) .fumo{animation-delay:.5s}.cup:nth-child(3) .fumo{animation-delay:1s}
+@keyframes fumo{0%{opacity:0;transform:translateY(3px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.cup .fumo{animation:none;opacity:.8}}
 .gtxt{font-size:14px;color:var(--ink-2)}.gtxt b{color:var(--ink)}
 .gend .gday{margin-top:10px}
 .gend .gnote{font-size:14px;margin-top:-6px}
