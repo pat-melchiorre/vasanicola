@@ -372,6 +372,10 @@ button.pill{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .lvres{width:100%;padding:12px 14px;border:2px solid var(--sun);border-radius:16px;background:var(--sun-bg);text-align:left}
 .lvhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.lvhead b{color:var(--sun-dark)}.lvhead span{font-size:14px;color:var(--ink-2);font-weight:800}
 .lvres .bar i{background:var(--sun)}
+/* fine lezione: card piatte (non sono cliccabili), gocce tutte nei blu, livello nei gialli come i post-it */
+.lres .dropbox{border:0;box-shadow:none}.lres .dbparts{color:var(--water)}.lres .dbparts li.neg b{color:var(--water-dark)}
+.lres .lvres{border:0;background:#FFF1A8}.lres .lvres .bar{background:#F8DE73}.lres .lvres .bar i{background:#FFFEF7}
+.lres .lvres .lvhead b{color:#7A5A0E}.lres .lvres .lvhead em{color:#9A7A2A}
 @media (prefers-reduced-motion: reduce){.bstage.grow .bold,.bstage.grow .bnew{animation:none}.bstage.grow .bold{opacity:0}}
 /* ---- Erbario: curiosità a carosello ---- */
 .fcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -910,15 +914,19 @@ html:has(.modal){overflow:hidden}
 .lesson .prog i{background:var(--z,var(--leaf))}
 .lstreak{flex:none;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:700;font-size:13px;white-space:nowrap}
 .lstreak.hot{background:var(--z,var(--leaf));color:#fff;animation:bump .5s}
-.lstreak em{font-style:normal;font-weight:900;margin-left:2px}
-/* gocce guadagnate nella lezione: come la pillola delle gocce in alto nella home, con il numero che vola via */
-.ldrops{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 7px;border-radius:999px;background:var(--water-bg);color:var(--water);font-weight:800;font-size:15px}
-.ldrops svg{width:18px;height:18px}
-.ldrops.up{animation:bump .45s}.ldrops.down{animation:dShake .35s}
-.dfly{position:absolute;right:6px;top:-4px;font-style:normal;font-weight:900;font-size:14px;pointer-events:none;animation:dFly .9s ease-out forwards}
-.dfly.up{color:var(--water)}.dfly.down{color:var(--bad,#E4483E)}
-@keyframes dFly{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
-@keyframes dShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.lchips{flex:none;display:flex;gap:6px}
+.lx2{flex:none;padding:5px 9px;border-radius:999px;background:var(--zs,var(--leaf-dark));color:#fff;font-weight:900;font-size:13px;animation:bump .5s}
+/* combo al centro dello schermo: il numero esce con un rimbalzo, dieci scintille partono a raggiera, poi sfuma */
+.combo{position:fixed;left:50%;top:38%;z-index:70;pointer-events:none;width:0;height:0}
+.combo::before{content:"";position:absolute;left:-130px;top:-130px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,var(--bg) 45%,transparent 70%);animation:cbGlow 1.2s ease-out forwards}   /* stacca il numero dalla pianta sotto */
+@keyframes cbGlow{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+.cbin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;animation:cbPop 1.2s cubic-bezier(.2,.9,.3,1.3) forwards}
+.cbin b{font-family:var(--display);font-size:96px;line-height:.9;color:var(--z);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 6px 0 var(--zs)}
+.cbin span{margin-top:2px;padding:4px 14px;border-radius:999px;background:var(--z);color:#fff;font-weight:900;font-size:20px;white-space:nowrap;box-shadow:0 3px 0 var(--zs)}
+.combo i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--z);opacity:0;transform:rotate(var(--a)) translateY(0);animation:cbSpark .8s .08s ease-out forwards}
+.combo i:nth-child(odd){background:#FFD45C;width:9px;height:9px}
+@keyframes cbPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.9)}}
+@keyframes cbSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(-40px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-130px) scale(.4)}}
 .dbparts li.neg b{color:var(--bad,#E4483E)}
 .lesson .lhead{margin-bottom:14px}
 .qhead{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
@@ -973,7 +981,7 @@ html:has(.modal){overflow:hidden}
 .smascot svg{width:100%;height:100%}
 .shead h3{margin:0}
 .sheet.hot h3{color:var(--z,var(--leaf-dark))}
-@media (prefers-reduced-motion:reduce){.lstreak.hot,.blank.filled,.ldrops.up,.ldrops.down{animation:none}.dfly{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.lstreak.hot,.lx2,.blank.filled{animation:none}}
 .term:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:4px}
 
 /* ===== Fase 2: Allenati (js/allena.js), Dove la metto, pianta nel riquadro ===== */

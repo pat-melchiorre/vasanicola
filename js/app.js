@@ -673,10 +673,10 @@ function showItem(){
   const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
   const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
     ? `<div class="qstage" aria-hidden="true"><div>${plantSVG(it.plant, 140)}</div></div>` : `<div class="qspace"></div>`;
-  // In alto: quante risposte giuste di fila (da 3 in su valgono doppio, e la pillola si accende) e le gocce guadagnate finora
+  // In alto: quante risposte giuste di fila; da 3 in su accanto compare "x2" (le gocce invece si scoprono a fine lezione)
   const streak = streakPill();
-  const drops = `<span class="ldrops" role="img" aria-label="${L.drops || 0} gocce guadagnate in questa lezione">${ILL.drop}<b>${L.drops || 0}</b></span>`;
-  app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}${drops}</div>
+
+  app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span class="lchips">${streak}</span></div>
     <div class="qbody"><div class="qhead"><div class="qmascot">${mascot(64, "happy")}</div><div class="qbub"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div><div class="q">${qhtml}</div></div></div>${stage}${rest}</div>
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
@@ -766,23 +766,25 @@ function dropsFor(ok){
   if (!L.drops) return 0;
   L.dMinus++; L.drops--; return -1;
 }
-const streakPill = () => L.streak >= 2 ? `<span class="lstreak${L.streak >= STREAK_X2 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila${L.streak >= STREAK_X2 ? ", ogni risposta giusta vale doppio" : ""}">${L.streak} di fila${L.streak >= STREAK_X2 ? " <em>x2</em>" : ""}</span>` : "";
-// le pillole in alto si aggiornano subito alla risposta: quella delle giuste di fila (che sparisce se sbagli)
-// e quella delle gocce, con il numero che sale (o scende) e vola via
-function showDrops(d){
-  const p = app.querySelector(".lhead .ldrops"); if (!p) return;
-  app.querySelector(".lhead .lstreak")?.remove();
-  const s = streakPill(); if (s) p.insertAdjacentHTML("beforebegin", s);
-  p.querySelector("b").textContent = L.drops; p.setAttribute("aria-label", `${L.drops} gocce guadagnate in questa lezione`);
-  if (!d) return;
-  p.classList.remove("up", "down"); void p.offsetWidth; p.classList.add(d > 0 ? "up" : "down");
-  const f = document.createElement("i"); f.className = "dfly " + (d > 0 ? "up" : "down"); f.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
-  p.appendChild(f); setTimeout(() => f.remove(), 900);
+// due chip separate: "N di fila" e, dalla terza, "x2"
+const streakPill = () => L.streak >= 2 ? `<span class="lstreak${L.streak >= STREAK_X2 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>`
+  + (L.streak >= STREAK_X2 ? `<span class="lx2" aria-label="ogni risposta giusta vale doppio">x2</span>` : "") : "";
+// le chip in alto si aggiornano subito alla risposta (spariscono se sbagli)
+function showStreak2(){ const c = app.querySelector(".lhead .lchips"); if (c) c.innerHTML = streakPill(); }
+// La festa al centro, come Duolingo: alla terza giusta di fila (da lì valgono doppio) e poi ogni 5
+function comboFx(){
+  const n = L.streak; if (!(n === STREAK_X2 || (n >= 5 && n % 5 === 0))) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const z = ZONES.find(x => x.id === L.step.zone) || ZONES[0];
+  const el = document.createElement("div"); el.className = "combo"; el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--z", z.color); el.style.setProperty("--zs", z.shade);
+  el.innerHTML = `<div class="cbin"><b>${n}</b><span>di fila!</span></div>${Array.from({ length: 10 }, (_, k) => `<i style="--a:${k * 36}deg"></i>`).join("")}`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
 }
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
-  showDrops(dropsFor(ok));
+  dropsFor(ok); showStreak2(); if (ok) comboFx();
   sfx(ok ? "ok" : "ko", { streak: L.streak - 1 });   // con le giuste di fila la melodia sale (js/suoni.js)
   if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta
