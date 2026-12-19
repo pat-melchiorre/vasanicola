@@ -214,6 +214,7 @@ const EXTRA = {};
 Object.assign(PLANTS, {
   zamioculcas:{ name:"Zamioculcas", g:"f", indoor:true, sci:"Zamioculcas zamiifolia, la ZZ", cost:25,
     care:{ soak:10, thirsty:16, wilt:30, dead:50, rot:2, rule:"Ogni 2-3 settimane: i rizomi le fanno da borraccia",
+      feelDamp:"Ancora umida sotto: i rizomi hanno scorta, lasciala stare.",
       feelReady:"Asciutta anche in profondità. Adesso sì, un po’ d’acqua.",
       dryTip:"Per seccare una zamioculcas ci vuole impegno: complimenti, in un certo senso.", wetTip:"I rizomi della zamioculcas marciscono con la terra bagnata: meglio dimenticarla che annegarla." }, facts:[
     "Sotto terra ha dei rizomi che accumulano acqua: sopporta settimane di dimenticanza.",

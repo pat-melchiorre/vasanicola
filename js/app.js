@@ -219,7 +219,8 @@ function soilFeel(g){
 const FINGER_AT = { basilico: { x: 97 }, menta: { x: 146, cut: 73 }, spatifillo: { x: 122 }, pothos: { x: 134, cut: 74 },
   sansevieria: { x: 138 }, monstera: { x: 136 }, lavanda: { x: 132 }, olivo: { x: 136 }, alocasia: { x: 138 },
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
-  rosmarino: { x: 136 }, salvia: { x: 134 }, limone: { x: 132 }, ficodindia: { x: 138 }, orchidea: { x: 130 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+  rosmarino: { x: 136 }, salvia: { x: 134 }, limone: { x: 132 }, ficodindia: { x: 138 }, orchidea: { x: 130 },
+  zamioculcas: { x: 146 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
