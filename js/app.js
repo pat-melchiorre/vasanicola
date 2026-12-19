@@ -1007,6 +1007,27 @@ function openStreak(){
 const dropBox = (g, parts) => `<div class="dropbox"><div class="dbicon">${ILL.drop}</div><div class="dbt"><b>+${g}</b><span>Gocce</span></div>
   <ul class="dbparts">${parts.map(([t, v]) => `<li${v < 0 ? ' class="neg"' : ""}><span>${t}</span><b>${v < 0 ? "−" + -v : "+" + v}</b></li>`).join("")}</ul></div>`;
 // Fine lezione: il numero delle gocce conta da 0, e con zero errori piovono foglie
+/* --- Livello nuovo: la festa a tutto schermo ---
+   Sfondo che si scurisce, raggi che girano piano dietro al badge nuovo che entra con un rimbalzo, coriandoli,
+   il nome del livello e cosa si apre. Si chiude col bottone (o toccando fuori). Il toast del livello a quel punto non serve. */
+function levelUpFx(n, rewardTxt, done){
+  if (document.querySelector(".coach, .lvfx")) return setTimeout(() => levelUpFx(n, rewardTxt, done), 400);   // aspetta il fumetto, se c'è
+  lvToast = "";
+  sfx("level"); navigator.vibrate?.([20, 60, 30]);
+  const L0 = levelInfo(S.xp).n === n ? levelInfo(S.xp).L : (LEVELS[n - 1] || levelInfo(S.xp).L);
+  const cols = ["#43b05c", "#5cc875", "#f2c230", "#3da5ec", "#f28bb5"];
+  const c = document.createElement("div"); c.className = "lvfx"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", `Livello ${n}: ${L0.name}`);
+  c.innerHTML = `<div class="confetti" aria-hidden="true">${Array.from({ length:28 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${.3 + Math.random() * .7}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg"></i>`).join("")}</div>
+    <div class="lvfxin" tabindex="-1"><div class="lvfxrays" aria-hidden="true"></div><div class="lvfxbadge">${levelBadge(n, 150)}</div>
+    <div class="kind">Livello nuovo</div><h2>${lvTxt(n)}</h2><p class="lvfxname">${esc(L0.name)}</p>${rewardTxt ? `<p class="lvfxrew">${rewardTxt}</p>` : ""}
+    <button class="btn" id="lvfxOk">Evviva</button></div>`;
+  document.body.appendChild(c);
+  const close = () => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => { c.remove(); done && done(); }, 250); };
+  c.querySelector("#lvfxOk").onclick = close;
+  c.addEventListener("click", e => { if (e.target === c) close(); });
+  // il fuoco va alla card (per il lettore di schermo), non al bottone: niente anello blu sul bottone
+  setTimeout(() => c.querySelector(".lvfxin").focus({ preventScroll:true }), 600);
+}
 function celebrate(leaves){
   const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches, num = app.querySelector(".dbt b");
   if (num && !quiet) { const to = +num.textContent.replace(/\D/g, ""), t0 = performance.now() + 200;
@@ -1027,11 +1048,14 @@ function finishLesson(){
   const x = L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = bumpStreak(), ups = settleLevel();
-  sfx(ups && ups.length ? "level" : "done");
+  sfx("done");   // il suono del livello nuovo arriva con la sua festa
   // Esperienza: niente numeri, solo la barra del livello che avanza (i punti sono nella finestra del livello)
   const lb = levelInfo(xpBefore), la = levelInfo(S.xp), frac = (v, l) => Math.round((v - l.from) / (l.to - l.from) * 100);
   const up = ups.length ? ups.map(levelReward).map(rewardText).filter(Boolean).join(" ") : "";
-  const lvBar = `<div class="lvres${up ? " up" : ""}"><div class="lvhead"><b>${lvTxt(la.n)}</b><em>${esc(la.L.name)}</em></div><div class="bar"><i data-to="${frac(S.xp, la)}" style="width:${la.n > lb.n ? 0 : frac(xpBefore, lb)}%"></i></div>${up ? `<p class="lvnew"><b>Livello nuovo!</b> ${up}</p>` : ""}</div>`;
+  // Card del livello: a sinistra il badge del livello, come la goccia nella card delle gocce.
+  // Se sali di livello la card parte dal livello vecchio, la barra si riempie fino in fondo, poi arriva la festa (levelUpFx)
+  const lvUp = ups.length > 0, lv0 = lvUp ? lb : la;
+  const lvBar = `<div class="lvres"><div class="lvbadgebox">${levelBadge(lv0.n, 58)}</div><div class="lvmain"><div class="lvhead"><b>${lvTxt(lv0.n)}</b><em>${esc(lv0.L.name)}</em></div><div class="bar"><i data-to="${lvUp ? 100 : frac(S.xp, la)}" style="width:${frac(xpBefore, lb)}%"></i></div></div></div>`;
   const before = L.before;
   L.seen.forEach(p => { if (!S.discovered.includes(p)) { S.discovered.push(p); (S.discAt = S.discAt || {})[p] = now(); } });   // discAt: il timbro sulla pagina dell'erbario
   if (!L.replay) S.prog[L.step.id] = L.li + 1;
@@ -1056,6 +1080,13 @@ function finishLesson(){
       <button class="btn ${readyNow || unblocked.length ? "ghost" : ""}" id="toPath">Continua</button></div></section>`;
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
   setTimeout(() => app.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.to + "%"), 250);
+  if (lvUp) setTimeout(() => levelUpFx(la.n, up, () => {
+    // dopo la festa la card passa al livello nuovo: badge che salta dentro, barra che riparte da zero
+    const card = app.querySelector(".lres .lvres"); if (!card) return;
+    card.querySelector(".lvbadgebox").innerHTML = levelBadge(la.n, 58); card.querySelector(".lvbadgebox").classList.add("pop");
+    card.querySelector(".lvhead").innerHTML = `<b>${lvTxt(la.n)}</b><em>${esc(la.L.name)}</em>`;
+    const i = card.querySelector(".bar i"); i.style.transition = "none"; i.style.width = "0%"; void i.offsetWidth; i.style.transition = ""; i.style.width = frac(S.xp, la) + "%";
+  }), 1250);
   celebrate(perfect && !L.replay);
   const back = L.from || "path";
   // Prima di tornare: se è il primo quiz di oggi, la schermata della goccia

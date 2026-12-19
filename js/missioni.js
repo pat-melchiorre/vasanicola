@@ -32,7 +32,10 @@ function missState(){
     if (care.length) out.push(pickOne(care));
     if (study.length) out.push(pickOne(study));
     while (out.length < 3 && avail.some(id => !out.includes(id))) out.push(pickOne(avail.filter(id => !out.includes(id))));
-    M = S.miss = { day: today, list: out.map(id => ({ id, n: 0 })) };
+    // la ricompensa resta una sorpresa: di solito gocce, ogni tanto (1 su 3) esperienza; mai tutte e tre esperienza
+    const list = out.map(id => ({ id, n: 0, ...(Math.random() < 1 / 3 ? { xp: 1 } : {}) }));
+    if (list.length && list.every(m => m.xp)) delete list[0].xp;
+    M = S.miss = { day: today, list };
   }
   return M;
 }
@@ -49,16 +52,22 @@ function missEv(ev, key){
     m.n++;
     if (m.n >= D.n) won.push(D);
   };
-  M.list.forEach(m => step(m, MISS[m.id]));
+  const wonM = [];   // le missioni finite adesso (servono per sapere se pagano in gocce o in esperienza)
+  M.list.forEach(m => { const before = won.length; step(m, MISS[m.id]); if (won.length > before) wonM.push(m); });
   ricEv(ev, key); won.forEach(() => ricEv("daily"));   // le ricerche ascoltano gli stessi eventi, più le missioni finite
   if (!won.length) { save(); return; }
-  won.forEach(D => { S.gocce += D.g; });
+  // esperienza: stesso numero delle gocce che avrebbe dato (20 XP sono circa una lezione)
+  let g = 0, x = 0;
+  wonM.forEach(m => { const D = MISS[m.id]; if (m.xp) x += D.g; else g += D.g; });
+  S.gocce += g; S.xp += x;
+  const ups = x ? settleLevel() : [];
   save();
-  const tot = won.reduce((a, D) => a + D.g, 0);
   setTimeout(() => {
     const p = document.getElementById("missBox"); if (p) p.outerHTML = missBox();
-    bump("#missBox"); bump("#pGocce");
-    toast(`Missione compiuta: <b>+${tot}</b> ${ILL.drop}`, true);
+    bump("#missBox"); if (g) bump("#pGocce"); if (x) bump("#pXp");
+    toast(`Missione compiuta: ${[g && `<b>+${g}</b> ${ILL.drop}`, x && `<b>+${x}</b> ${ILL.sun}`].filter(Boolean).join(" ")}`, true);
+    // se l'esperienza della missione fa salire di livello: la stessa festa di fine lezione
+    if (ups.length) { const n = ups[ups.length - 1]; setTimeout(() => { levelUpFx(n, ups.map(levelReward).map(rewardText).filter(Boolean).join(" ")); const px = document.getElementById("pXp"); if (px) px.innerHTML = ILL.sun + levelInfo(S.xp).n; }, 1200); }
   }, 400);
 }
 

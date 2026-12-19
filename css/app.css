@@ -374,6 +374,28 @@ button.pill{border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .lvres .bar i{background:var(--sun)}
 /* fine lezione: card piatte (non sono cliccabili), gocce tutte nei blu, livello nei gialli come i post-it */
 .lres .dropbox{border:0;box-shadow:none}.lres .dbparts{color:var(--water)}.lres .dbparts li.neg b{color:var(--water-dark)}
+.lres .lvres{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center}
+.lvbadgebox{width:58px;height:58px;display:grid;place-items:center}.lvbadgebox svg{display:block}
+.lvbadgebox.pop{animation:lvPop .6s cubic-bezier(.2,.9,.3,1.4)}
+.lvmain{min-width:0}
+@keyframes lvPop{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+/* livello nuovo: festa a tutto schermo */
+.lvfx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(10,30,18,.6);animation:coachIn .25s ease-out}
+.lvfx.out{opacity:0;transition:opacity .25s}
+.lvfxin:focus{outline:none}
+.lvfx .confetti{z-index:0}
+.lvfxin{position:relative;z-index:1;width:min(340px,100%);padding:30px 22px 20px;border-radius:26px;background:#FFF1A8;text-align:center;overflow:hidden;animation:lvIn .5s cubic-bezier(.2,.9,.3,1.25)}
+.lvfxrays{position:absolute;left:50%;top:102px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%);animation:lvRays 12s linear infinite}
+.lvfxbadge{position:relative;display:flex;justify-content:center;margin-bottom:10px;animation:lvPop .8s .15s cubic-bezier(.2,.9,.3,1.4) backwards;filter:drop-shadow(0 8px 12px rgba(180,120,10,.3))}
+.lvfxin .kind{position:relative;color:#9A7A2A}
+.lvfxin h2{position:relative;margin:2px 0 0;color:#7A5A0E;display:flex;justify-content:center;align-items:center;gap:4px}
+.lvfxname{position:relative;margin:2px 0 0;font-family:var(--display);font-size:22px;color:#5A4410}
+.lvfxrew{position:relative;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:#F8DE73;color:#5A4410;font-weight:700;font-size:15px}
+.lvfxin .btn{position:relative;margin-top:18px}
+@keyframes lvIn{from{opacity:0;transform:scale(.7) translateY(20px)}}
+@keyframes lvRays{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lvfx,.lvfxin,.lvfxbadge,.lvfxrays,.lvbadgebox.pop{animation:none}.lvfx .confetti{display:none}}
 .lres .lvres{border:0;background:#FFF1A8}.lres .lvres .bar{background:#F8DE73}.lres .lvres .bar i{background:#FFFEF7}
 .lres .lvres .lvhead b{color:#7A5A0E}.lres .lvres .lvhead em{color:#9A7A2A}
 @media (prefers-reduced-motion: reduce){.bstage.grow .bold,.bstage.grow .bnew{animation:none}.bstage.grow .bold{opacity:0}}
