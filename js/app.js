@@ -1237,6 +1237,9 @@ function startPlantPractice(id){
    ========================================================= */
 app.addEventListener("click", e => {
   const t = e.target.closest("button, [data-ztop], [data-sheetclose]"); if (!t) return;
+  // Percorso: ti porta sempre alla casella da fare. Da un'altra sezione ci arrivi già lì; se sei già nel percorso ci scorre piano
+  if (t.dataset.tab === "path") { if (tab === "path") return centerCurrent(true);
+    tab = "path"; profView = "main"; render(); updatePathSide(); centerCurrent(); return; }
   if (t.dataset.tab) { if (tab === t.dataset.tab) { if (tab === "profilo" && profView !== "main") { profView = "main"; render(); } window.scrollTo({ top: 0, behavior: "smooth" }); return; } tab = t.dataset.tab; profView = "main"; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.prof !== undefined) return profClick(t.dataset.prof);   // Profilo e impostazioni (js/profilo.js)
   if (t.dataset.step !== undefined) { if (t.getAttribute("aria-disabled")) { toast("Prima finisci la casella precedente: le piante non saltano le tappe, e neanche tu."); return; } openNode(+t.dataset.step); return; }
@@ -1444,14 +1447,15 @@ render();
    Il browser di suo prova a rimettere la pagina dove l'avevi lasciata (e lo fa male): lo spegniamo e decidiamo noi.
    Succede sotto lo splash, quindi lo scorrimento non si vede: quando lo splash sparisce sei già lì. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-function centerCurrent(){
+function centerCurrent(smooth){
   if (tab !== "path") return;
   const nodes = document.querySelectorAll(".node"), el = document.querySelector(".node.current") || nodes[nodes.length - 1];
   if (!el) return;
   const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toph")) || 62;
   const nav = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
   const r = el.getBoundingClientRect(), mid = bar + (innerHeight - bar - nav) / 2;   // centro dello spazio tra barra in alto e menu in basso
-  scrollTo(0, Math.max(0, r.top + scrollY + r.height / 2 - mid));
+  const top = Math.max(0, r.top + scrollY + r.height / 2 - mid);
+  scrollTo({ top, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
 }
 requestAnimationFrame(() => requestAnimationFrame(centerCurrent));
 /* --- Aggiornamenti: quando l'app torna in primo piano, controlla se online c'è una versione nuova ---
