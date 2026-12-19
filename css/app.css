@@ -910,6 +910,16 @@ html:has(.modal){overflow:hidden}
 .lesson .prog i{background:var(--z,var(--leaf))}
 .lstreak{flex:none;padding:5px 10px;border-radius:999px;background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:700;font-size:13px;white-space:nowrap}
 .lstreak.hot{background:var(--z,var(--leaf));color:#fff;animation:bump .5s}
+.lstreak em{font-style:normal;font-weight:900;margin-left:2px}
+/* gocce guadagnate nella lezione: come la pillola delle gocce in alto nella home, con il numero che vola via */
+.ldrops{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 7px;border-radius:999px;background:var(--water-bg);color:var(--water);font-weight:800;font-size:15px}
+.ldrops svg{width:18px;height:18px}
+.ldrops.up{animation:bump .45s}.ldrops.down{animation:dShake .35s}
+.dfly{position:absolute;right:6px;top:-4px;font-style:normal;font-weight:900;font-size:14px;pointer-events:none;animation:dFly .9s ease-out forwards}
+.dfly.up{color:var(--water)}.dfly.down{color:var(--bad,#E4483E)}
+@keyframes dFly{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+@keyframes dShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.dbparts li.neg b{color:var(--bad,#E4483E)}
 .lesson .lhead{margin-bottom:14px}
 .qhead{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}
 .qmascot{flex:none;width:64px;height:64px;margin-bottom:-2px}
@@ -963,7 +973,7 @@ html:has(.modal){overflow:hidden}
 .smascot svg{width:100%;height:100%}
 .shead h3{margin:0}
 .sheet.hot h3{color:var(--z,var(--leaf-dark))}
-@media (prefers-reduced-motion:reduce){.lstreak.hot,.blank.filled{animation:none}}
+@media (prefers-reduced-motion:reduce){.lstreak.hot,.blank.filled,.ldrops.up,.ldrops.down{animation:none}.dfly{animation-duration:.01s}}
 .term:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:4px}
 
 /* ===== Fase 2: Allenati (js/allena.js), Dove la metto, pianta nel riquadro ===== */
@@ -1082,6 +1092,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* Fumetti della prima volta (js/consigli.js): schermo scurito, un "buco" acceso su ciò di cui si parla */
 .coach{position:fixed;inset:0;z-index:60;animation:coachIn .2s ease-out}
 .coach.out{opacity:0;transition:opacity .2s}
+.coach.live{pointer-events:none}.coach.live .coachbub{pointer-events:auto}   /* la prova in serra: sotto si tocca */
 .coachspot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(10,30,18,.55);pointer-events:none;animation:coachPulse 1.6s ease-in-out infinite}
 .coachbub{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));display:grid;grid-template-columns:54px 1fr;gap:6px 12px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .coachbub p{margin:0;font-size:16px;line-height:1.4}

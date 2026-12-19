@@ -488,7 +488,8 @@ roomRoot.addEventListener("pointerdown", e => {
         s.classList.toggle("ok", k !== g.spot && spotOk(g, sp) && !clash(R, k, rest) && (!other || (spotOk(other, R.spots[g.spot]) && !clash(R, g.spot, new Set([...rest, k]))))); });
       room.querySelectorAll(".rghost").forEach(gh => gh.classList.toggle("ok", !!room.querySelector(`.rspot.ok[data-spot="${gh.dataset.spot}"]`)));
       room.classList.add("dragging");
-      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); sfx("lift"); swayStart(roomDrag); }, 400) };
+      try { el.setPointerCapture(roomDrag.id); } catch (err) {} navigator.vibrate?.(12); sfx("lift"); swayStart(roomDrag);
+      tutLift(); }, 400) };   // la prova del tutorial: il fumetto si toglie di mezzo (js/consigli.js)
 });
 roomRoot.addEventListener("pointermove", e => {
   if (!roomDrag) return;
@@ -516,16 +517,18 @@ const roomDrop = () => {
   if (!d.on) return;
   sfx("place");   // il "tuc" del vaso posato (anche se torna al suo posto: lo hai comunque appoggiato)
   roomNoClick = true; setTimeout(() => { roomNoClick = false; }, 350);
-  const g = S.garden[d.i];
+  const g = S.garden[d.i], from = g.spot;
   if (d.target !== null && d.target !== g.spot) {
     const other = S.garden.find(o => o !== g && o.area === g.area && o.spot === d.target);
     if (other && !spotOk(other, ROOMS[roomArea].spots[g.spot])) { render(); toast(`Sui ganci vanno solo i vasi appesi: ${nameOf(other)} resta dov’è.`); return; }
     if (other) other.spot = g.spot;   // posto occupato: si scambiano
     g.spot = d.target; save();
   }
+  const moved = g.spot !== from;
   render();
   // appoggiato: il vaso si assesta (un piccolo schiacciamento) e le foglie oscillano un'ultima volta
   document.querySelector(`#room .rpot[data-rp="${d.i}"]`)?.classList.add("settle");
+  tutDrop(moved);
 };
 
 /* Il vaso in mano non è un adesivo: dondola per inerzia e le foglie lo seguono in ritardo.

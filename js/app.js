@@ -673,8 +673,10 @@ function showItem(){
   const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
   const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
     ? `<div class="qstage" aria-hidden="true"><div>${plantSVG(it.plant, 140)}</div></div>` : `<div class="qspace"></div>`;
-  const streak = L.streak >= 2 ? `<span class="lstreak${L.streak >= 5 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>` : "";
-  app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}</div>
+  // In alto: quante risposte giuste di fila (da 3 in su valgono doppio, e la pillola si accende) e le gocce guadagnate finora
+  const streak = streakPill();
+  const drops = `<span class="ldrops" role="img" aria-label="${L.drops || 0} gocce guadagnate in questa lezione">${ILL.drop}<b>${L.drops || 0}</b></span>`;
+  app.innerHTML = `<section class="lesson t-${it.t}" style="--z:${z.color};--zs:${z.shade}"><div class="lhead"><button id="quit" aria-label="Esci dalla lezione">${ICON.x}</button><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>${streak}${drops}</div>
     <div class="qbody"><div class="qhead"><div class="qmascot">${mascot(64, "happy")}</div><div class="qbub"><div class="kind${it.isNew ? " isnew" : ""}">${kind}${it.lv === 3 ? '<span class="lvtag">Difficile</span>' : ""}</div><div class="q">${qhtml}</div></div></div>${stage}${rest}</div>
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
@@ -755,9 +757,32 @@ const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.
 const canPlant = id => isRare(id) ? seedsOf(id) > 0 : isReady(id) && gateOk(id);   // le rare: basta avere il seme
 const OK_TITLES = ["Giusto!","Esatto, chi te l’ha insegnato?","Pollice verde, in prova.","Corretto, e Vasanicola annuisce."];
 const KO_TITLES = ["Ehm, no.","Ci sei quasi, ma no.","La pianta ha visto tutto.","No, ma detto con convinzione."];
+/* Gocce durante la lezione: ogni risposta giusta +1, dalla terza giusta di fila +2; ogni errore -1 (mai sotto zero).
+   Una lezione di 8 domande tutte giuste fa 14 gocce, come prima con il bonus "zero errori". */
+const STREAK_X2 = 3;
+function dropsFor(ok){
+  L.drops = L.drops || 0; L.dPlus = L.dPlus || 0; L.dBonus = L.dBonus || 0; L.dMinus = L.dMinus || 0;
+  if (ok) { const b = L.streak >= STREAK_X2 ? 1 : 0; L.dPlus++; L.dBonus += b; L.drops += 1 + b; return 1 + b; }
+  if (!L.drops) return 0;
+  L.dMinus++; L.drops--; return -1;
+}
+const streakPill = () => L.streak >= 2 ? `<span class="lstreak${L.streak >= STREAK_X2 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila${L.streak >= STREAK_X2 ? ", ogni risposta giusta vale doppio" : ""}">${L.streak} di fila${L.streak >= STREAK_X2 ? " <em>x2</em>" : ""}</span>` : "";
+// le pillole in alto si aggiornano subito alla risposta: quella delle giuste di fila (che sparisce se sbagli)
+// e quella delle gocce, con il numero che sale (o scende) e vola via
+function showDrops(d){
+  const p = app.querySelector(".lhead .ldrops"); if (!p) return;
+  app.querySelector(".lhead .lstreak")?.remove();
+  const s = streakPill(); if (s) p.insertAdjacentHTML("beforebegin", s);
+  p.querySelector("b").textContent = L.drops; p.setAttribute("aria-label", `${L.drops} gocce guadagnate in questa lezione`);
+  if (!d) return;
+  p.classList.remove("up", "down"); void p.offsetWidth; p.classList.add(d > 0 ? "up" : "down");
+  const f = document.createElement("i"); f.className = "dfly " + (d > 0 ? "up" : "down"); f.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
+  p.appendChild(f); setTimeout(() => f.remove(), 900);
+}
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
+  showDrops(dropsFor(ok));
   sfx(ok ? "ok" : "ko", { streak: L.streak - 1 });   // con le giuste di fila la melodia sale (js/suoni.js)
   if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta
@@ -978,7 +1003,7 @@ function openStreak(){
 }
 // Riquadro delle gocce guadagnate: goccia grande, totale e da dove arrivano
 const dropBox = (g, parts) => `<div class="dropbox"><div class="dbicon">${ILL.drop}</div><div class="dbt"><b>+${g}</b><span>Gocce</span></div>
-  <ul class="dbparts">${parts.map(([t, v]) => `<li><span>${t}</span><b>+${v}</b></li>`).join("")}</ul></div>`;
+  <ul class="dbparts">${parts.map(([t, v]) => `<li${v < 0 ? ' class="neg"' : ""}><span>${t}</span><b>${v < 0 ? "−" + -v : "+" + v}</b></li>`).join("")}</ul></div>`;
 // Fine lezione: il numero delle gocce conta da 0, e con zero errori piovono foglie
 function celebrate(leaves){
   const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches, num = app.querySelector(".dbt b");
@@ -995,7 +1020,8 @@ function finishLesson(){
   const perfect = L.mistakes === 0;
   // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
   const practice = !L.replay && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
-  const g = L.replay ? RULES.replayGocce : RULES.stepGocce + (perfect ? RULES.perfectBonusGocce : 0) + (hardZone ? 2 : 0);
+  // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
+  const zoneB = hardZone && !L.replay ? 2 : 0, g = (L.drops || 0) + zoneB;
   const x = L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = bumpStreak(), ups = settleLevel();
@@ -1020,7 +1046,7 @@ function finishLesson(){
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
-    ${dropBox(g, L.replay ? [["Ripasso", g]] : [["Lezione", RULES.stepGocce], perfect && ["Zero errori", RULES.perfectBonusGocce], hardZone && ["Zona difficile", 2]].filter(Boolean))}
+    ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:12px">
