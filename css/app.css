@@ -834,10 +834,10 @@ html:has(.modal){overflow:hidden}
 /* Ripasso: stessa forma della Sfida (illustrazione che esce dal bordo in alto, stessa altezza). Il pomodoro è largo e basso,
    quindi esce meno della sirena; margine in più sopra perché le foglie non tocchino la Sfida */
 .sfbox.albox{width:70px;margin-top:14px;padding-top:66px}
-.albox .sfill{top:-12px;width:66px}
+.albox .sfill{top:-12px;width:58px}
 .pathside .albox:first-child{margin-top:22px}
 .albox .albadge{z-index:1}
-.albox .rptimer{transform-box:view-box;transform-origin:484px 945px;animation:rpRing 9s ease-in-out infinite 6.5s}
+.albox .rptimer{transform-box:view-box;transform-origin:484px 979px;animation:rpRing 9s ease-in-out infinite 6.5s}
 @keyframes rpRing{0%,88%,100%{transform:none}90%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}94%{transform:rotate(-4deg)}96%{transform:rotate(2deg)}}
 .albox.go .rptimer{animation:rpWind .38s ease-out}
 .albox.go .rp-tacche{animation:rpTicks .38s ease-in-out}
