@@ -92,6 +92,10 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 /* anello delle lezioni attorno alla mattonella: una cornice arrotondata spessa 7px (il riempimento a spicchi resta il conic-gradient) */
 .node svg.ring{position:absolute;top:-11px;left:-11.5px;width:99px;height:99px;max-width:none;z-index:-1;overflow:visible;opacity:1}
 .node.ringed::after{display:none}
+/* Stepper nei toni della zona: pieno = colore della casella, vuoto = lo stesso colore molto schiarito.
+   La seconda riga di .off la ignorano i browser che non conoscono color-mix, che tengono il grigio-verde */
+.node svg.ring .on{stroke:var(--z,var(--sun))}
+.node svg.ring .off{stroke:var(--surface-2);stroke:color-mix(in srgb,var(--z) 22%,#fff)}
 .node.ringed + .nodelabel{margin-top:24px}
 .node.ringed .bubble{bottom:calc(100% + 22px)}
 .nodelabel small{display:block;font-size:12px;color:var(--sun-dark)}
