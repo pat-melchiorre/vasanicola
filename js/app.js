@@ -1472,14 +1472,18 @@ function openPotPicker(i){
 }
 function openNick(g){
   const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">Che nome diamo al tuo futuro figlioccio?</p>
-    <label for="nickIn" class="kind" style="display:block;margin-top:16px">Soprannome</label><input id="nickIn" class="field" style="margin-top:4px" maxlength="20" autocomplete="off" value="${esc(g.nick || "")}" placeholder="${PLANTS[g.plant].name}">
-    <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" type="submit">Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
-  const input = m.querySelector("#nickIn"); input.focus();
-  const done = v => { if (v === (g.nick || "")) return m.cancel();   // niente di cambiato: si chiude e basta
-    g.nick = v || undefined; m.remove(); render();
+    <label for="nickIn" class="kind" style="display:block;margin-top:16px">Soprannome</label><input id="nickIn" class="field" style="margin-top:4px" maxlength="20" autocomplete="off" value="${esc(nameOf(g))}" placeholder="${PLANTS[g.plant].name}">
+    <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" type="submit" disabled>Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
+  // Il campo parte con il nome che ha adesso (il soprannome, o il nome della pianta): Salva si accende solo quando lo cambi
+  const input = m.querySelector("#nickIn"), save = m.querySelector("[type=submit]"), clean = v => v.trim().replace(/\s+/g, " ");
+  input.oninput = () => { const v = clean(input.value); save.disabled = !v || v === nameOf(g); };
+  input.focus(); input.setSelectionRange(input.value.length, input.value.length);   // cursore in fondo al nome
+  const done = v => { if (!v || v === nameOf(g)) return;
+    apply(v === PLANTS[g.plant].name ? "" : v); };   // rimetterle il nome della pianta = togliere il soprannome
+  const apply = v => { g.nick = v || undefined; m.remove(); render();
     toast(v ? `Da oggi si chiama ${v}, quindi se muore è un lutto vero.` : `Torna a chiamarsi ${PLANTS[g.plant].name}, come un estraneo.`); };
-  m.querySelector("#nickForm").onsubmit = e => { e.preventDefault(); done(input.value.trim().replace(/\s+/g, " ")); };
-  m.querySelector("#nickOff")?.addEventListener("click", () => done(""));
+  m.querySelector("#nickForm").onsubmit = e => { e.preventDefault(); done(clean(input.value)); };
+  m.querySelector("#nickOff")?.addEventListener("click", () => apply(""));
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-sow]"); if (!t) return;
