@@ -1570,3 +1570,13 @@ button.prow:active{background:var(--surface)}
 .fbadge{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;font-family:inherit;padding:3px 10px;border-radius:999px;background:#fdf3dc;color:#8a5d12}
 .nbmys .nbart{display:flex;align-items:center;justify-content:center}
 .nbmys .nbart span{font-family:var(--display);font-size:44px;color:var(--ink-2);opacity:.35}
+
+/* La giornata: i pallini del tempo libero (nella scheda della casella e a fine giornata) */
+.gday{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 12px;border-radius:14px;background:var(--surface)}
+.gdots{display:flex;gap:5px;flex:none}
+.gdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--leaf);box-sizing:border-box}
+.gdots i.on{background:var(--leaf)}
+.gtxt{font-size:14px;color:var(--ink-2)}.gtxt b{color:var(--ink)}
+.gend .gday{margin-top:10px}
+.gend .gnote{font-size:14px;margin-top:-6px}
+.gend #gBuy svg{width:16px;height:16px;vertical-align:-2px}
