@@ -134,7 +134,7 @@ function lampoEnd(){
 
 document.addEventListener("click", e => { const b = e.target.closest("[data-allena]"); if (b) { e.stopPropagation(); openAllena(b.dataset.allena); } }, true);
 
-/* --- Banner della zona fisso + Sfida e Allenati sotto (come Duolingo) ---
+/* --- Banner della zona fisso + Sfida (a sinistra), Missioni e Ripasso (a destra) sotto (come Duolingo) ---
    C'è UN solo banner, fisso in alto. In mappa ogni zona comincia con un'etichetta ("— Mediterraneo —"):
    quando l'etichetta passa sotto il banner, il banner cambia zona (titolo, testo, colore) e con lui il bottone
    Allenati (gli errori di quella zona). Sotto il banner c'è sempre la stessa pila Sfida + Allenati: non sparisce
@@ -150,15 +150,17 @@ function zoneBannerInner(zi){
 const REV_MIN = 5;
 const sfidaOpen = () => S.done.length >= 3;
 const allenaOpen = zone => dueWrongs(zone).length >= REV_MIN;
-// La pila sotto il banner per la zona zi (vuota se non c'è niente da mostrare)
-function sideFor(zi){
+// Le due pile sotto il banner per la zona zi (vuote se non c'è niente da mostrare):
+// a sinistra la Sfida, a destra Missioni e Ripasso, che hanno la stessa forma (illustrazione, pillola, nome)
+function sideFor(zi){ return sfidaOpen() ? sfidaBox() : ""; }
+function sideRFor(zi){
   const b = zoneBannerInner(zi);
-  return (sfidaOpen() ? sfidaBox() : "") + (b.open && allenaOpen(b.z.id) ? allenaBox(b.z.id) : "");
+  return missBox() + (b.open && allenaOpen(b.z.id) ? allenaBox(b.z.id) : "");
 }
 function zoneBanner(){
   const b = zoneBannerInner(0);
   return `<div class="zfix" id="zfix" data-zi="0" style="--z:${b.z.color};--zs:${b.z.shade}"><div class="zfixin">${b.html}</div>
-    <div class="pathside" id="pathside">${sideFor(0)}</div><div class="pathside r" id="pathsideR">${missBox()}</div></div>`;
+    <div class="pathside" id="pathside">${sideFor(0)}</div><div class="pathside r" id="pathsideR">${sideRFor(0)}</div></div>`;
 }
 function updatePathSide(){
   const head = document.getElementById("zfix"); if (!head || tab !== "path") return;
@@ -172,6 +174,7 @@ function updatePathSide(){
     head.dataset.zi = zi; head.style.setProperty("--z", b.z.color); head.style.setProperty("--zs", b.z.shade);
     head.querySelector(".zfixin").innerHTML = b.html;
     head.querySelector("#pathside").innerHTML = sideFor(zi);
+    head.querySelector("#pathsideR").innerHTML = sideRFor(zi);
     head.querySelector(".zfixin .zone").classList.add("swap");   // piccolo "cambio" del banner
   }
   if (typeof firstTimeSide === "function") firstTimeSide(head);   // fumetto la prima volta che compare un bottone (js/consigli.js)
