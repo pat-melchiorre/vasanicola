@@ -553,7 +553,10 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 .top{margin:0;border-radius:0;padding:10px 24px 10px;box-shadow:0 -60px 0 0 var(--bg)}
 /* ---- Card pianta: icone negli angoli ---- */
 .corner.left{right:auto;left:10px;color:var(--water-dark);background:var(--water-bg)}
-.slot.plant .sart{padding-top:30px}
+.slot.plant .sart{padding-top:30px;height:131px;box-sizing:border-box}   /* altezza fissa: 30 di spazio sotto il bottone del vaso + il disegno */
+/* le piante più alte (spatifillo, menta, olivo...) e quelle che con la sete si allargano escono un po' dal loro riquadro:
+   invece di tagliarle le lasciamo uscire nello spazio libero sopra e ai lati (al massimo ~12 px sopra, misurato su tutte) */
+.slot.plant .sart > svg{overflow:visible}
 /* ---- Negozio: Compra largo quanto la card ---- */
 .shopcard .btn.buy{grid-column:1/-1;width:100%;margin:2px 0 0;justify-content:center;gap:6px;display:inline-flex}
 /* ---- Erbario: distintivo del titolo ---- */
