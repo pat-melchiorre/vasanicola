@@ -132,12 +132,7 @@ function lampoEnd(){
   document.getElementById("lmAgain").onclick = () => startLampo(zone);
 }
 
-// Al tocco il timer si "carica": il pomodoro si schiaccia e scatta, le tacche scorrono come quando giri la rotella.
-// La modale si apre subito dopo (380 ms): abbastanza per vederlo, poco per sembrare lento. Niente attesa con "riduci movimento".
-document.addEventListener("click", e => { const b = e.target.closest("[data-allena]"); if (!b) return; e.stopPropagation();
-  if (b.classList.contains("go")) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return openAllena(b.dataset.allena);
-  b.classList.add("go"); setTimeout(() => { b.classList.remove("go"); openAllena(b.dataset.allena); }, 380); }, true);
+document.addEventListener("click", e => { const b = e.target.closest("[data-allena]"); if (b) { e.stopPropagation(); openAllena(b.dataset.allena); } }, true);
 
 /* --- Banner della zona fisso + Sfida e Allenati sotto (come Duolingo) ---
    C'è UN solo banner, fisso in alto. In mappa ogni zona comincia con un'etichetta ("— Mediterraneo —"):

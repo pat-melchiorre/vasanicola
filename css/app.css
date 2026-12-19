@@ -838,10 +838,6 @@ html:has(.modal){overflow:hidden}
 .albox .mscount{color:#1D6399}
 .albox .rptimer{transform-box:view-box;transform-origin:484px 945px;animation:rpRing 9s ease-in-out infinite 6.5s}
 @keyframes rpRing{0%,88%,100%{transform:none}90%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}94%{transform:rotate(-4deg)}96%{transform:rotate(2deg)}}
-.albox.go .rptimer{animation:rpWind .38s ease-out}
-.albox.go .rp-tacche{animation:rpTicks .38s ease-in-out}
-@keyframes rpWind{0%{transform:none}25%{transform:scale(1.07,.92)}55%{transform:rotate(-6deg) scale(.97,1.04)}78%{transform:rotate(3deg)}100%{transform:none}}
-@keyframes rpTicks{0%,100%{transform:none}50%{transform:translateX(70px)}}
 @media (prefers-reduced-motion:reduce){.albox .rptimer{animation:none}}
 .albox:active{box-shadow:0 0 0 #1D6399}
 
