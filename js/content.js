@@ -139,7 +139,7 @@ STEPS.push(
 // ---------- Zona 3: Giungla in salotto (tutte piante da casa) ----------
 Object.assign(PLANTS, {
   monstera:{ name:"Monstera", g:"f", indoor:true, sci:"Monstera deliciosa", cost:30,
-    care:{ soak:5, thirsty:8, wilt:14, dead:25, rot:3, rule:"Circa una volta a settimana, quando i primi centimetri sono asciutti",
+    care:{ soak:5, thirsty:8, wilt:14, dead:25, rot:3, rule:"Circa una volta a settimana, quando i primi centimetri sono asciutti", feelDamp:"Ancora umida a due dita: il ficus aspetta volentieri, ripassa tra qualche giorno.", feelReady:"Asciutta nei primi centimetri: è il momento, annaffia e lascia scolare bene.",
       dryTip:"La monstera regge un po’ di sete, ma non settimane di abbandono.", wetTip:"Con la terra sempre bagnata le radici della monstera marciscono e le foglie ingialliscono." }, facts:[
     "Luce indiretta e intensa: il sole diretto le brucia le foglie.",
     "I buchi nelle foglie arrivano con l’età e con la luce giusta: le foglie giovani sono intere.",

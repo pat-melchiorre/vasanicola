@@ -46,21 +46,14 @@ function polCare(kind, g){
 // --- disegni ---
 // Il pollice alzato: si riempie di verde dal basso in base a quanto è carico (f da 0 a 1)
 let polId = 0;
-// Il pollice in alto, disegnato come le altre icone della barra (gocce, sole, seme): colore pieno, una fascia
-// più scura in basso, un riflesso bianco. Si riempie di verde dal basso man mano che il pollice si ricarica;
-// la parte vuota è lo stesso pollice in grigioverde chiaro.
+// Il pollice in duotone come le icone dell'app: la mano piena, il polsino nello stesso colore più chiaro (opacità .4).
+// Si riempie dal basso man mano che il pollice si ricarica; la parte vuota è lo stesso pollice in grigioverde chiaro.
 function thumbSVG(f, s = 24){
-  const id = "pth" + (++polId), y = r1(30 - 27 * Math.max(0, Math.min(1, f)));
-  // pollice tondo, palmo, tre dita a cuscinetto (ognuno con il suo bordino scuro sotto, come i bottoni) e il polsino
-  const art = (h, sh, cuff, cuffSh) =>
-    `<path d="M10.4 16C11.6 11 13 7.6 14.4 4.6c.9-2 4.6-1.8 4.7 1 .1 2.4-.6 4.6-1.4 7z" fill="${h}"/>` +
-    `<rect x="10" y="11.4" width="13" height="17.6" rx="3.4" fill="${h}"/><path d="M10 24.6h13v1a3.4 3.4 0 0 1-3.4 3.4h-6.2a3.4 3.4 0 0 1-3.4-3.4z" fill="${sh}"/>` +
-    [[11.4, 28.6], [16.2, 28], [20.8, 27]].map(([y, x], k) =>
-      `<rect x="16" y="${y + 1}" width="${x - 16}" height="${k === 2 ? 4.4 : 4.8}" rx="2.3" fill="${sh}"/><rect x="16" y="${y}" width="${x - 16}" height="${k === 2 ? 4.4 : 4.8}" rx="2.3" fill="${h}"/>`).join("") +
-    `<rect x="3" y="13.4" width="6.2" height="15.6" rx="2.4" fill="${cuff}"/><path d="M3 24.6h6.2v2a2.4 2.4 0 0 1-2.4 2.4H5.4A2.4 2.4 0 0 1 3 26.6z" fill="${cuffSh}"/>`;
-  return `<svg class="thumb" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="${id}"><rect x="0" y="${y}" width="32" height="32"/></clipPath></defs>
-    ${art("#DDE8D6", "#C8D9BE", "#C8D9BE", "#B5CAA9")}<g clip-path="url(#${id})">${art("#5CC875", "#3FA85A", "#2E8B48", "#23703A")}</g>
-    <ellipse cx="15.6" cy="8" rx="1.1" ry="2.3" transform="rotate(24 15.6 8)" fill="#fff" opacity=".7"/></svg>`;
+  const id = "pth" + (++polId), y = r1(23 - 21 * Math.max(0, Math.min(1, f)));
+  const hand = "M8.6 10.6 12.4 3.3c1.7-.2 3 1.2 2.6 2.9l-.9 3.6h5.2c1.5 0 2.6 1.4 2.3 2.9l-1.5 7.1A2.6 2.6 0 0 1 17.6 22H8.6z", cuff = "M2 10.6h4.6V22H2z";
+  const art = col => `<path d="${cuff}" fill="${col}" opacity=".4"/><path d="${hand}" fill="${col}"/>`;
+  return `<svg class="thumb" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="${id}"><rect x="0" y="${y}" width="24" height="24"/></clipPath></defs>
+    <g opacity=".45">${art("#B9CFAD")}</g><g clip-path="url(#${id})">${art("var(--leaf)")}</g></svg>`;
 }
 function polBar(){
   const v = pol().v;
