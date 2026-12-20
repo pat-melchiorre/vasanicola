@@ -849,7 +849,7 @@ html:has(.modal){overflow:hidden}
 /* il conto sta tra il disegno e la scritta */
 .mscount{position:relative;align-self:stretch;margin:0 6px 3px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fff;color:#6A43A0;
   font-family:var(--display);font-weight:600;font-size:13px;line-height:22px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.msbox.all .mscount{background:#2e8b48;color:#fff}
+.msbox.all .mscount{background:#fff;color:#2E8B48}
 /* In mappa: l'etichetta che segna l'inizio di una zona, tra due linee (come Duolingo) */
 .zdiv{display:flex;align-items:center;gap:14px;margin:26px 24px 8px;color:var(--ink-2);font-family:var(--display);font-size:18px;letter-spacing:.01em}
 .zdiv::before,.zdiv::after{content:"";flex:1;height:2px;background:var(--line)}
@@ -1626,3 +1626,12 @@ button.prow:active{background:var(--surface)}
 .emfx .btn + .btn{margin-top:10px}
 @keyframes emKo{0%{transform:scale(.7);opacity:0}40%{transform:scale(1);opacity:1}55%{transform:translateX(-8px)}70%{transform:translateX(8px)}85%{transform:translateX(-4px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.emfx.ko .emplant{animation:none}}
+
+/* scelta del vaso: le card usabili sono bianche, quelle che non si possono usare tutte grigie; la pillola (x1) dice quanti ne restano */
+.krow.potrow{background:var(--bg)}
+.krow.potrow .t b{display:flex;align-items:center;gap:8px}
+.potqty{font-size:12px;font-weight:800;line-height:1;padding:4px 8px;border-radius:10px;background:#E9F6E6;color:var(--leaf-dark)}
+.krow.potrow.off{background:#F2F2F0;border-color:#E4E4E1}
+.krow.potrow.off > svg{filter:grayscale(1);opacity:.55}
+.krow.potrow.off .t b,.krow.potrow.off .pnote{color:#9C9C98}
+.krow.potrow.off .potqty{background:#E4E4E1;color:#8A8A86}

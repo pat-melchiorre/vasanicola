@@ -1499,8 +1499,11 @@ function openPotPicker(i){
     const none = mo && !using && potsFree(mo) <= 0 && !(mo === "balconiera" && halfFree) ? (potsOwned(mo) === 1 ? "Ce l’hai già su un’altra pianta. Un altro lo trovi nel negozio." : `Sono tutti su altre piante: ne hai ${potsOwned(mo)}. Un altro lo trovi nel negozio.`) : "";
     const fits = !mo || (potFits(mo, g.plant) && !where && !none);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
-    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where || none) : POT_SHOP[mo].tag + (using ? "." : ` · ${potsFree(mo) === 1 ? "uno libero" : (mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? "c’è posto accanto a un’altra" : potsFree(mo) + " liberi")}.`);
-    return `<div class="krow${!fits && !using ? " unknown" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}</b><span class="pnote">${note}</span></div>${right}</div>`;
+    // quanti ne restano liberi lo dice la pillola (x1) accanto al nome; il vaso di base non finisce mai, quindi niente pillola
+    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where || none) : POT_SHOP[mo].tag + (!using && mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? " · c’è posto accanto a un’altra." : ".");
+    const qty = mo ? `<span class="potqty" aria-label="${Math.max(0, potsFree(mo))} liberi">x${Math.max(0, potsFree(mo))}</span>` : "";
+    // usabili (o già in uso): card bianca; non usabili: tutta nei grigi
+    return `<div class="krow potrow${!fits && !using ? " off" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}${qty}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
   // Nessun vaso comprato: al posto della lista, un invito al negozio
   const none = models.length === 1;
