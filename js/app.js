@@ -1128,7 +1128,7 @@ function slotCard(g, i){
   const em = !g.dead && g.em ? `<button class="btn small bad emcta" data-em="${i}">Aiutala</button>` : "";
   const action = g.dead
     ? `<button class="btn small" data-replant="${i}" ${S.gocce < RULES.replantCost ? "disabled" : ""}>Ripianta il seme ${RULES.replantCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button>`
-    : `<div class="acts"><button class="btn small ghost" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < RULES.waterCost ? "disabled" : ""}>Annaffia ${RULES.waterCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
+    : `<div class="acts"><button class="btn small ghost" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < waterCostOf(g) ? "disabled" : ""}>Annaffia ${waterCostOf(g)}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
   const growing = !g.dead && g.growAt;
   const grow = growing ? `<span class="tag study">${stageLabel(g)}</span>` : "";
   // Layout: in alto a destra l'icona per regalare/liberare; a sinistra disegno + vaso; a destra nome, stato, frase;
@@ -1418,14 +1418,14 @@ app.addEventListener("pointermove", e => { if (hold && Math.hypot(e.clientX - ho
 app.addEventListener("contextmenu", e => { if (e.target.closest(".btn.water")) e.preventDefault(); });
 
 function tryWater(i){
-  const g = S.garden[i]; if (S.gocce < RULES.waterCost) return toast("Sei a zero gocce: fai una lezione e torna, la pianta ti aspetta ma non per molto.");
+  const g = S.garden[i]; if (S.gocce < waterCostOf(g)) return toast("Sei a zero gocce: fai una lezione e torna, la pianta ti aspetta ma non per molto.");
   // Annaffiare con la terra ancora umida alza il livello di "zuppo"; con la terra asciutta lo azzera
   const level = !care(g).bog && daysSince(g.wateredAt) < care(g).soak ? wetLevel(g) + 1 : 0;   // le piante di palude non si "inzuppano"
   if (level >= care(g).rot) return ask("Ancora acqua?", `${esc(nameOf(g))} ha la terra ancora bagnata: con un altro sorso le radici marciscono${g.nick ? " e il soprannome se ne va con lei" : ""}. ${care(g).wetTip}`, "Annaffia lo stesso", () => water(g, level), "Aspetto");
   return water(g, level);
 }
 function water(g, level){
-  S.gocce -= RULES.waterCost; g.wateredAt = now(); g.wet = level; felt.delete(g);
+  S.gocce -= waterCostOf(g); g.wateredAt = now(); g.wet = level; felt.delete(g);
   sfx(level ? "slosh" : "water");
   const c = care(g), dead = level >= c.rot, n = nameOf(g);
   const wasDry = ["assetata", "appassita"].includes(plantState(g));
