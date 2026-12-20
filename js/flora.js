@@ -833,7 +833,49 @@ const FELCE_BR = { f1:{ dir:-1, lean:5, bend:10 }, f2:{ dir:-1, lean:10, bend:20
 const FELCE_SEG = 6, FELCE_PRE = "fe" + Math.random().toString(36).slice(2, 6) + "_";
 // quante fogliette perde: una ogni N (0 = nessuna)
 const FELCE_CADE = { appassita: 4, secca: 2, marcita: 3 };
-FLORA.felce = { tint: true, dry: true, rot: true, draw: (droop, state) => {
+
+/* La felce non ha semi: da giovane spunta come un ricciolo ("testa di violino", la fronda ancora arrotolata)
+   che piano piano si srotola. seme = un ricciolo appena fuori dalla terra; germoglio = due riccioli, uno già mezzo aperto
+   con le prime fogliette; piantina = la felce vera in piccolo, con un ricciolo nuovo che spunta. */
+function felceCurl(x, h, s, dir, open, w, droop){
+  // disegnato verso destra partendo da 0, poi specchiato se dir = -1
+  const pts = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push([h * .08 * t * t, 87 - h * t]); }
+  const [tx, ty] = pts[10], cx = tx + s, turns = 2.3 - 1.5 * open;
+  for (let i = 1; i <= 26; i++) {
+    const u = i / 26, r = s * (1 - .72 * u), th = Math.PI + u * turns * Math.PI;
+    pts.push([cx + r * Math.cos(th), ty + r * Math.sin(th)]);
+  }
+  const d = "M" + pts.map(([px, py]) => r1(x + dir * px) + " " + r1(py)).join("L");
+  return `<g transform="rotate(${r1(dir * 14 * droop)} ${x} 87)"><path d="${d}" fill="none" stroke="#6DA946" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${d}" fill="none" stroke="#9FC759" stroke-width="${r1(w * .35)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${r1(-dir * w * .18)} ${r1(-w * .12)})"/></g>`;
+}
+// fogliette #9FC759 chiare, #75B044 medie, #518E42 scure; fronde #6DA946
+const FELCE_COL = {
+  assetata:  { "#9FC759":"#AFBF6A", "#75B044":"#8BA552", "#518E42":"#5E8644", "#6DA946":"#7FA14E" },
+  appassita: { "#9FC759":"#CFC777", "#75B044":"#B5AE4F", "#518E42":"#8E8A3C", "#6DA946":"#9C9A4A" },
+  zuppa:     { "#9FC759":"#93BD52", "#75B044":"#6AA43F", "#518E42":"#4A823D", "#6DA946":"#649C41" },
+  fradicia:  { "#9FC759":"#DCCB6B", "#75B044":"#C9B94A", "#518E42":"#A08F35", "#6DA946":"#B3A445" },
+  secca:     { "#9FC759":"#C2AA7A", "#75B044":"#A88E5E", "#518E42":"#8A714A", "#6DA946":"#96805A" },
+  marcita:   { "#9FC759":"#747042", "#75B044":"#5E5A30", "#518E42":"#45432A", "#6DA946":"#4A4029" }
+};
+function felceYoung(stage, droop, state){
+  // i riccioli sono linee (stroke), recolor cambia solo i riempimenti: qui li cambio entrambi
+  const C = FELCE_COL[state], svg = felceYoungRaw(stage, droop, state);
+  return C ? Object.entries(C).reduce((s, [a, b]) => s.split(`stroke="${a}"`).join(`stroke="${b}"`), recolor(svg, C)) : svg;
+}
+function felceYoungRaw(stage, droop, state){
+  if (stage === "seme") return felceCurl(60, 12, 4.2, 1, 0, 3.4, droop);
+  if (stage === "germoglio") {
+    // fogliette a coppie sul ricciolo più aperto
+    const lf = [0.35, .55, .72].map((t, i) => { const y = r1(87 - 24 * t), x = r1(64 + 1.5 * t), l = 5 - i;
+      return `<ellipse cx="${x - l * .7}" cy="${y}" rx="${l}" ry="1.7" transform="rotate(-25 ${x} ${y})" fill="#75B044"/><ellipse cx="${x + l * .7}" cy="${y}" rx="${l}" ry="1.7" transform="rotate(25 ${x} ${y})" fill="#518E42"/>`; }).join("");
+    return felceCurl(54, 13, 4, -1, .1, 3, droop) + `<g transform="rotate(${r1(10 * droop)} 64 87)">${lf}</g>` + felceCurl(64, 24, 5, 1, .55, 3.2, droop);
+  }
+  // piantina: la felce adulta in piccolo, più un ricciolo nuovo
+  return `<g transform="translate(60 87) scale(.6) translate(-60 -87)">${FLORA.felce.draw(droop, state)}</g>` + felceCurl(66, 15, 3.6, 1, .1, 2.6, droop);
+}
+FLORA.felce = { tint: true, dry: true, rot: true, young: (st, d, s) => felceYoung(st, d, s), draw: (droop, state) => {
   const d = droop, defs = [], tfs = {}, cade = FELCE_CADE[state] || 0;
   const segOf = t => Math.min(FELCE_SEG - 1, Math.max(0, Math.floor(t * FELCE_SEG)));
   Object.keys(FELCE_BR).forEach(br => {
@@ -864,15 +906,7 @@ FLORA.felce = { tint: true, dry: true, rot: true, draw: (droop, state) => {
     return d ? `<g transform="${tfs[a][segOf(b)]}">${c}</g>` : c;
   }).join("");
   const svg = `<g transform="matrix(0.105 0 0 0.105 8.8 -3.9)">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</g>`;
-  // fogliette #9FC759 chiare, #75B044 medie, #518E42 scure; fronde #6DA946
-  const C = {
-    assetata:  { "#9FC759":"#AFBF6A", "#75B044":"#8BA552", "#518E42":"#5E8644", "#6DA946":"#7FA14E" },
-    appassita: { "#9FC759":"#CFC777", "#75B044":"#B5AE4F", "#518E42":"#8E8A3C", "#6DA946":"#9C9A4A" },
-    zuppa:     { "#9FC759":"#93BD52", "#75B044":"#6AA43F", "#518E42":"#4A823D", "#6DA946":"#649C41" },
-    fradicia:  { "#9FC759":"#DCCB6B", "#75B044":"#C9B94A", "#518E42":"#A08F35", "#6DA946":"#B3A445" },
-    secca:     { "#9FC759":"#C2AA7A", "#75B044":"#A88E5E", "#518E42":"#8A714A", "#6DA946":"#96805A" },
-    marcita:   { "#9FC759":"#747042", "#75B044":"#5E5A30", "#518E42":"#45432A", "#6DA946":"#4A4029" }
-  }[state];
+  const C = FELCE_COL[state];
   return C ? recolor(svg, C) : svg;
 } };
 
