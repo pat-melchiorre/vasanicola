@@ -609,7 +609,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .wem svg:first-child{flex:none}
 .wem span{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3}
 .wem b{font-size:16px;color:var(--bad)}
-.wem small{font-size:13px;color:var(--ink-2);font-weight:800}
+.wem small{font-size:13px;color:var(--bad);font-weight:800}
 .wem > svg:last-child{flex:none;width:22px;height:22px;color:var(--bad)}
 
 /* Schermata di Vasanicola: il bottone resta fisso in basso, il resto si centra nello spazio sopra */
@@ -663,14 +663,14 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 
 /* Annaffia accanto a "Dito nella terra": stessa profondità. Il bottone chiaro ha bordo 2px + ombra 4px
    dello stesso colore (6px di "spessore"); qui un bordo invisibile dello stesso colore e ombra di 6px */
-.acts .btn.water{border:2px solid var(--water);box-shadow:0 6px 0 var(--water-dark)}
+.acts .btn.water{border:2px solid var(--water);box-shadow:0 4px 0 var(--water-dark)}   /* stesso spessore di "Dito nella terra": i due bottoni affiancati alti uguali */
 
 /* Bottoni che "rientrano" quando li premi: la faccia scende e lo spessore sotto si assottiglia
    (resta un filo, non sparisce), mentre il fondo del bottone resta fermo dov'è.
    --d è lo spessore a riposo, --sh il suo colore. */
 .btn{--d:4px;--sh:var(--leaf-shadow);transition:transform .07s ease-out,box-shadow .07s ease-out}
 .btn.water{--sh:var(--water-dark)} .btn.sun{--sh:var(--sun-dark)} .btn.bad{--sh:var(--bad-dark)} .btn.ghost{--sh:var(--line)}
-.acts .btn.water{--d:6px}
+.acts .btn.water{--d:4px}
 .btn:not(:disabled):active{transform:translateY(calc(var(--d) - 1.5px));box-shadow:0 1.5px 0 var(--sh)}
 
 /* ===== Serra "stanza" (prova): interruttore, scena, vasi sui posti, scheda dal basso ===== */
@@ -1599,14 +1599,16 @@ button.prow:active{background:var(--surface)}
 .toast .thumb{vertical-align:-4px}
 
 /* Emergenza: il bottone "Aiutala" nella scheda della pianta */
-.emcta{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
-.emcta svg{width:20px;height:20px;flex:none}
+.emcta{margin-bottom:10px}
 /* Risultato della cura: come la festa del livello. Verde se l'hai salvata, rosa spento se no */
 .emfx.ok .lvfxin{background:#E8F5DF}
 .emfx.ok .lvfxin .kind{color:var(--leaf-dark)}.emfx.ok h2{color:var(--leaf-dark)}
 .emfx.ok .lvfxrew{background:#CDE8BD;color:var(--leaf-dark)}
-.emfx.ko .lvfxin{background:var(--bad-bg)}
+/* cura sbagliata: card bianca, tutto nei rossi, l'icona dell'emergenza in alto a sinistra; il bottone secondario resta bianco */
+.emfx.ko .lvfxin{background:var(--bg)}
 .emfx.ko .lvfxin .kind{color:var(--bad)}.emfx.ko h2{color:var(--bad)}
+.emfx.ko .lvfxname{color:#A8443F}
+.emko{position:absolute;top:16px;left:16px;width:34px;height:34px}
 .emfx.ko .emplant{animation:emKo .6s .2s ease-in-out backwards}
 .emfx .lvfxname{font-family:inherit;font-size:16px;line-height:1.4;color:var(--ink-2);margin-top:6px}
 .emfx .btn + .btn{margin-top:10px}

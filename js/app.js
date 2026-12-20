@@ -1118,7 +1118,7 @@ function slotCard(g, i){
   const line = g.dead ? `${g.rip ? `Addio, ${esc(g.rip)}. ` : ""}Ha vissuto ${ageOf(g)} ${ageOf(g) === 1 ? "giorno" : "giorni"}. ${g.note || (g.cause === "marcita" ? c.wetTip : c.dryTip)}`
     : feltNow(g) ? `<b class="feel">${NOSOIL.has(g.plant) ? "Scuotila" : "Prova del dito"}:</b> ${soilFeel(g)}` : restLine(g, i);
   // emergenza: un bottone "Aiutala" sopra le azioni; il problema lo scopri aprendola
-  const em = !g.dead && g.em ? `<button class="btn small bad emcta" data-em="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="#fff"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="var(--bad)"/></svg>Aiutala</button>` : "";
+  const em = !g.dead && g.em ? `<button class="btn small bad emcta" data-em="${i}">Aiutala</button>` : "";
   const action = g.dead
     ? `<button class="btn small" data-replant="${i}" ${S.gocce < RULES.replantCost ? "disabled" : ""}>Ripianta il seme ${RULES.replantCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button>`
     : `<div class="acts"><button class="btn small ghost" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < RULES.waterCost ? "disabled" : ""}>Annaffia ${RULES.waterCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
@@ -1467,11 +1467,11 @@ function emResult(g, ok, e, step, stepIdx){
   const c = document.createElement("div"); c.className = "lvfx emfx" + (ok ? " ok" : " ko"); c.setAttribute("role", "dialog");
   c.setAttribute("aria-label", ok ? `${nameOf(g)} è salva` : "Non era la cura giusta");
   c.innerHTML = `${ok ? `<div class="confetti" aria-hidden="true">${Array.from({ length:28 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${.3 + Math.random() * .7}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg"></i>`).join("")}</div>` : ""}
-    <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : ""}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), stageOf(g), potOf(g))}</div>
+    <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : `<svg class="emko" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="var(--bad)"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="#fff"/></svg>`}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), stageOf(g), potOf(g))}</div>
     <div class="kind">${ok ? "Emergenza risolta" : "Emergenza"}</div><h2>${ok ? `${esc(nameOf(g))} è salva` : "Non era la cura giusta"}</h2>
     <p class="lvfxname">${ok ? esc(e.why) : `${esc(nameOf(g))} resiste ancora, ma non per sempre. Riprova domani, oppure ripassa “${esc(step.title)}” e riprova subito.`}</p>
     ${ok ? `<p class="lvfxrew">+${EM.cureGocce} gocce e un po’ di esperienza</p>` : ""}
-    ${ok ? "" : `<button class="btn" id="emStep">Ripassa “${esc(step.title)}”</button>`}
+    ${ok ? "" : `<button class="btn bad" id="emStep">Ripassa “${esc(step.title)}”</button>`}
     <button class="btn${ok ? "" : " ghost"}" id="emOk">Torna alla serra</button></div>`;
   document.body.appendChild(c);
   const close = then => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => { c.remove(); (then || render)(); }, 250); };
