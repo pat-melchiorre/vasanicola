@@ -67,3 +67,8 @@ function openGiornoFinito(i){
     startLesson(i);
   };
 }
+
+// L'interfaccia comune a js/pollice.js: app.js chiama solo queste. Per riaccendere la giornata basta caricare questo
+// file al posto di pollice.js in index.html (e polCare, chiamata dalla serra, diventa una funzione vuota)
+const limFree = giornoFree, limLeft = giornoLeft, limUse = giornoUse, limStop = openGiornoFinito, limInfo = giornoDots, limEmpty = "Domani";
+function polCare(){}

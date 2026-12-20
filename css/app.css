@@ -1583,4 +1583,16 @@ button.prow:active{background:var(--surface)}
 .gtxt{font-size:14px;color:var(--ink-2)}.gtxt b{color:var(--ink)}
 .gend .gday{margin-top:10px}
 .gend .gnote{font-size:14px;margin-top:-6px}
-.gend #gBuy svg{width:16px;height:16px;vertical-align:-2px}
+.gend .btn svg{width:16px;height:16px;vertical-align:-2px}
+
+/* Pollice verde: la pillola in alto (al posto della mascotte), la barra a tre tacche, la lista delle cure possibili */
+.pill.pol{background:var(--surface);color:var(--leaf-dark);margin-right:auto}
+.pill.pol .thumb{width:24px;height:24px}
+.polbar{display:flex;gap:4px;flex:none}
+.polbar i{width:22px;height:10px;border-radius:999px;background:#D8E6D0;overflow:hidden}
+.polbar b{display:block;height:100%;background:var(--leaf);border-radius:999px}
+.polday .thumb{flex:none}
+.poltodo{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.poltodo li{padding:8px 12px;border-radius:12px;background:var(--surface);font-size:14px;color:var(--ink-2)}
+.poltodo b{color:var(--leaf-dark)}
+.toast .thumb{vertical-align:-4px}
