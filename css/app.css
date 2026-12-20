@@ -1328,14 +1328,18 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
    sopra le voci in mezzo (--m: la prima voce coperta, --s: quante); poi il bordo dietro lo raggiunge e torna largo una voce. */
 .tabs{--W:calc((100% - 12px) / 5)}
 .tabhl{position:absolute;z-index:0;top:6px;bottom:6px;left:calc(6px + var(--i) * var(--W));width:var(--W);border-radius:20px;background:#e9f6e6}
-.tabs.moved .tabhl{animation:tabStretch .42s both}
+.tabs.moved .tabhl{animation:tabStretch var(--dur) both}
+/* elastico: il bordo davanti va un filo oltre la voce nuova, quello dietro arriva di slancio e la supera,
+   poi il riquadro rimbalza e si ferma. Gli scarti (--l1..--x3, in px) li calcola tabbar() secondo la direzione. */
 @keyframes tabStretch{
-  0%{left:calc(6px + var(--f) * var(--W));width:var(--W);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  45%{left:calc(6px + var(--m) * var(--W) + var(--lagL));width:calc(var(--s) * var(--W) - var(--lagL) - var(--lagR));animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  0%{left:calc(6px + var(--f) * var(--W));width:var(--W);animation-timing-function:cubic-bezier(.25,.8,.35,1)}
+  38%{left:calc(6px + var(--m) * var(--W) + var(--l1));width:calc(var(--s) * var(--W) + var(--x1));animation-timing-function:cubic-bezier(.5,0,.3,1)}
+  68%{left:calc(6px + var(--i) * var(--W) + var(--l2));width:calc(var(--W) + var(--x2));animation-timing-function:ease-in-out}
+  86%{left:calc(6px + var(--i) * var(--W) + var(--l3));width:calc(var(--W) + var(--x3));animation-timing-function:ease-out}
   100%{left:calc(6px + var(--i) * var(--W));width:var(--W)}}
 @media (prefers-reduced-motion:reduce){.tabs.moved .tabhl{animation:none}}
 /* l'icona della sezione appena scelta fa un saltello */
-.tabs.moved button[aria-current="page"] svg{animation:tabHop .45s cubic-bezier(.3,1.6,.5,1) .05s}
+.tabs.moved button[aria-current="page"] svg{animation:tabHop .34s cubic-bezier(.3,1.6,.5,1) .04s}
 @keyframes tabHop{0%{transform:scale(1)}35%{transform:scale(.82) translateY(2px)}100%{transform:scale(1)}}
 .tabs button:active svg{transform:scale(.9)}
 .tabs .dot{top:4px;margin-left:12px;z-index:2}

@@ -381,10 +381,17 @@ function topbar(){
 // che scivola da una voce all'altra quando cambi sezione.
 const TABS = ["path", "serra", "erbario", "negozio", "profilo"];
 let navFrom = null;   // sezione da cui arrivi: serve per far scivolare il riquadro e la pagina dal lato giusto
+// Gli scarti dell'effetto elastico (in px) e la durata. La durata cresce poco con la distanza (da .24s per la voce
+// accanto a .33s per quella in fondo): così più la voce è lontana, più il riquadro corre veloce.
+function navVars(cur, from){
+  const s = Math.abs(cur - from) + 1, r = cur > from, px = v => v + "px";
+  const [l1, x1, l2, x2, l3, x3] = r ? [8, -1, 5, -5, -1, 1] : [-7, -1, 0, -5, -1, 2];
+  return `--l1:${px(l1)};--x1:${px(x1)};--l2:${px(l2)};--x2:${px(x2)};--l3:${px(l3)};--x3:${px(x3)};--dur:${(.24 + .03 * (s - 2)).toFixed(2)}s`;
+}
 function tabbar(){
   const cur = TABS.indexOf(tab), from = navFrom === null ? cur : TABS.indexOf(navFrom);
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${icon}</button>`;
-  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};--lagL:${cur > from ? 8 : 0}px;--lagR:${cur < from ? 8 : 0}px"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("profilo","Profilo",ILL.me)}</nav>`;
+  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("profilo","Profilo",ILL.me)}</nav>`;
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); save();
