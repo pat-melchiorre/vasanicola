@@ -165,10 +165,18 @@ function zoneBanner(){
 function updatePathSide(){
   const head = document.getElementById("zfix"); if (!head || tab !== "path") return;
   // spazio in cima alla mappa grande quanto il banner, così la prima zona non ci finisce sotto
-  const sp = document.querySelector(".zspacer"), hb = head.querySelector(".zfixin").offsetHeight;
-  if (sp && sp.offsetHeight !== hb) sp.style.height = hb + "px";
-  const bottom = head.querySelector(".zfixin").getBoundingClientRect().bottom;
-  let zi = 0; document.querySelectorAll(".zsec").forEach((s, k) => { if (k && s.getBoundingClientRect().top <= bottom) zi = k; });
+  // Attenzione: i banner delle zone non sono alti uguali (una zona chiusa ha il testo più corto).
+  // Prima la linea del cambio era il fondo del banner e lo spazio in cima seguiva l'altezza del banner:
+  // cambiando zona cambiavano tutti e due, la linea si spostava di qualche pixel e, fermandosi proprio lì,
+  // il banner tornava alla zona di prima, poi di nuovo a quella dopo... lo sfarfallio.
+  // Ora sia lo spazio sia la linea si misurano solo sul banner della prima zona, quindi restano fermi.
+  const zin = head.querySelector(".zfixin"), sp = document.querySelector(".zspacer"), cur = +head.dataset.zi;
+  if (sp && cur === 0 && sp.offsetHeight !== zin.offsetHeight) sp.style.height = zin.offsetHeight + "px";
+  const line = zin.getBoundingClientRect().top + (sp ? sp.offsetHeight : zin.offsetHeight);
+  const secs = document.querySelectorAll(".zsec");
+  let zi = 0; secs.forEach((s, k) => { if (k && s.getBoundingClientRect().top <= line) zi = k; });
+  // un margine di 12px prima di tornare alla zona precedente: se ti fermi esattamente sul confine non balla
+  if (zi < cur && secs[cur] && secs[cur].getBoundingClientRect().top <= line + 12) zi = cur;
   if (+head.dataset.zi !== zi) {
     const b = zoneBannerInner(zi);
     head.dataset.zi = zi; head.style.setProperty("--z", b.z.color); head.style.setProperty("--zs", b.z.shade);
