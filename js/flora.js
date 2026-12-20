@@ -892,7 +892,7 @@ FLORA.ficus = { tint: true, dry: true, rot: true, draw: (droop, state) => {
     const a = Math.max(-45, Math.min(45, wrap(90 - th) * .5 * d));
     return `<g transform="rotate(${r1(a)} ${x} ${y})">${svg}</g>`;
   }).join("");
-  const svg = `<g transform="translate(16.3 3.5) scale(.09)">${FICUS.trunk}${leaves}${FICUS.guaina}</g>`;
+  const svg = `<g transform="translate(11.9 -4.9) scale(.099)">${FICUS.trunk}${leaves}${FICUS.guaina}</g>`;
   // foglie #245C35 scure, #45803C medie, #83AF50 riflesso; fusto #808E3A #717A39 #8A9F3E; guaina #B64445 #C74B4D #993A3A #6D2A2C
   const C = {
     assetata:  { "#245C35":"#3A6435", "#45803C":"#5E8A42", "#83AF50":"#9AB863" },
