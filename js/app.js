@@ -448,20 +448,29 @@ function renderWelcome(alert = false){
   const st = { alive: alive.length, dead: S.garden.length - alive.length, em: alive.filter(g => g.em).length,
     thirsty: states.filter(x => x === "assetata" || x === "appassita").length, wet: states.filter(x => x === "zuppa" || x === "fradicia").length };
   const [title, sub, says] = todayCharacter(st);
-  const ems = alert ? emPlants() : [];
+  // la più in pericolo (meno giorni rimasti) per prima
+  const emLeft = g => Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
+  const ems = alert ? emPlants().sort((x, y) => emLeft(x.g) - emLeft(y.g)) : [];
   const rows = ems.length ? `<div class="wems">${ems.map(({ g, i }) => {
-    const left = Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
+    const left = emLeft(g);
     return `<button class="wem" data-wem="${i}">${plantSVG(g.plant, 48, plantState(g), stageOf(g), potOf(g))}<span><b>${esc(nameOf(g))}</b>${esc(EMERG[g.em.id].title)}<small>${left === 1 ? "Ultimo giorno" : `Ancora ${left} giorni`}</small></span>${IC("alert")}</button>`;
   }).join("")}</div>` : "";
   app.innerHTML = `<section class="welcome"><div class="wbody">
     <div class="wsay">${esc(says[Math.floor(Math.random() * says.length)])}</div>
     ${mascot(150, ems.length ? "sad" : "happy")}
-    <div class="wlabel">Il tuo personaggio di oggi:</div>
-    <h1>${title}</h1><p class="wsub">(${sub})</p>
+    <h1>${title}</h1><p class="wsub">${sub}</p>
     ${rows}</div>
     <div class="wacts"><button class="btn ${ems.length ? "bad" : ""}" data-go="${ems.length ? "serra" : "path"}">${ems.length ? "Corri in serra" : "Continua il percorso"}</button></div></section>`;
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { tab = b.dataset.go; render(); scrollTo(0, 0); });
-  app.querySelectorAll("[data-wem]").forEach(b => b.onclick = () => { tab = "serra"; render(); openEmergency(S.garden[+b.dataset.wem]); });
+  // "Corri in serra": dritti alla pianta più in pericolo, nella sua stanza, con la sua scheda aperta
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (ems.length) return goToPlant(ems[0].i); tab = b.dataset.go; render(); scrollTo(0, 0); });
+  app.querySelectorAll("[data-wem]").forEach(b => b.onclick = () => goToPlant(+b.dataset.wem));
+}
+
+// Apre la serra nella stanza della pianta i, con la sua scheda di dettaglio già aperta
+function goToPlant(i){
+  const g = S.garden[i]; if (!g) return;
+  tab = "serra"; S.serraView = "stanza"; roomArea = g.area; listOpen = false; sheetPlant = i; sheetFresh = true;
+  render(); scrollTo(0, 0);
 }
 
 /* --- Onboarding --- */
@@ -1108,7 +1117,8 @@ function slotCard(g, i){
   const st = plantState(g), p = PLANTS[g.plant], c = care(g);
   const line = g.dead ? `${g.rip ? `Addio, ${esc(g.rip)}. ` : ""}Ha vissuto ${ageOf(g)} ${ageOf(g) === 1 ? "giorno" : "giorni"}. ${g.note || (g.cause === "marcita" ? c.wetTip : c.dryTip)}`
     : feltNow(g) ? `<b class="feel">${NOSOIL.has(g.plant) ? "Scuotila" : "Prova del dito"}:</b> ${soilFeel(g)}` : restLine(g, i);
-  const em = !g.dead && g.em ? `<button class="emerg" data-em="${i}">${IC("alert")}<span><b>Emergenza</b>${esc(EMERG[g.em.id].title)}</span></button>` : "";
+  // emergenza: un bottone "Aiutala" sopra le azioni; il problema lo scopri aprendola
+  const em = !g.dead && g.em ? `<button class="btn small bad emcta" data-em="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="#fff"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="var(--bad)"/></svg>Aiutala</button>` : "";
   const action = g.dead
     ? `<button class="btn small" data-replant="${i}" ${S.gocce < RULES.replantCost ? "disabled" : ""}>Ripianta il seme ${RULES.replantCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button>`
     : `<div class="acts"><button class="btn small ghost" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < RULES.waterCost ? "disabled" : ""}>Annaffia ${RULES.waterCost}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
@@ -1127,7 +1137,7 @@ function slotCard(g, i){
       ${g.dead ? "" : `<span class="age">${ageText(g)}</span>`}
       <div class="line" id="line-${i}">${line}</div>
     </div>
-    <div class="sfull">${em}<div class="care">${ICON.drop}<span>${c.rule}${g.pot === "terracotta" ? " (in terracotta asciuga prima)" : g.pot === "autoirrigante" ? " (con la riserva d’acqua dura di più)" : ""}</span></div>${action}</div>
+    <div class="sfull"><div class="care">${ICON.drop}<span>${c.rule}${g.pot === "terracotta" ? " (in terracotta asciuga prima)" : g.pot === "autoirrigante" ? " (con la riserva d’acqua dura di più)" : ""}</span></div>${em}${action}</div>
   </div>`;
 }
 function renderArea(a){
@@ -1433,20 +1443,41 @@ function openEmergency(g){
     m.querySelector("#goStep").onclick = () => { m.remove(); startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1)); };
     return;
   }
-  const m = modal(`${head}<div class="q" style="font-size:20px;margin:16px 0 12px">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}">${esc(o)}</button>`).join("")}</div><div id="emOut"></div><button class="btn ghost" data-close="1" style="margin-top:14px">Ci penso dopo</button>`);
+  // Scegli una risposta (si può cambiare idea), poi "Scegli": la scheda lascia il posto al risultato, a tutto schermo
+  const m = modal(`${head}<div class="q" style="font-size:20px;margin:16px 0 12px">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" id="emPick" disabled>Scegli</button><button class="btn ghost" data-close="1">Ci penso un attimo</button></div>`);
+  let pick = null;
   m.querySelectorAll("[data-cure]").forEach(b => b.onclick = () => {
-    const ok = +b.dataset.cure === e.a;
-    m.querySelectorAll("[data-cure]").forEach(x => x.disabled = true);
-    b.classList.add(ok ? "ok" : "ko");
+    pick = +b.dataset.cure; m.querySelectorAll("[data-cure]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    m.querySelector("#emPick").disabled = false; sfx("tap");
+  });
+  m.querySelector("#emPick").onclick = () => {
+    if (pick === null) return;
+    const ok = pick === e.a;
     if (ok) { delete g.em; g.calmUntil = now() + EM.calm * DAY; S.gocce += EM.cureGocce; S.xp += EM.cureXp; missEv("cure"); }
     else g.em.retryAt = now() + DAY;
-    save();
-    m.querySelector("#emOut").innerHTML = ok
-      ? `<div class="card" style="margin-top:14px;font-size:15px"><b style="color:var(--leaf-dark)">Salvata.</b> ${esc(e.why)} <b style="color:var(--water)">+${EM.cureGocce} gocce</b>, e un po’ di esperienza.</div>`
-      : `<div class="card" style="margin-top:14px;font-size:15px;background:var(--bad-bg);border-color:var(--bad)"><b style="color:var(--bad)">Non era la cura giusta.</b> Riprova domani, oppure ripassa lo step “${esc(step.title)}” e riprova subito.</div>`;
-    m.querySelector(".btn[data-close]").textContent = "Torna alla serra";
-    m.addEventListener("click", ev => { if ((ev.target.closest("[data-close]") || ev.target === m) && sheetPlant === null && !listOpen) render(); });   // se si torna alla scheda, l'ha già ridisegnata lei
-  });
+    save(); m._kill ? m._kill() : m.remove();
+    emResult(g, ok, e, step, stepIdx);
+  };
+}
+// Il risultato della cura, a tutto schermo come il livello nuovo: festa se l'hai salvata, ma anche il colpo se no
+function emResult(g, ok, e, step, stepIdx){
+  sfx(ok ? "level" : "ko"); navigator.vibrate?.(ok ? [20, 60, 30] : [60]);
+  const cols = ["#43b05c", "#5cc875", "#f2c230", "#3da5ec", "#f28bb5"];
+  const c = document.createElement("div"); c.className = "lvfx emfx" + (ok ? " ok" : " ko"); c.setAttribute("role", "dialog");
+  c.setAttribute("aria-label", ok ? `${nameOf(g)} è salva` : "Non era la cura giusta");
+  c.innerHTML = `${ok ? `<div class="confetti" aria-hidden="true">${Array.from({ length:28 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${.3 + Math.random() * .7}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg"></i>`).join("")}</div>` : ""}
+    <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : ""}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), stageOf(g), potOf(g))}</div>
+    <div class="kind">${ok ? "Emergenza risolta" : "Emergenza"}</div><h2>${ok ? `${esc(nameOf(g))} è salva` : "Non era la cura giusta"}</h2>
+    <p class="lvfxname">${ok ? esc(e.why) : `${esc(nameOf(g))} resiste ancora, ma non per sempre. Riprova domani, oppure ripassa “${esc(step.title)}” e riprova subito.`}</p>
+    ${ok ? `<p class="lvfxrew">+${EM.cureGocce} gocce e un po’ di esperienza</p>` : ""}
+    ${ok ? "" : `<button class="btn" id="emStep">Ripassa “${esc(step.title)}”</button>`}
+    <button class="btn${ok ? "" : " ghost"}" id="emOk">Torna alla serra</button></div>`;
+  document.body.appendChild(c);
+  const close = then => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => { c.remove(); (then || render)(); }, 250); };
+  c.querySelector("#emOk").onclick = () => close();
+  c.querySelector("#emStep")?.addEventListener("click", () => close(() => startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1))));
+  setTimeout(() => c.querySelector(".lvfxin").focus({ preventScroll:true }), 600);
 }
 function openPotPicker(i){
   const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0)];
