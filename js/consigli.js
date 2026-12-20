@@ -14,6 +14,8 @@ const TIPS = {
   erbario: "Ogni pianta che incontri finisce in questo quaderno. All’inizio è uno schizzo a matita e si colora man mano che la conosci.",
   allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
   sfida:   "Con la Sfida mandi un link a un amico: gioca i tuoi stessi pazienti e vince chi ne salva di più.",
+  // parte appena finisci la zona 1, quando le lezioni smettono di essere gratis (js/pollice.js)
+  pollice: "La zona 1 era in regalo. Da qui ogni lezione usa una tacca di pollice verde, e ne hai tre. Si ricarica da solo, più in fretta se le piante stanno bene, e ogni cura in serra lo riempie un po’.",
   missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove."
 };
 const tipSeen = k => (S.tips || {})[k];
@@ -78,5 +80,8 @@ function tipForTab(){
 }
 function firstTimeSide(head){
   if (document.querySelector(".coach")) return;
+  // il pollice verde prima di tutto, ma solo quando il limite è davvero partito (zona 1 finita)
+  const cur = STEPS.find(s => !S.done.includes(s.id));
+  if (cur && typeof limFree === "function" && !limFree(cur) && coach("pollice", document.getElementById("pPol"))) return;
   coach("missioni", head.querySelector(".msbox")) || coach("sfida", head.querySelector(".sfart")) || coach("allena", head.querySelector(".albox"));
 }
