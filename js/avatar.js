@@ -51,9 +51,17 @@ const AVATARS = {
 const avatarId = () => { const a = S.profile?.avatar; return a && AVATARS[a] && S.discovered.includes(a) ? a : "vasanicola"; };
 const avColors = id => (AVATARS[id] || AVATARS.vasanicola).c;
 const avName = id => id === "vasanicola" ? "Vasanicola" : PLANTS[id].name;
-// Il disegno dentro il cerchio: la mascotte, o la pianta con il suo vaso. Il riquadro lo stringe fitAvatars() quando è
-// a schermo, misurando solo la pianta: il vaso resta sotto e dal cerchio se ne vede appena il bordo.
-const avatarArt = (id, size) => id === "vasanicola" ? mascot(size * .82) : `<span class="avfit">${plantSVG(id, size, "sana", "adulta")}</span>`;
+// Il disegno dentro il cerchio: la mascotte, o la pianta con il suo vaso. Tutte le piante hanno la STESSA inquadratura
+// (AV_BOX), così il vaso è grande uguale e sta alla stessa altezza in ogni cerchio: se ne vede il bordo e poco più.
+// La pianta quindi ha la sua grandezza vera: il lithops resta piccolo, la monstera tocca i bordi.
+// Chi non sta nella terra (la tillandsia sul legno) ha la base più in basso: la sua inquadratura scende di quanto serve.
+const AV_BOX = { side: 100, rim: .87 };   // lato del quadrato; dove cade il bordo del vaso (86), da 0 in cima a 1 in fondo
+const avatarArt = (id, size) => {
+  if (id === "vasanicola") return mascot(size * .82);
+  const fl = typeof FLORA !== "undefined" && FLORA[id], base = (fl && fl.baseY) || 86, { side, rim } = AV_BOX;
+  const vb = `${60 - side / 2} ${base - rim * side} ${side} ${side}`;
+  return `<span class="avfit">${plantSVG(id, size, "sana", "adulta").replace(/<svg width="([\d.]+)" height="[\d.]+" viewBox="0 0 120 132"/, `<svg width="$1" height="$1" viewBox="${vb}" data-fit="1"`)}</span>`;
+};
 
 // Stringe il disegno della pianta attorno a quello che c'è davvero (ogni pianta occupa il suo riquadro in modo diverso):
 // un quadrato centrato sulla pianta, con un po' d'aria, così sta bene nel cerchio sia la felce larga sia il lithops basso.
