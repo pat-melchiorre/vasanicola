@@ -1462,6 +1462,7 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 .avin{width:100%;height:100%}
 .avin > svg.mascot,.avbig > svg.mascot,.avcell > svg.mascot{margin-top:28%}   /* la mascotte: si vede la testa, il vaso esce sotto */
 .avfit{display:grid;place-items:center}
+.avfit svg{overflow:visible}   /* il vaso sta fuori dal riquadro della pianta: lo taglia il cerchio, non l’svg */
 .avedit{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--line);color:var(--ink-2);display:grid;place-items:center}
 .avprev{display:flex;gap:16px;align-items:center;margin:14px 0 18px}
 .avbig{width:108px;height:108px}

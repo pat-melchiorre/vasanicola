@@ -51,14 +51,21 @@ const AVATARS = {
 const avatarId = () => { const a = S.profile?.avatar; return a && AVATARS[a] && S.discovered.includes(a) ? a : "vasanicola"; };
 const avColors = id => (AVATARS[id] || AVATARS.vasanicola).c;
 const avName = id => id === "vasanicola" ? "Vasanicola" : PLANTS[id].name;
-// Il disegno dentro il cerchio: la mascotte, o la pianta senza vaso. Il riquadro lo stringe fitAvatars() quando è a schermo.
-const avatarArt = (id, size) => id === "vasanicola" ? mascot(size * .82) : `<span class="avfit">${plantSVG(id, size, "sana", "adulta", null, true)}</span>`;
+// Il disegno dentro il cerchio: la mascotte, o la pianta con il suo vaso. Il riquadro lo stringe fitAvatars() quando è
+// a schermo, misurando solo la pianta: il vaso resta sotto e dal cerchio se ne vede appena il bordo.
+const avatarArt = (id, size) => id === "vasanicola" ? mascot(size * .82) : `<span class="avfit">${plantSVG(id, size, "sana", "adulta")}</span>`;
 
 // Stringe il disegno della pianta attorno a quello che c'è davvero (ogni pianta occupa il suo riquadro in modo diverso):
 // un quadrato centrato sulla pianta, con un po' d'aria, così sta bene nel cerchio sia la felce larga sia il lithops basso.
 function fitAvatars(root = document){
   root.querySelectorAll(".avfit svg:not([data-fit])").forEach(svg => {
-    let b; try { b = svg.getBBox(); } catch (e) { return; }
+    // misuro solo la pianta (i gruppi .leaves), non il vaso: così la posizione nel cerchio è la stessa di quando il vaso non c'era
+    let b; try {
+      const parts = [...svg.querySelectorAll(".leaves")].map(g => g.getBBox()).filter(r => r.width);
+      if (!parts.length) b = svg.getBBox();
+      else { const x0 = Math.min(...parts.map(r => r.x)), y0 = Math.min(...parts.map(r => r.y));
+        b = { x: x0, y: y0, width: Math.max(...parts.map(r => r.x + r.width)) - x0, height: Math.max(...parts.map(r => r.y + r.height)) - y0 }; }
+    } catch (e) { return; }
     if (!b || !b.width) return;
     const side = Math.max(b.width, b.height) * 1.18, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
     svg.setAttribute("viewBox", `${(cx - side / 2).toFixed(1)} ${(cy - side / 2).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`);
