@@ -1486,6 +1486,14 @@ function emResult(g, ok, e, step, stepIdx){
   c.querySelector("#emStep")?.addEventListener("click", () => close(() => startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1))));
   setTimeout(() => c.querySelector(".lvfxin").focus({ preventScroll:true }), 600);
 }
+// Anteprima del vaso nella scelta: il vaso appeso è disegnato più piccolo (in serra pende dal gancio, scala .7),
+// qui lo ingrandiamo stringendo l'inquadratura attorno a vaso e pianta, così ha la stessa proporzione degli altri.
+function potThumb(plant, size, mo){
+  const svg = plantSVG(plant, size, "sana", "adulta", mo);
+  if (mo !== "appeso") return svg;
+  const k = .7, w = 120 * k, h = 132 * k, x = 63 - w / 2, y = 75.5 - 86 * k;   // la terra (75.5) finisce dove sta negli altri vasi (86)
+  return svg.replace('viewBox="0 0 120 132"', `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`);
+}
 function openPotPicker(i){
   const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0)];
   // c'è già una balconiera sul muretto con una metà libera? Allora per entrarci non serve un'altra balconiera
@@ -1503,7 +1511,7 @@ function openPotPicker(i){
     const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where || none) : POT_SHOP[mo].tag + (!using && mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? " · c’è posto accanto a un’altra." : ".");
     const qty = mo ? `<span class="potqty" aria-label="${Math.max(0, potsFree(mo))} liberi">x${Math.max(0, potsFree(mo))}</span>` : "";
     // usabili (o già in uso): card bianca; non usabili: tutta nei grigi
-    return `<div class="krow potrow${!fits && !using ? " off" : ""}">${plantSVG(g.plant, 54, "sana", "adulta", mo)}<div class="t"><b>${name}${qty}</b><span class="pnote">${note}</span></div>${right}</div>`;
+    return `<div class="krow potrow${!fits && !using ? " off" : ""}">${potThumb(g.plant, 54, mo)}<div class="t"><b>${name}${qty}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
   // Nessun vaso comprato: al posto della lista, un invito al negozio
   const none = models.length === 1;
