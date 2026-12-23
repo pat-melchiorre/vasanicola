@@ -264,11 +264,11 @@ function nightIntro(i){
   const st = STEPS[i], nt = st.night, done = S.done.includes(st.id), tut = nightTutOn(st);
   if (!done && !limFree(st) && !limLeft()) return limStop(i);
   const text = done ? "Turno già superato. Se ti manca l’odore di terriccio bagnato alle tre di notte, puoi rifarlo."
-    : `Purtroppo per i tuoi poveri occhi non riesci a prendere sonno, ma c’è una buona notizia! Al posto di contare le pecore puoi aiutare le tue piantine esigenti come te. Aiutane almeno <b>${nt.goal === 5 ? "cinque" : nt.goal}</b>.`;
+    : `Purtroppo per i tuoi poveri occhi non riesci a prendere sonno.</p><p class="pnote">Al posto di contare le pecore aiuta le tue piantine esigenti come te. Aiutane almeno <b>${nt.goal === 5 ? "cinque" : nt.goal}</b>.`;
   const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div>
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
     <p class="pnote">${text}</p>
-    <ul class="sfcauses">${nt.causes.map(k => `<li>${CAUSES[k]}</li>`).join("")}</ul></div>
+</div>
     <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn ghost" data-close="1">Non ora</button>`);
   m.querySelector("#ntGo").onclick = () => { m.remove();
     startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) });

@@ -384,9 +384,9 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 @keyframes lvIn{from{opacity:0;transform:scale(.7) translateY(20px)}}
 @keyframes lvRays{to{transform:rotate(360deg)}}
 
-.lres .lvres{border:0;background:var(--note)}.lres .lvres .bar{height:14px;background:var(--note-2)}
-.lres .lvres .bar i{background:var(--note-bar);box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.14)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
-.lres .lvres .lvhead b{color:var(--note-ink-2)}.lres .lvres .lvhead em{color:var(--note-ink-3)}
+.lres .lvres,.lvpm .lvres{border:0;background:var(--note)}.lres .lvres .bar,.lvpm .lvres .bar{height:14px;background:var(--note-2)}
+.lres .lvres .bar i,.lvpm .lvres .bar i{background:var(--note-bar);box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.14)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
+.lres .lvres .lvhead b,.lvpm .lvres .lvhead b{color:var(--note-ink-2)}.lres .lvres .lvhead em,.lvpm .lvres .lvhead em{color:var(--note-ink-3)}
 /* ---- Erbario: curiosità a carosello ---- */
 .fcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-5) var(--s-2);scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 .fcar::-webkit-scrollbar{display:none}
@@ -555,7 +555,7 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
    gli spazi mascotte-fagiolo, fagiolo-gocce e gocce-sole vengono tutti uguali */
 button.brand{padding:0;border:0;background:none;cursor:pointer}
 .tstats{justify-content:space-between;gap:0}
-.tstats::before{content:""}
+.brand + .tstats::before{content:""}
 .top{padding-left:var(--s-3);padding-right:var(--s-3)}
 /* Più aria tra la barra in alto e l'intestazione della zona */
 /* Navbar in basso: la sezione attiva ha solo lo sfondo, niente contorno */
@@ -1511,7 +1511,7 @@ button.prow:active{background:var(--surface)}
 .gend .btn svg{width:16px;height:16px;vertical-align:-2px}
 
 /* Pollice verde: la pillola in alto (al posto della mascotte), la barra a tre tacche, la lista delle cure possibili */
-.pill.pol{background:var(--surface);color:var(--leaf-dark);margin-right:auto}
+.pill.pol{background:var(--surface);color:var(--leaf-dark)}
 .pill.pol .thumb{width:24px;height:24px}
 .polbar{display:flex;gap:var(--s-1);flex:none}
 .polbar i{width:22px;height:10px;border-radius:var(--r-pill);background:#D8E6D0;overflow:hidden}
@@ -1610,3 +1610,7 @@ button.prow:active{background:var(--surface)}
 .sfcauses li{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
 .sfmascot{display:grid;place-items:center;margin-bottom:var(--s-2)}
 .sfmascot .sfill{position:static;transform:none;width:96px}
+.sfmascot::after{content:"";width:72px;height:12px;margin-top:calc(var(--s-1) * -1);border-radius:50%;background:rgba(110,118,92,.2)}   /* ombra a terra sotto il vaso con la sirena */
+.lvpm .kind{margin:0;color:var(--note-ink-3)}
+.lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}
+.lvnext{margin:var(--s-2) 0 0;color:var(--note-ink);font-weight:var(--fw-bold);font-size:var(--fs-s)}

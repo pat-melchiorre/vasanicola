@@ -391,10 +391,12 @@ function bump(sel){ const el = document.querySelector(sel); if (el) { el.classLi
 function topbar(){
   const n = S.streak.n, lv = levelInfo(S.xp).n;
   // per ora al posto della mascotte c'è il pollice verde (js/pollice.js); se il pollice è spento torna la mascotte
-  return `<header class="top">${window.polPill ? polPill() : `<button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button>`}<div class="tstats">
+  // ordine delle pillole: esperienza, fagiolo, pollice verde, gocce (se il pollice è spento a sinistra torna la mascotte)
+  return `<header class="top">${window.polPill ? "" : `<button class="brand${emPlants().length ? " worried" : ""}" data-welcome="1" aria-label="Vasanicola: il tuo personaggio di oggi${emPlants().length ? ", ci sono emergenze" : ""}">${mascot(34, emPlants().length ? "sad" : "happy")}</button>`}<div class="tstats">
+    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button>
     <button class="pill streak${streakToday() ? "" : " off"}" data-streak="1" aria-label="${n} giorni di fila${streakToday() ? "" : ", oggi ancora da fare"}">${beanIcon(24)}${n}</button>
-    <span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span>
-    <button class="pill sun" id="pXp" data-level="1" aria-label="Livello ${lv}">${ILL.sun}${lv}</button></div></header>`;
+    ${window.polPill ? polPill() : ""}
+    <span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div></header>`;
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
 // che scivola da una voce all'altra quando cambi sezione.
@@ -927,10 +929,13 @@ function levelCheers(ups){
 let lvToast = "";
 function openLevel(){
   const { n, L, from, to } = levelInfo(S.xp), nx = levelReward(n + 1), nxName = levelInfo(to).L.name;
-  modal(`<div style="text-align:center"><div class="lvhero">${levelBadge(n, 132)}</div><div class="kind" style="margin-top:var(--s-2)">${lvTxt(n)}</div><h2>${L.name}</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 var(--s-3)">${L.line}</p>
-    <div class="bar lvbar"><i style="width:${Math.round((S.xp - from) / (to - from) * 100)}%"></i></div>
-    <p class="pnote" style="margin:var(--s-2) 0 0">${S.xp} XP. Ancora ${to - S.xp} per ${nxName}: ${rewardText(nx).toLowerCase()}</p></div>
-    <button class="btn" data-close="1">Ok</button>`);
+  // stessi colori della card del livello a fine lezione e della festa del livello: i gialli dei post-it
+  modal(`<div class="pm lvpm"><div class="pmtop"><div class="pmhero lvhero">${levelBadge(n, 132)}</div>
+      <div class="kind">${lvTxt(n)}</div><h2>${L.name}</h2><p class="pmsub">${L.line}</p></div>
+    <div class="lvres"><div class="lvhead"><b>${S.xp} XP</b><em>Ancora ${to - S.xp} per ${nxName}</em></div>
+      <div class="bar"><i style="width:${Math.round((S.xp - from) / (to - from) * 100)}%"></i></div>
+      ${rewardText(nx) ? `<p class="lvnext">Al prossimo livello: ${rewardText(nx).toLowerCase()}</p>` : ""}</div>
+    <button class="btn" data-close="1">Ok</button></div>`);
 }
 /* =========================================================
    Giorni di fila: il fagiolo nel cotone. Cresce a ogni giorno con almeno un quiz finito.
