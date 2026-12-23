@@ -113,10 +113,10 @@ function showFind(R, { id, first, full }){
     : `Ce l’avevi già: il seme in più è una scorta, se una muore la ripianti. E ne sai di più: conoscenza ${lv} su ${RARE_MAX}.`;
   modal(`<div style="text-align:center"><div class="kind" style="margin:0">${esc(R.title)}: ricerca finita</div>
     <div class="rfind">${plantSVG(id, 120)}</div>
-    <h2 style="margin:4px 0">${esc(P.name)}</h2><span class="tag rar r${P.rar}">${RAR[P.rar]}</span>
-    <p style="color:var(--ink-2);margin:12px 0 0">${line}</p>
+    <h2 style="margin:var(--s-1) 0">${esc(P.name)}</h2><span class="tag rar r${P.rar}">${RAR[P.rar]}</span>
+    <p style="color:var(--ink-2);margin:var(--s-3) 0 0">${line}</p>
     ${full ? `<div class="rfam"><b>Famiglia completa: ${esc(FAMS[R.fam].name)}</b><span>Hai trovato tutte le sue piante. In regalo un seme misterioso: cosa sia, lo scopri quando germoglia.</span></div>` : ""}
-    </div><button class="btn" data-close="1" style="margin-top:16px">Evviva</button>`);
+    </div><button class="btn" data-close="1" style="margin-top:var(--s-4)">Evviva</button>`);
 }
 
 // Nella finestra delle missioni, sotto i post-it: un riquadro tratteggiato (ancora da conquistare) o pieno (in corso)

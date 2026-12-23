@@ -136,10 +136,10 @@ function openCard(id){
     <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
     ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
     ${rare ? "" : expertBox(id)}
-    <div class="kind" style="margin:16px 0 8px">Curiosità</div>
+    <div class="kind" style="margin:var(--s-4) 0 var(--s-2)">Curiosità</div>
     <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>${rare ? "Trova un altro seme di questa pianta per scoprirla." : "Rispondi bene nel percorso per scoprirla."}</p></div>`).join("")}</div>
     <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:12px">${k >= max && !rare ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
+    <div style="display:flex;flex-direction:column;gap:var(--s-3)">${k >= max && !rare ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbtop .plate").classList.add("reveal");   // la tavola compare come se venisse disegnata
   m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
@@ -176,6 +176,6 @@ async function fridgeCard(id){
   const blob = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([blob], `schedina-${id}.png`, { type:"image/png" });
   try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`Schedina: ${p.name}` }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const url = URL.createObjectURL(blob);
-  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:14px;border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:14px;text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn ghost" data-close="1" style="margin-top:10px">Chiudi</button>`);
+  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:14px;border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:var(--s-3);text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn ghost" data-close="1" style="margin-top:var(--s-2)">Chiudi</button>`);
   mm.addEventListener("click", e => { if (e.target.closest("[data-close]")) setTimeout(() => URL.revokeObjectURL(url), 1000); });
 }

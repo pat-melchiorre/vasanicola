@@ -596,7 +596,7 @@ function openNode(i){
     : pr === n - 1 ? `<b>Lezione ${n} di ${n}:</b> ${st.icon === "star" ? "ripasso a sorpresa, con domande da tutta la zona." : "allenamento a sorpresa, con domande da tutta la casella."}`
     : `<b>Lezione ${pr + 1} di ${n}:</b> ${esc(lessonTitle(st, pr))}.`;
   const m = modal(`<div class="nodecard"><div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>${esc(st.title)}</h2>${bar}<p>${text}</p>${done || limFree(st) ? "" : limInfo()}
-    <div style="display:flex;flex-direction:column;gap:12px"><button class="btn ${done ? "sun" : ""}" id="nodeGo">${done ? "Ripassa" : pr ? "Continua" : "Inizia"}</button><button class="btn ghost" data-close="1">Non ora</button></div></div>`);
+    <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn ${done ? "sun" : ""}" id="nodeGo">${done ? "Ripassa" : pr ? "Continua" : "Inizia"}</button><button class="btn ghost" data-close="1">Non ora</button></div></div>`);
   m.querySelector("#nodeGo").onclick = () => { m.remove(); startLesson(i, done ? "review" : undefined); };
 }
 
@@ -906,9 +906,9 @@ function levelCheers(ups){
 let lvToast = "";
 function openLevel(){
   const { n, L, from, to } = levelInfo(S.xp), nx = levelReward(n + 1), nxName = levelInfo(to).L.name;
-  modal(`<div style="text-align:center"><div class="lvhero">${levelBadge(n, 132)}</div><div class="kind" style="margin-top:8px">${lvTxt(n)}</div><h2>${L.name}</h2><p style="color:var(--ink-2);margin:4px 0 14px">${L.line}</p>
+  modal(`<div style="text-align:center"><div class="lvhero">${levelBadge(n, 132)}</div><div class="kind" style="margin-top:var(--s-2)">${lvTxt(n)}</div><h2>${L.name}</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 var(--s-3)">${L.line}</p>
     <div class="bar lvbar"><i style="width:${Math.round((S.xp - from) / (to - from) * 100)}%"></i></div>
-    <p class="pnote" style="margin:8px 0 0">${S.xp} XP. Ancora ${to - S.xp} per ${nxName}: ${rewardText(nx).toLowerCase()}</p></div>
+    <p class="pnote" style="margin:var(--s-2) 0 0">${S.xp} XP. Ancora ${to - S.xp} per ${nxName}: ${rewardText(nx).toLowerCase()}</p></div>
     <button class="btn" data-close="1">Ok</button>`);
 }
 /* =========================================================
@@ -1018,7 +1018,7 @@ function openStreak(){
     : "Oggi ancora niente: finisci un quiz prima di mezzanotte, o il cotone inizia a seccarsi.";
   modal(`<div style="text-align:center"><div class="${today || !n ? "" : "thirsty"}">${beanSVG(beanStage(n), 120)}</div>
     <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><div class="kind" style="margin-top:2px">${n ? cur.name : "Ancora da piantare"}</div>
-    <p style="color:var(--ink-2);margin:8px 0 14px">${status}</p></div>
+    <p style="color:var(--ink-2);margin:var(--s-2) 0 var(--s-3)">${status}</p></div>
     ${weekRow()}
     <p class="brecord">Record: <b>${Math.max(st.best || 0, n)} ${Math.max(st.best || 0, n) === 1 ? "giorno" : "giorni"} di fila</b></p>
     <div class="bspray">${sprayerSVG(44)}<p><b>Spruzzini: ${st.lids} su ${SPRAY.max}</b>Salvano un giorno saltato. Nel Negozio.</p></div>
@@ -1097,7 +1097,7 @@ function finishLesson(){
     ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && ["Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
-    <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:12px">
+    <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3)">
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : readyNow ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
       <button class="btn ${readyNow || unblocked.length ? "ghost" : ""}" id="toPath">Continua</button></div></section>`;
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
@@ -1162,12 +1162,12 @@ function testTools(){
   if (!DEV) return "";
   const b = (attr, label) => `<button class="btn small ghost" ${attr}>${label}</button>`;
   return `<div class="test"><b>Strumenti per il test</b>Salta il tempo, sblocca le zone, fai cassa. Solo per te: i tester non li vedono.
-    <div class="row" style="margin-top:10px">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
-    <div class="row" style="margin-top:8px">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
-    <div class="row" style="margin-top:8px">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
-    <div class="row" style="margin-top:8px">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap">${[["casa|sereno|d", "casa, giorno"], ["balcone|sereno|d", "balcone, giorno"], ["casa|sereno|n", "casa, notte"], ["balcone|sereno|n", "balcone, notte"], ["balcone|pioggia|d", "pioggia"], ["balcone|temporale|n", "temporale"], ["", "■ stop"]].map(([k, l]) => b(`data-amb="${k}"`, "♪ " + l)).join("")}</div></div>`;
+    <div class="row" style="margin-top:var(--s-2)">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
+    <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div>
+    <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${[["casa|sereno|d", "casa, giorno"], ["balcone|sereno|d", "balcone, giorno"], ["casa|sereno|n", "casa, notte"], ["balcone|sereno|n", "balcone, notte"], ["balcone|pioggia|d", "pioggia"], ["balcone|temporale|n", "temporale"], ["", "■ stop"]].map(([k, l]) => b(`data-amb="${k}"`, "♪ " + l)).join("")}</div></div>`;
 }
 // Sblocca una zona: completa tutte le caselle delle zone prima, e rende piantabili le loro piante.
 // "all" completa tutto il percorso.
@@ -1195,7 +1195,7 @@ function renderNegozio(){
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
   return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per chi se li merita.</p>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
-    <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:-4px 0 12px">Ogni vaso ospita una pianta alla volta. Non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
+    <h2 class="shoph">Vasi</h2><p class="pnote" style="margin:calc(var(--s-1) * -1) 0 var(--s-3)">Ogni vaso ospita una pianta alla volta. Non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
 }
 // Serra: due viste. "stanza" è la prova nuova (js/room.js), "elenco" quella di sempre. Si cambia con l'interruttore.
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
@@ -1226,11 +1226,11 @@ function openPicker(a, fromRoom = false){
     if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Pianta rara: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
-  modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="lead" style="color:var(--ink-2);margin:6px 0 0;font-size:15px">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
+  modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="lead" style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
     <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai il primo step del percorso.</p>`}</div><button class="btn ghost" data-close="1">Chiudi</button>`);
 }
 function ask(title, text, okLabel, onOk, cancelLabel){
-  const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:8px 0 18px">${text}</p><div style="display:flex;flex-direction:column;gap:12px"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`, { back: true });
+  const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:var(--s-2) 0 var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`, { back: true });
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
 }
 function modal(html, opt = {}){
@@ -1442,17 +1442,17 @@ function water(g, level){
 function openEmergency(g){
   const e = EMERG[g.em.id], stepIdx = STEPS.findIndex(s => s.id === e.step), step = STEPS[stepIdx];
   const left = Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
-  const head = `<div style="display:flex;gap:12px;align-items:center">${plantSVG(g.plant, 70)}<div><div class="kind" style="color:var(--bad);margin:0">Emergenza</div><h2>${esc(e.title)}</h2></div></div>
-    <p style="color:var(--ink-2);font-size:14px;margin:8px 0 0">${esc(nameOf(g))} resiste ancora ${left} ${left === 1 ? "giorno" : "giorni"}. Poi è finita.</p>`;
+  const head = `<div style="display:flex;gap:var(--s-3);align-items:center">${plantSVG(g.plant, 70)}<div><div class="kind" style="color:var(--bad);margin:0">Emergenza</div><h2>${esc(e.title)}</h2></div></div>
+    <p style="color:var(--ink-2);font-size:14px;margin:var(--s-2) 0 0">${esc(nameOf(g))} resiste ancora ${left} ${left === 1 ? "giorno" : "giorni"}. Poi è finita.</p>`;
   if (g.em.retryAt > now()) {
-    const m = modal(`${head}<p class="lead" style="font-size:16px;line-height:1.45;margin:14px 0">Hai già provato una cura, e non era quella giusta. Riprova domani, oppure ripassa lo step “${esc(step.title)}”: la risposta è lì, e dopo puoi riprovare subito.</p>
-      <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" id="goStep">Ripassa “${esc(step.title)}”</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
+    const m = modal(`${head}<p class="lead" style="font-size:16px;line-height:1.45;margin:var(--s-3) 0">Hai già provato una cura, e non era quella giusta. Riprova domani, oppure ripassa lo step “${esc(step.title)}”: la risposta è lì, e dopo puoi riprovare subito.</p>
+      <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" id="goStep">Ripassa “${esc(step.title)}”</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
     m.querySelector("#goStep").onclick = () => { m.remove(); startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1)); };
     return;
   }
   // Scegli una risposta (si può cambiare idea), poi "Scegli": la scheda lascia il posto al risultato, a tutto schermo
-  const m = modal(`${head}<div class="q" style="font-size:20px;margin:16px 0 12px">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="btn" id="emPick" disabled>Scegli</button><button class="btn ghost" data-close="1">Ci penso un attimo</button></div>`);
+  const m = modal(`${head}<div class="q" style="font-size:20px;margin:var(--s-4) 0 var(--s-3)">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
+    <div style="display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)"><button class="btn" id="emPick" disabled>Scegli</button><button class="btn ghost" data-close="1">Ci penso un attimo</button></div>`);
   let pick = null;
   m.querySelectorAll("[data-cure]").forEach(b => b.onclick = () => {
     pick = +b.dataset.cure; m.querySelectorAll("[data-cure]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1518,15 +1518,15 @@ function openPotPicker(i){
   const body = none
     ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta.</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
     : `<div class="pick">${rows}</div>`;
-  const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
+  const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
   m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; g.spider = g.pot === "appeso" && Math.random() < .35; g.lizard = g.pot === "terracotta" && Math.random() < .35; g.snail = !g.pot && Math.random() < .25;   // ragnetto e lucertola: uno su tre, a sorte
     m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
   m.querySelector("[data-gotab]")?.addEventListener("click", () => { m.remove(); tab = "negozio"; render(); window.scrollTo(0, 0); });
 }
 function openNick(g){
-  const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p style="color:var(--ink-2);margin:6px 0 0;font-size:15px">Che nome diamo al tuo futuro figlioccio?</p>
-    <label for="nickIn" class="kind" style="display:block;margin-top:16px">Soprannome</label><input id="nickIn" class="field" style="margin-top:4px" maxlength="20" autocomplete="off" value="${esc(nameOf(g))}" placeholder="${PLANTS[g.plant].name}">
-    <div style="display:flex;flex-direction:column;gap:12px"><button class="btn" type="submit" disabled>Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
+  const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">Che nome diamo al tuo futuro figlioccio?</p>
+    <label for="nickIn" class="kind" style="display:block;margin-top:var(--s-4)">Soprannome</label><input id="nickIn" class="field" style="margin-top:var(--s-1)" maxlength="20" autocomplete="off" value="${esc(nameOf(g))}" placeholder="${PLANTS[g.plant].name}">
+    <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" type="submit" disabled>Salva</button>${g.nick ? '<button class="btn ghost" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
   // Il campo parte con il nome che ha adesso (il soprannome, o il nome della pianta): Salva si accende solo quando lo cambi
   const input = m.querySelector("#nickIn"), save = m.querySelector("[type=submit]"), clean = v => v.trim().replace(/\s+/g, " ");
   input.oninput = () => { const v = clean(input.value); save.disabled = !v || v === nameOf(g); };

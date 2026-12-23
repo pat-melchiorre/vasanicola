@@ -56,7 +56,7 @@ function openGiornoFinito(i){
   const m = modal(`<div class="nodecard gend"><div class="kind" style="margin:0">La tua giornata</div><h2>Per oggi hai dato</h2>${giornoDots()}
     <p>${GIORNO_FINE[g.day % GIORNO_FINE.length]}</p>
     <p class="gnote">Ripassi, sfide e serra restano aperti. Le lezioni nuove tornano domani.</p>
-    <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:var(--s-3)">
       ${cost === undefined ? `<p class="gnote">Tre caffè e due extra: per oggi il cuore ha detto basta.</p>`
         : `<button class="btn ghost" id="gBuy"${can ? "" : " disabled"}>${can ? `${g.extra ? "Un altro?" : "Faccio un altro caffè"} · ${cost} ${ILL.drop}` : `Un altro caffè costa ${cost} ${ILL.drop}`}</button>`}
       <button class="btn" data-close="1">Va bene, a domani</button></div></div>`);

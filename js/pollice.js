@@ -96,7 +96,7 @@ function limStop(i){
   const P = pol(), cost = POL_COSTI[P.bought], can = cost !== undefined && S.gocce >= cost, todo = polTodo();
   const m = modal(`<div class="nodecard gend"><div class="kind" style="margin:0">Pollice verde</div><h2>Pollice scarico</h2>${limInfo()}
     <p>${POL_FINE[P.day % POL_FINE.length]}</p>${todo}
-    <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:var(--s-3)">
       ${todo ? `<button class="btn" id="polSerra">Vai in serra</button>` : ""}
       ${cost === undefined ? `<p class="gnote">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
         : `<button class="btn ghost" id="polBuy"${can ? "" : " disabled"}>${can ? `Ricarica una tacca · ${cost} ${ILL.drop}` : `Una tacca costa ${cost} ${ILL.drop}`}</button>`}

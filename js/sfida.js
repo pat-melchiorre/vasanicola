@@ -215,7 +215,7 @@ function showResult(seed, ev, from, live){
 function withName(then){
   if (!chState().name && S.profile?.name) chState().name = S.profile.name;   // il nome del Profilo vale anche qui
   if (chState().name) return then();
-  const m = modal(`<h2>Come ti chiami?</h2><p style="color:var(--ink-2);margin:6px 0 14px">Così il tuo amico sa chi lo sta sfidando.</p><input class="sfname" id="sfName" maxlength="20" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn" id="sfOk">Continua</button>`);
+  const m = modal(`<h2>Come ti chiami?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 var(--s-3)">Così il tuo amico sa chi lo sta sfidando.</p><input class="sfname" id="sfName" maxlength="20" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn" id="sfOk">Continua</button>`);
   const inp = m.querySelector("#sfName"); setTimeout(() => inp.focus(), 50);
   m.querySelector("#sfOk").onclick = () => { const v = inp.value.trim(); if (!v) return inp.focus(); chState().name = v; save(); m.remove(); then(); };
 }
