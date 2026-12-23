@@ -149,11 +149,12 @@ function zoneBannerInner(zi){
 // - Sfida dopo le prime 3 caselle (prima non sai abbastanza piante per sfidare qualcuno);
 // - Ripasso quando, in tutto il percorso, ci sono almeno REV_MIN errori da ripassare oggi: abbastanza per una lezione intera.
 const REV_MIN = 5;
-const sfidaOpen = () => S.done.length >= 3;
+// la Sfida si apre col primo Turno di notte superato: è lo stesso gioco, e lì Vasanicola ha già spiegato le regole
+const sfidaOpen = () => STEPS.some(s => s.id === "n1") ? S.done.includes("n1") : S.done.length >= 3;
 const allenaOpen = () => dueWrongs().length >= REV_MIN;
 // Le due pile sotto il banner per la zona zi (vuote se non c'è niente da mostrare):
 // a sinistra la Sfida, a destra Missioni e Ripasso, che hanno la stessa forma (illustrazione, pillola, nome)
-function sideFor(zi){ return sfidaOpen() ? sfidaBox() : ""; }
+function sideFor(zi){ return sfidaOpen() ? sfidaBox(!tipSeen("sfida")) : ""; }
 function sideRFor(zi){
   return missBox() + (allenaOpen() ? allenaBox() : "");
 }

@@ -865,6 +865,7 @@ html:has(.modal){overflow:hidden}
 .sfmore{margin-top:var(--s-2);width:100%;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-3);border-radius:var(--r-m);border:2px dashed #C9961A;color:#9A7210;font-weight:var(--fw-heavy);font-size:var(--fs-m);background:#FFF9E8;text-align:left}
 .sfmore small{display:block;font-weight:var(--fw-bold);font-size:var(--fs-xs);color:#B08A2A}
 .sfopts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:auto;padding:var(--s-4) 0 var(--s-2)}
+.sfopts.col{grid-template-columns:1fr}   /* tre risposte: una sotto l’altra, larghe quanto lo schermo */
 .sfopts .opt{min-height:64px;text-align:center;justify-content:center;font-size:var(--fs-m)}
 .sffx{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:var(--display);font-size:var(--fs-4xl);opacity:0;pointer-events:none;z-index:var(--z-fx);text-shadow:0 3px 0 rgba(0,0,0,.12);letter-spacing:.01em}
 .sffx.show{animation:sfFx var(--t-long) ease-out forwards}
@@ -1571,7 +1572,7 @@ button.prow:active{background:var(--surface)}
   .tabs.moved .tabhl,.tabs.moved button svg,main.pagein{animation:none}
   .rghost.pick,.rcta{animation:none}
   .toast,.toast.out{animation:none}
-  .sfill .sfhalo,.sfill .sfsiren{animation:none}
+  .sfill .sfhalo,.sfill .sfsiren,.sfart.appear{animation:none}
   .cup .fumo{animation:none;opacity:.8}
   .emfx.ko .emplant{animation:none}
 }
@@ -1615,3 +1616,4 @@ button.prow:active{background:var(--surface)}
 .lvpm .kind{margin:0;color:var(--note-ink-3)}
 .lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}
 .lvnext{margin:var(--s-2) 0 0;color:var(--note-ink);font-weight:var(--fw-bold);font-size:var(--fs-s)}
+.sfart.appear{animation:lvPop var(--t-long) var(--ease-pop) .3s backwards}   /* la Sfida compare dopo il primo Turno di notte superato */

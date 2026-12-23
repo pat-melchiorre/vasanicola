@@ -13,7 +13,7 @@ const TIPS = {
   spostato:"Ecco fatto. Se lo lasci su un posto già occupato, le due piante si scambiano.",
   erbario: "Ogni pianta che incontri finisce in questo quaderno. All’inizio è uno schizzo a matita e si colora man mano che la conosci.",
   allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
-  sfida:   "Con la Sfida mandi un link a un amico: gioca i tuoi stessi pazienti e vince chi ne salva di più.",
+  sfida:   "Eccola qui: la Sfida è lo stesso turno di notte di prima. Puoi rifarlo quando vuoi e mandarlo agli amici, così vediamo chi salva più piante.",
   // parte appena finisci la zona 1, quando le lezioni smettono di essere gratis (js/pollice.js)
   pollice: "La zona 1 era in regalo. Da qui ogni lezione usa una tacca di pollice verde, e ne hai tre. Si ricarica da solo, più in fretta se le piante stanno bene, e ogni cura in serra lo riempie un po’.",
   missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove."
@@ -83,5 +83,8 @@ function firstTimeSide(head){
   // il pollice verde prima di tutto, ma solo quando il limite è davvero partito (zona 1 finita)
   const cur = STEPS.find(s => !S.done.includes(s.id));
   if (cur && typeof limFree === "function" && !limFree(cur) && coach("pollice", document.getElementById("pPol"))) return;
-  coach("missioni", head.querySelector(".msbox")) || coach("sfida", head.querySelector(".sfart")) || coach("allena", head.querySelector(".albox"));
+  // la Sfida appena comparsa: il fumetto aspetta la fine del saltello, così lo spot la inquadra ferma
+  const sf = head.querySelector(".sfart.appear");
+  if (sf && !tipSeen("sfida") && getComputedStyle(sf).animationName !== "none") { sf.addEventListener("animationend", () => coach("sfida", sf), { once:true }); return; }
+  coach("sfida", head.querySelector(".sfart")) || coach("missioni", head.querySelector(".msbox")) || coach("allena", head.querySelector(".albox"));
 }

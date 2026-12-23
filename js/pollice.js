@@ -138,7 +138,7 @@ function polExplain(){
     <p class="pmsub">${POL_SAY[n]}</p></div>
     <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p>
       <button class="pminfo" aria-expanded="false" aria-label="Come funziona">${POL_INFO}</button>
-      <span class="pmtip" role="tooltip" hidden>Annaffia chi ha sete e fai la prova del dito.</span></div>
+      <span class="pmtip" role="tooltip" hidden>Annaffia chi ha sete o fai la prova del dito.</span></div>
     <button class="btn" data-close="1">Ok</button></div>`);
   const b = m.querySelector(".pminfo");
   // la "i" apre un fumetto sopra il box; si chiude toccandola di nuovo o toccando altrove

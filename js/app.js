@@ -928,13 +928,13 @@ function levelCheers(ups){
 }
 let lvToast = "";
 function openLevel(){
-  const { n, L, from, to } = levelInfo(S.xp), nx = levelReward(n + 1), nxName = levelInfo(to).L.name;
+  const { n, L, from, to } = levelInfo(S.xp), nx = levelReward(n + 1);
   // stessi colori della card del livello a fine lezione e della festa del livello: i gialli dei post-it
   modal(`<div class="pm lvpm"><div class="pmtop"><div class="pmhero lvhero">${levelBadge(n, 132)}</div>
       <div class="kind">${lvTxt(n)}</div><h2>${L.name}</h2><p class="pmsub">${L.line}</p></div>
-    <div class="lvres"><div class="lvhead"><b>${S.xp} XP</b><em>Ancora ${to - S.xp} per ${nxName}</em></div>
+    <div class="lvres"><div class="lvhead"><b>Ancora ${to - S.xp} XP</b></div>
       <div class="bar"><i style="width:${Math.round((S.xp - from) / (to - from) * 100)}%"></i></div>
-      ${rewardText(nx) ? `<p class="lvnext">Livello succ.: ${rewardText(nx).toLowerCase()}</p>` : ""}</div>
+      ${rewardText(nx) ? `<p class="lvnext">Prossimo livello: ${rewardText(nx).toLowerCase()}</p>` : ""}</div>
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 /* =========================================================
