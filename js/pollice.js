@@ -48,12 +48,12 @@ function polCare(kind, g){
 let polId = 0;
 // Il pollice in duotone come le icone dell'app: la mano piena, il polsino nello stesso colore più chiaro (opacità .4).
 // Si riempie dal basso man mano che il pollice si ricarica; la parte vuota è lo stesso pollice in grigioverde chiaro.
+// Il pollice disegnato da Pat (polsino e mano). Si riempie di verde dal basso man mano che il pollice si ricarica;
+// la parte vuota è la stessa icona in grigioverde chiaro.
+const THUMB = { vb:"100 -1128 879 879", top:-1087, h:799, full:`<path fill="#64AD64" d="M252-289h-74c-33,0-60-27-60-60V-716c0-33,27-60,60-60h74c33,0,60,27,60,60 v368C312-315,285-289,252-289z"/><path fill="#4E8C4F" d="M397-752v404c0,33,27,60,60,60h336c45,0,85-32,95-76l73-329 c13-61-33-118-95-118H632l42-154c17-62-30-122-94-122H560L408-797 C400-783,397-768,397-752z"/>`, empty:`<path fill="#DCE6D8" d="M252-289h-74c-33,0-60-27-60-60V-716c0-33,27-60,60-60h74c33,0,60,27,60,60 v368C312-315,285-289,252-289z"/><path fill="#C5D4C0" d="M397-752v404c0,33,27,60,60,60h336c45,0,85-32,95-76l73-329 c13-61-33-118-95-118H632l42-154c17-62-30-122-94-122H560L408-797 C400-783,397-768,397-752z"/>` };
 function thumbSVG(f, s = 24){
-  const id = "pth" + (++polId), y = r1(23 - 21 * Math.max(0, Math.min(1, f)));
-  const hand = "M8.6 10.6 12.4 3.3c1.7-.2 3 1.2 2.6 2.9l-.9 3.6h5.2c1.5 0 2.6 1.4 2.3 2.9l-1.5 7.1A2.6 2.6 0 0 1 17.6 22H8.6z", cuff = "M2 10.6h4.6V22H2z";
-  const art = col => `<path d="${cuff}" fill="${col}" opacity=".4"/><path d="${hand}" fill="${col}"/>`;
-  return `<svg class="thumb" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="${id}"><rect x="0" y="${y}" width="24" height="24"/></clipPath></defs>
-    <g opacity=".45">${art("#B9CFAD")}</g><g clip-path="url(#${id})">${art("var(--leaf)")}</g></svg>`;
+  const id = "pth" + (++polId), y = Math.round(THUMB.top + THUMB.h * (1 - Math.max(0, Math.min(1, f))));
+  return `<svg class="thumb" width="${s}" height="${s}" viewBox="${THUMB.vb}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="-9999" y="${y}" width="99999" height="99999"/></clipPath></defs>${THUMB.empty}<g clip-path="url(#${id})">${THUMB.full}</g></svg>`;
 }
 function polBar(){
   const v = pol().v;
