@@ -1057,7 +1057,7 @@ function openStreak(){
     <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><span class="pmchip">${n ? cur.name : "Da piantare"}</span>
     <p class="pmsub">${say}</p></div>
     ${weekRow()}
-    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p></div>
+    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p>${st.lids ? "" : `<button class="btn small" data-gotab="negozio">Vai</button>`}</div>
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 // Riquadro delle gocce guadagnate: goccia grande, totale e da dove arrivano
@@ -1322,7 +1322,11 @@ function modal(html, opt = {}){
   // Regola: i bottoni finali (le CTA) stanno sempre visibili in fondo, fuori dalla parte che scorre
   const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
   const ctas = []; for (let el = body.lastElementChild; el && isCta(el); el = el.previousElementSibling) ctas.unshift(el);
-  ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) m.cancel(); });
+  ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => {
+    if (e.target === m || e.target.closest("[data-close]")) return m.cancel();
+    // data-gotab="negozio" (o serra, erbario…): chiude la finestra e porta a quella sezione
+    const go = e.target.closest("[data-gotab]"); if (go) { m.remove(); tab = go.dataset.gotab; profView = "main"; render(); scrollTo(0, 0); }
+  });
   // Trascina giù per chiudere: vale solo se il pannello è già in cima, altrimenti scorre normalmente
   const p = m.querySelector(".panel"); let y0 = null, x0 = 0, dy = 0;
   p.addEventListener("touchstart", e => { y0 = (p.querySelector(".mbody")?.scrollTop || 0) <= 0 && !e.target.closest(".fcar") ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, { passive: true });
@@ -1557,7 +1561,6 @@ function openPotPicker(i){
   const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn ghost" data-close="1">Chiudi</button>`);
   m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; g.spider = g.pot === "appeso" && Math.random() < .35; g.lizard = g.pot === "terracotta" && Math.random() < .35; g.snail = !g.pot && Math.random() < .25;   // ragnetto e lucertola: uno su tre, a sorte
     m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
-  m.querySelector("[data-gotab]")?.addEventListener("click", () => { m.remove(); tab = "negozio"; render(); window.scrollTo(0, 0); });
 }
 function openNick(g){
   const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">Che nome diamo al tuo futuro figlioccio?</p>
