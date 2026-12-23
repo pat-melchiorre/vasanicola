@@ -138,6 +138,7 @@ const tenths = () => Math.round(elapsed() * 10);
 
 function loop(){
   if (!G || G.over) return;
+  if (G.paused) return requestAnimationFrame(loop);   // fumetto di Vasanicola aperto: il tempo è fermo
   const left = Math.max(0, SF.TIME - elapsed());
   const bar = app.querySelector(".sftime i"), txt = app.querySelector(".sftime b");
   if (bar) { bar.style.width = (left / SF.TIME * 100) + "%"; bar.parentElement.classList.toggle("low", left < 15); }
@@ -169,6 +170,7 @@ function drawPatient(){
     const obs = new MutationObserver(() => { if (!m.isConnected) { obs.disconnect(); setTimeout(resume, 0); } }); obs.observe(document.body, { childList: true }); };
   document.getElementById("sfMore")?.addEventListener("click", () => { if (G.busy) return; G.shown++; drawPatient(); });
   app.querySelectorAll(".sfopts .opt").forEach(b => b.onclick = () => answer(b));
+  if (G.tut && G.i === 0 && G.shown === 1 && !G.tutIntro) { G.tutIntro = true; nightTutFirst(); }
 }
 const ICON_LENS = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 
@@ -185,7 +187,11 @@ function answer(b){
   fx.className = "sffx show " + (ok ? "ok" : "ko");
   fx.textContent = ok ? `+${(4 - G.shown) * mult(s.combo)}${mult(s.combo) > 1 ? ` ×${mult(s.combo)}` : ""}` : `−${SF.WRONG_S} s`;
   navigator.vibrate?.(ok ? 10 : [20, 40, 20]);
-  setTimeout(() => { if (!G || G.over) return; G.busy = false; G.i++; G.shown = 1; if (G.i >= G.q.length) return endGame(); drawPatient(); }, ok ? 450 : 900);
+  const next = () => { if (!G || G.over) return; G.busy = false; G.i++; G.shown = 1; if (G.i >= G.q.length) return endGame(); drawPatient(); };
+  // tutorial: la prima risposta giusta e la prima sbagliata le commenta Vasanicola, a tempo fermo
+  const say = G.tut && (ok ? !G.tutOk && (G.tutOk = 1) && [".sfsc", `Salvata! Tre di fila e i punti valgono doppio. Ne servono ${G.night.goal} per chiudere il turno.`]
+    : !G.tutKo && (G.tutKo = 1) && [".sftime", "Sbagliato: 5 secondi in meno e la serie riparte. Succede anche al primario, ma lui non lo ammette."]);
+  setTimeout(() => say ? nightCoach(say[1], app.querySelector(say[0]), next) : next(), ok ? 450 : 900);
 }
 
 function endGame(){
@@ -252,33 +258,69 @@ document.addEventListener("click", e => { if (e.target.closest("[data-sfida]")) 
 const NIGHT_GOCCE = 12;
 // le piante delle caselle fino a questa: i pazienti sono piante che hai già incontrato
 const nightPlants = i => [...new Set(STEPS.slice(0, i + 1).flatMap(s => typeof stepPlants === "function" ? stepPlants(s) : []))];
+// La prima volta (casella con tut) il tutorial: Vasanicola spiega a tempo fermo, un fumetto alla volta
+const nightTutOn = st => st.night.tut && !(S.tips || {}).notte;
 function nightIntro(i){
-  const st = STEPS[i], nt = st.night, done = S.done.includes(st.id);
+  const st = STEPS[i], nt = st.night, done = S.done.includes(st.id), tut = nightTutOn(st);
   if (!done && !limFree(st) && !limLeft()) return limStop(i);
-  const m = modal(`<div class="sfintro"><div class="sfbadge night">${ICON.moon.replace("<svg", '<svg width="44" height="44"')}</div>
+  const text = done ? "Turno già superato. Se ti manca l’odore di terriccio bagnato alle tre di notte, puoi rifarlo."
+    : tut ? `Notte fonda, pronto soccorso del davanzale. Il primario dorme e tocca a te: arrivano piante con foglie gialle e storie confuse. Salvane almeno <b>${nt.goal}</b> in ${SF.TIME} secondi. Ti accompagno io, la prima volta.`
+    : `Altro turno, altre foglie gialle. Il primario dorme ancora. Salvane almeno <b>${nt.goal}</b> in ${SF.TIME} secondi e la casella è tua.`;
+  const m = modal(`<div class="sfintro">${tut ? `<div class="sfmascot">${mascot(80, "happy")}</div>` : `<div class="sfbadge">${SF_IC.replace('width="30" height="30"', 'width="48" height="48"')}</div>`}
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
-    <p class="pnote">${done ? "Turno già superato. Se ti manca il pronto soccorso, puoi rifarlo." : `Sei di guardia al pronto soccorso delle piante. Hai ${SF.TIME} secondi: <b>salvane almeno ${nt.goal}</b> e la casella è tua.`}</p>
+    <p class="pnote">${text}</p>
     <ul class="sfcauses">${nt.causes.map(k => `<li>${CAUSES[k]}</li>`).join("")}</ul></div>
     <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn ghost" data-close="1">Non ora</button>`);
-  m.querySelector("#ntGo").onclick = () => { m.remove(); startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) }); };
+  m.querySelector("#ntGo").onclick = () => { m.remove();
+    startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) });
+    if (tut && G) G.tut = true; };
 }
+// Fumetto di Vasanicola durante il turno: ferma il tempo, illumina l'elemento, al tocco riparte e chiama then
+function nightCoach(text, el, then){
+  if (!G) return then && then();
+  G.paused = performance.now();
+  const r = el ? el.getBoundingClientRect() : { left: 20, top: innerHeight / 2, width: innerWidth - 40, height: 1, bottom: innerHeight / 2 };
+  const c = document.createElement("div"); c.className = "coach"; c.setAttribute("role", "dialog"); c.setAttribute("aria-live", "polite");
+  c.innerHTML = `<div class="coachspot" style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div>
+    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p><button class="btn small" id="coachOk">Ok</button></div>`;
+  document.body.appendChild(c);
+  const b = c.querySelector(".coachbub"), h = b.offsetHeight, M = 16;
+  let y = innerHeight - r.bottom >= h + 2 * M ? r.bottom + 14 : r.top >= h + 2 * M ? r.top - 14 - h : innerHeight - h - M;
+  b.style.top = Math.max(M, Math.min(y, innerHeight - h - M)) + "px";
+  const close = () => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => c.remove(), 200);
+    if (G && G.paused) { G.t0 += performance.now() - G.paused; G.paused = 0; }
+    then && setTimeout(then, 220); };
+  c.querySelector("#coachOk").onclick = close;
+  setTimeout(() => b.focus(), 50);
+}
+// I primi tre fumetti, al primo paziente: il sintomo, l'altro sintomo, le risposte
+function nightTutFirst(){
+  (S.tips = S.tips || {}).notte = true; save();
+  nightCoach("Ecco il primo paziente. Questo è il sintomo: da solo spesso non basta, le piante sono vaghe come i parenti al telefono.", app.querySelector(".sfclues"), () =>
+    nightCoach("Non sei sicuro? Chiedi un altro sintomo. Vale un punto in meno, ma sbagliare costa 5 secondi.", app.querySelector("#sfMore"), () =>
+      nightCoach("Quando hai capito, scegli la causa. Il tempo riparte appena chiudi questo fumetto: vai!", app.querySelector(".sfopts"))));
+}
+// Fine del turno. Superato: la stessa schermata di fine casella delle lezioni (gocce, livello, conoscenza).
+// Le piante salvate fanno crescere la conoscenza nell'erbario (una tacca per pianta a turno), anche se il turno va male.
 function nightResult(seed, ev, night){
-  const st = STEPS[night.i], me = scoreOf(ev), ok = me.saved >= night.goal, first = ok && !S.done.includes(st.id);
-  let g = 0, x = 0;
-  if (first) {   // prima volta superata: conta come lezione nuova finita
-    g = NIGHT_GOCCE; x = RULES.stepXp; S.gocce += g; S.xp += x; S.prog[st.id] = 1; S.done.push(st.id);
-    limUse(st); bumpStreak(); missEv("lesson");
+  const st = STEPS[night.i], me = scoreOf(ev), ok = me.saved >= night.goal, replay = S.done.includes(st.id);
+  const q = makeQueue(seed, night.causes, night.plants), saved = [...new Set(ev.map(([, r], k) => r > 0 ? q[k].plant : null).filter(Boolean))];
+  const before = {}, gained = {};
+  saved.forEach(p => { const k0 = kOf(p); before[p] = k0; gained[p] = 1; S.knowledge[p] = Math.min(RULES.knowledgeMax, k0 + 1); });
+  missEv("sfida"); save();
+  if (ok) {
+    L = { i: night.i, li: 0, step: st, items: [], idx: 0, mistakes: ev.filter(([, r]) => r < 0).length, gained, before, seen: saved,
+      replay, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, drops: replay ? 0 : NIGHT_GOCCE, dPlus: replay ? 0 : NIGHT_GOCCE };
+    return finishLesson();
   }
-  missEv("sfida"); const ups = first ? settleLevel() : []; save();
-  const q = makeQueue(seed, night.causes, night.plants);
   const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>${ok ? "Turno superato!" : "Turno finito"}</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
-    <p class="sfline">${ok ? (first ? `Casella completata: +${g} gocce e un po’ di esperienza.` : "Ancora una volta, il reparto è salvo.") : `Ne servivano ${night.goal}. Il primario sospira e ti rimanda in corsia.`}</p>
+    <h2>Turno finito</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
+    <p class="sfline">Ne servivano ${night.goal}. Il primario sospira e ti rimanda in corsia.</p>
     <ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
-    <div class="lfoot sfacts">${ok ? `<button class="btn" id="ntBack">Torna al percorso</button>` : `<button class="btn" id="ntAgain">Riprova</button><button class="btn ghost" id="ntBack">Torna al percorso</button>`}</div></section>`;
+    <div class="lfoot sfacts"><button class="btn" id="ntAgain">Riprova</button><button class="btn ghost" id="ntBack">Torna al percorso</button></div></section>`;
   scrollTo(0, 0);
-  const back = () => { tab = "path"; render(); if (ups.length) levelCheers(ups); };
+  const back = () => { tab = "path"; render(); };
   document.getElementById("quit").onclick = back; document.getElementById("ntBack").onclick = back;
-  document.getElementById("ntAgain")?.addEventListener("click", () => nightIntro(night.i));
+  document.getElementById("ntAgain").addEventListener("click", () => nightIntro(night.i));
 }

@@ -1599,12 +1599,13 @@ button.prow:active{background:var(--surface)}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
-.pminfo{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:calc(var(--s-2) * -1) calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0;border:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer}
-.pminfo[aria-expanded="true"]{color:var(--leaf-dark);background:var(--surface)}
-.pmmore{margin-top:calc(var(--s-4) * -1) !important;padding:0 var(--s-2);font-size:var(--fs-s);color:var(--ink-2);text-align:left}
+.pmrow{position:relative}
+.pminfo{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:calc(var(--s-2) * -1) calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0;border:0;background:none;color:var(--off-ink);cursor:pointer}
+.pminfo[aria-expanded="true"]{color:var(--ink-2)}
+/* il fumetto dell'info: bianco col bordo grigio come "Avanti" sulle caselle, sopra il box */
+.pmtip{position:absolute;right:0;bottom:calc(100% + var(--s-3));width:min(260px,80vw);padding:var(--s-3);border:2px solid var(--line);border-radius:var(--r-s);background:var(--bg);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-snug);text-align:left;box-shadow:var(--shadow-float);z-index:1}
+.pmtip::after{content:"";position:absolute;right:18px;bottom:-8px;width:12px;height:12px;background:var(--bg);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
 
-/* Caselle del Turno di notte: blu notte con la luna gialla finché non sono fatte */
-.zsec .node.night:not(.done):not(.locked){background:#3b4486;box-shadow:0 var(--depth-l) 0 #262c5c;color:#ffe38a}
-.sfbadge.night{background:#3b4486;box-shadow:0 var(--depth) 0 #262c5c;color:#ffe38a}
 .sfcauses{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin:var(--s-3) 0 0;padding:0;list-style:none}
 .sfcauses li{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
+.sfmascot{display:grid;place-items:center;margin-bottom:var(--s-2)}

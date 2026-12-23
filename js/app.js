@@ -1083,7 +1083,7 @@ function celebrate(leaves){
 function finishLesson(){
   const perfect = L.mistakes === 0;
   // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
-  const practice = !L.replay && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
+  const practice = !L.replay && !L.step.night && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
   // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
   // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
   const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, GOCCE_MIN - (L.drops || 0)), g = (L.drops || 0) + floorB + zoneB;

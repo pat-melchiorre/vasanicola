@@ -64,8 +64,8 @@ const STEPS = [
     { t:"match", q:"Abbina ogni pianta al suo vizio", pairs:[["Basilico","Vuole il sole"],["Sansevieria","Odia l’acqua in eccesso"],["Menta","Invade il vaso"],["Pothos","Ricade dai mobili"]] }
   ]},
   // Casella del Turno di notte: niente domande, si gioca il pronto soccorso (js/sfida.js) con le cause già studiate.
-  // goal = quante piante salvare per superarla; causes = le cause che possono uscire.
-  { id:"n1", zone:"z1", title:"Turno di notte", icon:"moon", night:{ goal:5, causes:["acqua","sete","luce"] }, items:[] },
+  // goal = quante piante salvare per superarla; causes = le cause che possono uscire; tut = la prima volta Vasanicola spiega.
+  { id:"n1", zone:"z1", title:"Turno di notte", icon:"plus", night:{ goal:5, causes:["acqua","sete","luce"], tut:true }, items:[] },
   { id:"s5", zone:"z1", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"basilico", q:"Per sicurezza: quale è il basilico?", o:["pothos","basilico","menta","sansevieria"], a:"basilico", why:"Foglie lucide e tondeggianti, a coppie: è lui, la leggenda." },
     { t:"tf", plant:"pothos", q:"Il pothos è innocuo se il gatto lo mangia.", a:false, why:"È tossico per cani e gatti: meglio appeso in alto, dove la gravità vince sulla curiosità." },

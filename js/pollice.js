@@ -41,7 +41,9 @@ function polGain(kind, base){
   return base * POL_TIRE ** k;
 }
 // Il toast non dà numeri: dice a parole quanto ha aiutato
-const polSay = add => add >= 20 ? "Il pollice verde fa un bel salto" : add >= 10 ? "Il pollice verde cresce un po’" : "Un pizzico di pollice verde in più";
+const polSay = add => add >= 20 ? "Le piante gradiscono: il pollice verde fa un bel salto"
+  : add >= 10 ? "Il pollice si colora un po’. Le piante annuiscono"
+  : "Un pizzico di verde. Sempre la stessa cura? Le piante se ne accorgono";
 function polCare(kind, g){
   const P = pol(); if (P.care >= POL_CARE_MAX || g.dead) return;
   let base = 0;
@@ -53,7 +55,7 @@ function polCare(kind, g){
   P.care += add; P.v += add; save();
   const full = Math.floor(P.v / 100) > before;
   setTimeout(() => { bump("#pPol"); const p = document.getElementById("pPol"); if (p) p.outerHTML = polPill();
-    toast(`${thumbSVG(1, 18)} ${polSay(add)}${full ? ". Una tacca piena: c’è una lezione che ti aspetta." : "."}`, true); }, 700);
+    toast(`${thumbSVG(1, 18)} ${polSay(add)}${full ? ". Tacca piena: c’è una lezione che ti aspetta, niente scuse." : "."}`, true); }, 700);
 }
 
 // --- disegni ---
@@ -135,10 +137,13 @@ function polExplain(){
     <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
     <p class="pmsub">${POL_SAY[n]}</p></div>
     <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p>
-      <button class="pminfo" aria-expanded="false" aria-label="Come funziona">${POL_INFO}</button></div>
-    <p class="pmmore" hidden>Annaffiare chi ha sete e fare la prova del dito ricaricano il pollice. Rifare sempre la stessa cosa rende un po’ meno, poi con il tempo torna come prima.</p>
+      <button class="pminfo" aria-expanded="false" aria-label="Come funziona">${POL_INFO}</button>
+      <span class="pmtip" role="tooltip" hidden>Annaffia chi ha sete e fai la prova del dito. Sempre la stessa cura? Rende meno: anche le piante si annoiano.</span></div>
     <button class="btn" data-close="1">Ok</button></div>`);
   const b = m.querySelector(".pminfo");
-  if (b) b.onclick = () => { const more = m.querySelector(".pmmore"), open = more.hidden; more.hidden = !open; b.setAttribute("aria-expanded", open); };
+  // la "i" apre un fumetto sopra il box; si chiude toccandola di nuovo o toccando altrove
+  const tip = m.querySelector(".pmtip");
+  if (b) b.onclick = e => { e.stopPropagation(); const open = tip.hidden; tip.hidden = !open; b.setAttribute("aria-expanded", open); };
+  m.addEventListener("click", e => { if (!tip.hidden && !e.target.closest(".pminfo")) { tip.hidden = true; b.setAttribute("aria-expanded", false); } });
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);
