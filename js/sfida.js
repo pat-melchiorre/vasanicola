@@ -190,7 +190,7 @@ function answer(b){
   const next = () => { if (!G || G.over) return; G.busy = false; G.i++; G.shown = 1; if (G.i >= G.q.length) return endGame(); drawPatient(); };
   // tutorial: la prima risposta giusta e la prima sbagliata le commenta Vasanicola, a tempo fermo
   const say = G.tut && (ok ? !G.tutOk && (G.tutOk = 1) && [".sfsc", `Salvata! Tre di fila e i punti valgono doppio. Ne servono ${G.night.goal} per chiudere il turno.`]
-    : !G.tutKo && (G.tutKo = 1) && [".sftime", "Sbagliato: 5 secondi in meno e la serie riparte. Succede anche al primario, ma lui non lo ammette."]);
+    : !G.tutKo && (G.tutKo = 1) && [".sftime", "Sbagliato: 5 secondi in meno e la serie riparte. Capita: a quest’ora anche le pecore si contano male."]);
   setTimeout(() => say ? nightCoach(say[1], app.querySelector(say[0]), next) : next(), ok ? 450 : 900);
 }
 
@@ -316,8 +316,8 @@ function nightResult(seed, ev, night){
   const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Turno finito</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
-    <p class="sfline">Ne servivano ${night.goal}. Il primario sospira e ti rimanda in corsia.</p>
-    <ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
+    <p class="sfline">Ne servivano ${night.goal}. Il sonno non arriva comunque: tanto vale riprovare.</p>
+    <ul class="sflist">${rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>`}</ul>
     <div class="lfoot sfacts"><button class="btn" id="ntAgain">Riprova</button><button class="btn ghost" id="ntBack">Torna al percorso</button></div></section>`;
   scrollTo(0, 0);
   const back = () => { tab = "path"; render(); };
