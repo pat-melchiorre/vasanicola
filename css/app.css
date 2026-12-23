@@ -43,7 +43,7 @@
   --note:#fff1a8; --note-2:#f8de73; --note-edge:#e7c653; --note-bar:#e39a14; --note-ink:#5a4410; --note-ink-2:#7a5a0e; --note-ink-3:#9a7a2a;
   --challenge:#e4483e; --challenge-dark:#b8342c; --missions:#8a5cc8; --missions-dark:#6a43a0; --review:#2b86c9; --review-dark:#1d6399;
   --new:#8e44ad; --paper:#f6f3ea; --paper-line:#e5e2d8;
-  --off-bg:#f2f2f0; --off-ink:#9c9c98; --off-ink-2:#8a8a86;
+  --off-bg:#f2f2f0; --off-line:#d6d6d1; --off-ink:#9c9c98; --off-ink-2:#8a8a86;
 }
 /* Testo: una scala sola. xs 12 didascalie e chip · s 14 testo piccolo · m 15 testo normale · l 18 titoletti
    xl 22 titoli · 2xl 28 titoli grandi · 3xl 34 titoli di schermata · 4xl 44 e 5xl 64 numeri grandi.
@@ -351,7 +351,7 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 @keyframes bgrow{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:none}}
 .bweek{display:flex;justify-content:space-between;gap:var(--s-1);width:100%;max-width:330px;margin:var(--s-1) auto 0}
 .bweek div{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--ink-2)}
-.bweek i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.bweek i{width:28px;height:28px;border-radius:50%;border:2px solid var(--off-line);background:var(--off-bg)}
 .bweek .on i{background:var(--leaf-light);border-color:var(--leaf-mid)}
 .bweek .wet i{background:#3da5ec;border-color:#2a6fa8}
 .bweek .today span{color:var(--ink)}
@@ -1582,12 +1582,14 @@ button.prow:active{background:var(--surface)}
 .pmhero{display:grid;place-items:center;min-height:110px}
 .pmsub{margin:var(--s-2) 0 var(--s-4);color:var(--ink-2);text-wrap:balance}
 .pmchip{display:inline-block;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
-.pm .polbar{justify-content:center;gap:var(--s-2);margin:var(--s-3) auto 0}
-.pm .polbar i{width:48px;height:14px}
-.pmtiles .pmstar{display:grid;place-items:center;width:32px;height:32px;color:var(--sun-dark)}
-.pmtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-4) 0;padding:0;list-style:none}
-.pmtiles.two{grid-template-columns:repeat(2,1fr)}
-.pmtiles li{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-3) var(--s-2);border-radius:var(--r-m);background:var(--surface)}
-.pmtiles svg{width:32px;height:32px}
-.pmtiles b{font-size:var(--fs-s);font-weight:var(--fw-heavy);color:var(--ink);line-height:var(--lh-snug)}
-.pmtiles span{font-size:var(--fs-xs);color:var(--ink-2);line-height:var(--lh-snug)}
+.pmtime{display:inline-flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 0;font-size:var(--fs-m);color:var(--ink-2)}
+.pmtime svg{flex:none}
+/* una riga con icona: bianca col bordo grigio; .off = non disponibile, come la Ricerca chiusa nelle Missioni */
+.pmrow{display:flex;align-items:center;gap:var(--s-3);margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:left}
+.pmrow > svg{flex:none;width:36px;height:36px}
+.pmrow p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
+.pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
+.pmrow.off{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
+.pmrow.off > svg{filter:grayscale(1);opacity:.55}
+.pmrow.off b{color:var(--ink-2)}
+.bweek + .pmrow{margin-top:var(--s-5)}
