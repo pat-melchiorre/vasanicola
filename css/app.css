@@ -1369,13 +1369,13 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 .toast{box-sizing:border-box;
   background:#3b322d;color:#fff;padding:var(--s-4) var(--s-6);border-radius:var(--r-xl);font-size:var(--fs-m);font-weight:var(--fw-semi);line-height:var(--lh-normal);text-wrap:pretty;
   box-shadow:var(--shadow-pop);animation:toastIn var(--t-slow) var(--ease-pop)}
-/* uscita: sfuma e si richiude in altezza, così quelli sotto salgono morbidi invece di saltare */
-.toast.out{animation:toastOut var(--t-base) ease-in forwards;overflow:hidden;transition:height var(--t-base) var(--ease-out),padding var(--t-base) var(--ease-out),margin var(--t-base) var(--ease-out)}
+/* uscita: sfuma sul posto; poi quelli sotto salgono morbidi (js: toastOut) */
+.toast.out{animation:toastOut var(--t-base) ease-in forwards}
 /* icone dentro i toast (la goccia del "+1"): alte quanto il testo, come il simbolo dell'esperienza nella barra in alto,
    e tono su tono con il marrone del toast invece dei colori pieni */
 .toast svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:1px}
 @keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.96)}}
-@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes toastOut{to{opacity:0}}
 
 /* ===== Profilo e impostazioni (js/profilo.js) ===== */
 .prof .picon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r-m);color:var(--ink-2);border:2px solid var(--line);background:var(--bg);box-shadow:0 var(--depth-s) 0 var(--line)}
