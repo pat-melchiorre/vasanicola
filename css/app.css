@@ -1610,7 +1610,8 @@ button.prow:active{background:var(--surface)}
 .sfcauses li{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
 .sfmascot{display:grid;place-items:center;margin-bottom:var(--s-2)}
 .sfmascot .sfill{position:static;transform:none;width:96px}
-.sfmascot::after{content:"";width:72px;height:12px;margin-top:calc(var(--s-1) * -1);border-radius:50%;background:rgba(110,118,92,.2)}   /* ombra a terra sotto il vaso con la sirena */
+.sfmascot{position:relative}.sfmascot .sfill{position:relative;left:auto;top:auto;z-index:1}
+.sfmascot::after{content:"";position:absolute;left:50%;bottom:-2px;width:80px;height:14px;transform:translateX(-50%);border-radius:50%;background:rgba(110,118,92,.2)}   /* ombra a terra sotto il vaso con la sirena */
 .lvpm .kind{margin:0;color:var(--note-ink-3)}
 .lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}
 .lvnext{margin:var(--s-2) 0 0;color:var(--note-ink);font-weight:var(--fw-bold);font-size:var(--fs-s)}

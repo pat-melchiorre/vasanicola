@@ -934,7 +934,7 @@ function openLevel(){
       <div class="kind">${lvTxt(n)}</div><h2>${L.name}</h2><p class="pmsub">${L.line}</p></div>
     <div class="lvres"><div class="lvhead"><b>${S.xp} XP</b><em>Ancora ${to - S.xp} per ${nxName}</em></div>
       <div class="bar"><i style="width:${Math.round((S.xp - from) / (to - from) * 100)}%"></i></div>
-      ${rewardText(nx) ? `<p class="lvnext">Al prossimo livello: ${rewardText(nx).toLowerCase()}</p>` : ""}</div>
+      ${rewardText(nx) ? `<p class="lvnext">Livello succ.: ${rewardText(nx).toLowerCase()}</p>` : ""}</div>
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 /* =========================================================
