@@ -336,7 +336,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">"
 // della barra di Safari). Salta toast, barra in alto e navbar, che galleggiano sopra la schermata e non sono il suo fondo.
 const SAFE = (() => { const p = document.createElement("div"); p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.documentElement.appendChild(p); const s = getComputedStyle(p); const r = { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0 }; p.remove(); return r; })();
 function edgeColor(y, side){
-  const skip = ".toast, .top, .shead, .tabs, .zfix, .hint, .update";
+  const skip = ".toasts, .toast, .top, .shead, .tabs, .zfix, .hint, .update";
   const hit = document.elementsFromPoint(innerWidth / 2, y).find(e => app.contains(e) && e !== app && !e.closest(skip));
   for (let el = hit; el && el !== app; el = el.parentElement) {
     const r = el.getBoundingClientRect();
@@ -366,7 +366,26 @@ function syncEdges(){
 }
 new MutationObserver(syncEdges).observe(app, { childList: true });
 addEventListener("resize", syncEdges);
-function toast(msg, html){ document.querySelector(".toast")?.remove(); const t = document.createElement("div"); t.className = "toast"; if (html) t.innerHTML = msg; else t.textContent = msg; msg = t.textContent; document.body.appendChild(t); setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 260); }, Math.min(7000, 2000 + msg.length * 45)); }
+// Toast in pila: se arrivano più eventi insieme compaiono uno sotto l'altro (al massimo TOAST_MAX, i più vecchi lasciano posto)
+// e se ne vanno in ordine dal primo, a TOAST_GAP l'uno dall'altro. Ognuno resta almeno il tempo per leggerlo.
+const TOAST_MAX = 4, TOAST_GAP = 600;
+let toastLast = 0;   // quando se ne va l'ultimo della pila: il prossimo non può andarsene prima
+function toastStack(){ let s = document.querySelector(".toasts"); if (!s) { s = document.createElement("div"); s.className = "toasts"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite"); document.body.appendChild(s); } return s; }
+function toastOut(t){
+  if (!t.isConnected || t.classList.contains("out")) return;
+  t.style.height = t.offsetHeight + "px"; t.classList.add("out"); void t.offsetHeight;
+  t.style.height = "0px"; t.style.paddingTop = t.style.paddingBottom = "0px"; t.style.marginTop = "0px";
+  setTimeout(() => t.remove(), 260);
+}
+function toast(msg, html){
+  const s = toastStack(), t = document.createElement("div"); t.className = "toast";
+  if (html) t.innerHTML = msg; else t.textContent = msg; msg = t.textContent;
+  if ([...s.children].some(x => !x.classList.contains("out") && x.textContent === msg)) return;   // lo stesso messaggio due volte no
+  const live = [...s.querySelectorAll(".toast:not(.out)")]; if (live.length >= TOAST_MAX) toastOut(live[0]);
+  s.appendChild(t);
+  const now = Date.now(), at = Math.max(now + Math.min(7000, 2000 + msg.length * 45), toastLast + TOAST_GAP);
+  toastLast = at; setTimeout(() => toastOut(t), at - now);
+}
 function bump(sel){ const el = document.querySelector(sel); if (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
 
 function topbar(){
@@ -395,8 +414,9 @@ function tabbar(){
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); save();
-  if (cheers.length && S.onboarded) { const msg = cheers.join(" "); cheers = []; setTimeout(() => toast(msg), 300); }
-  if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), cheers.length ? 2500 : 300); }
+  // un toast per evento: escono in pila uno dopo l'altro
+  if (cheers.length && S.onboarded) { const list = cheers; cheers = []; list.forEach((m, k) => setTimeout(() => toast(m), 300 + k * 150)); }
+  if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), 300); }
   if (!S.onboarded) return renderOnboarding();
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }

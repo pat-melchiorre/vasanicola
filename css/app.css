@@ -284,7 +284,11 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 @keyframes up{from{transform:translateY(40px)}}
 .panel h2{font-size:var(--fs-xl)}
 .pick{display:flex;flex-direction:column;gap:var(--s-2);margin:var(--s-3) 0}
-.toast{position:fixed;z-index:var(--z-toast);text-align:center}
+/* I toast stanno in una pila in alto: uno sotto l'altro se arrivano insieme, poi se ne vanno in ordine dal primo */
+.toasts{position:fixed;z-index:var(--z-toast);top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);
+  width:calc(100% - 24px);max-width:436px;display:flex;flex-direction:column;pointer-events:none}
+.toast{text-align:center;pointer-events:auto}
+.toast + .toast{margin-top:var(--s-2)}
 
 /* ---- Bentornato ---- */
 .welcome{min-height:var(--screen);display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-10) var(--s-6) var(--s-6);gap:var(--s-2)}
@@ -1364,15 +1368,16 @@ body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) cont
 .rcta{height:52px}
 
 /* ---- Notifiche a scomparsa alla Finch: barra marrone scuro larga come il menu, in alto, angoli come i nostri ---- */
-.toast{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:436px;box-sizing:border-box;
+.toast{box-sizing:border-box;
   background:#3b322d;color:#fff;padding:var(--s-4) var(--s-6);border-radius:var(--r-xl);font-size:var(--fs-m);font-weight:var(--fw-semi);line-height:var(--lh-normal);text-wrap:pretty;
   box-shadow:var(--shadow-pop);animation:toastIn var(--t-slow) var(--ease-pop)}
-.toast.out{animation:toastOut var(--t-base) ease-in forwards}
+/* uscita: sfuma e si richiude in altezza, così quelli sotto salgono morbidi invece di saltare */
+.toast.out{animation:toastOut var(--t-base) ease-in forwards;overflow:hidden;transition:height var(--t-base) var(--ease-out),padding var(--t-base) var(--ease-out),margin var(--t-base) var(--ease-out)}
 /* icone dentro i toast (la goccia del "+1"): alte quanto il testo, come il simbolo dell'esperienza nella barra in alto,
    e tono su tono con il marrone del toast invece dei colori pieni */
 .toast svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:1px}
-@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-16px) scale(.96)}}
-@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.96)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
 
 /* ===== Profilo e impostazioni (js/profilo.js) ===== */
 .prof .picon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r-m);color:var(--ink-2);border:2px solid var(--line);background:var(--bg);box-shadow:0 var(--depth-s) 0 var(--line)}
