@@ -1578,3 +1578,19 @@ button.prow:active{background:var(--surface)}
   .cup .fumo{animation:none;opacity:.8}
   .emfx.ko .emplant{animation:none}
 }
+
+/* Finestre "da guardare" (pollice verde, fagiolo): icona grande, titolo, una battuta, poche tessere con icona */
+.pm{text-align:center}
+.pm h2{margin:var(--s-2) 0 var(--s-1)}
+.pmhero{display:grid;place-items:center;min-height:110px}
+.pmsub{margin:var(--s-2) 0 var(--s-4);color:var(--ink-2);text-wrap:balance}
+.pmchip{display:inline-block;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
+.pm .polbar{justify-content:center;gap:var(--s-2);margin:var(--s-3) auto 0}
+.pm .polbar i{width:48px;height:14px}
+.pmtiles .pmstar{display:grid;place-items:center;width:32px;height:32px;color:var(--sun-dark)}
+.pmtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-4) 0;padding:0;list-style:none}
+.pmtiles.two{grid-template-columns:repeat(2,1fr)}
+.pmtiles li{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-3) var(--s-2);border-radius:var(--r-m);background:var(--surface)}
+.pmtiles svg{width:32px;height:32px}
+.pmtiles b{font-size:var(--fs-s);font-weight:var(--fw-heavy);color:var(--ink);line-height:var(--lh-snug)}
+.pmtiles span{font-size:var(--fs-xs);color:var(--ink-2);line-height:var(--lh-snug)}

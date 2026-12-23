@@ -110,11 +110,18 @@ function limStop(i){
   };
 }
 // Toccando il pollice in alto: cos'è e come si ricarica
+// La finestra del pollice: l'essenziale, da guardare più che da leggere. Icona grande, tacche, una battuta, tre regole.
+const POL_SAY = ["Lui riposa, le tue piante no.", "Ultima tacca: usala con saggezza, o almeno con una lezione.",
+  "Due tacche, ancora un bel pollice.", "Pollice carico. Le piante tremano, ma di gioia."];
 function polExplain(){
-  const n = polTacche();
-  modal(`<div class="nodecard gend"><div class="kind" style="margin:0">Pollice verde</div><h2>${n} ${n === 1 ? "tacca" : "tacche"} su 3</h2>${limInfo()}
-    <p>Ogni lezione nuova usa una tacca. Si ricarica da solo${pol().v < POL_MAX ? `, la prossima tra ${polWhen()}` : ""}, e più in fretta se in serra hai piante sane.</p>
-    <p class="gnote">Cura giusta in serra: prova del dito +${POL_FEEL}%, annaffiare chi ha sete +${POL_WATER}%. Fino a ${POL_CARE_MAX}% al giorno.</p>
-    ${polTodo()}<button class="btn" data-close="1">Ok</button></div>`);
+  const n = polTacche(), when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto, per stare nella tessera
+  modal(`<div class="pm"><div class="pmhero">${thumbSVG(pol().v / POL_MAX, 96)}</div>
+    <h2>${n ? `${n} ${n === 1 ? "tacca" : "tacche"} su 3` : "Pollice scarico"}</h2>${polBar()}
+    <p class="pmsub">${POL_SAY[n]}</p>
+    <ul class="pmtiles">
+      <li>${ILL.book}<b>1 lezione</b><span>1 tacca</span></li>
+      <li>${ILL.clock}<b>Si ricarica</b><span>${when ? `tra ${when}` : "da solo"}</span></li>
+      <li>${ILL.serra}<b>Cure in serra</b><span>lo velocizzano</span></li>
+    </ul><button class="btn" data-close="1">Ok</button></div>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);

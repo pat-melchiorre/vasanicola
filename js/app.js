@@ -1030,19 +1030,19 @@ function showStreak(info, done){
   document.getElementById("sgo").onclick = done;
 }
 // Tocco sul fagiolo in alto: come la fiamma di Duolingo, ti dice a che punto sei
+// La finestra del fagiolo: l'essenziale, da guardare più che da leggere.
 function openStreak(){
-  const st = S.streak, n = st.n, today = streakToday(), nx = nextBean(n), cur = BEAN[beanStage(n)];
-  const prev = n ? cur.n : 0, pct = nx ? Math.round((n - (n ? cur.n : 0)) / (nx.n - prev) * 100) : 100;
-  const status = !n ? "Il cotone è pronto, il fagiolo anche. Manchi tu: finisci un quiz e si parte."
-    : today ? "Oggi l’hai già annaffiato. Torna domani per farlo crescere ancora."
-    : "Oggi ancora niente: finisci un quiz prima di mezzanotte, o il cotone inizia a seccarsi.";
-  modal(`<div style="text-align:center"><div class="${today || !n ? "" : "thirsty"}">${beanSVG(beanStage(n), 120)}</div>
-    <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><div class="kind" style="margin-top:2px">${n ? cur.name : "Ancora da piantare"}</div>
-    <p style="color:var(--ink-2);margin:var(--s-2) 0 var(--s-3)">${status}</p></div>
-    ${weekRow()}
-    <p class="brecord">Record: <b>${Math.max(st.best || 0, n)} ${Math.max(st.best || 0, n) === 1 ? "giorno" : "giorni"} di fila</b></p>
-    <div class="bspray">${sprayerSVG(44)}<p><b>Spruzzini: ${st.lids} su ${SPRAY.max}</b>Salvano un giorno saltato. Nel Negozio.</p></div>
-    <button class="btn" data-close="1">Ok</button>`);
+  const st = S.streak, n = st.n, today = streakToday(), cur = BEAN[beanStage(n)], best = Math.max(st.best || 0, n);
+  const say = !n ? "Cotone pronto, fagiolo pronto. Manchi solo tu."
+    : today ? "Annaffiato per oggi. Lui cresce, tu riposa."
+    : "Oggi ancora a secco. Una lezione e lo salvi.";
+  modal(`<div class="pm"><div class="pmhero${today || !n ? "" : " thirsty"}">${beanSVG(beanStage(n), 120)}</div>
+    <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><span class="pmchip">${n ? cur.name : "Da piantare"}</span>
+    <p class="pmsub">${say}</p>${weekRow()}
+    <ul class="pmtiles two">
+      <li><span class="pmstar">${ICON.star}</span><b>Record</b><span>${best} ${best === 1 ? "giorno" : "giorni"}</span></li>
+      <li>${sprayerSVG(32)}<b>Spruzzini ${st.lids}/${SPRAY.max}</b><span>salvano un giorno</span></li>
+    </ul><button class="btn" data-close="1">Ok</button></div>`);
 }
 // Riquadro delle gocce guadagnate: goccia grande, totale e da dove arrivano
 const dropBox = (g, parts) => `<div class="dropbox"><div class="dbicon">${ILL.drop}</div><div class="dbt"><b>+${g}</b><span>Gocce</span></div>
