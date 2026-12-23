@@ -264,9 +264,8 @@ function nightIntro(i){
   const st = STEPS[i], nt = st.night, done = S.done.includes(st.id), tut = nightTutOn(st);
   if (!done && !limFree(st) && !limLeft()) return limStop(i);
   const text = done ? "Turno già superato. Se ti manca l’odore di terriccio bagnato alle tre di notte, puoi rifarlo."
-    : tut ? `Notte fonda, pronto soccorso del davanzale. Il primario dorme e tocca a te: arrivano piante con foglie gialle e storie confuse. Salvane almeno <b>${nt.goal}</b> in ${SF.TIME} secondi. Ti accompagno io, la prima volta.`
-    : `Altro turno, altre foglie gialle. Il primario dorme ancora. Salvane almeno <b>${nt.goal}</b> in ${SF.TIME} secondi e la casella è tua.`;
-  const m = modal(`<div class="sfintro">${tut ? `<div class="sfmascot">${mascot(80, "happy")}</div>` : `<div class="sfbadge">${SF_IC.replace('width="30" height="30"', 'width="48" height="48"')}</div>`}
+    : `Purtroppo per i tuoi poveri occhi non riesci a prendere sonno, ma c’è una buona notizia! Al posto di contare le pecore puoi aiutare le tue piantine esigenti come te. Aiutane almeno <b>${nt.goal === 5 ? "cinque" : nt.goal}</b>.`;
+  const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div>
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
     <p class="pnote">${text}</p>
     <ul class="sfcauses">${nt.causes.map(k => `<li>${CAUSES[k]}</li>`).join("")}</ul></div>
@@ -306,7 +305,8 @@ function nightResult(seed, ev, night){
   const st = STEPS[night.i], me = scoreOf(ev), ok = me.saved >= night.goal, replay = S.done.includes(st.id);
   const q = makeQueue(seed, night.causes, night.plants), saved = [...new Set(ev.map(([, r], k) => r > 0 ? q[k].plant : null).filter(Boolean))];
   const before = {}, gained = {};
-  saved.forEach(p => { const k0 = kOf(p); before[p] = k0; gained[p] = 1; S.knowledge[p] = Math.min(RULES.knowledgeMax, k0 + 1); });
+  // la conoscenza arriva solo se il turno è superato
+  if (ok) saved.forEach(p => { const k0 = kOf(p); before[p] = k0; gained[p] = 1; S.knowledge[p] = Math.min(RULES.knowledgeMax, k0 + 1); });
   missEv("sfida"); save();
   if (ok) {
     L = { i: night.i, li: 0, step: st, items: [], idx: 0, mistakes: ev.filter(([, r]) => r < 0).length, gained, before, seen: saved,

@@ -1609,3 +1609,4 @@ button.prow:active{background:var(--surface)}
 .sfcauses{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin:var(--s-3) 0 0;padding:0;list-style:none}
 .sfcauses li{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
 .sfmascot{display:grid;place-items:center;margin-bottom:var(--s-2)}
+.sfmascot .sfill{position:static;transform:none;width:96px}
