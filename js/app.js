@@ -604,7 +604,8 @@ function renderPath(){
 // Anello a segmenti attorno alla casella: n tratti con le estremità arrotondate, nel colore della zona quelli completati
 // e in una versione chiara dello stesso colore quelli da fare (i colori stanno nel CSS, classi .on e .off).
 // È un SVG (prima era un conic-gradient, che fa solo tagli dritti): un rettangolo arrotondato percorso in senso orario
-// partendo dal centro in alto, e ogni segmento è un tratteggio di quel percorso. Il cappuccio tondo sporge di mezzo
+// partendo dal centro in alto, e ogni segmento è un tratteggio di quel percorso. preserveAspectRatio none: quando la casella
+// è premuta l'anello si accorcia in altezza (css: ringWrap) invece di rimpicciolire tutto. Il cappuccio tondo sporge di mezzo
 // spessore per lato, quindi ogni tratto è accorciato di uno spessore intero per lasciare la stessa fessura.
 function stepperRing(pr, n){
   const W = 99, sw = 7, h = sw / 2, r = 34 - h, s = W - sw;           // riquadro 99×99, bordo 7, raggio esterno 34 come prima
@@ -617,7 +618,7 @@ function stepperRing(pr, n){
     const len = Math.max(seg - gap - sw, .1), start = k * seg + (gap + sw) / 2;
     return `<path class="${col(k)}" d="${d}" stroke-dasharray="${len.toFixed(2)} ${P.toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}"/>`;
   }).join("");
-  return `<svg class="ring" viewBox="0 0 ${W} ${W}" aria-hidden="true" fill="none" stroke-width="${sw}" stroke-linecap="round">${parts}</svg>`;
+  return `<svg class="ring" viewBox="0 0 ${W} ${W}" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-width="${sw}" stroke-linecap="round">${parts}</svg>`;
 }
 // Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
