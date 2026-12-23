@@ -30,17 +30,30 @@ function limUse(step){ if (!limFree(step)) { const P = pol(); P.v = Math.max(0, 
 const limEmpty = "Ricarica";   // il fumetto sopra la casella quando il pollice è scarico
 
 // Ricarica dalla serra (chiamate da app.js): mostra quanto è salito il pollice
+// Le cure in serra ricaricano il pollice, ma rifare sempre la stessa cosa rende un po' meno ogni volta (POL_TIRE):
+// la "stanchezza" di ogni tipo di cura si smaltisce piano piano e sparisce del tutto nel tempo di una ricarica completa.
+const POL_TIRE = .8;
+const polFull = () => 3 * polPeriod();   // ms per ricaricare da zero a pieno
+function polGain(kind, base){
+  const P = pol(), f = (P.fat = P.fat || {})[kind] || [0, now()];
+  const k = f[0] * Math.max(0, 1 - (now() - f[1]) / polFull());   // quanto pesa ancora la stanchezza di prima
+  P.fat[kind] = [k + 1, now()];
+  return base * POL_TIRE ** k;
+}
+// Il toast non dà numeri: dice a parole quanto ha aiutato
+const polSay = add => add >= 20 ? "Il pollice verde fa un bel salto" : add >= 10 ? "Il pollice verde cresce un po’" : "Un pizzico di pollice verde in più";
 function polCare(kind, g){
   const P = pol(); if (P.care >= POL_CARE_MAX || g.dead) return;
-  let add = 0;
-  if (kind === "feel") { const k = S.garden.indexOf(g); if (P.felt.includes(k)) return; P.felt.push(k); add = POL_FEEL; }
-  if (kind === "water") add = POL_WATER;
+  let base = 0;
+  if (kind === "feel") { const k = S.garden.indexOf(g); if (P.felt.includes(k)) return; P.felt.push(k); base = POL_FEEL; }
+  if (kind === "water") base = POL_WATER;
+  let add = polGain(kind, base);
   add = Math.min(add, POL_CARE_MAX - P.care, POL_MAX - P.v); if (add <= 0) return;
   const before = Math.floor(P.v / 100);
   P.care += add; P.v += add; save();
   const full = Math.floor(P.v / 100) > before;
   setTimeout(() => { bump("#pPol"); const p = document.getElementById("pPol"); if (p) p.outerHTML = polPill();
-    toast(`${thumbSVG(1, 18)} <b>+${Math.round(add)}%</b> pollice verde${full ? ". Una tacca piena: c’è una lezione che ti aspetta." : ""}`, true); }, 700);
+    toast(`${thumbSVG(1, 18)} ${polSay(add)}${full ? ". Una tacca piena: c’è una lezione che ti aspetta." : "."}`, true); }, 700);
 }
 
 // --- disegni ---
@@ -81,8 +94,8 @@ function polTodo(){
   const thirsty = alive.filter(g => ["assetata", "appassita"].includes(plantState(g)));
   const feel = alive.filter(g => !P.felt.includes(S.garden.indexOf(g)));
   const li = [];
-  if (thirsty.length) li.push(`${esc(nameOf(thirsty[0]))}${thirsty.length > 1 ? ` e altre ${thirsty.length - 1}` : ""} ${thirsty.length > 1 ? "hanno" : "ha"} sete: <b>+${POL_WATER}%</b> a pianta`);
-  if (feel.length) li.push(`Prova del dito su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: <b>+${POL_FEEL}%</b> l’una`);
+  if (thirsty.length) li.push(`${esc(nameOf(thirsty[0]))}${thirsty.length > 1 ? ` e altre ${thirsty.length - 1}` : ""} ${thirsty.length > 1 ? "hanno" : "ha"} sete: annaffiarle <b>ricarica</b> il pollice`);
+  if (feel.length) li.push(`Prova del dito su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: <b>aiuta</b> anche quella`);
   return li.length ? `<ul class="poltodo">${li.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
 }
 const POL_FINE = [
@@ -111,16 +124,21 @@ function limStop(i){
 }
 // Toccando il pollice in alto: cos'è e come si ricarica
 // La finestra del pollice: l'essenziale, da guardare più che da leggere. Icona grande, tacche, una battuta, tre regole.
+const POL_INFO = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
 const POL_SAY = ["Lui riposa, le tue piante no.", "Ultima tacca: usala con saggezza, o almeno con una lezione.",
   "Due tacche, ancora un bel pollice.", "Pollice carico. Le piante tremano, ma di gioia."];
 function polExplain(){
   const n = polTacche(), when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto
   // il tempo di ricarica scritto come la scadenza dei post-it nelle Missioni: testo e sveglia
   // tre gruppi ben staccati: chi sei (icona, ricarica, battuta), cosa puoi fare, il bottone
-  modal(`<div class="pm"><div class="pmtop"><div class="pmhero">${thumbSVG(pol().v / POL_MAX, 96)}</div>
+  const m = modal(`<div class="pm"><div class="pmtop"><div class="pmhero">${thumbSVG(pol().v / POL_MAX, 96)}</div>
     <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
     <p class="pmsub">${POL_SAY[n]}</p></div>
-    <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p></div>
+    <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p>
+      <button class="pminfo" aria-expanded="false" aria-label="Come funziona">${POL_INFO}</button></div>
+    <p class="pmmore" hidden>Annaffiare chi ha sete e fare la prova del dito ricaricano il pollice. Rifare sempre la stessa cosa rende un po’ meno, poi con il tempo torna come prima.</p>
     <button class="btn" data-close="1">Ok</button></div>`);
+  const b = m.querySelector(".pminfo");
+  if (b) b.onclick = () => { const more = m.querySelector(".pmmore"), open = more.hidden; more.hidden = !open; b.setAttribute("aria-expanded", open); };
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);

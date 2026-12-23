@@ -65,16 +65,21 @@ const rPick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 function rShuffle(a, rnd){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
 // Un paziente: pianta, causa, 3 sintomi (vago → medio → decisivo), 4 risposte in ordine
-function makePatient(rnd, prev){
-  let plant, cause;
-  do { const [p, causes] = rPick(PATIENTS, rnd); plant = p; cause = rPick(causes, rnd); }
-  while (prev && (plant === prev.plant || cause === prev.cause));   // mai due di fila uguali
+// allow: le cause che possono uscire (nelle caselle del Turno di notte solo quelle già studiate in quella zona)
+// plants: le piante che possono uscire (nelle caselle del Percorso solo quelle già incontrate)
+function makePatient(rnd, prev, allow, plants){
+  let plant, cause, tries = 0;
+  let pool = allow ? PATIENTS.map(([p, cs]) => [p, cs.filter(c => allow.includes(c))]).filter(([, cs]) => cs.length) : PATIENTS;
+  if (plants) { const few = pool.filter(([p]) => plants.includes(p)); if (few.length >= 3) pool = few; }   // troppo poche: si pesca da tutte
+  do { const [p, causes] = rPick(pool, rnd); plant = p; cause = rPick(causes, rnd); }
+  while (prev && (plant === prev.plant || cause === prev.cause) && ++tries < 50);   // mai due di fila uguali (se si può)
   const vague = rPick(VAGUE.filter(([, cs]) => cs.includes(cause)), rnd);
   // Risposte sbagliate: prima le cause che il primo sintomo NON esclude (le più insidiose), poi le altre
-  const tricky = rShuffle(vague[1].filter(c => c !== cause), rnd), rest = rShuffle(Object.keys(CAUSES).filter(c => c !== cause && !tricky.includes(c)), rnd);
+  const all = allow || Object.keys(CAUSES);
+  const tricky = rShuffle(vague[1].filter(c => c !== cause && all.includes(c)), rnd), rest = rShuffle(all.filter(c => c !== cause && !tricky.includes(c)), rnd);
   return { plant, cause, clues: [vague[0], rPick(MID[cause], rnd), rPick(DECISIVE[cause], rnd)], opts: rShuffle([cause, ...tricky.concat(rest).slice(0, 3)], rnd) };
 }
-function makeQueue(seed){ const rnd = seededRng(seed), q = []; for (let i = 0; i < SF.QUEUE; i++) q.push(makePatient(rnd, q[i - 1])); return q; }
+function makeQueue(seed, allow, plants){ const rnd = seededRng(seed), q = []; for (let i = 0; i < SF.QUEUE; i++) q.push(makePatient(rnd, q[i - 1], allow, plants)); return q; }
 
 // Punteggio da una lista di eventi [decimi di secondo, r] (r = sintomi usati; positivo salvato, negativo perso).
 // Serve sia per te sia per il fantasma: i punti si ricalcolano sempre allo stesso modo.
@@ -120,8 +125,9 @@ function openSfida(from){
 
 // --- Partita -------------------------------------------------------------------------------------
 // live: partita dal vivo con un altro giocatore (js/live.js); al posto del fantasma ci sono i suoi punti veri
-function startGame(seed, from, live){
-  G = { seed, from, live, q: makeQueue(seed), i: 0, shown: 1, ev: [], penalty: 0, t0: 0, busy: false, over: false };
+// night: { i, goal, causes } quando si gioca una casella del Turno di notte nel Percorso
+function startGame(seed, from, live, night){
+  G = { seed, from, live, night, q: makeQueue(seed, night?.causes, night?.plants), i: 0, shown: 1, ev: [], penalty: 0, t0: 0, busy: false, over: false };
   app.innerHTML = `<section class="lesson sfgame"><div class="sfcount" aria-live="assertive">3</div></section>`;
   const el = app.querySelector(".sfcount"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let n = 3; const tick = () => { if (!G || G.seed !== seed) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else { G.t0 = performance.now(); drawPatient(); loop(); } };
@@ -184,7 +190,9 @@ function answer(b){
 
 function endGame(){
   if (!G) return; G.over = true;
-  const { seed, ev, from, live } = G; chState().played[seed] = ev; save();
+  const { seed, ev, from, live, night } = G;
+  if (night) { G = null; return nightResult(seed, ev, night); }
+  chState().played[seed] = ev; save();
   if (live) liveEnd(ev);
   missEv("sfida");
   G = null; showResult(seed, ev, from, live);
@@ -236,3 +244,41 @@ document.addEventListener("click", e => { if (e.target.closest("[data-sfida]")) 
   d.n = String(d.n || "Un amico").slice(0, 20);
   setTimeout(() => openSfida(d), 1800);
 })();
+
+/* ===================== CASELLE DEL TURNO DI NOTTE NEL PERCORSO =====================
+   In ogni zona una o due caselle sono un turno di notte invece di una lezione: stessa partita della Sfida,
+   ma escono solo le cause già studiate (step.night.causes) e per superarla bisogna salvare almeno step.night.goal piante.
+   Superata conta come una lezione finita: usa una tacca del pollice (fuori dalla zona 1), dà gocce ed esperienza. */
+const NIGHT_GOCCE = 12;
+// le piante delle caselle fino a questa: i pazienti sono piante che hai già incontrato
+const nightPlants = i => [...new Set(STEPS.slice(0, i + 1).flatMap(s => typeof stepPlants === "function" ? stepPlants(s) : []))];
+function nightIntro(i){
+  const st = STEPS[i], nt = st.night, done = S.done.includes(st.id);
+  if (!done && !limFree(st) && !limLeft()) return limStop(i);
+  const m = modal(`<div class="sfintro"><div class="sfbadge night">${ICON.moon.replace("<svg", '<svg width="44" height="44"')}</div>
+    <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
+    <p class="pnote">${done ? "Turno già superato. Se ti manca il pronto soccorso, puoi rifarlo." : `Sei di guardia al pronto soccorso delle piante. Hai ${SF.TIME} secondi: <b>salvane almeno ${nt.goal}</b> e la casella è tua.`}</p>
+    <ul class="sfcauses">${nt.causes.map(k => `<li>${CAUSES[k]}</li>`).join("")}</ul></div>
+    <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn ghost" data-close="1">Non ora</button>`);
+  m.querySelector("#ntGo").onclick = () => { m.remove(); startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) }); };
+}
+function nightResult(seed, ev, night){
+  const st = STEPS[night.i], me = scoreOf(ev), ok = me.saved >= night.goal, first = ok && !S.done.includes(st.id);
+  let g = 0, x = 0;
+  if (first) {   // prima volta superata: conta come lezione nuova finita
+    g = NIGHT_GOCCE; x = RULES.stepXp; S.gocce += g; S.xp += x; S.prog[st.id] = 1; S.done.push(st.id);
+    limUse(st); bumpStreak(); missEv("lesson");
+  }
+  missEv("sfida"); const ups = first ? settleLevel() : []; save();
+  const q = makeQueue(seed, night.causes, night.plants);
+  const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
+  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
+    <h2>${ok ? "Turno superato!" : "Turno finito"}</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
+    <p class="sfline">${ok ? (first ? `Casella completata: +${g} gocce e un po’ di esperienza.` : "Ancora una volta, il reparto è salvo.") : `Ne servivano ${night.goal}. Il primario sospira e ti rimanda in corsia.`}</p>
+    <ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
+    <div class="lfoot sfacts">${ok ? `<button class="btn" id="ntBack">Torna al percorso</button>` : `<button class="btn" id="ntAgain">Riprova</button><button class="btn ghost" id="ntBack">Torna al percorso</button>`}</div></section>`;
+  scrollTo(0, 0);
+  const back = () => { tab = "path"; render(); if (ups.length) levelCheers(ups); };
+  document.getElementById("quit").onclick = back; document.getElementById("ntBack").onclick = back;
+  document.getElementById("ntAgain")?.addEventListener("click", () => nightIntro(night.i));
+}

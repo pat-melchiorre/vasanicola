@@ -34,7 +34,7 @@ let tab = "path";
    Caselle a più lezioni: come si scelgono le domande
    ========================================================= */
 const authored = st => [{ title:"Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
-const lessonCount = st => authored(st).length + 1;
+const lessonCount = st => st.night ? 1 : authored(st).length + 1;   // il Turno di notte è una partita sola
 const lessonTitle = (st, li) => li < authored(st).length ? authored(st)[li].title : (st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento");
 // Chiave di una domanda (il testo), per ricordare quelle viste
 const qKey = it => it.q || it.title || "";
@@ -573,7 +573,7 @@ function renderPath(){
     const nodes = steps.map(([s, i], k) => {
       const done = S.done.includes(s.id), current = i === cur, locked = cur !== -1 && i > cur;
       const pr = progOf(s), n = lessonCount(s), partial = !done && pr > 0;
-      const cls = (done ? "done" : current ? "current" : locked ? "locked" : "") + ((current || partial) ? " ringed" : "");
+      const cls = (done ? "done" : current ? "current" : locked ? "locked" : "") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
       const ico = done ? NODE_IC("check") : locked ? NODE_IC("lock") : NODE_IC(s.icon);
       // Lo stepper si vede sulla casella in corso: un segmento per lezione, pieni quelli fatti
       const ring = (current || partial) ? stepperRing(pr, n) : "";
@@ -609,6 +609,7 @@ function stepperRing(pr, n){
 }
 // Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
+  if (STEPS[i].night) return nightIntro(i);   // casella del Turno di notte (js/sfida.js)
   const st = STEPS[i], pr = progOf(st), n = lessonCount(st), done = pr >= n;
   if (!done && !limFree(st) && !limLeft()) return limStop(i);   // tempo libero finito: al posto della casella, la fine della giornata
   const bar = `<div class="steps" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < pr ? "on" : ""}"></i>`).join("")}</div>`;
