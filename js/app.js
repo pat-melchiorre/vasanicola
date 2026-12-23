@@ -371,6 +371,9 @@ addEventListener("resize", syncEdges);
 const TOAST_MAX = 4, TOAST_GAP = 600;
 let toastLast = 0;   // quando se ne va l'ultimo della pila: il prossimo non può andarsene prima
 function toastStack(){ let s = document.querySelector(".toasts"); if (!s) { s = document.createElement("div"); s.className = "toasts"; s.setAttribute("role", "status"); s.setAttribute("aria-live", "polite"); document.body.appendChild(s); } return s; }
+// Le variabili del CSS lette dal JavaScript, così tempi e curve stanno in un posto solo (:root in app.css)
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssMs = n => parseFloat(cssVar(n)) * (cssVar(n).endsWith("ms") ? 1 : 1000);
 function toastOut(t){
   if (!t.isConnected || t.classList.contains("out")) return;
   t.classList.add("out");   // sfuma sul posto, senza schiacciarsi
@@ -381,8 +384,8 @@ function toastOut(t){
     t.remove();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     rest.forEach((n, k) => { const dy = y0[k] - n.getBoundingClientRect().top;
-      if (dy) n.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 250, easing: "cubic-bezier(.2,.8,.2,1)" }); });
-  }, 260);
+      if (dy) n.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: cssMs("--t-base"), easing: cssVar("--ease-out") }); });
+  }, cssMs("--t-base"));
 }
 function toast(msg, html){
   const s = toastStack(), t = document.createElement("div"); t.className = "toast";

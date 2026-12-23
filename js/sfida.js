@@ -281,19 +281,10 @@ function nightIntro(i){
 function nightCoach(text, el, then){
   if (!G) return then && then();
   G.paused = performance.now();
-  const r = el ? el.getBoundingClientRect() : { left: 20, top: innerHeight / 2, width: innerWidth - 40, height: 1, bottom: innerHeight / 2 };
-  const c = document.createElement("div"); c.className = "coach"; c.setAttribute("role", "dialog"); c.setAttribute("aria-live", "polite");
-  c.innerHTML = `<div class="coachspot" style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div>
-    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p><button class="btn small" id="coachOk">Ok</button></div>`;
-  document.body.appendChild(c);
-  const b = c.querySelector(".coachbub"), h = b.offsetHeight, M = 16;
-  let y = innerHeight - r.bottom >= h + 2 * M ? r.bottom + 14 : r.top >= h + 2 * M ? r.top - 14 - h : innerHeight - h - M;
-  b.style.top = Math.max(M, Math.min(y, innerHeight - h - M)) + "px";
-  const close = () => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => c.remove(), 200);
+  coachBubble(text, el, { onClose: () => {
     if (G && G.paused) { G.t0 += performance.now() - G.paused; G.paused = 0; }
-    then && setTimeout(then, 220); };
-  c.querySelector("#coachOk").onclick = close;
-  setTimeout(() => b.focus(), 50);
+    then && setTimeout(then, 220);
+  } });
 }
 // I primi tre fumetti, al primo paziente: il sintomo, l'altro sintomo, le risposte
 function nightTutFirst(){

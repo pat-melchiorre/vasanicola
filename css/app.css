@@ -11,6 +11,10 @@
 /* Profondità: lo "spessore" pieno sotto bottoni, card e caselle (0 N 0 colore). Il colore lo sceglie l'elemento.
    Ombre morbide: float per ciò che galleggia sopra la pagina (menu, barra, bottoni fissi), pop per ciò che compare sopra tutto (toast). */
 :root{--depth-xs:1px;--depth-s:3px;--depth:4px;--depth-l:7px;
+  /* ombre neutre: shade per lo spessore dentro barre e bollini, shade-2 più scura (terra, oggetti trascinati), shade-1 un velo.
+     bar-depth: lo spessore in basso dentro il riempimento delle barre. ground: il grigio-verde delle ombre a terra (r,g,b, da usare in rgba) */
+  --shade-1:rgba(0,0,0,.08);--shade:rgba(0,0,0,.14);--shade-2:rgba(0,0,0,.18);
+  --bar-depth:inset 0 calc(var(--depth) * -1) 0 var(--shade);--ground:110,118,92;
   --shadow-float:0 6px 20px rgba(45,35,15,.14);--shadow-pop:0 10px 30px rgba(30,20,10,.22)}
 /* Tempi delle animazioni: tap (risposta al tocco), fast, base, slow, long, xlong. Oltre il secondo sono animazioni d'ambiente
    (nuvole, pioggia, ondeggiamenti) e restano scritte a mano. Curve: out (entrata morbida), inout, pop (piccolo rimbalzo), bounce (rimbalzo deciso). */
@@ -153,7 +157,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .lhead{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-5)}
 .lhead button{width:36px;height:36px;display:grid;place-items:center;color:var(--ink-2)}
 .prog{flex:1;height:16px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--leaf);border-radius:var(--r-pill);transition:width var(--t-slow) ease;box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.12)}
+.prog i{display:block;height:100%;width:0;background:var(--leaf);border-radius:var(--r-pill);transition:width var(--t-slow) ease;box-shadow:var(--bar-depth)}
 .kind{font-size:var(--fs-xs);font-weight:var(--fw-heavy);text-transform:uppercase;letter-spacing:.06em;color:var(--leaf-dark);margin-bottom:var(--s-1)}
 .q{font-family:var(--body);font-weight:var(--fw-bold);font-size:var(--fs-xl);line-height:var(--lh-snug);margin-bottom:var(--s-4)}
 .qbody{flex:1;display:flex;flex-direction:column}
@@ -390,7 +394,7 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 @keyframes lvRays{to{transform:rotate(360deg)}}
 
 .lres .lvres,.lvpm .lvres{border:0;background:var(--note)}.lres .lvres .bar,.lvpm .lvres .bar{height:14px;background:var(--note-2)}
-.lres .lvres .bar i,.lvpm .lvres .bar i{background:var(--note-bar);box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.14)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
+.lres .lvres .bar i,.lvpm .lvres .bar i{background:var(--note-bar);box-shadow:var(--bar-depth)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
 .lres .lvres .lvhead b,.lvpm .lvres .lvhead b{color:var(--note-ink-2)}.lres .lvres .lvhead em,.lvpm .lvres .lvhead em{color:var(--note-ink-3)}
 /* ---- Erbario: curiosità a carosello ---- */
 .fcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-5) var(--s-2);scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -652,21 +656,21 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .rpot.settle .leaves{animation:leafSettle var(--t-long) ease-out;transform-box:view-box;transform-origin:60px 82px}
 @keyframes potSettle{0%{transform:translate(-50%,-96.2%) scale(1.05,.93)}55%{transform:translate(-50%,-96.2%) scale(.98,1.03)}100%{transform:translate(-50%,-96.2%)}}
 @keyframes leafSettle{0%{transform:skewX(7deg)}35%{transform:skewX(-4deg)}70%{transform:skewX(1.5deg)}100%{transform:none}}
-.rflag{position:absolute;top:2%;right:-4%;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:var(--fw-heavy);font-size:var(--fs-m);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.rflag{position:absolute;top:2%;right:-4%;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:var(--fw-heavy);font-size:var(--fs-m);color:#fff;box-shadow:0 2px 0 var(--shade)}
 .rflag.em{background:var(--bad)}
 .rflag.dry{background:var(--bg)}
 .rflag.dry svg{width:16px;height:16px}
 /* posti: un'ombra ovale sul piano d'appoggio; "+" dove si può piantare; durante il trascinamento si vedono tutti */
 .rspot{position:absolute;transform:translate(-50%,-50%);aspect-ratio:4/1;border-radius:50%;border:0;padding:0;background:none;opacity:0;transition:opacity var(--t-fast);pointer-events:none}
-.rspot.plus{opacity:1;background:rgba(0,0,0,.08)}
+.rspot.plus{opacity:1;background:var(--shade-1)}
 .rspot.rect{border-radius:var(--r-xs)}
 .room.dragging .rspot{opacity:0}
 /* Segnaposto del trascinamento: la sagoma della pianta che ci andrebbe, tratteggiata, in piedi sul suo piano.
    shelf = davanzale e mensole; floor = a terra, con l'impronta; hang = appesa al gancio con il cordino */
-.rghost{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;aspect-ratio:78/102;box-sizing:border-box;border-radius:26%/20%;background:rgba(120,128,104,.16);border:3px dashed rgba(110,118,92,.38);opacity:0;pointer-events:none;transition:opacity var(--t-base),transform var(--t-slow) var(--ease-bounce),background-color var(--t-base),border-color var(--t-base)}
+.rghost{position:absolute;transform:translate(-50%,-100%);transform-origin:50% 100%;aspect-ratio:78/102;box-sizing:border-box;border-radius:26%/20%;background:rgba(var(--ground),.16);border:3px dashed rgba(var(--ground),.38);opacity:0;pointer-events:none;transition:opacity var(--t-base),transform var(--t-slow) var(--ease-bounce),background-color var(--t-base),border-color var(--t-base)}
 .rghost.hang{transform-origin:50% 0}
-.rghost.floor::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-10%;height:18%;border-radius:50%;background:rgba(110,118,92,.2)}
-.rghost.hang::before{content:"";position:absolute;left:50%;bottom:100%;height:var(--str);margin-left:-1px;border-left:2px dashed rgba(110,118,92,.5)}
+.rghost.floor::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-10%;height:18%;border-radius:50%;background:rgba(var(--ground),.2)}
+.rghost.hang::before{content:"";position:absolute;left:50%;bottom:100%;height:var(--str);margin-left:-1px;border-left:2px dashed rgba(var(--ground),.5)}
 .room.dragging .rghost.ok{opacity:1}
 /* ci entri con la pianta: la sagoma si gonfia un po', si schiarisce, il bordo diventa verde pieno e respira */
 .room.dragging .rghost.ok.over{transform:translate(-50%,-100%) scale(1.08);background:rgba(255,255,255,.55);border-style:solid;border-color:var(--leaf);animation:ghostPulse 1.2s ease-in-out var(--t-slow) infinite}
@@ -794,7 +798,7 @@ html:has(.modal){overflow:hidden}
 .coachbub:focus{outline:none}
 /* il conto sta tra il disegno e la scritta */
 .mscount{position:relative;align-self:stretch;margin:0 var(--s-1) 3px;height:22px;padding:0 var(--s-2);box-sizing:border-box;border-radius:var(--r-pill);background:var(--bg);color:var(--missions-dark);
-  font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-xs);line-height:22px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-xs);line-height:22px;box-shadow:0 2px 0 var(--shade)}
 .msbox.all .mscount{background:var(--bg);color:var(--leaf-mid)}
 /* In mappa: l'etichetta che segna l'inizio di una zona, tra due linee (come Duolingo) */
 .zdiv{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-6) var(--s-6) var(--s-2);color:var(--ink-2);font-family:var(--display);font-size:var(--fs-l);letter-spacing:.01em}
@@ -872,7 +876,7 @@ html:has(.modal){overflow:hidden}
 .sfopts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:auto;padding:var(--s-4) 0 var(--s-2)}
 .sfopts.col{grid-template-columns:1fr}   /* tre risposte: una sotto l’altra, larghe quanto lo schermo */
 .sfopts .opt{min-height:64px;text-align:center;justify-content:center;font-size:var(--fs-m)}
-.sffx{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:var(--display);font-size:var(--fs-4xl);opacity:0;pointer-events:none;z-index:var(--z-fx);text-shadow:0 3px 0 rgba(0,0,0,.12);letter-spacing:.01em}
+.sffx{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:var(--display);font-size:var(--fs-4xl);opacity:0;pointer-events:none;z-index:var(--z-fx);text-shadow:0 3px 0 var(--shade);letter-spacing:.01em}
 .sffx.show{animation:sfFx var(--t-long) ease-out forwards}
 .sffx.ok{color:var(--leaf)}.sffx.ko{color:var(--challenge)}
 @keyframes sfFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
@@ -925,7 +929,7 @@ html:has(.modal){overflow:hidden}
 .wscene{display:flex;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-3) 0}
 .wplant{width:132px;flex:none}
 .wsoil{display:flex;flex-direction:column;gap:2px;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--surface-2);min-width:120px}
-.wsoil i{display:block;height:16px;border-radius:var(--r-pill);background:var(--soil);margin-bottom:var(--s-1);box-shadow:inset 0 calc(var(--depth-s) * -1) 0 rgba(0,0,0,.18)}
+.wsoil i{display:block;height:16px;border-radius:var(--r-pill);background:var(--soil);margin-bottom:var(--s-1);box-shadow:inset 0 calc(var(--depth-s) * -1) 0 var(--shade-2)}
 .wsoil span{font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
 .wsoil b{font-size:var(--fs-l)}
 .wbtns .opt{display:flex;align-items:center;justify-content:center;gap:var(--s-2)}
@@ -972,7 +976,7 @@ html:has(.modal){overflow:hidden}
 .plspot b{font-size:var(--fs-m)}.plspot small{font-size:var(--fs-xs);color:var(--ink-2);line-height:var(--lh-snug)}
 .plspot.over{border-color:var(--z,var(--leaf));background:color-mix(in srgb,var(--z,var(--leaf)) 12%,var(--bg));transform:scale(1.04)}
 .pltoken{align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;cursor:grab;transition:transform var(--t-base) var(--ease-pop);user-select:none;-webkit-user-select:none}
-.pltoken.drag{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.pltoken.drag{transition:none;cursor:grabbing;z-index:5;filter:drop-shadow(0 8px 10px var(--shade-2))}
 .pltoken span{font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--ink-2)}
 .pltoken.placed span{opacity:0}
 .t-place .qstage,.t-place .qspace{display:none}
@@ -1473,11 +1477,11 @@ button.prow:active{background:var(--surface)}
 .pico{display:flex}
 /* barra come quella delle lezioni, con il conto dentro */
 .mbar{position:relative;flex:1;height:18px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
-.mbar i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:var(--r-pill);box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.12);transition:width var(--t-slow) ease}
+.mbar i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:var(--r-pill);box-shadow:var(--bar-depth);transition:width var(--t-slow) ease}
 .mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-xs);line-height:18px;color:var(--ink)}
 /* nel post-it la barra prende i toni del giallo: binario più scuro della carta, riempimento ambra */
 .pit .mbar{background:var(--py2)}
-.pit .mbar i{background:var(--note-bar);box-shadow:inset 0 calc(var(--depth) * -1) 0 rgba(0,0,0,.14)}   /* come la barra dell’esperienza: l’ambra dello spessore del badge */
+.pit .mbar i{background:var(--note-bar);box-shadow:var(--bar-depth)}   /* come la barra dell’esperienza: l’ambra dello spessore del badge */
 .pit .mbar span{color:var(--pink)}
 .rcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s-1);margin:0 0 var(--s-5);padding:var(--s-5) var(--s-4);border:2px solid var(--line);border-radius:var(--r-l)}   /* niente spessore: non si tocca */
 .rcard.lock{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
@@ -1617,8 +1621,8 @@ button.prow:active{background:var(--surface)}
 .sfmascot{display:grid;place-items:center;margin-bottom:var(--s-2)}
 .sfmascot .sfill{position:static;transform:none;width:96px}
 .sfmascot{position:relative}.sfmascot .sfill{position:relative;left:auto;top:auto;z-index:1}
-.sfmascot::after{content:"";position:absolute;left:50%;bottom:-2px;width:80px;height:14px;transform:translateX(-50%);border-radius:50%;background:rgba(110,118,92,.2)}   /* ombra a terra sotto il vaso con la sirena */
+.sfmascot::after{content:"";position:absolute;left:50%;bottom:-2px;width:80px;height:14px;transform:translateX(-50%);border-radius:50%;background:rgba(var(--ground),.2)}   /* ombra a terra sotto il vaso con la sirena */
 .lvpm .kind{margin:0;color:var(--note-ink-3)}
 .lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}
 .lvnext{margin:var(--s-2) 0 0;color:var(--note-ink);font-weight:var(--fw-bold);font-size:var(--fs-s)}
-.sfart.appear{animation:lvPop var(--t-long) var(--ease-pop) .3s backwards}   /* la Sfida compare dopo il primo Turno di notte superato */
+.sfart.appear{animation:lvPop var(--t-long) var(--ease-pop) var(--t-base) backwards}   /* la Sfida compare dopo il primo Turno di notte superato */
