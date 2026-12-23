@@ -1576,20 +1576,25 @@ button.prow:active{background:var(--surface)}
   .emfx.ko .emplant{animation:none}
 }
 
-/* Finestre "da guardare" (pollice verde, fagiolo): icona grande, titolo, una battuta, poche tessere con icona */
-.pm{text-align:center}
-.pm h2{margin:var(--s-2) 0 var(--s-1)}
+/* Finestre "da guardare" (pollice verde, fagiolo): gruppi staccati tra loro (gap grande), elementi vicini dentro il gruppo.
+   1) in alto: icona, titolo, battuta · 2) cosa c'è da sapere (settimana, riga con icona) · 3) il bottone */
+.pm{display:flex;flex-direction:column;gap:var(--s-6);text-align:center;padding-top:var(--s-2)}
+.pm > *{margin:0}
+.pm > .bweek{margin:0 auto}
+.pm > .pmtop{margin-bottom:var(--s-2)}
+.pm > .btn{margin-top:var(--s-2)}   /* i gruppi in cima e in fondo si staccano un po' di più di quelli in mezzo */
+.pmtop{display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}
+.pmtop h2{margin:var(--s-2) 0 0}
 .pmhero{display:grid;place-items:center;min-height:110px}
-.pmsub{margin:var(--s-2) 0 var(--s-4);color:var(--ink-2);text-wrap:balance}
+.pmsub{margin:0;color:var(--ink-2);text-wrap:balance}
 .pmchip{display:inline-block;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
-.pmtime{display:inline-flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 0;font-size:var(--fs-m);color:var(--ink-2)}
+.pmtime{display:inline-flex;align-items:center;gap:var(--s-2)}
 .pmtime svg{flex:none}
 /* una riga con icona: bianca col bordo grigio; .off = non disponibile, come la Ricerca chiusa nelle Missioni */
-.pmrow{display:flex;align-items:center;gap:var(--s-3);margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:left}
+.pmrow{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:left}
 .pmrow > svg{flex:none;width:36px;height:36px}
 .pmrow p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
 .pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
 .pmrow.off{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
-.bweek + .pmrow{margin-top:var(--s-5)}

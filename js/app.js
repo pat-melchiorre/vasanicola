@@ -1036,10 +1036,12 @@ function openStreak(){
   const say = !n ? "Cotone pronto, fagiolo pronto. Manchi solo tu."
     : today ? "Annaffiato per oggi. Lui cresce, tu riposa."
     : "Oggi ancora a secco. Una lezione e lo salvi.";
-  modal(`<div class="pm"><div class="pmhero${today || !n ? "" : " thirsty"}">${beanSVG(beanStage(n), 120)}</div>
+  modal(`<div class="pm"><div class="pmtop"><div class="pmhero${today || !n ? "" : " thirsty"}">${beanSVG(beanStage(n), 120)}</div>
     <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><span class="pmchip">${n ? cur.name : "Da piantare"}</span>
-    <p class="pmsub">${say}</p>${weekRow()}
-    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p></div><button class="btn" data-close="1">Ok</button></div>`);
+    <p class="pmsub">${say}</p></div>
+    ${weekRow()}
+    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p></div>
+    <button class="btn" data-close="1">Ok</button></div>`);
 }
 // Riquadro delle gocce guadagnate: goccia grande, totale e da dove arrivano
 const dropBox = (g, parts) => `<div class="dropbox"><div class="dbicon">${ILL.drop}</div><div class="dbt"><b>+${g}</b><span>Gocce</span></div>

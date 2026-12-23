@@ -116,10 +116,11 @@ const POL_SAY = ["Lui riposa, le tue piante no.", "Ultima tacca: usala con sagge
 function polExplain(){
   const n = polTacche(), when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto
   // il tempo di ricarica scritto come la scadenza dei post-it nelle Missioni: testo e sveglia
-  modal(`<div class="pm"><div class="pmhero">${thumbSVG(pol().v / POL_MAX, 96)}</div>
-    <p class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</p>
-    <p class="pmsub">${POL_SAY[n]}</p>
-    <div class="pmrow">${ILL.serra}<p><b>Cure in serra</b>lo velocizzano</p></div>
+  // tre gruppi ben staccati: chi sei (icona, ricarica, battuta), cosa puoi fare, il bottone
+  modal(`<div class="pm"><div class="pmtop"><div class="pmhero">${thumbSVG(pol().v / POL_MAX, 96)}</div>
+    <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
+    <p class="pmsub">${POL_SAY[n]}</p></div>
+    <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p></div>
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);
