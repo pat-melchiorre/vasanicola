@@ -107,9 +107,13 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .zone p{margin:var(--s-1) 0 0;font-size:var(--fs-s);opacity:.95}
 .path{display:flex;flex-direction:column;align-items:center;padding:var(--s-12) 0 var(--s-3)}
 .node{position:relative;width:76px;height:70px;border-radius:var(--r-xl);display:grid;place-items:center;background:var(--leaf);box-shadow:0 var(--depth-l) 0 var(--leaf-shadow);color:#fff;transition:transform var(--t-tap),box-shadow var(--t-tap)}
-.node:active{transform:translateY(6px);box-shadow:0 var(--depth-xs) 0 var(--leaf-shadow)}
-.node.done{background:var(--sun);box-shadow:0 var(--depth-l) 0 var(--sun-dark);color:var(--sun-ink)}
+/* premuta: scende dello spessore e resta solo il bordino sotto, come i bottoni. Le completate restano premute per sempre */
+.node:active,.node.done{transform:translateY(calc(var(--depth-l) - var(--depth-xs)));box-shadow:0 var(--depth-xs) 0 var(--leaf-shadow)}
+.node.done{background:var(--sun);box-shadow:0 var(--depth-xs) 0 var(--sun-dark);color:var(--sun-ink)}
 .node.locked{background:var(--locked);box-shadow:0 var(--depth-l) 0 var(--locked-dark);color:var(--locked-dark);cursor:not-allowed}
+.node.locked:active{box-shadow:0 var(--depth-xs) 0 var(--locked-dark)}
+/* l’anello di avanzamento e il fumetto restano fermi mentre la casella scende */
+.node:active > svg.ring,.node.done > svg.ring,.node:active > .bubble{translate:0 calc(var(--depth-xs) - var(--depth-l))}
 .node.current::after{content:"";position:absolute;inset:-10px;border-radius:calc(var(--r-xl) + 8px);border:4px solid var(--leaf);opacity:.35;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.15}}
 .bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:var(--bg);color:var(--leaf-dark);border:2px solid var(--line);padding:var(--s-2) var(--s-3);border-radius:var(--r-s);white-space:nowrap;font-weight:var(--fw-heavy);font-size:var(--fs-s);animation:float 2s ease-in-out infinite}
@@ -137,8 +141,9 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .zsec .path{position:relative;z-index:1}
 .zsec .node{background:var(--z);box-shadow:0 var(--depth-l) 0 var(--zs)}
 .zsec .node:active{box-shadow:0 var(--depth-xs) 0 var(--zs)}
-.zsec .node.done{background:var(--sun);box-shadow:0 var(--depth-l) 0 var(--sun-dark)}
+.zsec .node.done{background:var(--sun);box-shadow:0 var(--depth-xs) 0 var(--sun-dark)}
 .zsec .node.locked{background:var(--locked);box-shadow:0 var(--depth-l) 0 var(--locked-dark)}
+.zsec .node.locked:active{box-shadow:0 var(--depth-xs) 0 var(--locked-dark)}
 .zsec .node.current::after{border-color:var(--z)}
 .zsec .bubble{color:var(--zs)}
 .teaser{margin:var(--s-1) var(--s-4) var(--s-6);padding:var(--s-4) var(--s-4);border:2px dashed var(--line);border-radius:var(--r-m);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-normal)}
