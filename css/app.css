@@ -1614,7 +1614,7 @@ button.prow:active{background:var(--surface)}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
-.pmrow .btn{flex:none;width:auto}   /* la CTA dentro la riga (es. "Vai" al negozio) resta della sua misura */
+.pmrow .btn{flex:none;width:auto;margin-bottom:var(--depth)}   /* la CTA dentro la riga resta della sua misura; il margine pari allo spessore centra bottone + spessore nella riga */
 .pmrow{position:relative}
 .pminfo{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:calc(var(--s-2) * -1) calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0;border:0;background:none;color:var(--off-ink);cursor:pointer}
 .pminfo[aria-expanded="true"]{color:var(--ink-2)}

@@ -1057,7 +1057,7 @@ function openStreak(){
     <h2>${n} ${n === 1 ? "giorno" : "giorni"} di fila</h2><span class="pmchip">${n ? cur.name : "Da piantare"}</span>
     <p class="pmsub">${say}</p></div>
     ${weekRow()}
-    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p>${st.lids ? "" : `<button class="btn small" data-gotab="negozio">Vai</button>`}</div>
+    <div class="pmrow${st.lids ? "" : " off"}">${sprayerSVG(36)}<p><b>Spruzzini ${st.lids}/${SPRAY.max}</b>${st.lids ? "Salvano un giorno saltato." : "Nessuno: li trovi nel Negozio."}</p>${st.lids ? "" : `<button class="btn small ghost" data-gotab="negozio">Vai</button>`}</div>
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 // Riquadro delle gocce guadagnate: goccia grande, totale e da dove arrivano
