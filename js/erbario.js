@@ -150,14 +150,11 @@ function openCard(id){
     <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${i < shown ? esc(f) : rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 132)}</div>
-      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p></div></div>
-    ${titleBox(id)}
+      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
     <div class="nbpaper">
-      <div class="nbpair">${water}${place}</div>
-      ${orig}
-      <div class="kind">Appunti</div>
-      <div class="fcar" role="list" aria-label="Appunti">${notes}</div>
-      <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div></div>
+      ${water}${place}${orig}
+      <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div>
+        <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div></div></div>
     <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata

@@ -1616,11 +1616,16 @@ button.prow:active{background:var(--surface)}
 .nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
 .nbbox > svg{flex:none;width:32px;height:32px}
 .nbbox.off b,.nbbox.off p,.pit.off p{color:var(--off-ink-2)}
-.nbbox.title{--tier:var(--off-ink);gap:var(--s-2)}
-.nbbox.title.t1{--tier:var(--tier-1)}.nbbox.title.t2{--tier:var(--tier-2)}.nbbox.title.t3{--tier:var(--tier-3)}
-.nbbox.title:is(.t1,.t2,.t3){background:color-mix(in srgb,var(--tier) 14%,var(--bg));border-color:color-mix(in srgb,var(--tier) 40%,var(--bg))}
-.nbbox.title .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 22%,var(--bg))}
-.nbbox.title .bar i{background:var(--tier)}
+/* titolo: sotto al nome, senza riquadro. La barra prende il colore del badge (--tier) da Custode in su */
+.nbtitle{--tier:var(--ink-2);position:relative;display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
+.nbtitle.t1{--tier:var(--tier-1)}.nbtitle.t2{--tier:var(--tier-2)}.nbtitle.t3{--tier:var(--tier-3)}
+.nbtitle > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}
+.nbtitle b{font-size:var(--fs-m);line-height:var(--lh-snug)}
+.nbtitle p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
+.nbtitle .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 18%,var(--off-bg))}
+.nbtitle .bar i{background:var(--tier)}
+.nbtitle .pminfo{align-self:flex-start;color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.nbtitle .pmtip{right:0}
 /* la parte sotto il titolo è il quaderno: i marroni della carta (gli stessi della scheda prima del rifacimento).
    Ridefinisce le variabili, così riquadri, mappa, post-it e pallini prendono da sole i toni giusti */
 .nbpaper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--line:#e6d8c6;--line-leaf:#dcc6ab;
@@ -1630,17 +1635,14 @@ button.prow:active{background:var(--surface)}
 .nbpaper .nbbox p{color:var(--ink-2)}
 .nbpaper .nbbox.water > svg{color:var(--ink-2)}
 .nbpaper .nbbox.place > svg{filter:grayscale(1) sepia(1) saturate(.8)}   /* le icone dei posti sono a colori (SPOTS): qui color carta */
-.nbbox.title{margin-top:calc(var(--s-1) * -1)}
-.nbbox.title .pminfo{align-self:flex-start;margin:calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0 0;color:color-mix(in srgb,var(--ink) 45%,transparent)}   /* inchiostro trasparente: si legge sul grigio, sul verde, sul viola e sul giallo */
-.nbbox.title .pmtip{right:0}
-.nbpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
-.nbpair .nbbox{gap:var(--s-2);padding:var(--s-3) var(--s-2)}   /* mezza larghezza: meno spazio attorno, più posto al testo */
-.nbpair .nbbox > svg{width:24px;height:24px}
+/* appunti: i post-it dentro un riquadro color carta; il carosello esce dai bordi per far vedere che continua */
+.nbnotes{padding:var(--s-3) 0 var(--s-1);border-radius:var(--r-l);background:var(--surface-2)}
+.nbnotes .fcar{margin:0 calc(var(--s-4) * -1) 0 0;padding-left:var(--s-4)}
 .nbbox.orig b{margin-bottom:var(--s-1)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
-.nbpaper > .kind{margin:var(--s-2) 0 0}
 .nbpaper .fdots{margin:0 0 var(--s-2)}
+.nbnotes .pit.note{--py:var(--bg)}   /* sul fondo carta il post-it è bianco */
 /* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
 .fcar .pit{flex:0 0 78%;scroll-snap-align:center;min-height:150px;margin:var(--s-2) 0}
 .pit.note{--py:var(--surface);--py2:var(--surface-2);--pink:var(--ink);--py-ink:var(--ink-2);border:2px solid var(--line)}
