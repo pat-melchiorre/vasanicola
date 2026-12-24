@@ -403,8 +403,6 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 .lres .lvres .bar i,.lvpm .lvres .bar i{background:var(--note-bar);box-shadow:var(--bar-depth)}   /* il colore dello spessore del badge, con l'ombra sotto come le altre barre */
 .lres .lvres .lvhead b,.lvpm .lvres .lvhead b{color:var(--note-ink-2)}.lres .lvres .lvhead em,.lvpm .lvres .lvhead em{color:var(--note-ink-3)}
 /* ---- Erbario: curiosità a carosello ---- */
-.fcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-5) var(--s-2);scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
-.fcar::-webkit-scrollbar{display:none}
 
 .pill.streak svg{width:26px;height:31px;margin:calc(var(--s-1) * -1) 0}
 /* ---- Livello col sole ---- */
@@ -1525,6 +1523,7 @@ button.prow:active{background:var(--surface)}
 
 /* Animazione ridotta (impostazione del telefono): tutte le eccezioni in un posto solo, in fondo così vincono sempre */
 @media (prefers-reduced-motion:reduce){
+  .nbstack > .pit{transition:none}.nbstack{--sway:0deg !important}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .lvfx,.lvfxin,.lvfxbadge,.lvfxrays,.lvbadgebox.pop{animation:none}.lvfx .confetti{display:none}
   .rghost{transition:opacity var(--t-base)}.room.dragging .rghost.ok.over{transform:translate(-50%,-100%);animation:none}.rpot.settle,.rpot.settle .leaves{animation:none}
@@ -1622,29 +1621,30 @@ button.prow:active{background:var(--surface)}
 .nbtitle .bar i{background:var(--tier)}
 .nbtitle .pminfo{align-self:center;color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .nbtitle .pmtip{right:0}
-/* la parte sotto il titolo è il quaderno: i marroni della carta (gli stessi della scheda prima del rifacimento).
-   Ridefinisce le variabili, così riquadri, mappa, post-it e pallini prendono da sole i toni giusti */
-.nbpaper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--line:#e6d8c6;--line-leaf:#dcc6ab;
-  display:flex;flex-direction:column;gap:var(--s-3);color:var(--ink)}
-.nbpaper .nbbox.orig{background:var(--surface);border-color:var(--surface)}   /* più chiaro dei cartellini: la mappa deve staccare */
+/* La parte sotto il titolo è il quaderno: i marroni della carta. .paper ridefinisce le variabili dei colori, così
+   riquadri, mappa, appunti e il bottone (es. "Condividi") prendono da soli i toni giusti; .nbpaper è l'impaginazione */
+.paper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--leaf-shadow:#5c3a20;--line:#e6d8c6;--line-leaf:#dcc6ab}
+.nbpaper{display:flex;flex-direction:column;gap:var(--s-3);color:var(--ink)}
+.nbpaper .nbbox{background:var(--surface);border-color:var(--surface)}   /* acqua, posto, origine: il fondo della mappa */
 .nbpaper .nbbox p{color:var(--ink-2)}
-/* acqua e posto: bianchi col bordo grigio, dentro i colori di ciascuno */
-.nbbox.water > svg{color:var(--water)}
-.nbbox.water b{color:var(--water-dark)}
-.nbbox.place b{color:var(--sun-ink)}
-/* appunti: i post-it dentro un riquadro color carta; il carosello esce dai bordi per far vedere che continua */
-.nbnotes{padding:var(--s-3) 0;border-radius:var(--r-l);background:var(--surface-2)}
-.nbnotes .fcar{margin:0 calc(var(--s-4) * -1) 0 0;padding-left:var(--s-4)}
+.nbpaper .nbbox > svg{color:var(--ink-2)}
 .nbbox.orig b{margin-top:var(--s-2)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
-.nbnotes .pit.note{--py:var(--bg);--py2:var(--bg);--py-ink:var(--ink-2);border:0;box-shadow:none}
-.nbnotes .pit.note .ptop{border-bottom-color:var(--surface-2)}
-/* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
-.fcar .pit{flex:0 0 86%;scroll-snap-align:center;min-height:200px;margin:var(--s-2) 0}
-.nbnotes .pit.note p{font-size:var(--fs-l);line-height:var(--lh-normal)}
-.pit.note{--pink:var(--ink);border:2px solid var(--line)}
-.pit.note .ptop{border-bottom:2px solid var(--line)}
-.pit.note p{flex:none;margin:0;text-align:center}
+/* appunti: una pila di foglietti sul fondo della mappa. Sopra dritto e bianco, sotto storti e più scuri.
+   --pos: posto nella pila (0 sopra); --r: quanto è storto; --sway: l'ondeggiare mentre scorri */
+.nbnotes{padding:var(--s-5) var(--s-4);border-radius:var(--r-l);background:var(--surface)}
+.nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
+.nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
+.nbstack > .pit{grid-area:1 / 1;min-height:200px;z-index:calc(10 - var(--pos));
+  transform:rotate(calc(var(--r) + var(--sway) * (var(--pos) + .4)));transition:transform var(--t-slow) var(--ease-out),background var(--t-base)}
+.nbstack > .pit.under{--py:var(--line-leaf);--py2:var(--line-leaf);box-shadow:0 var(--depth-s) 0 color-mix(in srgb,var(--leaf) 45%,var(--line-leaf))}
+.nbstack > .pit.under:not(.go) > *{visibility:hidden}   /* sotto si vede solo il bordo del foglietto */
+.nbstack > .pit.hid{opacity:0}
+.nbstack > .pit.go{--py:var(--bg);--py2:var(--bg);box-shadow:none;z-index:20;animation:noteAway var(--t-base) var(--ease-inout) both}
+@keyframes noteAway{to{transform:translate(-8%,14%) rotate(-7deg);opacity:0}}
+.pit.note{--py:var(--bg);--py2:var(--bg);--pink:var(--ink);--py-ink:var(--ink-2);border:0}
+.pit.note .ptop{border-bottom:2px solid var(--surface)}
+.pit.note p{flex:none;margin:0;text-align:center;font-size:var(--fs-l);line-height:var(--lh-normal)}
 .pit.note .pbody{justify-content:center}
 .pit.off .ptop{background:none;border-bottom-style:dashed}

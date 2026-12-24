@@ -1274,6 +1274,8 @@ function ask(title, text, okLabel, onOk, cancelLabel){
 // La "i" con il fumetto di spiegazione: dentro un riquadro con position:relative, il fumetto si apre sopra.
 // Si chiude toccandola di nuovo o toccando altrove (lo gestisce modal()).
 const INFO_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
+// Il punto di domanda, gemello della "i" (stesso cerchio, stesso tratto)
+const ASK_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.4" fill="currentColor"/></svg>`;
 const infoTip = (text, label = "Come funziona") => `<button class="pminfo" aria-expanded="false" aria-label="${label}">${INFO_IC}</button><span class="pmtip" role="tooltip" hidden>${text}</span>`;
 function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
@@ -1340,7 +1342,7 @@ function modal(html, opt = {}){
   });
   // Trascina giù per chiudere: vale solo se il pannello è già in cima, altrimenti scorre normalmente
   const p = m.querySelector(".panel"); let y0 = null, x0 = 0, dy = 0;
-  p.addEventListener("touchstart", e => { y0 = (p.querySelector(".mbody")?.scrollTop || 0) <= 0 && !e.target.closest(".fcar") ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, { passive: true });
+  p.addEventListener("touchstart", e => { y0 = (p.querySelector(".mbody")?.scrollTop || 0) <= 0 ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; dy = 0; }, { passive: true });
   p.addEventListener("touchmove", e => { if (y0 === null) return; dy = e.touches[0].clientY - y0;
     if (!p.classList.contains("drag") && Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; return; }
     if (dy > 0) { e.preventDefault(); p.classList.add("drag"); p.style.transform = `translateY(${dy}px)`; } else y0 = null; }, { passive: false });

@@ -131,6 +131,30 @@ function notesOf(id){
 // "Il basilico", "la menta", "l’olivo": per la CTA di condivisione
 const theName = id => artOf(id) + PLANTS[id].name.charAt(0).toLowerCase() + PLANTS[id].name.slice(1);
 
+// Pila degli appunti. Ogni foglietto ha un posto (--pos: 0 sopra, poi sotto); quelli sotto sono storti (--r).
+// Tocco (o Invio/spazio): quello sopra scivola via e finisce in fondo, il successivo sale.
+// Scorrendo la scheda la pila ondeggia un po' (--sway) e poi torna ferma.
+const NOTE_TILT = [0, 3, -2.5, 1.5];   // gradi: sopra dritto, i tre sotto storti di qua e di là
+function notesStack(st, scroller){
+  const cards = [...st.children];
+  const place = () => cards.forEach((n, i) => { const pos = (i - top + cards.length) % cards.length;
+    n.style.setProperty("--pos", pos); n.style.setProperty("--r", (NOTE_TILT[pos] ?? 0) + "deg");
+    n.classList.toggle("under", pos > 0); n.classList.toggle("hid", pos > 3); n.toggleAttribute("inert", pos > 0); });
+  let top = 0, busy = false; place();
+  const next = () => { if (busy || cards.length < 2) return; busy = true; sfx("tap");
+    // quello sopra vola via restando davanti (.go); intanto la pila si riordina e il successivo sale al suo posto
+    const n = cards[top]; n.classList.add("go"); top = (top + 1) % cards.length; place();
+    const done = () => { n.classList.remove("go"); busy = false; };
+    matchMedia("(prefers-reduced-motion: reduce)").matches ? done() : n.addEventListener("animationend", done, { once:true }); };
+  st.addEventListener("click", next);
+  st.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
+  if (!scroller) return;
+  let last = scroller.scrollTop, still;
+  scroller.addEventListener("scroll", () => { const d = scroller.scrollTop - last; last = scroller.scrollTop;
+    st.style.setProperty("--sway", Math.max(-4, Math.min(4, d * .4)) + "deg");
+    clearTimeout(still); still = setTimeout(() => st.style.setProperty("--sway", "0deg"), cssMs("--t-fast")); }, { passive:true });
+}
+
 function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
@@ -140,24 +164,24 @@ function openCard(id){
   const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
     : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
   const spots = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map(s => SPOTS[s]) : null;
-  const water = box(1, "water", `${ICON.drop}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
-  const place = box(2, "place", spots ? `<svg viewBox="0 0 32 32" aria-hidden="true">${spots[0].ic}</svg><div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
-    : `<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
+  const water = box(1, "water", `${INFO_IC}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
+  const place = box(2, "place", spots ? `${ASK_IC}<div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
+    : `${ASK_IC}<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
   const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div>${originMap(id)}<b>Origine: ${o[2]}</b><p>${esc(o[3])}</p></div></div>`
     : `<div class="nbbox off orig"><div><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><b>Origine</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
-  // gli appunti sono post-it come quelli della to do list (postIt in missioni.js), ma grigi e col testo al centro
-  const notes = p.facts.map((f, i) => `<div class="pit note${i < shown ? "" : " off"}" role="listitem" style="--pr:${PI_ROT[i % PI_ROT.length]}deg">
+  // gli appunti sono una pila di foglietti: quello sopra si legge, gli altri spuntano storti da sotto (notesStack)
+  const notes = p.facts.map((f, i) => `<div class="pit note${i < shown ? "" : " off"}" role="listitem">
     <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${i < shown ? esc(f) : rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
-    ${water}${place}
-    <div class="nbpaper">${orig}
-      <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div></div></div>
-    <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
+    <div class="paper nbpaper">${water}${place}${orig}
+      <div class="nbnotes"><div class="nbstack" role="list" tabindex="0" aria-label="Appunti: tocca per passare al prossimo">${notes}</div></div></div>
+    <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata
   m.querySelector("#fridge").addEventListener("click", () => fridgeCard(id));
+  notesStack(m.querySelector(".nbstack"), m.querySelector(".mbody"));
 }
 
 // --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
