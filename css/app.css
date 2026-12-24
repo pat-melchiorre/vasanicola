@@ -144,8 +144,9 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
    La seconda riga di .off la ignorano i browser che non conoscono color-mix, che tengono il grigio-verde */
 .node.ringed .bubble{bottom:calc(100% + 14px + var(--ringw))}
 .nodelabel small{display:block;font-size:var(--fs-xs);color:var(--sun-dark)}
+/* Barre di avanzamento: il fondo è sempre grigio chiaro (--line), il riempimento ha il suo colore */
 .steps{display:flex;gap:var(--s-1);margin:var(--s-3) 0 var(--s-1)}
-.steps i{flex:1;height:10px;border-radius:var(--r-pill);background:var(--surface-2)}
+.steps i{flex:1;height:10px;border-radius:var(--r-pill);background:var(--line)}
 .steps i.on{background:var(--sun)}
 .nodecard p{color:var(--ink-2);margin:var(--s-2) 0 var(--s-4);font-size:var(--fs-m);line-height:var(--lh-normal)}
 .nodecard p b{color:var(--ink)}
@@ -168,7 +169,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .lesson{min-height:var(--screen);display:flex;flex-direction:column;padding:var(--s-4) var(--s-4) var(--s-4)}
 .lhead{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-5)}
 .lhead button{width:36px;height:36px;display:grid;place-items:center;color:var(--ink-2)}
-.prog{flex:1;height:16px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
+.prog{flex:1;height:16px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--leaf);border-radius:var(--r-pill);transition:width var(--t-slow) ease;box-shadow:var(--bar-depth)}
 .kind{font-size:var(--fs-xs);font-weight:var(--fw-heavy);text-transform:uppercase;letter-spacing:.06em;color:var(--leaf-dark);margin-bottom:var(--s-1)}
 .q{font-family:var(--body);font-weight:var(--fw-bold);font-size:var(--fs-xl);line-height:var(--lh-snug);margin-bottom:var(--s-4)}
@@ -217,7 +218,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .krow{display:flex;align-items:center;gap:var(--s-3);background:var(--surface);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--s-3) var(--s-3)}
 .krow .t{flex:1}
 .krow .t b{display:block;font-size:var(--fs-m)}
-.bar{height:12px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden;margin-top:var(--s-1)}
+.bar{height:12px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:var(--s-1)}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:var(--r-pill);transition:width var(--t-xlong) ease}
 .bar.full i{background:var(--leaf)}
 .tag{font-size:var(--fs-xs);font-weight:var(--fw-heavy);padding:3px var(--s-2);border-radius:var(--r-pill);white-space:nowrap}
@@ -856,7 +857,7 @@ html:has(.modal){overflow:hidden}
 .sfgame{padding-top:var(--s-3)}
 .sfhud{display:flex;align-items:center;gap:var(--s-3)}
 .sfhud #quit{width:36px;height:36px;flex:none;display:grid;place-items:center;color:var(--ink-2)}
-.sftime{position:relative;flex:1;height:22px;border-radius:var(--r-pill);background:var(--line,var(--paper-line));overflow:hidden}
+.sftime{position:relative;flex:1;height:22px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
 .sftime i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:var(--r-pill)}
 .sftime.low i{background:var(--challenge)}
 .sftime b{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--ink,var(--ink))}
@@ -950,8 +951,8 @@ html:has(.modal){overflow:hidden}
 .slwrap{position:relative;padding:0 var(--s-2)}
 .slband{position:absolute;top:2px;height:28px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--leaf) 30%,transparent);border:2px dashed var(--leaf);pointer-events:none}
 #slr{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;position:relative}
-#slr::-webkit-slider-runnable-track{height:14px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--z,var(--leaf)) var(--p,50%),var(--surface-2) var(--p,50%))}
-#slr::-moz-range-track{height:14px;border-radius:var(--r-pill);background:var(--surface-2)}
+#slr::-webkit-slider-runnable-track{height:14px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--z,var(--leaf)) var(--p,50%),var(--line) var(--p,50%))}
+#slr::-moz-range-track{height:14px;border-radius:var(--r-pill);background:var(--line)}
 #slr::-moz-range-progress{height:14px;border-radius:var(--r-pill);background:var(--z,var(--leaf))}
 #slr::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:calc(var(--s-2) * -1);border-radius:50%;background:var(--bg);border:3px solid var(--zs,var(--leaf-dark));box-shadow:0 var(--depth-s) 0 var(--zs,var(--leaf-dark))}
 #slr::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--bg);border:3px solid var(--zs,var(--leaf-dark))}
@@ -1454,7 +1455,7 @@ button.prow:active{background:var(--surface)}
 .pfoot{display:flex;align-items:center;gap:var(--s-2)}
 .pico{display:flex}
 /* barra come quella delle lezioni, con il conto dentro */
-.mbar{position:relative;flex:1;height:18px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
+.mbar{position:relative;flex:1;height:18px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
 .mbar i{position:absolute;inset:0 auto 0 0;background:var(--leaf);border-radius:var(--r-pill);box-shadow:var(--bar-depth);transition:width var(--t-slow) ease}
 .mbar span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-xs);line-height:18px;color:var(--ink)}
 /* nel post-it la barra prende i toni del giallo: binario più scuro della carta, riempimento ambra */
@@ -1498,7 +1499,7 @@ button.prow:active{background:var(--surface)}
 .pill.pol{background:var(--surface);color:var(--leaf-dark)}
 .pill.pol .thumb{width:24px;height:24px}
 .polbar{display:flex;gap:var(--s-1);flex:none}
-.polbar i{width:22px;height:10px;border-radius:var(--r-pill);background:#D8E6D0;overflow:hidden}
+.polbar i{width:22px;height:10px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
 .polbar b{display:block;height:100%;background:var(--leaf);border-radius:var(--r-pill)}
 .polday .thumb{flex:none}
 .poltodo{margin:0 0 var(--s-4);padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-1)}
@@ -1628,7 +1629,7 @@ button.prow:active{background:var(--surface)}
 .nbtitle > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}
 .nbtitle b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbtitle p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
-.nbtitle .bar{height:14px;margin:0;background:var(--line)}   /* fondo grigio chiaro e spessore sotto, come le altre barre */
+.nbtitle .bar{height:14px;margin:0}
 .nbtitle .bar i{background:var(--tier);box-shadow:var(--bar-depth)}
 .nbtitle .pminfo{align-self:center;color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .nbtitle .pmtip{right:0}

@@ -726,7 +726,7 @@ function showItem(){
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
-  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { L = null; render(); }, "Resto, dai");
+  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; tab = "path"; render(); centerCurrent(false, from); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
   tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
@@ -1616,11 +1616,12 @@ render();
    Il browser di suo prova a rimettere la pagina dove l'avevi lasciata (e lo fa male): lo spegniamo e decidiamo noi.
    Succede sotto lo splash, quindi lo scorrimento non si vede: quando lo splash sparisce sei già lì. */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-function centerCurrent(smooth){
+// "step": centra quella casella invece di quella in corso (uscendo da una lezione si torna da dove eri partito)
+function centerCurrent(smooth, step){
   if (tab !== "path") return;
-  const nodes = document.querySelectorAll(".node"), el = document.querySelector(".node.current") || nodes[nodes.length - 1];
+  const nodes = document.querySelectorAll(".node"), el = (step !== undefined && document.querySelector(`.node[data-step="${step}"]`)) || document.querySelector(".node.current") || nodes[nodes.length - 1];
   if (!el) return;
-  const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--toph")) || 62;
+  const bar = parseFloat(cssVar("--toph")) || 62;
   const nav = document.querySelector("nav.tabs")?.getBoundingClientRect().height || 0;
   const r = el.getBoundingClientRect(), mid = bar + (innerHeight - bar - nav) / 2;   // centro dello spazio tra barra in alto e menu in basso
   const top = Math.max(0, r.top + scrollY + r.height / 2 - mid);
