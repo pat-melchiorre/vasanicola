@@ -143,24 +143,21 @@ function openCard(id){
   const water = box(1, "water", `${ICON.drop}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
   const place = box(2, "place", spots ? `<svg viewBox="0 0 32 32" aria-hidden="true">${spots[0].ic}</svg><div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
     : `<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
-  const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div></div>`
-    : `<div class="nbbox off orig"><div><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Lo scopri conoscendola meglio.</p></div></div>`;
+  const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div>${originMap(id)}<b>Origine: ${o[2]}</b><p>${esc(o[3])}</p></div></div>`
+    : `<div class="nbbox off orig"><div><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><b>Origine</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
   // gli appunti sono post-it come quelli della to do list (postIt in missioni.js), ma grigi e col testo al centro
   const notes = p.facts.map((f, i) => `<div class="pit note${i < shown ? "" : " off"}" role="listitem" style="--pr:${PI_ROT[i % PI_ROT.length]}deg">
     <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${i < shown ? esc(f) : rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
-    <div class="nbhead"><div class="nbplant">${nbPlant(id, 132)}</div>
+    <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
-    <div class="nbpaper">
-      ${water}${place}${orig}
-      <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div>
-        <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div></div></div>
+    ${water}${place}
+    <div class="nbpaper">${orig}</div>
+    <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div></div>
     <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata
   m.querySelector("#fridge").addEventListener("click", () => fridgeCard(id));
-  const car = m.querySelector(".fcar"), dots = m.querySelectorAll(".fdots i");
-  car.addEventListener("scroll", () => { const k2 = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + parseFloat(getComputedStyle(car).columnGap))); dots.forEach((d, i) => d.classList.toggle("on", i === k2)); }, { passive:true });
 }
 
 // --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
