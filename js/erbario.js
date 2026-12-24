@@ -131,7 +131,8 @@ function notesOf(id){
 const theName = id => artOf(id) + PLANTS[id].name.charAt(0).toLowerCase() + PLANTS[id].name.slice(1);
 
 // Pila degli appunti. Ogni foglietto ha un posto (--pos: 0 sopra, poi sotto); quelli sotto sono storti (--r).
-// Tocco (o Invio/spazio): quello sopra scivola via e finisce in fondo, il successivo sale.
+// Tocco (o Invio/spazio): quello sopra sale, passa dietro e finisce in fondo; il successivo resta in cima.
+// Con un appunto solo non c'è niente sotto, e il tocco dice di studiare ancora.
 // Scorrendo la scheda la pila ondeggia un po' (--sway) e poi torna ferma.
 const NOTE_TILT = [0, 2.5, 5, 7];   // gradi: sopra dritto, sotto sempre più storti dallo stesso lato (salendo si raddrizzano senza scatti)
 function notesStack(st, scroller){
@@ -140,7 +141,9 @@ function notesStack(st, scroller){
     n.style.setProperty("--pos", pos); n.style.setProperty("--r", (NOTE_TILT[pos] ?? 0) + "deg");
     n.classList.toggle("under", pos > 0); n.classList.toggle("hid", pos > 3); n.toggleAttribute("inert", pos > 0); });
   let top = 0, busy = false; place();
-  const next = () => { if (busy || cards.length < 2) return; busy = true; sfx("tap");
+  const next = () => { if (busy) return;
+    if (cards.length < 2) return toast("Studia ancora per trovare nuovi appunti");   // un solo appunto: niente da girare
+    busy = true; sfx("tap");
     // quello sopra vola via restando davanti (.go); intanto la pila si riordina e il successivo sale al suo posto
     const n = cards[top]; n.classList.add("go"); top = (top + 1) % cards.length; place();
     const done = () => { n.classList.remove("go"); busy = false; };
