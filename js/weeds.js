@@ -8,7 +8,7 @@ const WEED = { MAX: 12, MIN_H: 8, MAX_H: 12, STAGE_H: [12, 36], HOLD: 550 };
 // Premio per erbaccia, uguale per ogni stadio: 0 gocce nel 45% dei casi, 1 nel 45%, 2 nel 10% (in media 0,65)
 const WEED_PRIZE = [[.45, 0], [.9, 1], [1, 2]];
 // Zig-zag delle caselle (spostamento orizzontale in px, ripetuto dentro ogni zona): lo usa anche renderPath
-const PATH_OFFSETS = [0, 52, 70, 30, -40, -64, -20];
+const PATH_OFFSETS = [0, 40, 52, 22, -30, -48, -15];   // serpentina del percorso: px di spostamento a destra (+) e a sinistra (−)
 // Posti per le erbacce intorno a una casella: due per lato (row 0 all'altezza della casella, row 1 più in basso).
 // LIM = quanto lontano dal centro del percorso può stare un'erbaccia senza uscire da uno schermo di 360 punti;
 // MIN = distanza minima dal centro della casella, così non la tocca mai.
