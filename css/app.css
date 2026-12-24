@@ -1664,6 +1664,7 @@ button.prow:active{background:var(--surface)}
 /* appunti: una pila di foglietti sul fondo della mappa. Sopra dritto e bianco, sotto storti e più scuri.
    --pos: posto nella pila (0 sopra); --r: quanto è storto; --sway: l'ondeggiare mentre scorri */
 .nbnotes{padding:var(--s-5) var(--s-6);border-radius:var(--r-l);background:var(--surface)}
+.nbhint{margin:var(--s-4) 0 0;text-align:center;font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--ink-2)}   /* sotto la pila, solo se gli appunti sono più di uno */
 /* separatore tratteggiato color carta tra le sezioni della scheda */
 .nbsep{width:100%;height:0;margin:var(--s-4) 0;border:0;border-top:2px dashed var(--line-leaf)}   /* + il gap della colonna: più aria attorno alle linee */
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
