@@ -65,9 +65,7 @@ function missEv(ev, key){
   setTimeout(() => {
     const p = document.getElementById("missBox"); if (p) p.outerHTML = missBox();
     bump("#missBox"); if (g) bump("#pGocce"); if (x) bump("#pXp");
-    toast(`Missione compiuta: ${[g && `<b>+${g}</b> ${ILL.drop}`, x && `<b>+${x}</b> ${ILL.sun}`].filter(Boolean).join(" ")}`, true);
-    // se l'esperienza della missione fa salire di livello: la stessa festa di fine lezione
-    if (ups.length) { const n = ups[ups.length - 1]; setTimeout(() => { levelUpFx(n, ups.map(levelReward).map(rewardText).filter(Boolean).join(" ")); const px = document.getElementById("pXp"); if (px) px.innerHTML = ILL.sun + levelInfo(S.xp).n; }, 1200); }
+    missQ.push({ list: wonM.map(m => MISS[m.id].t), g, x, ups }); missSplash();
   }, 400);
 }
 
@@ -107,3 +105,42 @@ function openMissions(){
     <button class="btn" data-close="1">Meno male che ho i post-it</button>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-miss]")) { e.stopPropagation(); openMissions(); } }, true);
+
+/* --- Missione compiuta: una schermata a tutto schermo con il post-it da barrare col dito, come su una vera lista ---
+   Non interrompe niente: se finisci una missione durante una lezione, una sfida o un'altra schermata, aspetta in coda
+   (missQ) e compare appena torni al percorso, alla serra o al resto (render la richiama). */
+let missQ = [];
+const missBusy = () => (typeof L !== "undefined" && L) || (typeof G !== "undefined" && G) || document.querySelector(".modal, .sscreen, .splash, .lvfx, .result, .lesson");
+function missSplash(){
+  if (!missQ.length || !S.onboarded || missBusy()) return;
+  const q = missQ.shift();
+  const prize = [q.g && `<span>${ILL.drop}<b>+${q.g}</b> gocce</span>`, q.x && `<span>${ILL.sun}<b>+${q.x}</b> esperienza</span>`].filter(Boolean).join("");
+  const items = q.list.map((t, i) => `<button class="mtodo" data-i="${i}" aria-label="Barra la missione: ${esc(t)}"><i class="mtbox" aria-hidden="true"></i><span class="mtwrap"><span class="mttext">${esc(t)}</span></span></button>`).join("");
+  const { el, close } = splashOver(`<div class="splash-in mssplash-in"><div class="kind">${q.list.length > 1 ? "Missioni compiute" : "Missione compiuta"}</div>
+    <h2>Fatto!</h2><div class="mtodos">${items}</div><div class="mprize">${prize}</div><p class="mthint">${q.list.length > 1 ? "Barrale col dito per segnarle come fatte" : "Barrala col dito per segnarla come fatta"}</p></div>`,
+    { cls: "mssplash", label: "Missione compiuta", manual: true });
+  sfx("done");
+  let left = q.list.length;
+  const strike = it => { if (it.classList.contains("done")) return;
+    it.classList.add("done"); it.style.removeProperty("--strike"); sfx("ok"); navigator.vibrate?.(12);
+    if (--left) return;
+    el.querySelector(".mthint").textContent = "";
+    setTimeout(() => { close(); setTimeout(() => {
+      if (q.ups.length) levelUpFx(q.ups[q.ups.length - 1], q.ups.map(levelReward).map(rewardText).filter(Boolean).join(" "));
+      else missSplash();   // la prossima in coda, se c'è
+    }, cssMs("--t-slow")); }, cssMs("--t-xlong")); };
+  el.querySelectorAll(".mtodo").forEach(it => {
+    const text = it.querySelector(".mtwrap"); let drag = null;
+    // il segno segue il dito da sinistra; oltre l'85% della riga più lunga la missione è barrata
+    it.addEventListener("pointerdown", e => { if (it.classList.contains("done")) return; drag = text.getBoundingClientRect(); it.classList.add("drawing"); try { it.setPointerCapture(e.pointerId); } catch (err) {} });
+    it.addEventListener("pointermove", e => { if (!drag) return;
+      const f = Math.max(0, Math.min(1, (e.clientX - drag.left) / drag.width));
+      if (f > (parseFloat(it.style.getPropertyValue("--strike")) || 0) / 100) it.style.setProperty("--strike", (f * 100).toFixed(1) + "%");
+      if (f >= .85) { drag = null; it.classList.remove("drawing"); strike(it); } });
+    const up = () => { if (!drag) return; drag = null; it.classList.remove("drawing");
+      it.style.setProperty("--strike", "0%");   // troppo corto: il segno torna indietro e il suggerimento fa un saltello
+      const h = el.querySelector(".mthint"); h.classList.remove("nudge"); void h.offsetWidth; h.classList.add("nudge"); };
+    it.addEventListener("pointerup", up); it.addEventListener("pointercancel", up);
+    it.addEventListener("click", e => { if (e.detail === 0) strike(it); });   // da tastiera (Invio/Spazio) si barra subito
+  });
+}

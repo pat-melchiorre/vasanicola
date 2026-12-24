@@ -329,6 +329,29 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .splash-in{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);animation:pop var(--t-long) var(--ease-pop)}
 .splash h1{font-size:var(--fs-4xl);letter-spacing:-.02em}
 .splash p{margin:0;font-size:var(--fs-m);opacity:.92;max-width:280px;line-height:var(--lh-normal)}
+/* Missione compiuta: splash nel viola delle missioni, con il post-it da barrare (js/missioni.js) */
+.mssplash{background:var(--missions)}
+.mssplash .kind{color:#fff;opacity:.85;margin:0}
+.mssplash h2{margin:0 0 var(--s-4);font-size:var(--fs-4xl)}
+.mtodos{display:flex;flex-direction:column;gap:var(--s-3);width:min(320px,80vw)}
+.mtodo{display:flex;align-items:center;gap:var(--s-3);width:100%;padding:var(--s-5);border:0;border-radius:var(--r-m);background:var(--note);color:var(--note-ink);
+  box-shadow:0 var(--depth) 0 var(--note-edge);font:inherit;font-size:var(--fs-l);font-weight:var(--fw-semi);line-height:var(--lh-snug);text-align:left;touch-action:none;cursor:pointer;transform:rotate(-1.5deg)}
+.mtodo + .mtodo{transform:rotate(1deg)}
+.mtbox{flex:none;width:26px;height:26px;border:3px solid var(--note-ink-3);border-radius:var(--r-xs);transition:background var(--t-fast),border-color var(--t-fast)}
+.mtodo.done .mtbox{background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--leaf)}
+.mtwrap{flex:0 1 auto}   /* larga quanto il testo: il segno si ferma dove finisce la frase */
+/* il segno di penna è uno sfondo della riga: cresce sotto il dito (--strike) e, se la frase va a capo, barra ogni riga */
+.mttext{background:linear-gradient(var(--note-ink),var(--note-ink)) no-repeat 0 58% / var(--strike,0%) 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  transition:background-size var(--t-base) var(--ease-out),color var(--t-base)}
+.mtodo.drawing .mttext{transition:none}
+.mtodo.done .mttext{background-size:100% 4px;color:var(--note-ink-3)}
+.mtodo:focus:not(:focus-visible){outline:none}
+.mtodo.done .mttext{color:var(--note-ink-3);transition:color var(--t-base)}
+.mprize{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin-top:var(--s-5)}
+.mprize span{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-4) var(--s-2) var(--s-2);border-radius:var(--r-pill);background:var(--bg);color:var(--missions-dark);font-weight:var(--fw-semi)}
+.mprize svg{width:24px;height:24px}.mprize b{font-weight:var(--fw-heavy)}
+.mssplash .mthint{margin-top:var(--s-4);min-height:1.5em}
+@media (prefers-reduced-motion: no-preference){ .mssplash .mthint.nudge{animation:koshake var(--t-slow) var(--ease-out)} }
 /* Caricamento della lezione: stessa splash, nel colore della zona, con l'icona della casella */
 .lsplash{background:var(--z,var(--leaf))}
 .lsplash .kind{color:#fff;opacity:.8;margin:0}

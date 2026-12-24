@@ -430,6 +430,7 @@ function render(){
   if (cheers.length && S.onboarded) { const list = cheers; cheers = []; list.forEach((m, k) => setTimeout(() => toast(m), 300 + k * 150)); }
   if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), 300); }
   if (!S.onboarded) return renderOnboarding();
+  setTimeout(() => missSplash(), cssMs("--t-slow"));   // una missione finita mentre eri in lezione o in sfida: la festa arriva adesso (js/missioni.js)
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
   // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
@@ -1664,7 +1665,8 @@ setTimeout(checkUpdate, 3000);
 /* --- Splash --- */
 const SPLASH_LINES = ["Impara a non uccidere le piante, più o meno.", "Stavolta il basilico sopravvive, forse.", "Caricamento sensi di colpa in corso...", "Le piante ti stavano aspettando, con una certa ansia."];
 // Schermata a tutto schermo che copre l'app mentre si prepara, poi sparisce da sola (o con un tocco). La usano l'avvio e le lezioni.
-function splashOver(html, { cls = "", style = "", label, ms }){
+// manual: niente chiusura a tempo né col tocco, la chiude chi la apre (con la funzione che restituisce)
+function splashOver(html, { cls = "", style = "", label, ms, manual }){
   const el = document.createElement("div");
   el.className = `splash ${cls}`; el.setAttribute("role", "status"); el.setAttribute("aria-label", label);
   if (style) el.setAttribute("style", style);
@@ -1673,6 +1675,7 @@ function splashOver(html, { cls = "", style = "", label, ms }){
   const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let gone = false;
   const close = () => { if (gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), quick ? 0 : cssMs("--t-slow")); };
+  if (manual) return { el, close };
   el.addEventListener("click", close);
   setTimeout(close, quick ? ms / 2 : ms);
 }
