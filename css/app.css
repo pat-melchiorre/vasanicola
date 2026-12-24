@@ -404,10 +404,12 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 /* ---- Erbario: curiosità a carosello ---- */
 .fcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-5) var(--s-2);scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 .fcar::-webkit-scrollbar{display:none}
-.fcard{flex:0 0 82%;scroll-snap-align:start;padding:var(--s-4) var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 var(--depth) 0 var(--line);background:var(--surface);min-height:110px}
-.fcard small{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-weight:var(--fw-heavy);font-size:var(--fs-xs);color:var(--leaf-dark)}
-.fcard p{margin:var(--s-2) 0 0;font-size:var(--fs-m);line-height:var(--lh-normal)}
-.fcard.lock{border-style:dashed;box-shadow:none;background:none}.fcard.lock p{color:var(--ink-2)}
+/* Appunti nella scheda dell'erbario: foglietti appena storti, uno di qua e uno di là */
+.fcard{--tilt:1deg;flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);text-align:center;padding:var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 var(--depth) 0 var(--line);background:var(--bg);min-height:110px;rotate:calc(var(--tilt) * -1)}
+.fcard:nth-child(even){rotate:var(--tilt)}
+.fcard small{color:var(--ink-2);font-size:var(--fs-xs);font-weight:var(--fw-heavy);text-transform:uppercase;letter-spacing:.06em}
+.fcard p{margin:0;font-size:var(--fs-m);line-height:var(--lh-normal)}
+
 .fdots{display:flex;justify-content:center;gap:var(--s-1);margin:var(--s-2) 0 var(--s-4)}
 .fdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:width var(--t-base)}
 .fdots i.on{width:18px;border-radius:var(--r-pill);background:var(--leaf)}
@@ -426,7 +428,6 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 /* ---- Percorso: caselle più vicine, etichette delle finite più staccate ---- */
 .path{gap:var(--s-12)}
 .nodewrap:has(.bubble){margin-top:var(--s-5)}
-.fcard.lock{display:flex;flex-direction:column;gap:var(--s-1);color:var(--ink-2)}.fcard.lock p{margin:0}
 /* ---- Ritocchi ---- */
 .lvsun{color:inherit}
 .corner{color:var(--bad)}
@@ -543,8 +544,6 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
 /* ---- Negozio: Compra largo quanto la card ---- */
 .shopcard .btn.buy{grid-column:1/-1;width:100%;margin:2px 0 0;justify-content:center;gap:var(--s-1);display:inline-flex}
 /* ---- Erbario: distintivo del titolo ---- */
-.xrow{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 0;padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
-.xrow b{font-size:var(--fs-m)}.xrow .xnote{margin-top:var(--s-1)}
 .xbadge{flex:none}
 .top{top:env(safe-area-inset-top,0px)}
 .corner{z-index:2}
@@ -552,7 +551,6 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
 .kcard{flex:0 0 calc(50% - 26px)}
 .kcar:has(.kcard:nth-child(2):last-child) .kcard{flex-basis:calc(50% - 5px)}
 /* ---- Curiosità centrate ---- */
-.fcard{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
 /* ---- Negozio: vaso già tuo, grigio come "disabilitato" ---- */
 /* Barra in alto: mascotte più grande, le tre pillole distribuite uguali nello spazio rimasto */
 .brand{margin-right:0;flex:none}
@@ -1030,35 +1028,16 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .plate{position:relative;display:inline-block;line-height:0}
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
 /* La scheda della pianta come pagina di quaderno */
-.nbtop{display:flex;align-items:center;gap:var(--s-3)}
-.nbtop h2{margin:0}
 .nbsci{color:var(--ink-2);font-style:italic;font-size:var(--fs-s)}
-.nbk{font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--leaf-dark)}
-.nbk em{font-style:normal;color:var(--line)}
-.ntags{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0 0}
-.ntag{padding:var(--s-3);border-radius:var(--r-m);background:var(--surface-2)}
-.ntag b{display:block;font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:3px}
-.ntag span{font-size:var(--fs-m);font-weight:var(--fw-bold);line-height:var(--lh-snug)}
-.ntag.lock{background:transparent;border:2px dashed var(--line)}
-.ntag.lock span{color:var(--ink-2);font-weight:var(--fw-semi);font-size:var(--fs-xs)}
-.norig{margin-top:var(--s-2);padding:var(--s-3);border-radius:var(--r-m);background:var(--surface)}   /* più chiaro dei cartellini: la mappa (color --line) deve staccare */
-.norig b{display:block;margin-bottom:var(--s-1)}
-.norig p{margin:var(--s-1) 0 0;font-size:var(--fs-m);line-height:var(--lh-normal)}
-.nbdate{margin-top:2px;font-size:var(--fs-xs);color:var(--ink-2)}
 .omap{display:block;width:100%;height:auto}
 .oland{fill:var(--line-leaf);stroke:color-mix(in srgb,var(--leaf) 35%,var(--line-leaf))}
 .opin{fill:var(--leaf-dark);stroke:var(--bg)}
 .opulse{fill:var(--leaf);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
-.norig.lock{background:transparent;border:2px dashed var(--line)}
 .omapwrap{position:relative}
 .omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:var(--fs-4xl);color:var(--ink-2);letter-spacing:.01em}
-.norig.lock p{color:var(--ink-2);font-size:var(--fs-s)}
 
 /* Scheda dell'erbario: titolo con il bottone "condividi la schedina" (solo icona) in alto a destra */
-.nbtt{position:relative;flex:1;min-width:0;padding-right:var(--s-12)}
-.nbshare{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--leaf-dark);background:var(--surface-2);border:2px solid var(--line);box-shadow:0 var(--depth-s) 0 var(--line)}
-.nbshare:active{transform:translateY(3px);box-shadow:none}
 
 /* Conoscenza di una pianta: tre barrette (kBars in app.js). L'ultima conquistata si riempie da sinistra. */
 .kbars{display:flex;gap:var(--s-1);width:100%;max-width:120px}
@@ -1067,9 +1046,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .kbars i.new{background:linear-gradient(var(--leaf),var(--leaf)) no-repeat 0 0/0% 100%,var(--line);animation:kfill var(--t-long) .35s ease-out forwards}
 @keyframes kfill{to{background-size:100% 100%}}
 .nbpage .kbars{max-width:54px}
-.nbk{display:flex;flex-direction:column;gap:var(--s-1);margin-top:var(--s-1)}
-.nbk .kbars{max-width:96px}
-.nbk span{font-size:var(--fs-s);font-weight:var(--fw-heavy);color:var(--leaf-dark)}
 .disc .kbars,.kcard .kbars{margin-top:var(--s-1);max-width:140px}
 
 .alsub{margin:calc(var(--s-1) * -1) 0 var(--s-1);color:var(--ink-2);font-weight:var(--fw-bold)}
@@ -1185,7 +1161,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .albox:active{translate:0 4px}
 .rfab:active{transform:none;translate:0 4px;box-shadow:0 0 0 transparent}
 
-.plate.reveal svg{animation:plateIn var(--t-long) var(--ease-out) .1s both}
 @keyframes plateIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
 
 /* Distanza tra casella ed etichetta */
@@ -1367,12 +1342,7 @@ body.erb .nbpage.nbempty .nbart{background:transparent}
 body.erb .nbpage.nbempty .nbname{color:var(--eb-ink2)}
 body.erb .nbsil{filter:grayscale(1) sepia(1) saturate(1.4) brightness(1.15) contrast(.9);opacity:.22}
 /* la scheda della pianta: stessi elementi, i verdi diventano marroni (le barrette restano verdi) */
-.nbmodal{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--leaf-shadow:#5c3a20;--line:#e6d8c6;--line-leaf:#dcc6ab}
-.nbmodal .kbars i.on{background:var(--leaf)}
-.nbmodal,.nbmodal .sheet{color:var(--ink)}
 /* il titolo di esperto ancora vuoto: anello e germoglio da verdini a marroni */
-.nbmodal .xbadge [stroke="#C9D8BF"]{stroke:#dcc4a6}
-.nbmodal .xbadge [fill="#B7CDA8"]{fill:#c9a27a}
 
 /* Taccuino e porta: quadrati e alti quanto il bottone "Nuova pianta" (52px), icone più grandi */
 .serrafull .hbook,.serrafull .rdoor{width:52px;height:52px;border-radius:var(--r-m)}
@@ -1506,7 +1476,6 @@ button.prow:active{background:var(--surface)}
 .rlv{display:flex;gap:var(--s-1);justify-content:center;margin-top:var(--s-1)}
 .rlv i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .rlv i.on{background:#b57ad0}
-.nbk .rlv{justify-content:flex-start;margin:0 var(--s-2) 0 0}
 .fbadge{align-self:flex-start;margin-top:var(--s-1);font-size:var(--fs-xs);font-weight:var(--fw-bold);font-family:inherit;padding:3px var(--s-3);border-radius:var(--r-pill);background:#fdf3dc;color:#8a5d12}
 .nbmys .nbart{display:flex;align-items:center;justify-content:center}
 .nbmys .nbart span{font-family:var(--display);font-size:var(--fs-4xl);color:var(--ink-2);opacity:.35}
@@ -1577,7 +1546,7 @@ button.prow:active{background:var(--surface)}
   .sfclue.new,.sffx.show,.sfcount.pop{animation:none}.sffx.show{opacity:1}
   .lstreak.hot,.lx2,.blank.filled{animation:none}
   .sheet.show .splant.yay,.sheet.show .splant.nay{animation:none}.lmcard{transition:opacity var(--t-base)}
-  .plate.reveal svg{animation:none}.opulse{animation:none}
+  .nbplant svg.reveal{animation:none}.opulse{animation:none}
   .kbars i.new{animation:none;background:var(--leaf)}
   .coach,.coachspot{animation:none}
   .node.current,.bfleaves,.bfeyes,.onb2.arrive *{animation:none}
@@ -1610,7 +1579,8 @@ button.prow:active{background:var(--surface)}
 .pmrow > svg{flex:none;width:36px;height:36px}
 .pmrow p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
 .pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
-.pmrow.off{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
+/* il solito riquadro tratteggiato per ciò che non c'è ancora (spruzzini finiti, ricerca chiusa, scheda da scoprire) */
+.pmrow.off,.nbbox.off,.fcard.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
@@ -1632,3 +1602,39 @@ button.prow:active{background:var(--surface)}
 .lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}
 .lvnext{margin:var(--s-2) 0 0;color:var(--note-ink);font-weight:var(--fw-bold);font-size:var(--fs-s)}
 .sfart.appear{animation:lvPop var(--t-long) var(--ease-pop) var(--t-base) backwards}   /* la Sfida compare dopo il primo Turno di notte superato */
+
+/* ---- Scheda della pianta nell'erbario (openCard in erbario.js) ----
+   In alto: pianta, nome e riquadro del titolo. Sotto: acqua e dove metterla (colorati), origine, appunti, le due CTA.
+   I riquadri sono bianchi e grigi tranne acqua, posto e titolo; quelli ancora da scoprire sono il solito tratteggio grigio. */
+.nbsheet{display:flex;flex-direction:column;gap:var(--s-3)}
+.nbsheet > .btn + .btn{margin-top:calc(var(--s-1) * -1)}
+.nbhead{display:flex;gap:var(--s-3);align-items:flex-start;margin-bottom:var(--s-2)}
+.nbplant{flex:none;line-height:0}
+.nbplant svg.reveal{animation:plateIn var(--t-long) var(--ease-out) var(--t-tap) both}
+.nbinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
+.nbinfo h2{margin:0}
+.nbsci{margin:0 0 var(--s-2);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-snug)}
+.nbbox{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:left}
+.nbbox > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
+.nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
+.nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
+.nbbox > svg{flex:none;width:32px;height:32px}
+.nbbox.off b,.nbbox.off p,.fcard.off p{color:var(--off-ink-2)}
+.nbbox.title{align-items:flex-start;background:var(--surface);border-color:var(--line-leaf)}
+.nbbox.title .kbars{max-width:none;margin-top:var(--s-1)}
+.nbbox.title .btn{align-self:flex-start;margin:var(--s-2) 0 var(--depth)}
+.nbbox.water{background:var(--water-bg);border-color:color-mix(in srgb,var(--water) 25%,var(--bg));color:var(--water-dark)}
+.nbbox.water > svg{color:var(--water)}
+.nbbox.water b,.nbbox.water p{color:var(--water-dark)}
+.nbbox.place{background:var(--sun-bg);border-color:color-mix(in srgb,var(--sun) 35%,var(--bg))}
+.nbbox.place b,.nbbox.place p{color:var(--sun-ink)}
+.nbpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.nbpair .nbbox{flex-direction:column;align-items:flex-start;gap:var(--s-2)}
+.nbbox.orig b{margin-bottom:var(--s-1)}
+.nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
+.nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
+.nbsheet > .kind{margin:var(--s-2) 0 0}
+.nbsheet .fcar{margin-top:calc(var(--s-1) * -1)}
+.nbsheet .fdots{margin:0 0 var(--s-2)}
+/* barra a tacche lunga (fasi + titoli): stacco dopo la terza tacca */
+.kbars.split i:nth-child(3){margin-right:var(--s-2)}

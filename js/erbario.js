@@ -124,31 +124,55 @@ function famChapters(){
   }).join("");
 }
 
+// Riquadro della pianta nella scheda: tutte le piante con lo stesso riquadro (la più larga e la più alta ci stanno
+// senza tagli), così vaso e pianta stanno sempre nello stesso punto e alla stessa scala
+const NB_VB = [0, -12, 120, 144];
+const nbPlant = (id, w) => plantSVG(id, w).replace(/width="[^"]*" height="[^"]*" viewBox="[^"]*"/,
+  `width="${w}" height="${Math.round(w * NB_VB[3] / NB_VB[2])}" viewBox="${NB_VB.join(" ")}"`);
+// Appunti: si segnano passando le caselle del percorso in cui compare la pianta (tutti, a fine percorso).
+// Le rare li sbloccano coi doppioni dei semi.
+function notesOf(id){
+  const n = PLANTS[id].facts.length;
+  if (isRare(id)) return Math.min(n, S.rare[id] || 1);
+  const steps = STEPS.filter(s => stepPlants(s).includes(id)), done = steps.filter(s => S.done.includes(s.id)).length;
+  return steps.length ? Math.max(1, Math.ceil(done / steps.length * n)) : n;
+}
+// "Il basilico", "la menta", "l’olivo": per la CTA di condivisione
+const theName = id => artOf(id) + PLANTS[id].name.charAt(0).toLowerCase() + PLANTS[id].name.slice(1);
+
 function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
-  const p = PLANTS[id], k = kOf(id), max = RULES.knowledgeMax, o = ORIGIN[id], c = p.care;
-  const rare = isRare(id), shown = rare ? Math.min(p.facts.length, S.rare[id] || 1) : Math.max(1, Math.round(k / max * p.facts.length));
-  const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : null;
-  const tag = (need, title, body) => k >= need ? `<div class="ntag"><b>${title}</b>${body}</div>` : `<div class="ntag lock"><b>${title}</b><span>Si scopre alla ${["", "prima", "seconda", "terza"][need]} barretta</span></div>`;
+  const p = PLANTS[id], k = kOf(id), o = ORIGIN[id], c = p.care, rare = isRare(id), shown = notesOf(id);
+  const [sci, aka] = p.sci.split(", ");
+  // un riquadro che si scopre a un certo grado di conoscenza: prima è il solito tratteggio
+  const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
+    : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
+  const spots = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map(s => SPOTS[s]) : null;
+  const water = box(1, "water", `${ICON.drop}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
+  const place = box(2, "place", spots ? `<svg viewBox="0 0 32 32" aria-hidden="true">${spots[0].ic}</svg><div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
+    : `<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
+  const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div></div>`
+    : `<div class="nbbox off orig"><div><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Lo scopri conoscendola meglio.</p></div></div>`;
+  const notes = p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><small>Appunto #${i + 1}</small><p>${esc(f)}</p></div>`
+    : `<div class="fcard off" role="listitem"><small>Appunto #${i + 1}</small><p>${rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div>`).join("");
   const m = modal(`<div class="nbsheet">
-    <div class="nbtop">${plate(id, 116)}<div class="nbtt">${k >= max ? `<button class="nbshare" id="fridge" aria-label="Condividi la schedina di cura" title="Condividi la schedina">${SHARE_IC}</button>` : ""}<h2>${p.name}</h2><div class="nbsci">${p.sci}</div><div class="nbk">${rare ? `${rareDots(id)}<span>Conoscenza ${S.rare[id]} su ${RARE_MAX} · ${RAR[p.rar] || "Misteriosa"}</span>` : `${kBars(k)}<span>${kLabel(k)}</span>`}</div>${S.discAt && S.discAt[id] ? `<div class="nbdate">Scoperta il ${stampOf(id)}</div>` : ""}</div></div>
-    <div class="ntags">${tag(1, "Acqua", `<span>${esc(c.rule)}</span>`)}${tag(2, "Dove metterla", `<span>${where || (p.indoor ? "In casa" : "All’aperto")}</span>`)}</div>
-    ${o ? (k >= 3 ? `<div class="norig"><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div>` : `<div class="norig lock"><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Si scopre alla terza barretta.</p></div>`) : ""}
-    ${rare ? "" : expertBox(id)}
-    <div class="kind" style="margin:var(--s-4) 0 var(--s-2)">Curiosità</div>
-    <div class="fcar" role="list" aria-label="Curiosità">${p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><p>${esc(f)}</p></div>` : `<div class="fcard lock" role="listitem">${IC("lock").replace("<svg", '<svg width="22" height="22"')}<p>${rare ? "Trova un altro seme di questa pianta per scoprirla." : "Rispondi bene nel percorso per scoprirla."}</p></div>`).join("")}</div>
+    <div class="nbhead"><div class="nbplant">${nbPlant(id, 132)}</div>
+      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
+    <div class="nbpair">${water}${place}</div>
+    ${orig}
+    <div class="kind">Appunti</div>
+    <div class="fcar" role="list" aria-label="Appunti">${notes}</div>
     <div class="fdots" aria-hidden="true">${p.facts.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
-    <div style="display:flex;flex-direction:column;gap:var(--s-3)">${k >= max && !rare ? `<button class="btn" id="practice">Allenati su questa pianta</button>` : ""}<button class="btn ghost" data-close="1">Chiudi</button></div></div>`);
+    <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
-  m.querySelector(".nbtop .plate").classList.add("reveal");   // la tavola compare come se venisse disegnata
+  m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata
   m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
-  m.querySelector("#fridge")?.addEventListener("click", () => fridgeCard(id));
+  m.querySelector("#fridge").addEventListener("click", () => fridgeCard(id));
   const car = m.querySelector(".fcar"), dots = m.querySelectorAll(".fdots i");
   car.addEventListener("scroll", () => { const k2 = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k2)); }, { passive:true });
 }
 
-const SHARE_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 // --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
 async function fridgeCard(id){
   const p = PLANTS[id], c = p.care, o = ORIGIN[id];

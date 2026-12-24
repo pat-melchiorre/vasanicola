@@ -1341,16 +1341,25 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 
 /* --- Erbario --- */
 // renderErbario e openCard (il quaderno) stanno in js/erbario.js
-// Riquadro del titolo nella scheda: grado attuale, prossimo passo, eventuale sblocco di una rara
-function expertBox(id){
-  const k = kOf(id), g = k < RULES.knowledgeMax ? 0 : expertOf(id), e = S.expert[id] || {};
-  const gate = PLANTS[id].gate ? `<p class="xnote">${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
-  const next = k < RULES.knowledgeMax ? "Prima devi conoscerla del tutto, poi si diventa esperti."
+// Riquadro del titolo nella scheda dell'erbario: le tre fasi della conoscenza (Ti ricordi la faccia, Sai come si chiama,
+// La conosci davvero) e poi i titoli veri (Custode, Guru, Leggenda) in un'unica barra: tre tacche per le fasi, tre per i titoli.
+// Le rare non hanno titoli: la barra conta i semi trovati.
+function titleBox(id){
+  const k = kOf(id), max = RULES.knowledgeMax;
+  if (isRare(id)) { const r = S.rare[id] || 1;
+    return `<div class="nbbox title">${expertBadge(0, 44)}<div><b>${RAR[PLANTS[id].rar] || "Misteriosa"}</b><p>${r < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."}</p>${segBars(RARE_MAX, r)}</div></div>`; }
+  const g = k < max ? 0 : expertOf(id), e = S.expert[id] || {};
+  const name = g ? titleOf(id) : kLabel(k);
+  const next = k < max ? "Continua a studiare questa pianta per capire più cose su di lei."
     : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
     : e.day === todayN() ? "Oggi hai già fatto un passo avanti: torna domani."
-    : "Rispondi giusto a una domanda media o difficile per salire di grado.";
-  return `<div class="xrow">${expertBadge(g, 64)}<div><b>${g ? titleOf(id) : "Nessun titolo, per ora"}</b><p class="xnote">${next}</p>${gate}</div></div>`;
+    : `Rispondi giusto a una domanda media o difficile su di lei per diventare ${EXPERT[g + 1]}.`;
+  const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
+  const practice = k >= max && g < 3 ? `<button class="btn small ghost" id="practice">Allenati</button>` : "";
+  return `<div class="nbbox title">${expertBadge(g, 44)}<div><b>${name}</b><p>${next}</p>${gate}${segBars(max * 2, k < max ? k : max + g, max)}${practice}</div></div>`;
 }
+// Barra a tacche: total tacche, on piene; split = dopo quante tacche lasciare uno stacco (fasi | titoli)
+const segBars = (total, on, split = 0) => `<span class="kbars long${split ? " split" : ""}" role="img" aria-label="${on} su ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("")}</span>`;
 // Allenamento su una sola pianta: prima le domande medie e difficili (quelle che fanno salire il titolo)
 function startPlantPractice(id){
   const all = STEPS.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.plant === id && it.t !== "card");
