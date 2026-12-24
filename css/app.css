@@ -13,7 +13,7 @@
 :root{--depth-xs:1px;--depth-s:3px;--depth:4px;--depth-l:7px;
   /* ombre neutre: shade per lo spessore dentro barre e bollini, shade-2 più scura (terra, oggetti trascinati), shade-1 un velo.
      bar-depth: lo spessore in basso dentro il riempimento delle barre. ground: il grigio-verde delle ombre a terra (r,g,b, da usare in rgba) */
-  --tier-1:#43b05c;--tier-2:#8d6cf0;--tier-3:#ffd43b;   /* i colori dei badge dei titoli: Custode, Guru, Leggenda (expertBadge) */
+  --tier-1:#43b05c;--tier-2:#8d6cf0;--tier-3:#ffd43b;   /* i colori dei titoli: Custode, Guru, Leggenda (barra del titolo nella scheda dell'erbario) */
   --shade-1:rgba(0,0,0,.08);--shade:rgba(0,0,0,.14);--shade-2:rgba(0,0,0,.18);
   --bar-depth:inset 0 calc(var(--depth) * -1) 0 var(--shade);--ground:110,118,92;
   --shadow-float:0 6px 20px rgba(45,35,15,.14);--shadow-pop:0 10px 30px rgba(30,20,10,.22)}
@@ -537,7 +537,6 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
 /* ---- Negozio: Compra largo quanto la card ---- */
 .shopcard .btn.buy{grid-column:1/-1;width:100%;margin:2px 0 0;justify-content:center;gap:var(--s-1);display:inline-flex}
 /* ---- Erbario: distintivo del titolo ---- */
-.xbadge{flex:none}
 .top{top:env(safe-area-inset-top,0px)}
 .corner{z-index:2}
 /* ---- Conoscenza a fine lezione: due card riempiono la larghezza, la terza si intravede ---- */
@@ -1634,15 +1633,16 @@ button.prow:active{background:var(--surface)}
 .nbbox.water b{color:var(--water-dark)}
 .nbbox.place b{color:var(--sun-ink)}
 /* appunti: i post-it dentro un riquadro color carta; il carosello esce dai bordi per far vedere che continua */
-.nbnotes{padding:var(--s-3) 0;border-radius:var(--r-l);background:var(--off-bg)}
+.nbnotes{padding:var(--s-3) 0;border-radius:var(--r-l);background:var(--surface-2)}
 .nbnotes .fcar{margin:0 calc(var(--s-4) * -1) 0 0;padding-left:var(--s-4)}
 .nbbox.orig b{margin-top:var(--s-2)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
-.nbnotes .pit.note{--py:var(--bg);--py2:var(--bg);--py-ink:var(--ink-2);border-color:var(--off-line);box-shadow:none}
-.nbnotes .pit.note .ptop{border-bottom-color:var(--off-line)}
+.nbnotes .pit.note{--py:var(--bg);--py2:var(--bg);--py-ink:var(--ink-2);border:0;box-shadow:none}
+.nbnotes .pit.note .ptop{border-bottom-color:var(--surface-2)}
 /* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
-.fcar .pit{flex:0 0 78%;scroll-snap-align:center;min-height:150px;margin:var(--s-2) 0}
+.fcar .pit{flex:0 0 86%;scroll-snap-align:center;min-height:200px;margin:var(--s-2) 0}
+.nbnotes .pit.note p{font-size:var(--fs-l);line-height:var(--lh-normal)}
 .pit.note{--pink:var(--ink);border:2px solid var(--line)}
 .pit.note .ptop{border-bottom:2px solid var(--line)}
 .pit.note p{flex:none;margin:0;text-align:center}

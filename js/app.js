@@ -1369,7 +1369,7 @@ function titleBox(id){
     : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
     : "Continua a studiare questa pianta per capire più cose su di lei.";
   const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
-  return `<div class="nbtitle${g ? " t" + g : ""}">${expertBadge(g, 44)}<div><b>${name}</b>${levelBar(id)}${gate}</div>${infoTip(why, "Come si sale")}</div>`;
+  return `<div class="nbtitle${g ? " t" + g : ""}"><div><b>${name}</b>${levelBar(id)}${gate}</div>${infoTip(why, "Come si sale")}</div>`;
 }
 
 /* =========================================================

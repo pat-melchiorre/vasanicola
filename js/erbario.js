@@ -152,8 +152,8 @@ function openCard(id){
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
     ${water}${place}
-    <div class="nbpaper">${orig}</div>
-    <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div></div>
+    <div class="nbpaper">${orig}
+      <div class="nbnotes"><div class="fcar" role="list" aria-label="Appunti">${notes}</div></div></div>
     <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata

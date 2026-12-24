@@ -455,13 +455,3 @@ function levelBadge(n, size = 120){
   <text x="60" y="${cy + 11}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="${n > 9 ? 30 : 34}" fill="#9A5B00">${n}</text></svg>`;
 }
 
-// Distintivo del titolo di esperto della pianta: 0 nessuno (seme), 1 Custode (scudo), 2 Guru (loto), 3 Leggenda (corona)
-function expertBadge(g, size = 64){
-  const body = [
-    `<circle cx="32" cy="32" r="26" fill="none" stroke="#C9D8BF" stroke-width="3" stroke-dasharray="6 6"/><ellipse cx="32" cy="36" rx="8" ry="6" fill="#C9B79A"/><path d="M32 30c0-6 4-9 9-9-.5 5-4 8-9 9z" fill="#B7CDA8"/>`,
-    `<path d="M32 6l22 8v16c0 14-10 23-22 28C20 53 10 44 10 30V14z" fill="#43B05C"/><path d="M32 6l22 8v16c0 14-10 23-22 28z" fill="#2E9448"/><path d="M15 17l17-6v8l-17 5z" fill="#fff" opacity=".35"/><path d="M41 22c-10 0-15 5-15 11 0 1.6.4 3 1.1 3.9 1.7-4.8 5-7.8 9.6-9.5-4 2.4-6.6 5.8-7.8 10.6.8.4 1.7.6 2.6.6 6 0 9.5-6 9.5-16.6z" fill="#fff"/>`,
-    `<circle cx="32" cy="32" r="26" fill="#8D6CF0"/><path d="M58 32a26 26 0 0 1-52 0c4 12 14 20 26 20s22-8 26-20z" fill="#6E4FD6"/><path d="M32 16c5 6 6 13 0 22-6-9-5-16 0-22z" fill="#FFD3E6"/><path d="M32 38c-8-1-14-6-16-14 7 0 13 4 16 14zM32 38c8-1 14-6 16-14-7 0-13 4-16 14z" fill="#F7A8C8"/><path d="M18 42h28" stroke="#FFD3E6" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="18" rx="5" ry="2.6" transform="rotate(-35 22 18)" fill="#fff" opacity=".4"/>`,
-    `<circle cx="32" cy="32" r="26" fill="#FFD43B"/><path d="M58 32a26 26 0 0 1-52 0c4 12 14 20 26 20s22-8 26-20z" fill="#F5B400"/><path d="M15 40l-3-18 11 8 9-14 9 14 11-8-3 18z" fill="#FFAA1D"/><path d="M15 40h34v5H15z" fill="#E08A00"/><circle cx="32" cy="15" r="3" fill="#FF5A5F"/><circle cx="12" cy="21" r="2.6" fill="#4AB0F5"/><circle cx="52" cy="21" r="2.6" fill="#4AB0F5"/><ellipse cx="21" cy="17" rx="5" ry="2.6" transform="rotate(-35 21 17)" fill="#fff" opacity=".5"/>`
-  ][g] || "";
-  return `<svg class="xbadge" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
-}
