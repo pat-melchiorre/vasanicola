@@ -661,6 +661,12 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 
 /* ===== Serra "stanza" (prova): interruttore, scena, vasi sui posti, scheda dal basso ===== */
 .room{position:relative;width:100%;aspect-ratio:360/480;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* cambio zona con lo swipe: la scena nuova entra dal lato da cui la tiri */
+@media (prefers-reduced-motion: no-preference){
+  .from-l{animation:roomIn var(--t-base) var(--ease-out);--from:-12%}
+  .from-r{animation:roomIn var(--t-base) var(--ease-out);--from:12%}
+}
+@keyframes roomIn{from{transform:translateX(var(--from));opacity:0}}
 .rart{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rpot{position:absolute;transform:translate(-50%,-96.2%);border:0;background:none;padding:0;cursor:pointer;touch-action:none;-webkit-touch-callout:none;transition:transform var(--t-fast) ease-out}
 .rpot svg{width:100%;height:auto;display:block;overflow:visible}

@@ -460,7 +460,7 @@ function sheetHTML(){
 // Clic della stanza (chiamato dal gestore principale dei clic di app.js). Restituisce true se l'ha gestito.
 function roomClick(t){
   if (t.dataset.view) { S.serraView = t.dataset.view; sheetPlant = null; save(); render(); return true; }
-  if (t.dataset.room) { sfx("door"); roomArea = t.dataset.room; sheetPlant = null; placeMode = false; placePlant = null; render(); return true; }
+  if (t.dataset.room) { goRoom(t.dataset.room); return true; }
   if (t.dataset.placestart) { sheetPlant = null; pickSpot = null; openPicker(roomArea, true); return true; }
   if (t.dataset.placecancel) { placeMode = false; placePlant = null; render(); return true; }
   if (t.dataset.openlist) { sfx("page"); listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
@@ -472,6 +472,29 @@ function roomClick(t){
 
 /* --- Trascinare un vaso: tieni premuto ~0,4 s, si solleva, lo porti su un altro posto --- */
 const roomRoot = document.getElementById("app");
+
+/* --- Cambiare zona: con la porta o con uno swipe ---
+   Swipe verso destra: esci in balcone; verso sinistra: rientri in casa (come se la casa fosse a sinistra del balcone).
+   Solo gesti orizzontali e decisi, così non si confonde con lo scorrimento, col trascinare un vaso o con l'annaffiare
+   (che è un tieni premuto fermo). dir: da che lato entra la scena nuova. */
+function goRoom(a, dir){
+  if (a === roomArea) return;
+  sfx("door"); roomArea = a; sheetPlant = null; placeMode = false; placePlant = null; render();
+  if (dir) document.querySelector("#room, #rwrap.building > .slot")?.classList.add("from-" + dir);   // anche il balcone in costruzione
+}
+let roomSwipe = null;
+roomRoot.addEventListener("touchstart", e => {
+  roomSwipe = tab === "serra" && e.touches.length === 1 && e.target.closest("#rwrap") && !placeMode && !document.querySelector(".modal, .rsheet")
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() } : null;
+}, { passive: true });
+roomRoot.addEventListener("touchend", e => {
+  const s = roomSwipe; roomSwipe = null; if (!s || roomDrag) return;
+  const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || performance.now() - s.t > 700) return;
+  if (dx > 0 && roomArea === "casa") goRoom("balcone", "l");
+  else if (dx < 0 && roomArea === "balcone") goRoom("casa", "r");
+}, { passive: true });
+
 roomRoot.addEventListener("pointerdown", e => {
   const el = e.target.closest(".rpot"); if (!el || e.button > 0) return;
   const room = el.closest(".room");
