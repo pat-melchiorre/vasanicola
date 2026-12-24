@@ -23,6 +23,7 @@
 :root{--t-tap:.08s;--t-fast:.15s;--t-base:.25s;--t-slow:.4s;--t-long:.6s;--t-xlong:.9s;
   --ease-out:cubic-bezier(.2,.8,.3,1);--ease-inout:cubic-bezier(.5,0,.3,1);--ease-pop:cubic-bezier(.3,1.4,.5,1);--ease-bounce:cubic-bezier(.3,1.7,.5,1)}
 /* Livelli: dal basso verso l'alto. I valori piccoli (0-6) dentro i componenti restano locali. */
+:root{--veil-1:rgba(255,255,255,.1);--veil-2:rgba(255,255,255,.3);--veil-3:rgba(255,255,255,.55);--veil-4:rgba(255,255,255,.85)}   /* bianchi trasparenti: riflessi, velature, testi chiari su colore */
 :root{--z-bar:10;--z-sheet:20;--z-modal:30;--z-fx:40;--z-toast:50;--z-coach:60;--z-update:70;--z-splash:100}
 :root{--r-xs:8px;--r-s:12px;--r-m:16px;--r-l:20px;--r-xl:24px;--r-pill:999px}
 :root{
@@ -400,7 +401,7 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 .lvfx .confetti{z-index:0}
 .lvfxin{position:relative;z-index:1;width:min(340px,100%);padding:var(--s-8) var(--s-6) var(--s-5);border-radius:var(--r-xl);background:var(--note);text-align:center;overflow:hidden;animation:lvIn var(--t-long) var(--ease-pop)}
 .lvfxrays{position:absolute;left:50%;top:102px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
-  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%);animation:lvRays 12s linear infinite}
+  background:repeating-conic-gradient(from 0deg,var(--veil-3) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%);animation:lvRays 12s linear infinite}
 .lvfxbadge{position:relative;display:flex;justify-content:center;margin-bottom:var(--s-2);animation:lvPop var(--t-xlong) .15s var(--ease-pop) backwards;filter:drop-shadow(0 8px 12px rgba(180,120,10,.3))}
 .lvfxin .kind{position:relative;color:var(--note-ink-3)}
 .lvfxin h2{position:relative;margin:2px 0 0;color:var(--note-ink-2);display:flex;justify-content:center;align-items:center;gap:var(--s-1)}
@@ -634,7 +635,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 
 /* Annaffia: si tiene premuto. Il bottone si riempie mentre premi; niente menu del tasto lungo su iPhone */
 .btn.water{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.btn.water::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.32);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.btn.water::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--veil-2);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .btn.water.holding::before{transform:scaleX(1);transition:transform var(--t-long) linear}
 .btn.water > *{position:relative}
 
@@ -679,7 +680,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 .rghost.hang::before{content:"";position:absolute;left:50%;bottom:100%;height:var(--str);margin-left:-1px;border-left:2px dashed rgba(var(--ground),.5)}
 .room.dragging .rghost.ok{opacity:1}
 /* ci entri con la pianta: la sagoma si gonfia un po', si schiarisce, il bordo diventa verde pieno e respira */
-.room.dragging .rghost.ok.over{transform:translate(-50%,-100%) scale(1.08);background:rgba(255,255,255,.55);border-style:solid;border-color:var(--leaf);animation:ghostPulse 1.2s ease-in-out var(--t-slow) infinite}
+.room.dragging .rghost.ok.over{transform:translate(-50%,-100%) scale(1.08);background:var(--veil-3);border-style:solid;border-color:var(--leaf);animation:ghostPulse 1.2s ease-in-out var(--t-slow) infinite}
 .room.dragging .rghost.ok.over.floor::after{background:rgba(94,200,106,.28)}
 @keyframes ghostPulse{50%{box-shadow:0 0 0 7px rgba(94,200,106,.2)}}
 
@@ -1095,7 +1096,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onb2body{flex:1;margin-top:-1px;background:var(--leaf-light);color:#fff;display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-2) var(--s-6) calc(var(--s-6) + env(safe-area-inset-bottom,0px));text-align:center}
 .onb2body h1{font-family:var(--display);margin:0}
 .onb2body p{font-size:var(--fs-l);line-height:var(--lh-normal);margin:0;font-weight:var(--fw-bold);opacity:.95}
-.onb2body .onbdots i{background:rgba(255,255,255,.4)}.onb2body .onbdots i.on{background:var(--bg)}
+.onb2body .onbdots i{background:var(--veil-2)}.onb2body .onbdots i.on{background:var(--bg)}
 .btn.light{background:var(--bg);color:var(--leaf-mid);box-shadow:0 var(--depth) 0 var(--leaf-mid)}
 
 /* Onboarding: arrivo dopo lo zoom. Il faccione si assesta, la bocca si muove come se parlasse e il testo compare. */
@@ -1180,7 +1181,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .sscreen{--sg:var(--leaf-light);--sgd:#23843f;position:relative;min-height:var(--screen);overflow:hidden;background:var(--sg);color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-10) var(--s-6) calc(var(--s-6) + env(safe-area-inset-bottom,0px));box-sizing:border-box}
 /* raggiera piccola, solo attorno al fagiolo: raggi chiari che girano piano e svaniscono verso il bordo, con un alone al centro */
 .srays{position:absolute;left:50%;top:232px;width:330px;height:330px;margin:-165px 0 0 -165px;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.1) 0 14%,transparent 30%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0deg 9deg,transparent 9deg 22.5deg);
+  background:radial-gradient(circle,var(--veil-1) 0 14%,transparent 30%),repeating-conic-gradient(from 0deg,var(--veil-1) 0deg 9deg,transparent 9deg 22.5deg);
   -webkit-mask:radial-gradient(circle,#000 52%,transparent 68%);mask:radial-gradient(circle,#000 52%,transparent 68%);animation:sspin 60s linear infinite}
 @keyframes sspin{to{transform:rotate(360deg)}}
 .sscreen > *:not(.srays){position:relative}
@@ -1201,16 +1202,16 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes sNumOut{to{transform:translateY(-30px);opacity:0}}
 @keyframes sNumIn{from{transform:translateY(40px) scale(.6);opacity:0}}
 .slabel{font-family:var(--display);font-weight:var(--fw-heavy);font-size:var(--fs-2xl);margin:2px 0 0;color:#fff;animation:bfText var(--t-slow) .3s both;letter-spacing:.01em}
-.sstagename{margin-top:var(--s-2);background:rgba(255,255,255,.22);color:#fff;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);font-weight:var(--fw-bold);font-size:var(--fs-s);animation:bfText var(--t-slow) .4s both}
+.sstagename{margin-top:var(--s-2);background:var(--veil-2);color:#fff;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);font-weight:var(--fw-bold);font-size:var(--fs-s);animation:bfText var(--t-slow) .4s both}
 /* settimana: lettere sopra, sotto la riga dei giorni (pillola bianca per quelli fatti di fila, cerchi scuri per gli altri) */
 .sweek{width:100%;max-width:340px;margin-top:var(--s-6);animation:bfText var(--t-slow) .5s both}
 .swl,.swc{display:grid;grid-template-columns:repeat(7,1fr);align-items:center}
-.swl span{font-weight:var(--fw-bold);font-size:var(--fs-m);color:rgba(255,255,255,.6)}
+.swl span{font-weight:var(--fw-bold);font-size:var(--fs-m);color:var(--veil-3)}
 .swl span.now{color:#fff}
 .swc{margin-top:var(--s-2);row-gap:0}
 .sdot{justify-self:center;position:relative;width:40px;height:40px;border-radius:50%;background:rgba(0,50,20,.16)}
 .spill{display:grid;grid-template-columns:repeat(var(--n),1fr);align-items:center;height:40px;margin:0 var(--s-1);border-radius:var(--r-pill);
-  background:var(--bg);box-shadow:0 0 0 4px rgba(255,255,255,.3);color:var(--sg)}
+  background:var(--bg);box-shadow:0 0 0 4px var(--veil-2);color:var(--sg)}
 .spill i{display:grid;place-items:center}
 .spill i svg{width:22px;height:22px}
 /* la pillola che arriva a oggi parte corta (fino a ieri) e si allunga quando arriva la spunta di oggi */
@@ -1221,13 +1222,13 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 @keyframes sCheck{from{transform:scale(0)}}
 @keyframes sCheckDraw{from{opacity:0;transform:scale(.4) rotate(-20deg)}}
 /* il giorno della prossima tappa: anello tratteggiato che gira e due scintille */
-.sdot.goal{background:transparent;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
-.sdot.goal::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.8);animation:sspin 8s linear infinite}
+.sdot.goal{background:transparent;box-shadow:inset 0 0 0 3px var(--veil-3)}
+.sdot.goal::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px dashed var(--veil-4);animation:sspin 8s linear infinite}
 .sdot .spk{position:absolute;width:12px;height:12px;fill:#fff;animation:sTwinkle 1.6s ease-in-out infinite}
 .sdot .spk:first-of-type{top:-9px;right:-8px}
 .sdot .spk:last-of-type{bottom:-7px;left:-8px;width:9px;height:9px;animation-delay:.8s}
 @keyframes sTwinkle{50%{transform:scale(.5) rotate(45deg);opacity:.5}}
-.ssub{font-size:var(--fs-m);font-weight:var(--fw-semi);line-height:var(--lh-normal);color:rgba(255,255,255,.9);margin:var(--s-5) 0 0;max-width:320px;text-wrap:pretty;animation:bfText var(--t-slow) .6s both}
+.ssub{font-size:var(--fs-m);font-weight:var(--fw-semi);line-height:var(--lh-normal);color:var(--veil-4);margin:var(--s-5) 0 0;max-width:320px;text-wrap:pretty;animation:bfText var(--t-slow) .6s both}
 .sprize{display:flex;align-items:center;gap:var(--s-1);margin-top:var(--s-3);background:var(--bg);color:var(--sgd);padding:var(--s-2) var(--s-4) var(--s-2) var(--s-2);border-radius:var(--r-pill);font-weight:var(--fw-semi);animation:sPop var(--t-long) var(--ease-bounce) 2s both}
 .sprize svg{width:26px;height:26px}.sprize b{font-weight:var(--fw-heavy)}
 .sscreen .sgo{margin-top:auto;width:100%;background:var(--bg);color:var(--sgd);box-shadow:0 var(--depth) 0 var(--sgd);animation:bfText var(--t-slow) .8s both}
@@ -1277,7 +1278,7 @@ main.pagein{animation:pageFade var(--t-base) ease-out}
 main.serram{padding:0 !important}
 .serrafull{padding:0}
 .serrafull .shead{position:fixed;top:0;left:0;right:0;max-width:460px;margin:0 auto;z-index:var(--z-bar);box-sizing:border-box;align-items:center}
-.serrafull .shead h1{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.serrafull .shead h1{text-shadow:0 1px 0 var(--veil-3)}
 .serrafull .rwrap{position:fixed;top:0;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;border-radius:0;z-index:0;height:auto !important}
 .serrafull .rwrap .rbook{display:none}
 .serrafull .rdoor{bottom:var(--navspace,100px)}
@@ -1321,7 +1322,7 @@ main.serram{padding:0 !important}
   border-radius:var(--r-m);background:var(--bg);box-shadow:var(--shadow-float);font-weight:var(--fw-bold);color:var(--ink);z-index:3}
 .rplace-x{border:0;border-radius:var(--r-s);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:var(--fw-bold);padding:var(--s-2) var(--s-4);cursor:pointer}
 /* i posti dove puoi piantare: sagome tratteggiate che pulsano piano; il resto si spegne un po' */
-.rghost.pick{opacity:1;pointer-events:auto;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;background:rgba(255,255,255,.5);border-color:var(--leaf);animation:pickPulse 1.4s ease-in-out infinite}
+.rghost.pick{opacity:1;pointer-events:auto;cursor:pointer;padding:0;-webkit-appearance:none;appearance:none;background:var(--veil-3);border-color:var(--leaf);animation:pickPulse 1.4s ease-in-out infinite}
 .room.placing .rpot{opacity:.55;pointer-events:none}
 .room.placing ~ .rfab{opacity:.35;pointer-events:none}
 @keyframes pickPulse{50%{background:rgba(94,200,106,.3)}}
