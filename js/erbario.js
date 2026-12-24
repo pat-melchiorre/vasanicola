@@ -142,7 +142,10 @@ function notesStack(st, scroller){
     n.classList.toggle("under", pos > 0); n.classList.toggle("hid", pos > 3); n.toggleAttribute("inert", pos > 0); });
   let top = 0, busy = false; place();
   const next = () => { if (busy) return;
-    if (cards.length < 2) return toast("Studia ancora per trovare nuovi appunti");   // un solo appunto: niente da girare
+    if (cards.length < 2) {   // un solo appunto: niente da girare, il foglietto trema e il toast spiega
+      const n = cards[0]; n.classList.remove("nope"); void n.offsetWidth; n.classList.add("nope");
+      n.addEventListener("animationend", () => n.classList.remove("nope"), { once:true });
+      return toast("Studia ancora per trovare nuovi appunti"); }
     busy = true; sfx("tap");
     // quello sopra vola via restando davanti (.go); intanto la pila si riordina e il successivo sale al suo posto
     const n = cards[top]; n.classList.add("go"); top = (top + 1) % cards.length; place();

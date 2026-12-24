@@ -456,6 +456,7 @@ i.lvsun{font-style:normal;color:inherit}
   /* Risposte: giusta rimbalza, sbagliata trema; la spiegazione sale con un po' di molla */
   .opt.ok{animation:okpop var(--t-slow) var(--ease-bounce)}
   .opt.ko{animation:koshake var(--t-slow) ease}
+  .nbstack > .pit.nope{animation:koshake var(--t-slow) ease}   /* appunto solo: trema come una risposta sbagliata */
   @keyframes okpop{40%{transform:scale(1.05)}}
   @keyframes koshake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
   .sheet{transition:transform var(--t-slow) var(--ease-pop)}
