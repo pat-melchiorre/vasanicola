@@ -1240,6 +1240,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .sprize{display:flex;align-items:center;gap:var(--s-1);margin-top:var(--s-3);background:var(--bg);color:var(--sgd);padding:var(--s-2) var(--s-4) var(--s-2) var(--s-2);border-radius:var(--r-pill);font-weight:var(--fw-semi);animation:sPop var(--t-long) var(--ease-bounce) 2s both}
 .sprize svg{width:26px;height:26px}.sprize b{font-weight:var(--fw-heavy)}
 .sscreen .sgo{margin-top:auto;width:100%;background:var(--bg);color:var(--sgd);box-shadow:0 var(--depth) 0 var(--sgd);animation:bfText var(--t-slow) .8s both}
+.sscreen > :has(+ .sgo){margin-bottom:var(--s-6)}   /* margin-top:auto spinge il bottone in fondo, ma sugli schermi bassi diventa 0: questo spazio resta sempre */
 
 /* ---- Navbar in basso, stile Finch: pillola che galleggia, icona + nome, riquadro che scivola ---- */
 .tabs{left:50%;width:calc(100% - 24px);max-width:436px;isolation:isolate}
