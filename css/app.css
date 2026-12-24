@@ -1026,9 +1026,9 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* La scheda della pianta come pagina di quaderno */
 .nbsci{color:var(--ink-2);font-style:italic;font-size:var(--fs-s)}
 .omap{display:block;width:100%;height:auto}
-.oland{fill:var(--off-line);stroke:color-mix(in srgb,var(--off-ink) 35%,var(--off-line))}   /* mappa delle origini: grigia */
-.opin{fill:var(--off-ink-2);stroke:var(--bg)}
-.opulse{fill:var(--off-ink);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
+.oland{fill:var(--line-leaf);stroke:color-mix(in srgb,var(--leaf) 35%,var(--line-leaf))}
+.opin{fill:var(--leaf-dark);stroke:var(--bg)}
+.opulse{fill:var(--leaf);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
 .omapwrap{position:relative}
 .omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:var(--fs-4xl);color:var(--ink-2);letter-spacing:.01em}
@@ -1615,27 +1615,36 @@ button.prow:active{background:var(--surface)}
 .nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
 .nbbox > svg{flex:none;width:32px;height:32px}
-.nbbox.water > svg{color:var(--off-ink)}
-.nbbox.place > svg{filter:grayscale(1)}   /* le icone dei posti sono a colori (SPOTS): qui in grigio */
 .nbbox.off b,.nbbox.off p,.pit.off p{color:var(--off-ink-2)}
 .nbbox.title{--tier:var(--off-ink);gap:var(--s-2)}
 .nbbox.title.t1{--tier:var(--tier-1)}.nbbox.title.t2{--tier:var(--tier-2)}.nbbox.title.t3{--tier:var(--tier-3)}
 .nbbox.title:is(.t1,.t2,.t3){background:color-mix(in srgb,var(--tier) 14%,var(--bg));border-color:color-mix(in srgb,var(--tier) 40%,var(--bg))}
 .nbbox.title .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 22%,var(--bg))}
 .nbbox.title .bar i{background:var(--tier)}
+/* la parte sotto il titolo è il quaderno: i marroni della carta (gli stessi della scheda prima del rifacimento).
+   Ridefinisce le variabili, così riquadri, mappa, post-it e pallini prendono da sole i toni giusti */
+.nbpaper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--line:#e6d8c6;--line-leaf:#dcc6ab;
+  display:flex;flex-direction:column;gap:var(--s-3);color:var(--ink)}
+.nbpaper .nbbox{background:var(--surface-2);border-color:var(--surface-2)}
+.nbpaper .nbbox.orig{background:var(--surface);border-color:var(--surface)}   /* più chiaro dei cartellini: la mappa deve staccare */
+.nbpaper .nbbox p{color:var(--ink-2)}
+.nbpaper .nbbox.water > svg{color:var(--ink-2)}
+.nbpaper .nbbox.place > svg{filter:grayscale(1) sepia(1) saturate(.8)}   /* le icone dei posti sono a colori (SPOTS): qui color carta */
+.nbbox.title{margin-top:calc(var(--s-1) * -1)}
+.nbbox.title .pminfo{align-self:flex-start;margin:calc(var(--s-2) * -1) calc(var(--s-2) * -1) 0 0;color:color-mix(in srgb,var(--ink) 45%,transparent)}   /* inchiostro trasparente: si legge sul grigio, sul verde, sul viola e sul giallo */
+.nbbox.title .pmtip{right:0}
 .nbpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .nbpair .nbbox{gap:var(--s-2);padding:var(--s-3) var(--s-2)}   /* mezza larghezza: meno spazio attorno, più posto al testo */
 .nbpair .nbbox > svg{width:24px;height:24px}
 .nbbox.orig b{margin-bottom:var(--s-1)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
-.nbsheet > .kind{margin:var(--s-2) 0 0}
-.nbsheet .fdots{margin:0 0 var(--s-2)}
+.nbpaper > .kind{margin:var(--s-2) 0 0}
+.nbpaper .fdots{margin:0 0 var(--s-2)}
 /* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
 .fcar .pit{flex:0 0 78%;scroll-snap-align:center;min-height:150px;margin:var(--s-2) 0}
-.pit.note{--py:var(--bg);--py2:var(--off-bg);--pink:var(--ink);--py-ink:var(--off-ink-2);border:2px solid var(--off-line)}
-.pit.note .ptop{border-bottom:2px solid var(--off-line)}
-.nbsheet .fdots i.on{background:var(--off-ink)}   /* i pallini degli appunti: grigi */
+.pit.note{--py:var(--surface);--py2:var(--surface-2);--pink:var(--ink);--py-ink:var(--ink-2);border:2px solid var(--line)}
+.pit.note .ptop{border-bottom:2px solid var(--line)}
 .pit.note p{flex:none;margin:0;text-align:center}
 .pit.note .pbody{justify-content:center}
 .pit.off .ptop{background:none;border-bottom-style:dashed}
