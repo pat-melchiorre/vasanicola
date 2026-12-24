@@ -133,7 +133,7 @@ const theName = id => artOf(id) + PLANTS[id].name.charAt(0).toLowerCase() + PLAN
 // Pila degli appunti. Ogni foglietto ha un posto (--pos: 0 sopra, poi sotto); quelli sotto sono storti (--r).
 // Tocco (o Invio/spazio): quello sopra scivola via e finisce in fondo, il successivo sale.
 // Scorrendo la scheda la pila ondeggia un po' (--sway) e poi torna ferma.
-const NOTE_TILT = [0, 3, -2.5, 1.5];   // gradi: sopra dritto, i tre sotto storti di qua e di là
+const NOTE_TILT = [0, 2.5, 5, 7];   // gradi: sopra dritto, sotto sempre più storti dallo stesso lato (salendo si raddrizzano senza scatti)
 function notesStack(st, scroller){
   const cards = [...st.children];
   const place = () => cards.forEach((n, i) => { const pos = (i - top + cards.length) % cards.length;

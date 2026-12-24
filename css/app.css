@@ -1636,15 +1636,19 @@ button.prow:active{background:var(--surface)}
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
 .nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
 .nbstack > .pit{grid-area:1 / 1;min-height:150px;z-index:calc(10 - var(--pos));
-  transform:rotate(calc(var(--r) + var(--sway) * (var(--pos) + .4)));transition:transform var(--t-slow) var(--ease-out),background var(--t-base)}
+  transform:rotate(calc(var(--r) + var(--sway) * (var(--pos) + .4)));transition:transform var(--t-long) var(--ease-inout),background var(--t-fast),box-shadow var(--t-fast)}
 .nbstack > .pit.under{--py:var(--line-leaf);--py2:var(--line-leaf);box-shadow:0 var(--depth-s) 0 color-mix(in srgb,var(--leaf) 45%,var(--line-leaf))}
 .nbstack > .pit.under > *{visibility:hidden}   /* sotto si vede solo il bordo del foglietto */
 .nbstack > .pit.hid{opacity:0}
 /* cambio: quello sopra scende fuori dalla pila (anche oltre il riquadro), a metà passa dietro (z-index)
    e risale storto nel suo nuovo posto in fondo alla pila */
-.nbstack > .pit.go{--py:var(--bg);--py2:var(--bg);box-shadow:none;animation:noteUnder var(--t-slow) var(--ease-inout)}
-.nbstack > .pit.go > *{visibility:visible}
-@keyframes noteUnder{0%{z-index:20;transform:rotate(0deg)}45%{z-index:20;transform:translateY(105%) rotate(-5deg)}55%{z-index:0;transform:translateY(105%) rotate(-5deg)}100%{z-index:0;transform:rotate(var(--r))}}
+.nbstack > .pit.go{--py:var(--bg);--py2:var(--bg);box-shadow:none;animation:noteUnder var(--t-long) linear}
+.nbstack > .pit.go > *{visibility:visible}   /* mentre va sotto resta leggibile */
+@keyframes noteUnder{   /* due tratti morbidi (giù rallentando, su accelerando e poi frenando); a metà passa dietro */
+  0%{z-index:20;transform:rotate(0deg);animation-timing-function:var(--ease-out)}
+  50%{z-index:20;transform:translateY(105%) rotate(-5deg);animation-timing-function:var(--ease-inout)}
+  50.1%{z-index:0}
+  100%{z-index:0;transform:rotate(var(--r))}}
 .pit.note{--py:var(--bg);--py2:var(--bg);--pink:var(--ink);--py-ink:var(--ink-2);border:0}
 .pit.note .ptop{border-bottom:2px solid var(--surface)}
 .pit.note p{flex:none;margin:0;text-align:center;font-size:var(--fs-m);line-height:var(--lh-normal)}
