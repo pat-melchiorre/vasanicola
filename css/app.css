@@ -1595,6 +1595,7 @@ button.prow:active{background:var(--surface)}
    Riquadri grigi; il titolo prende il colore del badge (--tier) da Custode in su. Da scoprire: il solito tratteggio. */
 .nbsheet{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-4)}
 .nbsheet > .btn + .btn{margin-top:calc(var(--s-1) * -1)}
+.nbsheet > .nbpaper + .btn{margin-top:var(--s-5)}   /* stacco tra gli appunti e le due CTA in fondo */
 .nbhead{display:flex;gap:var(--s-5);align-items:center;margin-bottom:var(--s-3)}
 .nbplant{flex:none;line-height:0;padding:0 var(--s-1)}
 .nbplant svg.reveal{animation:plateIn var(--t-long) var(--ease-out) var(--t-tap) both}
@@ -1631,7 +1632,7 @@ button.prow:active{background:var(--surface)}
    --pos: posto nella pila (0 sopra); --r: quanto è storto; --sway: l'ondeggiare mentre scorri */
 .nbnotes{padding:var(--s-5) var(--s-6);border-radius:var(--r-l);background:var(--surface);overflow:hidden}   /* il foglietto che scende per andare sotto non esce dal riquadro */
 /* separatore tratteggiato color carta tra le sezioni della scheda */
-.nbsep{width:100%;height:0;margin:var(--s-2) 0;border:0;border-top:2px dashed var(--line-leaf)}
+.nbsep{width:100%;height:0;margin:var(--s-4) 0;border:0;border-top:2px dashed var(--line-leaf)}   /* + il gap della colonna: più aria attorno alle linee */
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
 .nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
 .nbstack > .pit{grid-area:1 / 1;min-height:150px;z-index:calc(10 - var(--pos));
