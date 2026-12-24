@@ -1123,7 +1123,8 @@ function finishLesson(){
   const rows = Object.keys(L.gained).map(p => { const a = levelOf(p, before[p], (L.beforeX || {})[p]), b = levelOf(p), up = b.lv > a.lv;
     const bar = levelBar(p, a.part).replace(`data-to="${Math.round(b.part * 100)}"`, up ? `data-to="100" data-then="${Math.round(b.part * 100)}"` : `data-to="${Math.round(b.part * 100)}"`);
     const tag = canPlant(p) ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : "";
-    return `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${bar}</div>${tag}</div>`; }).join("");
+    const grew = up || b.part > a.part;   // conoscenza ferma (es. già piena e domanda facile): niente barra, solo il livello
+    return `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${grew ? bar : ""}</div>${tag}</div>`; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
