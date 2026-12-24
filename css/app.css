@@ -1567,7 +1567,7 @@ button.prow:active{background:var(--surface)}
 .pmrow p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
 .pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
 /* il solito riquadro tratteggiato per ciò che non c'è ancora (spruzzini finiti, ricerca chiusa, scheda da scoprire) */
-.pmrow.off,.nbbox.off,.pit.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
+.pmrow.off,.nbbox.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
@@ -1606,15 +1606,15 @@ button.prow:active{background:var(--surface)}
 .nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
 .nbbox > svg{flex:none;width:32px;height:32px}
-.nbbox.off b,.nbbox.off p,.pit.off p{color:var(--off-ink-2)}
+.nbbox.off b,.nbbox.off p{color:var(--off-ink-2)}
 /* titolo: sotto al nome, senza riquadro. La barra prende il colore del badge (--tier) da Custode in su */
 .nbtitle{--tier:var(--ink-2);position:relative;display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
 .nbtitle.t1{--tier:var(--tier-1)}.nbtitle.t2{--tier:var(--tier-2)}.nbtitle.t3{--tier:var(--tier-3)}
 .nbtitle > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}
 .nbtitle b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbtitle p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
-.nbtitle .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 18%,var(--off-bg))}
-.nbtitle .bar i{background:var(--tier)}
+.nbtitle .bar{height:14px;margin:0;background:var(--line)}   /* fondo grigio chiaro e spessore sotto, come le altre barre */
+.nbtitle .bar i{background:var(--tier);box-shadow:var(--bar-depth)}
 .nbtitle .pminfo{align-self:center;color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .nbtitle .pmtip{right:0}
 /* La parte sotto il titolo è il quaderno: i marroni della carta. .paper ridefinisce le variabili dei colori, così
@@ -1623,24 +1623,28 @@ button.prow:active{background:var(--surface)}
 .nbpaper{display:flex;flex-direction:column;gap:var(--s-3);color:var(--ink)}
 .nbpaper .nbbox{background:var(--surface);border-color:var(--surface)}   /* acqua, posto, origine: il fondo della mappa */
 .nbpaper .nbbox p{color:var(--ink-2)}
-.nbpaper .nbbox > svg{color:var(--ink-2)}
+.nbpaper .nbbox > svg{width:24px;height:24px;color:var(--ink-2)}   /* goccia e ?: piccole, nel marrone della carta */
 .nbbox.orig b{margin-top:var(--s-2)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
 /* appunti: una pila di foglietti sul fondo della mappa. Sopra dritto e bianco, sotto storti e più scuri.
    --pos: posto nella pila (0 sopra); --r: quanto è storto; --sway: l'ondeggiare mentre scorri */
-.nbnotes{padding:var(--s-5) var(--s-4);border-radius:var(--r-l);background:var(--surface)}
+.nbnotes{padding:var(--s-5) var(--s-6);border-radius:var(--r-l);background:var(--surface);overflow:hidden}   /* il foglietto che scende per andare sotto non esce dal riquadro */
+/* separatore tratteggiato color carta tra le sezioni della scheda */
+.nbsep{width:100%;height:0;margin:var(--s-2) 0;border:0;border-top:2px dashed var(--line-leaf)}
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
 .nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
-.nbstack > .pit{grid-area:1 / 1;min-height:200px;z-index:calc(10 - var(--pos));
+.nbstack > .pit{grid-area:1 / 1;min-height:150px;z-index:calc(10 - var(--pos));
   transform:rotate(calc(var(--r) + var(--sway) * (var(--pos) + .4)));transition:transform var(--t-slow) var(--ease-out),background var(--t-base)}
 .nbstack > .pit.under{--py:var(--line-leaf);--py2:var(--line-leaf);box-shadow:0 var(--depth-s) 0 color-mix(in srgb,var(--leaf) 45%,var(--line-leaf))}
-.nbstack > .pit.under:not(.go) > *{visibility:hidden}   /* sotto si vede solo il bordo del foglietto */
+.nbstack > .pit.under > *{visibility:hidden}   /* sotto si vede solo il bordo del foglietto */
 .nbstack > .pit.hid{opacity:0}
-.nbstack > .pit.go{--py:var(--bg);--py2:var(--bg);box-shadow:none;z-index:20;animation:noteAway var(--t-base) var(--ease-inout) both}
-@keyframes noteAway{to{transform:translate(-8%,14%) rotate(-7deg);opacity:0}}
+/* cambio: quello sopra scende, a metà passa dietro (z-index) e risale storto nel suo nuovo posto in fondo alla pila */
+.nbstack > .pit.go{--py:var(--bg);--py2:var(--bg);box-shadow:none;animation:noteUnder var(--t-slow) var(--ease-inout)}
+.nbstack > .pit.go > *{visibility:visible}
+@keyframes noteUnder{0%{z-index:20;transform:rotate(0deg)}45%{z-index:20;transform:translateY(48%) rotate(-4deg)}55%{z-index:0;transform:translateY(48%) rotate(-4deg)}100%{z-index:0;transform:rotate(var(--r))}}
 .pit.note{--py:var(--bg);--py2:var(--bg);--pink:var(--ink);--py-ink:var(--ink-2);border:0}
 .pit.note .ptop{border-bottom:2px solid var(--surface)}
-.pit.note p{flex:none;margin:0;text-align:center;font-size:var(--fs-l);line-height:var(--lh-normal)}
+.pit.note p{flex:none;margin:0;text-align:center;font-size:var(--fs-m);line-height:var(--lh-normal)}
+.pit.note .ptop span:first-child{font-size:var(--fs-xs)}
 .pit.note .pbody{justify-content:center}
-.pit.off .ptop{background:none;border-bottom-style:dashed}

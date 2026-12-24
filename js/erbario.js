@@ -157,24 +157,25 @@ function notesStack(st, scroller){
 function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
-  const p = PLANTS[id], k = kOf(id), o = ORIGIN[id], c = p.care, rare = isRare(id), shown = notesOf(id);
+  const p = PLANTS[id], k = kOf(id), o = ORIGIN[id], c = p.care, shown = notesOf(id);
   const [sci, aka] = p.sci.split(", ");
   // un riquadro che si scopre a un certo grado di conoscenza: prima è il solito tratteggio
   const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
     : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
   const spots = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map(s => SPOTS[s]) : null;
-  const water = box(1, "water", `${INFO_IC}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
+  const water = box(1, "water", `${ICON.drop}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
   const place = box(2, "place", spots ? `${ASK_IC}<div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
     : `${ASK_IC}<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
   const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div>${originMap(id)}<b>Origine: ${o[2]}</b><p>${esc(o[3])}</p></div></div>`
     : `<div class="nbbox off orig"><div><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><b>Origine</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
   // gli appunti sono una pila di foglietti: quello sopra si legge, gli altri spuntano storti da sotto (notesStack)
-  const notes = p.facts.map((f, i) => `<div class="pit note${i < shown ? "" : " off"}" role="listitem">
-    <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${i < shown ? esc(f) : rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div></div>`).join("");
+  // solo quelli già segnati: gli altri non si vedono finché non li scopri nel percorso
+  const notes = p.facts.slice(0, shown).map((f, i) => `<div class="pit note" role="listitem">
+    <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${esc(f)}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
-    <div class="paper nbpaper">${water}${place}${orig}
+    <div class="paper nbpaper"><hr class="nbsep">${water}${place}${orig}<hr class="nbsep">
       <div class="nbnotes"><div class="nbstack" role="list" tabindex="0" aria-label="Appunti: tocca per passare al prossimo">${notes}</div></div></div>
     <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
