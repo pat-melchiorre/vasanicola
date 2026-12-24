@@ -1513,7 +1513,7 @@ button.prow:active{background:var(--surface)}
 .poltodo li{padding:var(--s-2) var(--s-3);border-radius:var(--r-s);background:var(--surface);font-size:var(--fs-s);color:var(--ink-2)}
 .poltodo b{color:var(--leaf-dark)}
 /* Toast con il pollice: icona bianca, a sinistra e centrata in altezza sul testo anche quando va a capo */
-.toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-2)}
+.toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-2);text-align:left}   /* gruppo icona + testo al centro, testo allineato a sinistra */
 .toast .thumb{flex:none;margin:0}
 .toast .thumb *{fill:#fff}
 
