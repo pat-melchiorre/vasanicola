@@ -125,7 +125,6 @@ function limStop(i){
 }
 // Toccando il pollice in alto: cos'è e come si ricarica
 // La finestra del pollice: l'essenziale, da guardare più che da leggere. Icona grande, tacche, una battuta, tre regole.
-const POL_INFO = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
 const POL_SAY = ["Lui riposa, le tue piante no.", "Ultima tacca: usala con saggezza, o almeno con una lezione.",
   "Due tacche, ancora un bel pollice.", "Pollice carico. Le piante tremano, ma di gioia."];
 function polExplain(){
@@ -136,13 +135,7 @@ function polExplain(){
     <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
     <p class="pmsub">${POL_SAY[n]}</p></div>
     <div class="pmrow">${ILL.serra}<p><b>Se ti prendi cura delle piante,</b>le piante ricambieranno</p>
-      <button class="pminfo" aria-expanded="false" aria-label="Come funziona">${POL_INFO}</button>
-      <span class="pmtip" role="tooltip" hidden>Annaffia chi ha sete o fai la prova del dito.</span></div>
+      ${infoTip("Annaffia chi ha sete o fai la prova del dito.")}</div>
     <button class="btn" data-close="1">Ok</button></div>`);
-  const b = m.querySelector(".pminfo");
-  // la "i" apre un fumetto sopra il box; si chiude toccandola di nuovo o toccando altrove
-  const tip = m.querySelector(".pmtip");
-  if (b) b.onclick = e => { e.stopPropagation(); const open = tip.hidden; tip.hidden = !open; b.setAttribute("aria-expanded", open); };
-  m.addEventListener("click", e => { if (!tip.hidden && !e.target.closest(".pminfo")) { tip.hidden = true; b.setAttribute("aria-expanded", false); } });
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);

@@ -13,6 +13,7 @@
 :root{--depth-xs:1px;--depth-s:3px;--depth:4px;--depth-l:7px;
   /* ombre neutre: shade per lo spessore dentro barre e bollini, shade-2 più scura (terra, oggetti trascinati), shade-1 un velo.
      bar-depth: lo spessore in basso dentro il riempimento delle barre. ground: il grigio-verde delle ombre a terra (r,g,b, da usare in rgba) */
+  --tier-1:#43b05c;--tier-2:#8d6cf0;--tier-3:#ffd43b;   /* i colori dei badge dei titoli: Custode, Guru, Leggenda (expertBadge) */
   --shade-1:rgba(0,0,0,.08);--shade:rgba(0,0,0,.14);--shade-2:rgba(0,0,0,.18);
   --bar-depth:inset 0 calc(var(--depth) * -1) 0 var(--shade);--ground:110,118,92;
   --shadow-float:0 6px 20px rgba(45,35,15,.14);--shadow-pop:0 10px 30px rgba(30,20,10,.22)}
@@ -404,11 +405,6 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 /* ---- Erbario: curiosità a carosello ---- */
 .fcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-5) var(--s-2);scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 .fcar::-webkit-scrollbar{display:none}
-/* Appunti nella scheda dell'erbario: foglietti appena storti, uno di qua e uno di là */
-.fcard{--tilt:1deg;flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);text-align:center;padding:var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 var(--depth) 0 var(--line);background:var(--bg);min-height:110px;rotate:calc(var(--tilt) * -1)}
-.fcard:nth-child(even){rotate:var(--tilt)}
-.fcard small{color:var(--ink-2);font-size:var(--fs-xs);font-weight:var(--fw-heavy);text-transform:uppercase;letter-spacing:.06em}
-.fcard p{margin:0;font-size:var(--fs-m);line-height:var(--lh-normal)}
 
 .fdots{display:flex;justify-content:center;gap:var(--s-1);margin:var(--s-2) 0 var(--s-4)}
 .fdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:width var(--t-base)}
@@ -1441,10 +1437,10 @@ button.prow:active{background:var(--surface)}
 .pits{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-4) var(--s-3);margin-bottom:var(--s-6)}   /* a coppie; la terza da sola, al centro */
 /* post-it giallo: bordo come le card del DS ma senza lo spessore sotto (non è cliccabile); striscia adesiva più scura,
    separata dal resto con una linea netta (la piega) */
-.pit{--py:var(--note);--py2:var(--note-2);--pink:var(--note-ink);flex:0 0 calc(50% - 7px);display:flex;flex-direction:column;min-height:172px;background:var(--py);
+.pit{--py:var(--note);--py2:var(--note-2);--pink:var(--note-ink);--py-ink:var(--note-ink-2);flex:0 0 calc(50% - 7px);display:flex;flex-direction:column;min-height:172px;background:var(--py);
   border-radius:var(--r-m);overflow:hidden;transform:rotate(var(--pr))}
 .ptop{display:flex;align-items:center;justify-content:space-between;gap:var(--s-1);padding:var(--s-2) var(--s-3);background:var(--py2)}
-.ptop span:first-child{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-s);color:#8A6A12}
+.ptop span:first-child{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-s);color:var(--py-ink)}
 .pbody{flex:1;display:flex;flex-direction:column;padding:var(--s-3)}
 .pit p{margin:0 0 var(--s-3);flex:1;font-size:var(--fs-m);line-height:var(--lh-snug);color:var(--pink)}
 .pit.done p{text-decoration:line-through;text-decoration-thickness:2px;color:var(--note-ink-3)}
@@ -1580,7 +1576,7 @@ button.prow:active{background:var(--surface)}
 .pmrow p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
 .pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
 /* il solito riquadro tratteggiato per ciò che non c'è ancora (spruzzini finiti, ricerca chiusa, scheda da scoprire) */
-.pmrow.off,.nbbox.off,.fcard.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
+.pmrow.off,.nbbox.off,.pit.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
 .pmrow.off > svg{filter:grayscale(1);opacity:.55}
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
@@ -1604,37 +1600,42 @@ button.prow:active{background:var(--surface)}
 .sfart.appear{animation:lvPop var(--t-long) var(--ease-pop) var(--t-base) backwards}   /* la Sfida compare dopo il primo Turno di notte superato */
 
 /* ---- Scheda della pianta nell'erbario (openCard in erbario.js) ----
-   In alto: pianta, nome e riquadro del titolo. Sotto: acqua e dove metterla (colorati), origine, appunti, le due CTA.
-   I riquadri sono bianchi e grigi tranne acqua, posto e titolo; quelli ancora da scoprire sono il solito tratteggio grigio. */
-.nbsheet{display:flex;flex-direction:column;gap:var(--s-3)}
+   In alto: pianta, nome e riquadro del titolo. Sotto: acqua e dove metterla, origine, appunti (post-it), le due CTA.
+   Riquadri grigi; il titolo prende il colore del badge (--tier) da Custode in su. Da scoprire: il solito tratteggio. */
+.nbsheet{display:flex;flex-direction:column;gap:var(--s-3);padding-top:var(--s-4)}
 .nbsheet > .btn + .btn{margin-top:calc(var(--s-1) * -1)}
-.nbhead{display:flex;gap:var(--s-3);align-items:flex-start;margin-bottom:var(--s-2)}
-.nbplant{flex:none;line-height:0}
+.nbhead{display:flex;gap:var(--s-5);align-items:center;margin-bottom:var(--s-3)}
+.nbplant{flex:none;line-height:0;padding:0 var(--s-1)}
 .nbplant svg.reveal{animation:plateIn var(--t-long) var(--ease-out) var(--t-tap) both}
 .nbinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbinfo h2{margin:0}
 .nbsci{margin:0 0 var(--s-2);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-snug)}
-.nbbox{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:left}
+.nbbox{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--off-line);border-radius:var(--r-m);background:var(--off-bg);text-align:left}
 .nbbox > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
 .nbbox > svg{flex:none;width:32px;height:32px}
-.nbbox.off b,.nbbox.off p,.fcard.off p{color:var(--off-ink-2)}
-.nbbox.title{align-items:flex-start;background:var(--surface);border-color:var(--line-leaf)}
-.nbbox.title .kbars{max-width:none;margin-top:var(--s-1)}
-.nbbox.title .btn{align-self:flex-start;margin:var(--s-2) 0 var(--depth)}
-.nbbox.water{background:var(--water-bg);border-color:color-mix(in srgb,var(--water) 25%,var(--bg));color:var(--water-dark)}
 .nbbox.water > svg{color:var(--water)}
-.nbbox.water b,.nbbox.water p{color:var(--water-dark)}
-.nbbox.place{background:var(--sun-bg);border-color:color-mix(in srgb,var(--sun) 35%,var(--bg))}
-.nbbox.place b,.nbbox.place p{color:var(--sun-ink)}
+.nbbox.off b,.nbbox.off p,.pit.off p{color:var(--off-ink-2)}
+.nbbox.title{--tier:var(--off-ink);gap:var(--s-2);padding-right:var(--s-1)}
+.nbbox.title.t1{--tier:var(--tier-1)}.nbbox.title.t2{--tier:var(--tier-2)}.nbbox.title.t3{--tier:var(--tier-3)}
+.nbbox.title:is(.t1,.t2,.t3){background:color-mix(in srgb,var(--tier) 14%,var(--bg));border-color:color-mix(in srgb,var(--tier) 40%,var(--bg))}
+.nbbox.title .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 22%,var(--bg))}
+.nbbox.title .bar i{background:var(--tier)}
+.nbbox.title .pminfo{align-self:flex-start;margin:calc(var(--s-2) * -1) 0 0}
+.nbbox.title .pmtip{right:var(--s-1)}
 .nbpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
-.nbpair .nbbox{flex-direction:column;align-items:flex-start;gap:var(--s-2)}
+.nbpair .nbbox{gap:var(--s-2);padding:var(--s-3) var(--s-2)}   /* mezza larghezza: meno spazio attorno, più posto al testo */
+.nbpair .nbbox > svg{width:24px;height:24px}
 .nbbox.orig b{margin-bottom:var(--s-1)}
 .nbbox.orig p{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink)}
 .nbbox.off.orig p{font-size:var(--fs-s);color:var(--off-ink-2)}
 .nbsheet > .kind{margin:var(--s-2) 0 0}
-.nbsheet .fcar{margin-top:calc(var(--s-1) * -1)}
 .nbsheet .fdots{margin:0 0 var(--s-2)}
-/* barra a tacche lunga (fasi + titoli): stacco dopo la terza tacca */
-.kbars.split i:nth-child(3){margin-right:var(--s-2)}
+/* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
+.fcar .pit{flex:0 0 78%;scroll-snap-align:center;min-height:150px;margin:var(--s-2) 0}
+.pit.note{--py:var(--off-bg);--py2:var(--off-line);--pink:var(--ink);--py-ink:var(--off-ink-2)}
+.pit.note p{flex:none;margin:0;text-align:center}
+.pit.note .pbody{justify-content:center}
+.pit.off{border:2px solid var(--off-line)}
+.pit.off .ptop{background:none}

@@ -797,10 +797,10 @@ const kLabel = k => DISCOVERY[k].split(":")[0];   // l'etichetta del grado di co
 // Le tre barrette della conoscenza. from = il valore prima: le barrette conquistate adesso si riempiono animate.
 const kBars = (k, from = k) => `<span class="kbars" role="img" aria-label="${kLabel(k)}">${Array.from({ length: RULES.knowledgeMax }, (_, i) => `<i class="${i < Math.min(k, from) ? "on" : i < k ? "new" : ""}"></i>`).join("")}</span>`;
 // Titoli di esperto: dopo "La conosci davvero" (3/3) si sale di grado rispondendo giusto a domande di livello 2-3
-// su quella pianta. Al massimo un grado al giorno per pianta: la padronanza si costruisce su giorni diversi.
+// su quella pianta: TITLE_NEED risposte per ogni titolo.
 const EXPERT = ["", "Custode", "Guru", "Leggenda"];
+const TITLE_NEED = [4, 6, 8];   // risposte giuste medie o difficili per diventare Custode, Guru, Leggenda
 const expertOf = id => (S.expert[id] || {}).g || 0;
-const todayN = () => Math.floor(now() / DAY);
 // Articolo giusto davanti al nome: del Basilico, dello Spatifillo, dell’Olivo, della Menta, dell’Orchidea
 function delOf(id){ const n = PLANTS[id].name, v = /^[aeiouAEIOU]/.test(n);
   if (PLANTS[id].g === "f") return (v ? "dell’" : "della ") + n;
@@ -852,11 +852,13 @@ function feedback(ok, why, plant, lvl = 1){
     const k = kOf(plant), max = RULES.knowledgeMax, up = k > k0;
     // pianta già scoperta del tutto: niente riquadro, sarebbe solo rumore
     if (up) discovery = `<div class="disc">${plantSVG(plant, 40)}<div class="t"><b>${PLANTS[plant].name}</b><small>${DISCOVERY[k]}</small>${kBars(k, k0)}</div></div>`;
-    // Titolo di esperto: pianta già conosciuta del tutto, domanda medio-difficile, un grado al giorno
-    const e = S.expert[plant] || { g:0, day:-1 };
-    if (k0 >= max && lvl >= 2 && e.g < 3 && e.day !== todayN()) {
-      S.expert[plant] = { g: e.g + 1, day: todayN() }; save();
-      discovery = `<div class="disc xp-up">${plantSVG(plant, 40)}<div class="t"><b>Nuovo titolo: ${titleOf(plant)}</b><small>${["", "Il primo gradino da esperto.", "Ormai ti chiedono consigli.", "Grado massimo: le piante parlano di te."][S.expert[plant].g]}</small><div class="dots">${[1,2,3].map(n => `<i class="${n <= S.expert[plant].g ? "on" : ""}"></i>`).join("")}</div></div></div>`;
+    // Titolo di esperto: pianta già conosciuta del tutto e domanda media o difficile. Ogni risposta giusta
+    // riempie la barra del titolo; a TITLE_NEED si sale di grado e la barra riparte da zero
+    const e = S.expert[plant] || { g:0, n:0 };
+    if (k0 >= max && lvl >= 2 && e.g < 3) {
+      const n = (e.n || 0) + 1, up = n >= TITLE_NEED[e.g];
+      S.expert[plant] = up ? { g: e.g + 1, n: 0 } : { g: e.g, n }; save();
+      if (up) discovery = `<div class="disc xp-up">${plantSVG(plant, 40)}<div class="t"><b>Nuovo titolo: ${titleOf(plant)}</b><small>${["", "Il primo gradino da esperto.", "Ormai ti chiedono consigli.", "Grado massimo: le piante parlano di te."][S.expert[plant].g]}</small><div class="dots">${[1,2,3].map(n => `<i class="${n <= S.expert[plant].g ? "on" : ""}"></i>`).join("")}</div></div></div>`;
     }
   }
   // La pianta incontrata si segna solo per questa lezione: diventa "scoperta" a lezione finita
@@ -1269,6 +1271,10 @@ function ask(title, text, okLabel, onOk, cancelLabel){
   const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:var(--s-2) 0 var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn ghost" data-close="1">${cancelLabel}</button></div>`, { back: true });
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
 }
+// La "i" con il fumetto di spiegazione: dentro un riquadro con position:relative, il fumetto si apre sopra.
+// Si chiude toccandola di nuovo o toccando altrove (lo gestisce modal()).
+const INFO_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
+const infoTip = (text, label = "Come funziona") => `<button class="pminfo" aria-expanded="false" aria-label="${label}">${INFO_IC}</button><span class="pmtip" role="tooltip" hidden>${text}</span>`;
 function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
   // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
@@ -1324,6 +1330,11 @@ function modal(html, opt = {}){
   const ctas = []; for (let el = body.lastElementChild; el && isCta(el); el = el.previousElementSibling) ctas.unshift(el);
   ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => {
     if (e.target === m || e.target.closest("[data-close]")) return m.cancel();
+    // fumetti delle "i": tocchi la i e si apre (o si chiude) il suo, tocchi altrove e si chiudono tutti
+    const ib = e.target.closest(".pminfo");
+    m.querySelectorAll(".pminfo").forEach(b => { const tip = b.nextElementSibling, open = b === ib && tip.hidden;
+      tip.hidden = !open; b.setAttribute("aria-expanded", open); });
+    if (ib) return;
     // data-gotab="negozio" (o serra, erbario…): chiude la finestra e porta a quella sezione
     const go = e.target.closest("[data-gotab]"); if (go) { m.remove(); tab = go.dataset.gotab; profView = "main"; render(); scrollTo(0, 0); }
   });
@@ -1341,32 +1352,24 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 
 /* --- Erbario --- */
 // renderErbario e openCard (il quaderno) stanno in js/erbario.js
-// Riquadro del titolo nella scheda dell'erbario: le tre fasi della conoscenza (Ti ricordi la faccia, Sai come si chiama,
-// La conosci davvero) e poi i titoli veri (Custode, Guru, Leggenda) in un'unica barra: tre tacche per le fasi, tre per i titoli.
-// Le rare non hanno titoli: la barra conta i semi trovati.
-function titleBox(id){
-  const k = kOf(id), max = RULES.knowledgeMax;
-  if (isRare(id)) { const r = S.rare[id] || 1;
-    return `<div class="nbbox title">${expertBadge(0, 44)}<div><b>${RAR[PLANTS[id].rar] || "Misteriosa"}</b><p>${r < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."}</p>${segBars(RARE_MAX, r)}</div></div>`; }
-  const g = k < max ? 0 : expertOf(id), e = S.expert[id] || {};
-  const name = g ? titleOf(id) : kLabel(k);
-  const next = k < max ? "Continua a studiare questa pianta per capire più cose su di lei."
-    : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
-    : e.day === todayN() ? "Oggi hai già fatto un passo avanti: torna domani."
-    : `Rispondi giusto a una domanda media o difficile su di lei per diventare ${EXPERT[g + 1]}.`;
-  const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
-  const practice = k >= max && g < 3 ? `<button class="btn small ghost" id="practice">Allenati</button>` : "";
-  return `<div class="nbbox title">${expertBadge(g, 44)}<div><b>${name}</b><p>${next}</p>${gate}${segBars(max * 2, k < max ? k : max + g, max)}${practice}</div></div>`;
+// Riquadro del titolo nella scheda dell'erbario. Un livello alla volta: prima le tre fasi della conoscenza
+// (Ti ricordi la faccia, Sai come si chiama, La conosci davvero), poi i titoli (Custode, Guru, Leggenda).
+// Le fasi sono grigie, i titoli prendono il colore del loro badge. La spiegazione sta nel fumetto della "i".
+// Barra del livello attuale: si riempie con le risposte giuste che servono per il prossimo e poi riparte da zero.
+// Fasi: ne basta una. Titoli: TITLE_NEED. Rare: un seme in più. Al massimo resta piena.
+function levelBar(id){
+  const k = kOf(id), max = RULES.knowledgeMax, g = expertOf(id);
+  const part = isRare(id) ? ((S.rare[id] || 1) >= RARE_MAX ? 1 : 0) : k < max ? 0 : g >= 3 ? 1 : ((S.expert[id] || {}).n || 0) / TITLE_NEED[g];
+  return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${Math.round(part * 100)}%"><i style="width:${Math.round(part * 100)}%"></i></div>`;
 }
-// Barra a tacche: total tacche, on piene; split = dopo quante tacche lasciare uno stacco (fasi | titoli)
-const segBars = (total, on, split = 0) => `<span class="kbars long${split ? " split" : ""}" role="img" aria-label="${on} su ${total}">${Array.from({ length: total }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join("")}</span>`;
-// Allenamento su una sola pianta: prima le domande medie e difficili (quelle che fanno salire il titolo)
-function startPlantPractice(id){
-  const all = STEPS.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.plant === id && it.t !== "card");
-  const hard = pick(all.filter(it => (it.lv || 1) >= 2), 6), easy = pick(all.filter(it => (it.lv || 1) < 2), 6);
-  L = { i:-1, li:0, step:{ id:"pp-" + id, title: PLANTS[id].name, zone:null, items:[] }, items: hard.concat(easy).slice(0, 6), idx:0, mistakes:0,
-    gained:{}, before:{}, seen:[], replay:true, title:"Allenamento", from:"erbario" };
-  showItem();
+function titleBox(id){
+  const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
+  const name = rare ? RAR[PLANTS[id].rar] || "Misteriosa" : g ? titleOf(id) : kLabel(k);
+  const why = rare ? (S.rare[id] || 1) < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."
+    : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
+    : "Continua a studiare questa pianta per capire più cose su di lei.";
+  const gate = PLANTS[id].gate ? ` ${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}` : "";
+  return `<div class="nbbox title${g ? " t" + g : ""}">${expertBadge(g, 44)}<div><b>${name}</b>${levelBar(id)}</div>${infoTip(why + gate, "Come si sale")}</div>`;
 }
 
 /* =========================================================

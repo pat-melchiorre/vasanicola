@@ -154,8 +154,9 @@ function openCard(id){
     : `<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
   const orig = !o ? "" : k >= 3 ? `<div class="nbbox orig"><div><b>Origine: ${o[2]}</b>${originMap(id)}<p>${esc(o[3])}</p></div></div>`
     : `<div class="nbbox off orig"><div><b>Origine</b><div class="omapwrap">${originMap(id, 300, false)}<span>?</span></div><p>Lo scopri conoscendola meglio.</p></div></div>`;
-  const notes = p.facts.map((f, i) => i < shown ? `<div class="fcard" role="listitem"><small>Appunto #${i + 1}</small><p>${esc(f)}</p></div>`
-    : `<div class="fcard off" role="listitem"><small>Appunto #${i + 1}</small><p>${rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div>`).join("");
+  // gli appunti sono post-it come quelli della to do list (postIt in missioni.js), ma grigi e col testo al centro
+  const notes = p.facts.map((f, i) => `<div class="pit note${i < shown ? "" : " off"}" role="listitem" style="--pr:${PI_ROT[i % PI_ROT.length]}deg">
+    <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${i < shown ? esc(f) : rare ? "Trova un altro seme di questa pianta per segnartelo." : "Te lo segni andando avanti nel percorso."}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 132)}</div>
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
@@ -167,10 +168,9 @@ function openCard(id){
     <button class="btn" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata
-  m.querySelector("#practice")?.addEventListener("click", () => { m.remove(); startPlantPractice(id); });
   m.querySelector("#fridge").addEventListener("click", () => fridgeCard(id));
   const car = m.querySelector(".fcar"), dots = m.querySelectorAll(".fdots i");
-  car.addEventListener("scroll", () => { const k2 = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + 10)); dots.forEach((d, i) => d.classList.toggle("on", i === k2)); }, { passive:true });
+  car.addEventListener("scroll", () => { const k2 = Math.round(car.scrollLeft / (car.firstElementChild.offsetWidth + parseFloat(getComputedStyle(car).columnGap))); dots.forEach((d, i) => d.classList.toggle("on", i === k2)); }, { passive:true });
 }
 
 // --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
