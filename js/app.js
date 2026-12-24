@@ -588,9 +588,9 @@ function renderPath(){
       const cls = (done ? "done" : current ? "current" : locked ? "locked" : "") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
       const ico = done ? NODE_IC("check") : locked ? NODE_IC("lock") : NODE_IC(s.icon);
       // Lo stepper è una barra ad anello attaccata al bordo della casella in corso: si riempie di una sezione per lezione fatta
-      const ring = (current || partial) ? ` style="--p:${(pr / n * 100).toFixed(1)}%"` : "";
+      const ring = (current || partial) ? ringSVG(pr / n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
-        <button class="node ${cls}"${ring} data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${current ? `<span class="bubble">${!limLeft() && !limFree(s) ? limEmpty : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
+        <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${!limLeft() && !limFree(s) ? limEmpty : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}${k < steps.length - 1 ? tilesAt(i, offsets[k % offsets.length], k === 0) : ""}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
@@ -601,6 +601,16 @@ function renderPath(){
   }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
 }
 
+// Barra ad anello attorno alla casella in corso: un rettangolo arrotondato che passa a metà della barra, misurato sulle
+// variabili del CSS (casella, spessore, raggio), quindi si adatta da solo. Il riempimento è lo stesso percorso tratteggiato
+// (pathLength 100: la percentuale è direttamente la lunghezza) con le estremità tonde. Parte dal centro in alto, senso orario.
+function ringSVG(frac){
+  const px = n => parseFloat(cssVar(n));
+  const sw = px("--ringw"), w = px("--nw") + 2 * sw, h = px("--nh") + px("--depth-l") + 2 * sw, r = px("--r-l") + sw / 2, e = sw / 2;
+  const d = `M${w / 2} ${e}H${w - e - r}A${r} ${r} 0 0 1 ${w - e} ${e + r}V${h - e - r}A${r} ${r} 0 0 1 ${w - e - r} ${h - e}H${e + r}A${r} ${r} 0 0 1 ${e} ${h - e - r}V${e + r}A${r} ${r} 0 0 1 ${e + r} ${e}Z`;
+  const fill = frac > 0 ? `<path class="on" d="${d}" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100" stroke-linecap="round"/>` : "";
+  return `<svg class="ring" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" stroke-width="${sw + 1}"><path class="off" d="${d}"/>${fill}</svg>`;
+}
 // Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
   if (STEPS[i].night) return nightIntro(i);   // casella del Turno di notte (js/sfida.js)
