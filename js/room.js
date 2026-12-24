@@ -474,7 +474,7 @@ function roomClick(t){
 const roomRoot = document.getElementById("app");
 
 /* --- Cambiare zona: con la porta o con uno swipe ---
-   Swipe verso destra: esci in balcone; verso sinistra: rientri in casa (come se la casa fosse a sinistra del balcone).
+   Swipe verso sinistra: esci in balcone; verso destra: rientri in casa (il balcone sta a destra della casa).
    Solo gesti orizzontali e decisi, così non si confonde con lo scorrimento, col trascinare un vaso o con l'annaffiare
    (che è un tieni premuto fermo). dir: da che lato entra la scena nuova. */
 function goRoom(a, dir){
@@ -491,8 +491,8 @@ roomRoot.addEventListener("touchend", e => {
   const s = roomSwipe; roomSwipe = null; if (!s || roomDrag) return;
   const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
   if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || performance.now() - s.t > 700) return;
-  if (dx > 0 && roomArea === "casa") goRoom("balcone", "l");
-  else if (dx < 0 && roomArea === "balcone") goRoom("casa", "r");
+  if (dx < 0 && roomArea === "casa") goRoom("balcone", "r");
+  else if (dx > 0 && roomArea === "balcone") goRoom("casa", "l");
 }, { passive: true });
 
 roomRoot.addEventListener("pointerdown", e => {
