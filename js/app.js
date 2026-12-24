@@ -611,18 +611,17 @@ function ringSVG(frac){
   const fill = frac > 0 ? `<path class="on" d="${d}" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100" stroke-linecap="round"/>` : "";
   return `<svg class="ring" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" stroke-width="${sw + 1}"><path class="off" d="${d}"/>${fill}</svg>`;
 }
-// Toccando la casella: niente scelta della lezione. Si va avanti in ordine; a casella finita, ripasso a sorpresa.
+// Toccando la casella la lezione parte subito, con un attimo di schermata di caricamento nel colore della zona.
+// Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
   if (STEPS[i].night) return nightIntro(i);   // casella del Turno di notte (js/sfida.js)
   const st = STEPS[i], pr = progOf(st), n = lessonCount(st), done = pr >= n;
   if (!done && !limFree(st) && !limLeft()) return limStop(i);   // tempo libero finito: al posto della casella, la fine della giornata
-  const bar = `<div class="steps" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k < pr ? "on" : ""}"></i>`).join("")}</div>`;
-  const text = done ? `Casella completata. Il ripasso pesca a caso dalle sue domande (e porta qualche goccia).`
-    : pr === n - 1 ? `<b>Lezione ${n} di ${n}:</b> ${st.icon === "star" ? "ripasso a sorpresa, con domande da tutta la zona." : "allenamento a sorpresa, con domande da tutta la casella."}`
-    : `<b>Lezione ${pr + 1} di ${n}:</b> ${esc(lessonTitle(st, pr))}.`;
-  const m = modal(`<div class="nodecard"><div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>${esc(st.title)}</h2>${bar}<p>${text}</p>${done || limFree(st) ? "" : limInfo()}
-    <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn ${done ? "sun" : ""}" id="nodeGo">${done ? "Ripassa" : pr ? "Continua" : "Inizia"}</button><button class="btn ghost" data-close="1">Non ora</button></div></div>`);
-  m.querySelector("#nodeGo").onclick = () => { m.remove(); startLesson(i, done ? "review" : undefined); };
+  const z = ZONES.find(z => z.id === st.zone);
+  const sub = done ? "Ripasso a sorpresa" : `Lezione ${pr + 1} di ${n}: ${pr === n - 1 ? (st.icon === "star" ? "ripasso della zona" : "allenamento a sorpresa") : esc(lessonTitle(st, pr))}`;
+  splashOver(`<div class="splash-in lsplash-in"><div class="lsico">${NODE_IC(st.icon)}</div><div class="kind">${esc(z.title)}</div><h2>${esc(st.title)}</h2><p>${sub}</p><div class="sdots" aria-hidden="true"><i></i><i></i><i></i></div></div>`,
+    { cls:"lsplash", style:`--z:${z.color};--zs:${z.shade}`, label:"Lezione in caricamento", ms:cssMs("--t-xlong") });
+  startLesson(i, done ? "review" : undefined);   // si prepara sotto la schermata, che poi sparisce in dissolvenza
 }
 
 /* --- Lezione --- */
@@ -1646,16 +1645,20 @@ async function checkUpdate(){
 }
 document.addEventListener("visibilitychange", checkUpdate);
 setTimeout(checkUpdate, 3000);
-/* --- Splash: copre l'app mentre si prepara, poi sparisce da sola (o con un tocco) --- */
+/* --- Splash --- */
 const SPLASH_LINES = ["Impara a non uccidere le piante, più o meno.", "Stavolta il basilico sopravvive, forse.", "Caricamento sensi di colpa in corso...", "Le piante ti stavano aspettando, con una certa ansia."];
-(function splash(){
+// Schermata a tutto schermo che copre l'app mentre si prepara, poi sparisce da sola (o con un tocco). La usano l'avvio e le lezioni.
+function splashOver(html, { cls = "", style = "", label, ms }){
   const el = document.createElement("div");
-  el.className = "splash"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Vasanicola si sta caricando");
-  el.innerHTML = `<div class="splash-in">${mascot(160)}<h1>Vasanicola</h1><p>${SPLASH_LINES[Math.floor(Math.random() * SPLASH_LINES.length)]}</p><div class="sdots" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+  el.className = `splash ${cls}`; el.setAttribute("role", "status"); el.setAttribute("aria-label", label);
+  if (style) el.setAttribute("style", style);
+  el.innerHTML = html;
   document.body.appendChild(el);
   const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let gone = false;
-  const close = () => { if (gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), quick ? 0 : 350); };
+  const close = () => { if (gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), quick ? 0 : cssMs("--t-slow")); };
   el.addEventListener("click", close);
-  setTimeout(close, quick ? 700 : 1600);
-})();
+  setTimeout(close, quick ? ms / 2 : ms);
+}
+splashOver(`<div class="splash-in">${mascot(160)}<h1>Vasanicola</h1><p>${SPLASH_LINES[Math.floor(Math.random() * SPLASH_LINES.length)]}</p><div class="sdots" aria-hidden="true"><i></i><i></i><i></i></div></div>`,
+  { label:"Vasanicola si sta caricando", ms:1600 });

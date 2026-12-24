@@ -327,6 +327,12 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .splash-in{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);animation:pop var(--t-long) var(--ease-pop)}
 .splash h1{font-size:var(--fs-4xl);letter-spacing:-.02em}
 .splash p{margin:0;font-size:var(--fs-m);opacity:.92;max-width:280px;line-height:var(--lh-normal)}
+/* Caricamento della lezione: stessa splash, nel colore della zona, con l'icona della casella */
+.lsplash{background:var(--z,var(--leaf))}
+.lsplash .kind{color:#fff;opacity:.8;margin:0}
+.lsplash h2{margin:0;font-size:var(--fs-3xl)}
+.lsico{display:grid;place-items:center;width:var(--nw);height:var(--nh);margin-bottom:var(--s-3);border-radius:var(--r-l);background:var(--zs)}   /* il colore dello spessore delle caselle */
+.lsico svg{width:32px}
 .sdots{display:flex;gap:var(--s-2);margin-top:var(--s-3)}
 .sdots i{width:10px;height:10px;border-radius:50%;background:var(--bg);opacity:.35;animation:blink 1s infinite}
 .sdots i:nth-child(2){animation-delay:.15s}.sdots i:nth-child(3){animation-delay:.3s}
