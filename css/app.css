@@ -123,13 +123,13 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
    tenendo fermo il lato di sopra, così abbraccia la forma schiacciata */
 .node{--press:calc(var(--depth-l) - var(--depth-xs))}
 /* Barra ad anello della casella in corso (ringSVG in app.js): segue la forma della casella, spessore compreso, e ci sta
-   attaccata senza stacchi. Fondo chiaro del colore della zona, riempimento giallo come le caselle finite, estremità tonde.
+   attaccata senza stacchi. Fondo chiaro e riempimento nel colore della casella (della zona), estremità tonde.
    Premuta la casella, l'anello si accorcia con lei. */
 .node svg.ring{position:absolute;z-index:-1;left:calc(var(--ringw) * -1);top:calc(var(--ringw) * -1);width:calc(var(--nw) + 2 * var(--ringw));
   height:calc(var(--nh) + var(--depth-l) + 2 * var(--ringw));max-width:none;overflow:visible;fill:none;transition:height var(--t-tap)}
 .node:active > svg.ring{height:calc(var(--nh) + var(--depth-xs) + 2 * var(--ringw))}
-.node svg.ring .off{stroke:color-mix(in srgb,var(--z,var(--leaf)) 22%,#fff)}
-.node svg.ring .on{stroke:var(--sun)}
+.node svg.ring .off{stroke:color-mix(in srgb,var(--z,var(--sun)) 22%,#fff)}
+.node svg.ring .on{stroke:var(--z,var(--sun))}
 .node:active > .bubble{translate:0 calc(var(--press) * -1)}
 .node.current::after{content:"";position:absolute;inset:-10px;border-radius:calc(var(--r-l) + 10px);border:4px solid var(--leaf);opacity:.35;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);opacity:.15}}
