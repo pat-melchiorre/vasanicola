@@ -456,7 +456,14 @@ i.lvsun{font-style:normal;color:inherit}
 /* come le pagine dell'erbario (bianche, nome nel font dei titoli), ma piatte: qui non si toccano */
 .kcard{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-4) var(--s-2) var(--s-3);border:2px solid var(--line);border-radius:var(--r-m);background:var(--bg);text-align:center}
 .kcard .t{width:100%}.kcard .t b{display:block;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);line-height:var(--lh-tight);letter-spacing:.01em;margin-bottom:var(--s-1)}
+.kcard{--tier:var(--ink-2)}
 .kcard .bar{height:10px}
+.kcard .t small{display:block;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink-2);margin-bottom:var(--s-1)}
+.kcard.t1 .t small,.kcard.t2 .t small,.kcard.t3 .t small{color:var(--tier)}
+/* CTA di fine lezione: restano sempre attaccati in fondo allo schermo, il resto scorre sotto */
+.lres{padding-top:var(--s-6);padding-bottom:0}
+.lresbtns{position:sticky;bottom:0;width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3);
+  padding:var(--s-3) 0 calc(var(--s-4) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
 .kcard .tag{font-size:var(--fs-xs)}
 .kcar:has(.kcard:only-child) .kcard{flex-basis:100%;flex-direction:row;text-align:left}
 /* =========================================================
@@ -1505,7 +1512,10 @@ button.prow:active{background:var(--surface)}
 .poltodo{margin:0 0 var(--s-4);padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-1)}
 .poltodo li{padding:var(--s-2) var(--s-3);border-radius:var(--r-s);background:var(--surface);font-size:var(--fs-s);color:var(--ink-2)}
 .poltodo b{color:var(--leaf-dark)}
-.toast .thumb{vertical-align:-4px}
+/* Toast con il pollice: icona bianca, a sinistra e centrata in altezza sul testo anche quando va a capo */
+.toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-2)}
+.toast .thumb{flex:none;margin:0}
+.toast .thumb *{fill:#fff}
 
 /* Emergenza: il bottone "Aiutala" nella scheda della pianta */
 .emcta{margin-bottom:var(--s-2)}
@@ -1625,12 +1635,13 @@ button.prow:active{background:var(--surface)}
 .nbbox.off b,.nbbox.off p{color:var(--off-ink-2)}
 /* titolo: sotto al nome, senza riquadro. La barra prende il colore del badge (--tier) da Custode in su */
 .nbtitle{--tier:var(--ink-2);position:relative;display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
-.nbtitle.t1{--tier:var(--tier-1)}.nbtitle.t2{--tier:var(--tier-2)}.nbtitle.t3{--tier:var(--tier-3)}
+.nbtitle.t1,.kcard.t1{--tier:var(--tier-1)}.nbtitle.t2,.kcard.t2{--tier:var(--tier-2)}.nbtitle.t3,.kcard.t3{--tier:var(--tier-3)}
 .nbtitle > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}
 .nbtitle b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbtitle p{margin:0;font-size:var(--fs-s);color:var(--ink-2)}
 .nbtitle .bar{height:14px;margin:0}
-.nbtitle .bar i{background:var(--tier);box-shadow:var(--bar-depth)}
+/* barra del livello di una pianta (erbario e fine lezione): il riempimento ha il colore del titolo, grigio nelle fasi */
+.nbtitle .bar i,.kcard .bar i{background:var(--tier);box-shadow:var(--bar-depth)}
 .nbtitle .pminfo{align-self:center;color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .nbtitle .pmtip{right:0}
 /* La parte sotto il titolo è il quaderno: i marroni della carta. .paper ridefinisce le variabili dei colori, così

@@ -836,7 +836,7 @@ function feedback(ok, why, plant, lvl = 1){
   let discovery = "";
   if (ok && plant) {
     const k0 = kOf(plant);
-    if (!(plant in L.before)) L.before[plant] = k0;
+    if (!(plant in L.before)) { L.before[plant] = k0; (L.beforeX = L.beforeX || {})[plant] = { ...(S.expert[plant] || {}) }; }   // com'era prima della lezione
     L.gained[plant] = (L.gained[plant] || 0) + 1;
     S.knowledge[plant] = Math.min(RULES.knowledgeMax, k0 + 1); save();
     const k = kOf(plant), max = RULES.knowledgeMax, up = k > k0;
@@ -1117,19 +1117,25 @@ function finishLesson(){
   if (perfect && !L.replay && !practice) missEv("perfect");
   if (L.replay || practice) missEv("review");
   save();
-  const rows = Object.keys(L.gained).map(p => { const k = kOf(p), full = k >= RULES.knowledgeMax;
-    return `<div class="kcard">${plantSVG(p, 64)}<div class="t"><b>${PLANTS[p].name}</b>${kBars(k, before[p])}</div>${full ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : `<span class="tag study">${kLabel(k)}</span>`}</div>`; }).join("");
+  // Card delle piante incontrate: stesso sistema dell'erbario, cioè nome del livello e barra di quel livello.
+  // Se sei salito di livello la barra arriva in fondo, poi riparte da dove sei nel livello nuovo (data-then).
+  const rows = Object.keys(L.gained).map(p => { const a = levelOf(p, before[p], (L.beforeX || {})[p]), b = levelOf(p), up = b.lv > a.lv;
+    const bar = levelBar(p, a.part).replace(`data-to="${Math.round(b.part * 100)}"`, up ? `data-to="100" data-then="${Math.round(b.part * 100)}"` : `data-to="${Math.round(b.part * 100)}"`);
+    const tag = canPlant(p) ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : "";
+    return `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${bar}</div>${tag}</div>`; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
-  app.innerHTML = `<section class="result lres">${mascot(96)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
+  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
     ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && ["Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
-    <div style="width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3)">
+    <div class="lresbtns">
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : readyNow ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
       <button class="btn ${readyNow || unblocked.length ? "ghost" : ""}" id="toPath">Continua</button></div></section>`;
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
-  setTimeout(() => app.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.to + "%"), 250);
+  setTimeout(() => app.querySelectorAll(".bar i[data-to]").forEach(i => { i.style.width = i.dataset.to + "%";
+    // livello nuovo di una pianta: a barra piena riparte da zero e arriva al punto giusto
+    if (i.dataset.then !== undefined) setTimeout(() => { i.style.transition = "none"; i.style.width = "0%"; void i.offsetWidth; i.style.transition = ""; i.style.width = i.dataset.then + "%"; }, cssMs("--t-xlong") + 150); }), 250);
   if (lvUp) setTimeout(() => levelUpFx(la.n, up, () => {
     // dopo la festa la card passa al livello nuovo: badge che salta dentro, barra che riparte da zero
     const card = app.querySelector(".lres .lvres"); if (!card) return;
@@ -1349,14 +1355,23 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 // Le fasi sono grigie, i titoli prendono il colore del loro badge. La spiegazione sta nel fumetto della "i".
 // Barra del livello attuale: si riempie con le risposte giuste che servono per il prossimo e poi riparte da zero.
 // Fasi: ne basta una. Titoli: TITLE_NEED. Rare: un seme in più. Al massimo resta piena.
-function levelBar(id){
-  const k = kOf(id), max = RULES.knowledgeMax, g = expertOf(id);
-  const part = isRare(id) ? ((S.rare[id] || 1) >= RARE_MAX ? 1 : 0) : k < max ? 0 : g >= 3 ? 1 : ((S.expert[id] || {}).n || 0) / TITLE_NEED[g];
-  return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${Math.round(part * 100)}%"><i style="width:${Math.round(part * 100)}%"></i></div>`;
+// levelOf: a che livello sei con una pianta (lv: 0-2 le fasi, 3-6 i titoli), quanto è piena la sua barra (part, 0-1)
+// e il grado di titolo (g, per il colore). k ed e servono per sapere com'era prima (a fine lezione).
+function levelOf(id, k = kOf(id), e = S.expert[id] || {}){
+  const max = RULES.knowledgeMax, g = k < max ? 0 : e.g || 0;
+  if (isRare(id)) return { lv: 0, g: 0, part: (S.rare[id] || 1) >= RARE_MAX ? 1 : 0 };
+  return { lv: k < max ? k : max + g, g, part: k < max ? 0 : g >= 3 ? 1 : (e.n || 0) / TITLE_NEED[g] };
+}
+// Nome del livello: fase della conoscenza, titolo o rarità
+const levelName = id => { const L0 = levelOf(id); return isRare(id) ? RAR[PLANTS[id].rar] || "Misteriosa" : L0.g ? titleOf(id) : kLabel(kOf(id)); };
+// La barra del livello. from: da quanto parte (a fine lezione si riempie animata fino al valore vero)
+function levelBar(id, from){
+  const pc = v => Math.round(v * 100), part = levelOf(id).part;
+  return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(part)}%"><i style="width:${pc(from ?? part)}%" data-to="${pc(part)}"></i></div>`;
 }
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
-  const name = rare ? RAR[PLANTS[id].rar] || "Misteriosa" : g ? titleOf(id) : kLabel(k);
+  const name = levelName(id);
   const why = rare ? (S.rare[id] || 1) < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."
     : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
     : "Continua a studiare questa pianta per capire più cose su di lei.";
