@@ -1354,7 +1354,7 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 // renderErbario e openCard (il quaderno) stanno in js/erbario.js
 // Riquadro del titolo nella scheda dell'erbario. Un livello alla volta: prima le tre fasi della conoscenza
 // (Ti ricordi la faccia, Sai come si chiama, La conosci davvero), poi i titoli (Custode, Guru, Leggenda).
-// Le fasi sono grigie, i titoli prendono il colore del loro badge. La spiegazione sta nel fumetto della "i".
+// Le fasi sono grigie, i titoli prendono il colore del loro badge.
 // Barra del livello attuale: si riempie con le risposte giuste che servono per il prossimo e poi riparte da zero.
 // Fasi: ne basta una. Titoli: TITLE_NEED. Rare: un seme in più. Al massimo resta piena.
 function levelBar(id){
@@ -1365,11 +1365,8 @@ function levelBar(id){
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
   const name = rare ? RAR[PLANTS[id].rar] || "Misteriosa" : g ? titleOf(id) : kLabel(k);
-  const why = rare ? (S.rare[id] || 1) < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."
-    : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
-    : "Continua a studiare questa pianta per capire più cose su di lei.";
-  const gate = PLANTS[id].gate ? ` ${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}` : "";
-  return `<div class="nbbox title${g ? " t" + g : ""}">${expertBadge(g, 44)}<div><b>${name}</b>${levelBar(id)}</div>${infoTip(why + gate, "Come si sale")}</div>`;
+  const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
+  return `<div class="nbbox title${g ? " t" + g : ""}">${expertBadge(g, 44)}<div><b>${name}</b>${levelBar(id)}${gate}</div></div>`;
 }
 
 /* =========================================================

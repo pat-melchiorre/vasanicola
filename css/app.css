@@ -1026,9 +1026,9 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* La scheda della pianta come pagina di quaderno */
 .nbsci{color:var(--ink-2);font-style:italic;font-size:var(--fs-s)}
 .omap{display:block;width:100%;height:auto}
-.oland{fill:var(--line-leaf);stroke:color-mix(in srgb,var(--leaf) 35%,var(--line-leaf))}
-.opin{fill:var(--leaf-dark);stroke:var(--bg)}
-.opulse{fill:var(--leaf);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
+.oland{fill:var(--off-line);stroke:color-mix(in srgb,var(--off-ink) 35%,var(--off-line))}   /* mappa delle origini: grigia */
+.opin{fill:var(--off-ink-2);stroke:var(--bg)}
+.opulse{fill:var(--off-ink);opacity:.3;transform-origin:center;transform-box:fill-box;animation:opulse 1.8s ease-out infinite}
 @keyframes opulse{0%{transform:scale(.4);opacity:.6}100%{transform:scale(1.6);opacity:0}}
 .omapwrap{position:relative}
 .omapwrap span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:var(--fs-4xl);color:var(--ink-2);letter-spacing:.01em}
@@ -1610,20 +1610,19 @@ button.prow:active{background:var(--surface)}
 .nbinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbinfo h2{margin:0}
 .nbsci{margin:0 0 var(--s-2);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-snug)}
-.nbbox{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--off-line);border-radius:var(--r-m);background:var(--off-bg);text-align:left}
+.nbbox{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--off-line);border-radius:var(--r-m);background:var(--bg);text-align:left}
 .nbbox > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
 .nbbox p{margin:0;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
 .nbbox > svg{flex:none;width:32px;height:32px}
-.nbbox.water > svg{color:var(--water)}
+.nbbox.water > svg{color:var(--off-ink)}
+.nbbox.place > svg{filter:grayscale(1)}   /* le icone dei posti sono a colori (SPOTS): qui in grigio */
 .nbbox.off b,.nbbox.off p,.pit.off p{color:var(--off-ink-2)}
-.nbbox.title{--tier:var(--off-ink);gap:var(--s-2);padding-right:var(--s-1)}
+.nbbox.title{--tier:var(--off-ink);gap:var(--s-2)}
 .nbbox.title.t1{--tier:var(--tier-1)}.nbbox.title.t2{--tier:var(--tier-2)}.nbbox.title.t3{--tier:var(--tier-3)}
 .nbbox.title:is(.t1,.t2,.t3){background:color-mix(in srgb,var(--tier) 14%,var(--bg));border-color:color-mix(in srgb,var(--tier) 40%,var(--bg))}
 .nbbox.title .bar{height:10px;margin:0;background:color-mix(in srgb,var(--tier) 22%,var(--bg))}
 .nbbox.title .bar i{background:var(--tier)}
-.nbbox.title .pminfo{align-self:flex-start;margin:calc(var(--s-2) * -1) 0 0}
-.nbbox.title .pmtip{right:var(--s-1)}
 .nbpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .nbpair .nbbox{gap:var(--s-2);padding:var(--s-3) var(--s-2)}   /* mezza larghezza: meno spazio attorno, più posto al testo */
 .nbpair .nbbox > svg{width:24px;height:24px}
@@ -1634,8 +1633,9 @@ button.prow:active{background:var(--surface)}
 .nbsheet .fdots{margin:0 0 var(--s-2)}
 /* appunti: i post-it della to do list (postIt in missioni.js), grigi e col testo al centro */
 .fcar .pit{flex:0 0 78%;scroll-snap-align:center;min-height:150px;margin:var(--s-2) 0}
-.pit.note{--py:var(--off-bg);--py2:var(--off-line);--pink:var(--ink);--py-ink:var(--off-ink-2)}
+.pit.note{--py:var(--bg);--py2:var(--off-bg);--pink:var(--ink);--py-ink:var(--off-ink-2);border:2px solid var(--off-line)}
+.pit.note .ptop{border-bottom:2px solid var(--off-line)}
+.nbsheet .fdots i.on{background:var(--off-ink)}   /* i pallini degli appunti: grigi */
 .pit.note p{flex:none;margin:0;text-align:center}
 .pit.note .pbody{justify-content:center}
-.pit.off{border:2px solid var(--off-line)}
-.pit.off .ptop{background:none}
+.pit.off .ptop{background:none;border-bottom-style:dashed}
