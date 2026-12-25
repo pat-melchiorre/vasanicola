@@ -124,8 +124,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   // spostiamo tutta la pianta perché nasca al centro della terra, senza uscire sopra o sotto.
   // La base è 86 per i disegni dettagliati, 84 per quelli vecchi (già alzati di 2 da lift).
   // Il vaso appeso è piccolo: lì la pianta è anche rimpicciolita (scale), sempre attorno alla sua base.
-  // foot: dove finiscono davvero i fusti nel disegno, quando non è 86 (pothos) o 84 (i disegni vecchi; la petunia è un cuscino di foglie senza fusti)
-  const base = fl ? (fl.foot || 86) : ({ petunia: 81 })[id] || 84, k = pd.scale || 1, P = s => !pd.soil ? s : k === 1 ? `<g transform="translate(0 ${+(pd.soil - base).toFixed(2)})">${s}</g>` : `<g transform="translate(60 ${pd.soil}) scale(${k}) translate(-60 -${base})">${s}</g>`;
+  // foot: dove finiscono davvero i fusti nel disegno, quando non è 86 (pothos) o 84 (i disegni vecchi)
+  const base = fl ? (fl.foot || 86) : 84, k = pd.scale || 1, P = s => !pd.soil ? s : k === 1 ? `<g transform="translate(0 ${+(pd.soil - base).toFixed(2)})">${s}</g>` : `<g transform="translate(60 ${pd.soil}) scale(${k}) translate(-60 -${base})">${s}</g>`;
   // Chi sa piegarsi da solo (draw) non usa la rotazione CSS: si affloscia sia con la sete sia con troppa acqua
   // (le radici fradice non respirano e la pianta cede come se avesse sete)
   const droop = { assetata: .45, appassita: 1, zuppa: .25, fradicia: .6 }[state] || 0, own = (fl && fl.draw ? " own" : "") + (fl && fl.tint ? " tint" : "");
@@ -240,11 +240,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
     leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
       [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "petunia") {
-    // tante foglioline, i fiori a trombetta si disegnano sopra il vaso (cadono di lato)
-    leaves = [[40,80],[50,76],[60,73],[70,76],[80,80],[46,70],[74,70]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.5" fill="#5c9e4c"/>`).join("") +
-      [[46,64,"#9b5de5"],[60,60,"#f15bb5"],[74,64,"#9b5de5"],[53,72,"#f15bb5"],[67,72,"#9b5de5"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7.5" fill="${c}"/><circle class="no" cx="${x}" cy="${y}" r="2.6" fill="#4a1d5e"/>`).join("");
-    over = [[28,92,"#f15bb5"],[92,92,"#9b5de5"],[24,106,"#9b5de5"],[96,106,"#f15bb5"]].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y - 8}" rx="3.5" ry="4" fill="#5c9e4c"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle class="no" cx="${x}" cy="${y}" r="2.4" fill="#4a1d5e"/>`).join("");
   } else if (id === "ortensia") {
     // foglie larghe e tre teste di fiori: due blu e una rosa (cambia colore con la terra)
     const head = (x, y, r, c, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` +
