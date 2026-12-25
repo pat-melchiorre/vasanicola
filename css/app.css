@@ -193,8 +193,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
 .tf .opt{text-align:center;font-size:var(--fs-l);padding:var(--s-6)}
 .ids{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
-.ids .opt{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-5) var(--s-3) var(--s-3)}
-.ids .opt svg{overflow:visible}   /* foglie e fiori più alti (spatifillo, lavanda, olivo…) escono un po' dal disegno: si vedono interi, nello spazio in più sopra */
+.ids .opt{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-6) var(--s-3) var(--s-4)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .match .opt{text-align:center;font-size:var(--fs-m);padding:var(--s-3) var(--s-2);min-height:62px;display:grid;place-items:center}
 .match .opt.ok:disabled{opacity:.55;cursor:default;transform:none}
@@ -206,13 +205,10 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .sheet h3{font-size:var(--fs-xl);margin-bottom:var(--s-1);display:flex;align-items:center;gap:var(--s-2)}
 .sheet.ok h3{color:var(--leaf-dark)}
 .sheet.ko h3{color:var(--bad)}
-.disc{display:flex;align-items:center;gap:var(--s-2);background:var(--bg);border-radius:var(--r-s);padding:var(--s-2) var(--s-3);margin:0 0 var(--s-3)}
-.disc .t{flex:1}.disc b{display:block;font-size:var(--fs-m)}.disc small{display:block;font-size:var(--fs-xs);color:var(--ink-2)}
-.disc .bar{margin-top:var(--s-1)}
-.disc.xp-up{border:2px solid var(--sun)}
 .dots{margin-top:var(--s-1)}.dots i{}.dots i.on{}
 .lvtag{display:inline-block;margin-left:var(--s-2);padding:2px var(--s-2);border-radius:var(--r-pill);background:var(--bad-bg);color:var(--bad);font-size:var(--fs-xs);vertical-align:middle}
-.sheet p{margin:0 0 var(--s-3);font-size:var(--fs-m);line-height:var(--lh-normal)}
+.sheet p{margin:0 0 var(--s-3);font-size:var(--fs-m);line-height:var(--lh-normal);white-space:pre-line}   /* pre-line: gli a capo scritti nel testo si vedono */
+.sheet > .btn{margin-top:var(--s-6)}
 
 /* ---- Risultato ---- */
 .result{min-height:var(--screen);display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-10) var(--s-5) var(--s-6);gap:var(--s-4)}
@@ -492,7 +488,7 @@ i.lvsun{font-style:normal;color:inherit}
 .lresbtns{position:sticky;bottom:0;width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3);
   padding:var(--s-3) 0 calc(var(--s-4) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
 .kcard .tag{font-size:var(--fs-xs)}
-.kcar:has(.kcard:only-child) .kcard{flex-basis:100%;flex-direction:row;text-align:left}
+.kcar:has(.kcard:only-child) .kcard,.sheet .kcard{flex-basis:100%;flex-direction:row;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-align:left}   /* card da sola: in riga, pianta a sinistra */
 /* =========================================================
    Animazioni: tutte dentro "no-preference", così chi ha "Riduci movimento" non le vede
    ========================================================= */
@@ -508,7 +504,7 @@ i.lvsun{font-style:normal;color:inherit}
   @keyframes okpop{40%{transform:scale(1.05)}}
   @keyframes koshake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
   .sheet{transition:transform var(--t-slow) var(--ease-pop)}
-  .sheet .disc{animation:fadeup var(--t-slow) .15s both}
+  .sheet .kcard{animation:fadeup var(--t-slow) .15s both}
   @keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
   /* Tra una domanda e l'altra: entra da destra, poco e in fretta */
   .lesson .qbody{animation:qin var(--t-base) ease-out}
@@ -1085,13 +1081,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Scheda dell'erbario: titolo con il bottone "condividi la schedina" (solo icona) in alto a destra */
 
-/* Conoscenza di una pianta: tre barrette (kBars in app.js). L'ultima conquistata si riempie da sinistra. */
-.kbars{display:flex;gap:var(--s-1);width:100%;max-width:120px}
-.kbars i{flex:1;height:6px;border-radius:var(--r-pill);background:var(--line)}
-.kbars i.on{background:var(--leaf)}
-.kbars i.new{background:linear-gradient(var(--leaf),var(--leaf)) no-repeat 0 0/0% 100%,var(--line);animation:kfill var(--t-long) .35s ease-out forwards}
-@keyframes kfill{to{background-size:100% 100%}}
-.disc .kbars,.kcard .kbars{margin-top:var(--s-1);max-width:140px}
 
 .alsub{margin:calc(var(--s-1) * -1) 0 var(--s-1);color:var(--ink-2);font-weight:var(--fw-bold)}
 
@@ -1139,7 +1128,9 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onb{--pot:#c85000;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
 .onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
 .onbm .mascot{display:block}
-.onb.big .onbm .mascot{animation:none}   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
+.onb.big .onbm .mascot{animation:none}
+.onbm .mascot .mouth{transition:fill var(--t-xlong) var(--ease-inout)}
+.onb.big .onbm .mascot .mouth{fill:transparent}   /* in grande la bocca si chiude: resta solo il sorriso */   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
 .onbm .mascot > path:last-of-type,.onbm .mascot > rect{transition:fill var(--t-xlong) var(--ease-inout)}
 .onb.big .onbm .mascot > path:last-of-type,.onb.big .onbm .mascot > rect{fill:var(--pot)}
 .onbfill{position:absolute;left:0;right:0;bottom:0;top:var(--rim,100%);background:var(--pot);opacity:0;transition:opacity var(--t-fast)}
@@ -1556,7 +1547,6 @@ button.prow:active{background:var(--surface)}
   .lstreak.hot,.lx2,.blank.filled{animation:none}
   .sheet.show .splant.yay,.sheet.show .splant.nay{animation:none}.lmcard{transition:opacity var(--t-base)}
   .nbplant svg.reveal{animation:none}.opulse{animation:none}
-  .kbars i.new{animation:none;background:var(--leaf)}
   .coach,.coachspot{animation:none}
   .node.current{animation:none}
   .sscreen *,.srays,.sscreen *::before{animation:none !important}.sstage.grow .sold,.snumber .sprev{opacity:0}

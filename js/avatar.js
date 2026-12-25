@@ -60,7 +60,7 @@ const avatarArt = (id, size) => {
   if (id === "vasanicola") return mascot(size * .82);
   const fl = typeof FLORA !== "undefined" && FLORA[id], base = (fl && fl.baseY) || 86, { side, rim } = AV_BOX;
   const vb = `${60 - side / 2} ${base - rim * side} ${side} ${side}`;
-  return `<span class="avfit">${plantSVG(id, size, "sana", "adulta").replace(/<svg width="([\d.]+)" height="[\d.]+" viewBox="0 0 120 132"/, `<svg width="$1" height="$1" viewBox="${vb}" data-fit="1"`)}</span>`;
+  return `<span class="avfit">${plantSVG(id, size, "sana", "adulta").replace(new RegExp(`<svg width="([\\d.]+)" height="[\\d.]+" viewBox="${PLANT_VB}"`), `<svg width="$1" height="$1" viewBox="${vb}" data-fit="1"`)}</span>`;
 };
 
 // Stringe il disegno della pianta attorno a quello che c'è davvero (ogni pianta occupa il suo riquadro in modo diverso):

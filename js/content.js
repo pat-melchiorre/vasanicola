@@ -1061,7 +1061,7 @@ Object.assign(EMERG, {
 // (un asterisco finale vuol dire "e tutto quello che segue": rinvas* trova rinvaso, rinvasare, rinvasata...).
 // Le piante hanno la loro voce in PLANT_HINT: il nome si colora da solo, con il disegno.
 const PLANT_HINT = {
-  basilico:"La vittima più famosa. Il vasetto del supermercato muore quasi sempre: dentro ci sono decine di piantine che si rubano luce e acqua. Come un monolocale da fuorisede in sei.",
+  basilico:"La vittima più famosa. Nel vasetto del supermercato ci sono decine di piantine che si rubano luce e acqua.\nCome un monolocale da fuorisede in sei.",
   pothos:"Rampicante con foglie a cuore, spesso striate di giallo o bianco. Quasi indistruttibile: per questo lo regalano a chiunque.",
   sansevieria:"Foglie dritte e dure come spade. Stoica: accumula acqua e resta zitta per settimane. La uccide solo l’amore in eccesso.",
   menta:"Aromatica fresca, ama la terra umida. Le sue radici corrono sotto terra e invadono tutto: coinquilina pessima.",

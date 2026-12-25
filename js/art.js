@@ -109,7 +109,11 @@ function potDrawing(id, model, color, wet, soilFx, state){
   return { back:"", soil:75.2, front: basePotArt(POTPAL[POTCOL[id]] || POTPAL.blu, wet, false, soilFx) + (wet ? '<ellipse cx="67" cy="74.6" rx="9" ry="1" fill="#8fcaff" opacity=".85"/>' : "") };
 }
 // bare = true: solo la pianta, senza vaso (serve alla scena della prova del dito, che ha il suo vaso grande)
+// Il foglio su cui è disegnata ogni pianta: 120x132, più 10 unità sopra per i fiori e le foglie più alti (spatifillo,
+// lavanda, olivo…) che altrimenti verrebbero tagliati. Stampato alla stessa misura di prima: tutte le piante risultano un po' più piccole.
+const PLANT_VB = "0 -10 120 142";
 function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null, bare = false){
+  const open = (cls = "") => `<svg width="${size}" height="${size * 1.1}" viewBox="${PLANT_VB}" aria-hidden="true"${cls ? ` class="${cls}"` : ""}>`;
   const pot = POTS[id] || "#e0773a";
   const wet = ["zuppa","fradicia","marcita"].includes(state);
   // Le piante con illustrazione dettagliata (FLORA) hanno il vaso dietro: le foglie ricadono sul bordo
@@ -143,13 +147,13 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   const droop = { assetata: .45, appassita: 1, zuppa: .25, fradicia: .6 }[state] || 0, own = (fl && fl.draw ? " own" : "") + (fl && fl.tint ? " tint" : "");
   // chi ha un disegno secco suo (dry) lo usa al posto del moncherino generico
   // chi ha un disegno suo anche da giovane (young: la tillandsia) lo usa al posto di seme, germoglio e piantina generici
-  if (fl && fl.young && stage !== "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}${own}">${potBack}${P(`<g class="leaves">${fl.young(stage, droop, state)}</g>`)}${potSvg}</svg>`;
-  if (state === "secca" && fl && fl.dry && stage === "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-secca">${potBack}${P(`<g class="leaves">${fl.draw(1, "secca")}</g>`)}${potSvg}</svg>`;
-  if (state === "marcita" && fl && fl.rot && stage === "adulta") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-marcita">${potBack}${P(`<g class="leaves">${fl.draw(1, "marcita")}</g>`)}${potSvg}</svg>`;
-  if (state === "secca") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">${potBack}${potSvg}${P(`<ellipse cx="60" cy="80" rx="7" ry="5" fill="#8a5a2b"/><path d="M60 76c0-6 4-9 8-9-1 5-4 8-8 9z" fill="#9db86a" opacity=".85"/>`)}</svg>`;
-  if (state === "marcita") return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">${potBack}${potSvg}${P(`<path d="M60 84c-1-6-6-9-14-9" stroke="#5e5130" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="80" rx="11" ry="4" transform="rotate(-12 44 80)" fill="#6f6a35"/><ellipse cx="74" cy="81" rx="10" ry="3.5" transform="rotate(10 74 81)" fill="#5f5a2e"/><ellipse cx="60" cy="80" rx="6" ry="4" fill="#8a5a2b"/>`)}</svg>`;
+  if (fl && fl.young && stage !== "adulta") return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${fl.young(stage, droop, state)}</g>`)}${potSvg}</svg>`;
+  if (state === "secca" && fl && fl.dry && stage === "adulta") return `${open(`p-secca`)}${potBack}${P(`<g class="leaves">${fl.draw(1, "secca")}</g>`)}${potSvg}</svg>`;
+  if (state === "marcita" && fl && fl.rot && stage === "adulta") return `${open(`p-marcita`)}${potBack}${P(`<g class="leaves">${fl.draw(1, "marcita")}</g>`)}${potSvg}</svg>`;
+  if (state === "secca") return `${open()}${potBack}${potSvg}${P(`<ellipse cx="60" cy="80" rx="7" ry="5" fill="#8a5a2b"/><path d="M60 76c0-6 4-9 8-9-1 5-4 8-8 9z" fill="#9db86a" opacity=".85"/>`)}</svg>`;
+  if (state === "marcita") return `${open()}${potBack}${potSvg}${P(`<path d="M60 84c-1-6-6-9-14-9" stroke="#5e5130" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="80" rx="11" ry="4" transform="rotate(-12 44 80)" fill="#6f6a35"/><ellipse cx="74" cy="81" rx="10" ry="3.5" transform="rotate(10 74 81)" fill="#5f5a2e"/><ellipse cx="60" cy="80" rx="6" ry="4" fill="#8a5a2b"/>`)}</svg>`;
   // Seme e germoglio sono uguali per tutte le piante; la piantina è la pianta adulta in piccolo
-  const wrap = inner => `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}">${potBack}${P(`<g class="leaves">${lift(inner)}</g>`)}${potSvg}</svg>`;
+  const wrap = inner => `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${lift(inner)}</g>`)}${potSvg}</svg>`;
   if (stage === "seme") return wrap(shift(`<ellipse cx="60" cy="83" rx="5" ry="3.6" fill="#8a5a2b"/><path d="M58 81l2 2 2-3" stroke="#c99a5b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`));
   if (stage === "germoglio") return wrap(shift(`<path d="M60 86V68" stroke="#3f8f4e" stroke-width="3" stroke-linecap="round"/><ellipse cx="53" cy="66" rx="7" ry="4" transform="rotate(-25 53 66)" fill="#5cc875"/><ellipse cx="67" cy="66" rx="7" ry="4" transform="rotate(25 67 66)" fill="#4fb867"/>`));
   let leaves = "", over = "";
@@ -340,10 +344,10 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
       `<path d="M66 70C74 56 84 44 92 34" stroke="#6a8f3a" stroke-width="2" fill="none"/>` + fl(76, 52) + fl(86, 40) + fl(96, 30);
     over = `<path d="M44 102c-2 10 2 18-2 26M52 102c2 10-2 16 0 24M62 102c-2 8 2 14 0 22M72 102c3 8-1 16 3 22M80 102c-2 8 1 12-2 18" stroke="#b8cbb0" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   }
-  return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}${own}">${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}</svg>`;
+  return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}</svg>`;
 }
 const mascot = (size = 150, mood = "happy") => {
-  const mouth = mood === "sad" ? '<path d="M50 72q10-8 20 0" stroke="#173b26" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path d="M48 68q12 12 24 0" stroke="#173b26" stroke-width="3.5" fill="#173b26" stroke-linecap="round"/>';
+  const mouth = mood === "sad" ? '<path d="M50 72q10-8 20 0" stroke="#173b26" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path class="mouth" d="M48 68q12 12 24 0" stroke="#173b26" stroke-width="3.5" fill="#173b26" stroke-linecap="round"/>';
   return `<svg class="mascot" width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">
   <ellipse cx="38" cy="30" rx="12" ry="18" transform="rotate(-30 38 30)" fill="#43b05c"/><ellipse cx="82" cy="30" rx="12" ry="18" transform="rotate(30 82 30)" fill="#43b05c"/><ellipse cx="60" cy="20" rx="11" ry="17" fill="#4fc06a"/>
   <ellipse cx="60" cy="62" rx="38" ry="34" fill="#43b05c"/><ellipse cx="60" cy="56" rx="30" ry="22" fill="#5cc875" opacity=".6"/>

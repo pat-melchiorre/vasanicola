@@ -272,7 +272,7 @@ function fingerScene(g){
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso,
   // con la stessa T del vaso (plantSVG la mette già sul terriccio di quel vaso, rimpicciolita nel vaso appeso).
   const plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), model, true)
-    .replace(/<svg [^>]*?viewBox="0 0 120 132"/, `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - sy * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
+    .replace(new RegExp(`<svg [^>]*?viewBox="${PLANT_VB}"`), `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - sy * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${front}</svg>`;
   const fx = document.createElement("div");
   fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Prova del dito: ${FEEL_HEAD[kind]} ${text}`);
@@ -802,8 +802,6 @@ function setupMatch(it, check){
 // Livelli di scoperta di una pianta: si sale di uno a ogni risposta giusta su quella pianta
 const DISCOVERY = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "La conosci davvero: puoi piantarla"];
 const kLabel = k => DISCOVERY[k].split(":")[0];   // l'etichetta del grado di conoscenza, senza la coda sulla serra
-// Le tre barrette della conoscenza. from = il valore prima: le barrette conquistate adesso si riempiono animate.
-const kBars = (k, from = k) => `<span class="kbars" role="img" aria-label="${kLabel(k)}">${Array.from({ length: RULES.knowledgeMax }, (_, i) => `<i class="${i < Math.min(k, from) ? "on" : i < k ? "new" : ""}"></i>`).join("")}</span>`;
 // Titoli di esperto: dopo "La conosci davvero" (3/3) si sale di grado rispondendo giusto a domande di livello 2-3
 // su quella pianta: TITLE_NEED risposte per ogni titolo.
 const EXPERT = ["", "Custode", "Guru", "Leggenda"];
@@ -857,17 +855,17 @@ function feedback(ok, why, plant, lvl = 1){
     if (!(plant in L.before)) { L.before[plant] = k0; (L.beforeX = L.beforeX || {})[plant] = { ...(S.expert[plant] || {}) }; }   // com'era prima della lezione
     L.gained[plant] = (L.gained[plant] || 0) + 1;
     S.knowledge[plant] = Math.min(RULES.knowledgeMax, k0 + 1); save();
-    const k = kOf(plant), max = RULES.knowledgeMax, up = k > k0;
-    // pianta già scoperta del tutto: niente riquadro, sarebbe solo rumore
-    if (up) discovery = `<div class="disc">${plantSVG(plant, 40)}<div class="t"><b>${PLANTS[plant].name}</b><small>${DISCOVERY[k]}</small>${kBars(k, k0)}</div></div>`;
+    const max = RULES.knowledgeMax, e0 = { ...(S.expert[plant] || {}) };   // il titolo com'era prima di questa risposta
     // Titolo di esperto: pianta già conosciuta del tutto e domanda media o difficile. Ogni risposta giusta
     // riempie la barra del titolo; a TITLE_NEED si sale di grado e la barra riparte da zero
     const e = S.expert[plant] || { g:0, n:0 };
     if (k0 >= max && lvl >= 2 && e.g < 3) {
       const n = (e.n || 0) + 1, up = n >= TITLE_NEED[e.g];
       S.expert[plant] = up ? { g: e.g + 1, n: 0 } : { g: e.g, n }; save();
-      if (up) discovery = `<div class="disc xp-up">${plantSVG(plant, 40)}<div class="t"><b>Nuovo titolo: ${titleOf(plant)}</b><small>${["", "Il primo gradino da esperto.", "Ormai ti chiedono consigli.", "Grado massimo: le piante parlano di te."][S.expert[plant].g]}</small><div class="dots">${[1,2,3].map(n => `<i class="${n <= S.expert[plant].g ? "on" : ""}"></i>`).join("")}</div></div></div>`;
     }
+    // Lo stesso riquadro della fine lezione; se il livello non è cresciuto non si mostra, sarebbe solo rumore
+    const card = levelCard(plant, levelOf(plant, k0, e0));
+    if (card.grew) discovery = card.html;
   }
   // La pianta incontrata si segna solo per questa lezione: diventa "scoperta" a lezione finita
   if (plant && !L.seen.includes(plant)) L.seen.push(plant);
@@ -885,7 +883,7 @@ function feedback(ok, why, plant, lvl = 1){
   const face = plant && PLANTS[plant] ? `<div class="splant ${ok ? "yay" : "nay"}">${plantSVG(plant, 64, ok ? "sana" : dead === "marcita" ? "fradicia" : "appassita")}</div>` : `<div class="smascot">${mascot(52, ok ? "happy" : "sad")}</div>`;
   sh.innerHTML = `<div class="shead">${face}<h3>${title}</h3></div><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
   requestAnimationFrame(() => sh.classList.add("show"));
-  setTimeout(() => sh.querySelectorAll(".disc .bar i").forEach(i => i.style.width = i.dataset.to + "%"), 300);
+  setTimeout(() => fillBars(sh), cssMs("--t-slow"));
   document.getElementById("check").style.visibility = "hidden";
   document.getElementById("cont").onclick = next;
 }
@@ -1135,13 +1133,10 @@ function finishLesson(){
   if (perfect && !L.replay && !practice) missEv("perfect");
   if (L.replay || practice) missEv("review");
   save();
-  // Card delle piante incontrate: stesso sistema dell'erbario, cioè nome del livello e barra di quel livello.
-  // Se sei salito di livello la barra arriva in fondo, poi riparte da dove sei nel livello nuovo (data-then).
-  const rows = Object.keys(L.gained).map(p => { const a = levelOf(p, before[p], (L.beforeX || {})[p]), b = levelOf(p), up = b.lv > a.lv;
-    const bar = levelBar(p, a.part).replace(`data-to="${Math.round(b.part * 100)}"`, up ? `data-to="100" data-then="${Math.round(b.part * 100)}"` : `data-to="${Math.round(b.part * 100)}"`);
+  // Card delle piante incontrate: stesso sistema dell'erbario, cioè nome del livello e barra di quel livello
+  const rows = Object.keys(L.gained).map(p => {
     const tag = canPlant(p) ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : "";
-    const grew = up || b.part > a.part;   // conoscenza ferma (es. già piena e domanda facile): niente barra, solo il livello
-    return `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${grew ? bar : ""}</div>${tag}</div>`; }).join("");
+    return levelCard(p, levelOf(p, before[p], (L.beforeX || {})[p]), tag).html; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
@@ -1152,9 +1147,7 @@ function finishLesson(){
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : readyNow ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
       <button class="btn ${readyNow || unblocked.length ? "outline" : ""}" id="toPath">Continua</button></div></section>`;
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
-  setTimeout(() => app.querySelectorAll(".bar i[data-to]").forEach(i => { i.style.width = i.dataset.to + "%";
-    // livello nuovo di una pianta: a barra piena riparte da zero e arriva al punto giusto
-    if (i.dataset.then !== undefined) setTimeout(() => { i.style.transition = "none"; i.style.width = "0%"; void i.offsetWidth; i.style.transition = ""; i.style.width = i.dataset.then + "%"; }, cssMs("--t-xlong") + 150); }), 250);
+  setTimeout(() => fillBars(app), 250);
   if (lvUp) setTimeout(() => levelUpFx(la.n, up, () => {
     // dopo la festa la card passa al livello nuovo: badge che salta dentro, barra che riparte da zero
     const card = app.querySelector(".lres .lvres"); if (!card) return;
@@ -1393,6 +1386,19 @@ function levelBar(id, from){
   const pc = v => Math.round(v * 100), part = levelOf(id).part;
   return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(part)}%"><i style="width:${pc(from ?? part)}%" data-to="${pc(part)}"></i></div>`;
 }
+// Card di una pianta col suo livello: nome, nome del livello e barra, che si vede solo se il livello è cresciuto
+// rispetto ad a (com'era prima). Se è salita di livello la barra arriva in fondo, poi riparte dal punto giusto del
+// livello nuovo (data-then). La usano la fine lezione e il riquadro dopo una risposta giusta.
+function levelCard(p, a, extra = ""){
+  const b = levelOf(p), up = b.lv > a.lv, to = Math.round(b.part * 100), grew = up || b.part > a.part;
+  const bar = grew ? levelBar(p, a.part).replace(`data-to="${to}"`, up ? `data-to="100" data-then="${to}"` : `data-to="${to}"`) : "";
+  return { grew, html: `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${bar}</div>${extra}</div>` };
+}
+// Riempie le barre preparate da levelBar/levelCard; a livello nuovo la barra piena riparte da zero e arriva al punto giusto
+function fillBars(root){
+  root.querySelectorAll(".bar i[data-to]").forEach(i => { i.style.width = i.dataset.to + "%";
+    if (i.dataset.then !== undefined) setTimeout(() => { i.style.transition = "none"; i.style.width = "0%"; void i.offsetWidth; i.style.transition = ""; i.style.width = i.dataset.then + "%"; }, cssMs("--t-xlong") + 150); });
+}
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
   const name = levelName(id);
@@ -1575,7 +1581,7 @@ function potThumb(plant, size, mo){
   const svg = plantSVG(plant, size, "sana", "adulta", mo);
   if (mo !== "appeso") return svg;
   const k = .7, w = 120 * k, h = 132 * k, x = 63 - w / 2, y = 75.5 - 86 * k;   // la terra (75.5) finisce dove sta negli altri vasi (86)
-  return svg.replace('viewBox="0 0 120 132"', `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`);
+  return svg.replace(`viewBox="${PLANT_VB}"`, `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`);
 }
 function openPotPicker(i){
   const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0)];
