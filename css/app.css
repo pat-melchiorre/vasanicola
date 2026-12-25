@@ -225,6 +225,8 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .bar.full i{background:var(--leaf)}
 @keyframes barDone{40%{transform:scaleY(1.5)}}
 @keyframes cardDone{25%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb, var(--leaf) 30%, transparent)}}
+@keyframes barDoneSoft{40%{transform:scaleY(1.25)}}
+@keyframes cardDoneSoft{25%{transform:scale(1.015);box-shadow:0 0 0 3px color-mix(in srgb, var(--leaf) 20%, transparent)}}
 .tag{font-size:var(--fs-xs);font-weight:var(--fw-heavy);padding:3px var(--s-2);border-radius:var(--r-pill);white-space:nowrap}
 .tag.ready{background:var(--leaf);color:#fff}
 .tag.study{background:var(--surface-2);color:var(--ink-2)}
@@ -504,6 +506,7 @@ i.lvsun{font-style:normal;color:inherit}
   /* barra del livello piena (fillBars): la barra fa un saltello e la card si illumina un attimo */
   .barfull .bar{animation:barDone var(--t-slow) var(--ease-pop)}
   .kcard.barfull{animation:cardDone var(--t-xlong) var(--ease-out)}
+  .barfull.soft .bar{animation-name:barDoneSoft}.kcard.barfull.soft{animation-name:cardDoneSoft}   /* più barre di fila: festa più leggera */
   /* Risposte: giusta rimbalza, sbagliata trema; la spiegazione sale con un po' di molla */
   .opt.ok{animation:okpop var(--t-slow) var(--ease-bounce)}
   .opt.ko{animation:koshake var(--t-slow) ease}

@@ -1413,15 +1413,19 @@ function levelCard(p, a, extra = ""){
   return { grew, html: `<div class="kcard${lv.g ? " t" + lv.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p, lv))}</small>${bar}</div>${extra}</div>` };
 }
 // Riempie, animate, le barre preparate da levelBar/levelCard. Una barra che arriva in fondo fa una piccola festa
-// (classe "barfull" sulla sua card) e un suono, uno solo anche se le barre piene sono più di una.
+// (classe "barfull" sulla sua card) e un suono. Se le barre che si riempiono sono più di una (fine lezione) vanno
+// una dopo l'altra, ognuna con la sua festa ma più leggera (classe "soft"), e la card che tocca viene portata in vista.
 function fillBars(root){
-  let rang = false;
-  root.querySelectorAll(".bar i[data-to]").forEach(i => {
-    const fills = i.dataset.to === "100" && i.style.width !== "100%";
-    i.style.width = i.dataset.to + "%";
-    if (fills) setTimeout(() => { (i.closest(".kcard") || i.parentNode.parentNode).classList.add("barfull");
-      if (!rang) { rang = true; sfx("full"); navigator.vibrate?.(30); } }, cssMs("--t-xlong"));
-  });
+  const bars = [...root.querySelectorAll(".bar i[data-to]")], step = cssMs("--t-xlong");
+  const full = bars.filter(i => i.dataset.to === "100" && i.style.width !== "100%"), soft = full.length > 1;
+  bars.filter(i => !full.includes(i)).forEach(i => i.style.width = i.dataset.to + "%");
+  full.forEach((i, n) => setTimeout(() => {
+    const card = i.closest(".kcard") || i.parentNode.parentNode;
+    if (soft) card.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    i.style.width = "100%";
+    setTimeout(() => { card.classList.add("barfull"); card.classList.toggle("soft", soft);
+      sfx("full", { soft }); if (!soft) navigator.vibrate?.(30); }, step);
+  }, n * step));
 }
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
