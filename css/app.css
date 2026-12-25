@@ -1135,7 +1135,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
    Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
-.onb{--pot:#bf5516;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
+.onb{--pot:#c85000;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
 .onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
 .onbm .mascot{display:block}
 .onb.big .onbm .mascot{animation:none}   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
@@ -1428,7 +1428,7 @@ button.prow:active{background:var(--surface)}
 .pchoice span{color:var(--ink-2);font-size:var(--fs-s)}
 .pprivacy p{color:var(--ink-2);line-height:var(--lh-normal);margin:var(--s-2) 0}
 .pprivacy b{color:var(--ink)}
-.onbacc{color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto}   /* alto come un .btn, così in tutte e due le schermate titoli e bottoni stanno alla stessa altezza dell'Indietro */
+.onbacc{color:var(--ink-2);font-weight:var(--fw-semi);text-decoration:underline;text-underline-offset:.2em;display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto}   /* alto come un .btn, così in tutte e due le schermate titoli e bottoni stanno alla stessa altezza dell'Indietro */
 /* Turno di notte dal vivo (js/live.js) */
 .lvwait{text-align:center}
 .lvbig{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-5xl);letter-spacing:.18em;margin:var(--s-3) 0 var(--s-1);color:var(--ink)}
