@@ -366,7 +366,6 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 @keyframes blink{40%{opacity:1}}
 /* ---- Onboarding ---- */
-.onb{min-height:var(--screen);display:flex;flex-direction:column;align-items:center;text-align:center}
 .onb h1{font-size:var(--fs-3xl);line-height:var(--lh-tight);color:var(--leaf-dark)}
 .onb p{font-size:var(--fs-l);line-height:var(--lh-normal);color:var(--ink-2);margin:0;max-width:340px}
 .dots{display:flex;gap:var(--s-2)}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--leaf);width:26px;border-radius:var(--r-pill)}
@@ -1126,31 +1125,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* Fumetto: la posizione la calcola coach(); qui solo l'aspetto */
 .coachbub{top:auto;bottom:auto}
 
-/* Onboarding a due schermate */
-.onbdots{display:flex;gap:var(--s-2);justify-content:center}
-.onbdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.onbdots i.on{width:22px;border-radius:var(--r-pill);background:var(--leaf)}
-.onb2{min-height:var(--screen);display:flex;flex-direction:column;background:#e3f5dc;overflow:hidden}
-.bigface{display:block;width:150%;margin:3vh 0 0 -25%;height:auto;flex:none}
-.bfleaves{transform-origin:100px 60px;animation:bfSway 4s ease-in-out infinite}
-.bfeyes{transform-origin:100px 84px;animation:bfBlink 4.5s infinite}
-@keyframes bfSway{50%{rotate:3deg}}
-@keyframes bfBlink{0%,92%,100%{scale:1 1}95%{scale:1 .1}}
-.onb2body{flex:1;margin-top:-1px;background:var(--leaf-light);color:#fff;display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-2) var(--s-6) calc(var(--s-6) + env(safe-area-inset-bottom,0px));text-align:center}
-.onb2body h1{font-family:var(--display);margin:0}
-.onb2body p{font-size:var(--fs-l);line-height:var(--lh-normal);margin:0;font-weight:var(--fw-bold);opacity:.95}
-.onb2body .onbdots i{background:var(--veil-2)}.onb2body .onbdots i.on{background:var(--bg)}
 .btn.light{background:var(--bg);color:var(--leaf-mid);box-shadow:0 var(--depth) 0 var(--leaf-mid)}
-
-/* Onboarding: arrivo dopo lo zoom. Il faccione si assesta, la bocca si muove come se parlasse e il testo compare. */
-.onb2body h1{text-transform:none;font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;text-wrap:balance}
-.onb2body p{text-wrap:pretty}
-.onb2.arrive .bigface{animation:bfSettle var(--t-long) var(--ease-out) both}
-.onb2.arrive .bfmouth{transform-box:fill-box;transform-origin:50% 0;animation:bfTalk var(--t-xlong) .25s ease-in-out both}
-.onb2.arrive .onb2body > *{animation:bfText var(--t-slow) var(--ease-out) both}
-.onb2.arrive .onb2body > :nth-child(1){animation-delay:.3s}
-@keyframes bfSettle{from{transform:scale(1.15);transform-origin:50% 45%}}
-@keyframes bfTalk{0%,100%{scale:1 1}15%,45%,75%{scale:1 1.9}30%,60%,90%{scale:1 1.1}}
 @keyframes bfText{from{opacity:0;transform:translateY(14px)}}
 
 /* ---- 2026-12-10.2: Rubik ---- */
@@ -1159,41 +1134,28 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .btn{font-weight:var(--fw-semi);letter-spacing:0}
 .tabs button{font-weight:var(--fw-bold)}
 
-/* Onboarding, seconda schermata: il vaso sotto il faccione. Il bordo è più chiaro (prende luce), il corpo si stringe verso il basso. */
-.onbpot{flex:1;display:flex;flex-direction:column;margin-top:calc(var(--s-16) * -1);position:relative;z-index:1}
-.potrim{flex:none;height:62px;margin:0 calc(var(--s-3) * -1);background:#e0773a;border-radius:18px;box-shadow:0 8px 0 rgba(120,50,10,.14)}
-.onbpot .onb2body{background:#d9692a;margin-top:calc(var(--s-2) * -1)}
-.onbpot .onb2body p{font-size:var(--fs-l);font-weight:var(--fw-semi)}
-.onbpot .btn.light{color:#9c461a;box-shadow:0 var(--depth) 0 #9c461a}
-.onb2.arrive .onbpot{animation:bfSettle var(--t-long) var(--ease-out) both}
-
-/* Onboarding 1: CTA in fondo, allineata a quella della schermata 2 (stesso margine laterale e dal basso) */
-.onb{justify-content:flex-start;padding:0;gap:0}
-.onbmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-8) var(--s-6) 0}
-.onbfoot,.onb2body{--foot-pad:calc(24px + env(safe-area-inset-bottom,0px))}
-.onbfoot{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-4) var(--s-6) var(--foot-pad)}
-/* Onboarding 2: il vaso copre tutta la larghezza, niente rastremazione ai lati */
-.onbpot .onb2body{clip-path:none;padding:var(--s-6) var(--s-6) var(--foot-pad)}
-
-/* Onboarding: testo più in basso e alla stessa altezza nelle due schermate */
-.onbtext{min-height:178px;display:flex;flex-direction:column;gap:var(--s-3);text-align:center}
+/* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
+   Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
+.onb{--pot:#d9692a;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
+.onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
+.onbm .mascot{display:block}
+.onb.big .onbm .mascot{animation:none}   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
+.onbm .mascot > path:last-of-type,.onbm .mascot > rect{transition:fill var(--t-xlong) var(--ease-inout)}
+.onb.big .onbm .mascot > path:last-of-type,.onb.big .onbm .mascot > rect{fill:var(--pot)}
+.onbfill{position:absolute;left:0;right:0;bottom:0;top:var(--rim,100%);background:var(--pot);opacity:0;transition:opacity var(--t-base) calc(var(--t-xlong) - var(--t-base))}
+.onb.big .onbfill{opacity:1}
+.onbfoot{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-6) var(--foot-pad)}
+.onbfoot[hidden]{display:none}   /* display:flex sopra vincerebbe sull'attributo hidden */
+.onbp2{color:#fff}
+.onbp2:not([hidden]){animation:bfText var(--t-slow) calc(var(--t-xlong) - var(--t-fast)) var(--ease-out) both}
+.onbp2 .onbacc{visibility:hidden}
+.onbp2 .btn.light{color:var(--pot-d);box-shadow:0 var(--depth) 0 var(--pot-d)}
+.onbtext{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
 .onbtext h1{font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
-.onbtext p{font-size:var(--fs-l);line-height:var(--lh-normal);text-wrap:pretty}
-.onbfoot .onbtext p{color:var(--ink-2)}
-.onbpot .onb2body{justify-content:flex-end}
-.onb2body .onbdots{margin-top:0}
-.onb2.arrive .onbtext{animation:bfText var(--t-slow) .3s var(--ease-out) both}
-
-/* Onboarding: testi centrati; transizione con il disegno che si avvicina (vedi renderOnboarding) */
-.onbfoot{align-items:center}
-.onbtext{width:100%;align-items:center}
-.onbtext p{max-width:34ch;margin:0 auto}
-.onb2art{flex:1;display:flex;flex-direction:column;will-change:transform}
-.onb2.arrive .bigface,.onb2.arrive .onbpot{animation:none}
-.onb2.arrive .bfmouth{animation-delay:.8s}
-.onb2.arrive .onb2body > :nth-child(1),.onb2.arrive .onbtext{animation-delay:.72s}
-.onb2.arrive .onb2body > :nth-child(2){animation-delay:.85s}
-.onb2.arrive .onb2body > :nth-child(n+3){animation-delay:.95s}
+.onbtext p{font-size:var(--fs-l);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
+.onbp1 .onbtext p{color:var(--ink-2)}
+.onbp2 h1,.onbp2 .onbtext p{color:#fff}
+.onbp2 .onbtext p{font-weight:var(--fw-semi)}
 
 /* Tutti i pulsanti "rientrano" quando li premi: scendono e perdono l'ombra sotto.
    Uso la proprietà translate (non transform) perché si somma alle trasformazioni che alcuni bottoni hanno già per stare al loro posto.
@@ -1597,7 +1559,7 @@ button.prow:active{background:var(--surface)}
   .nbplant svg.reveal{animation:none}.opulse{animation:none}
   .kbars i.new{animation:none;background:var(--leaf)}
   .coach,.coachspot{animation:none}
-  .node.current,.bfleaves,.bfeyes,.onb2.arrive *{animation:none}
+  .node.current{animation:none}
   .sscreen *,.srays,.sscreen *::before{animation:none !important}.sstage.grow .sold,.snumber .sprev{opacity:0}
   .tabs.moved .tabhl{animation:none}
   .tabs.moved .tabhl,.tabs.moved button svg,main.pagein{animation:none}

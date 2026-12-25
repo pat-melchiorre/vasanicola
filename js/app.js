@@ -540,66 +540,54 @@ function goToPlant(i){
 }
 
 /* --- Onboarding --- */
-// Primo avvio: una schermata sola, poi subito la prima lezione (come Duolingo: si impara facendo).
+// Primo avvio: due schermate, poi subito la prima lezione (come Duolingo: si impara facendo).
+// È sempre la stessa mascotte: nella prima schermata sta piccola al centro, con "Avanti" si ingrandisce finché il
+// faccione riempie lo schermo e il suo vaso diventa il fondo arancione su cui sta il testo della seconda.
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
-function renderOnboarding(page = 0, fromHead = null){
-  if (page === 0) {
-    // contenuto al centro, pallini e bottone in fondo: stessa posizione della CTA nella schermata 2
-    // Il blocco di testo ha la stessa altezza fissa in tutte e due le schermate, appoggiato sopra pallini e bottone:
-    // così i titoli partono alla stessa altezza anche se le frasi hanno un numero di righe diverso
-    app.innerHTML = `<section class="onb"><div class="onbmain"><div class="onbface">${mascot(170, "happy")}</div></div>
-      <div class="onbfoot"><div class="onbtext"><h1>Ciao, sono Vasanicola.</h1>
-      <p>In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.</p></div>
-      <div class="onbdots" aria-hidden="true"><i class="on"></i><i></i></div>
-      <button class="btn" id="onbNext">Avanti</button><button class="plink onbacc" id="onbLogin">Ho già un account</button></div></section>`;
-    // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
-    document.getElementById("onbLogin").onclick = () => typeof openSignIn === "function" && openSignIn();
-    // Passaggio alla seconda schermata (tecnica "FLIP"): si disegna subito la schermata 2, poi la si rimpicciolisce
-    // finché la testa del faccione combacia con la testa della mascotte piccola, e la si lascia tornare a grandezza piena.
-    // Così non c'è un "cambio" a metà: è sempre lo stesso disegno che si avvicina.
-    document.getElementById("onbNext").onclick = () => {
-      const sec = app.querySelector(".onb"), face = sec.querySelector(".onbface");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !face.animate) return renderOnboarding(1);
-      const head = biggestEllipse(face).getBoundingClientRect();
-      // una copia della mascotte piccola resta sopra per un attimo e sfuma, così il vaso cambia forma senza scatti
-      const ghost = face.cloneNode(true), fr = face.getBoundingClientRect();
-      Object.assign(ghost.style, { position: "fixed", left: fr.left + "px", top: fr.top + "px", width: fr.width + "px", margin: 0, zIndex: 50, pointerEvents: "none" });
-      sec.querySelectorAll(".onbfoot").forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }));
-      setTimeout(() => {
-        renderOnboarding(1, head);
-        document.body.appendChild(ghost);
-        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).finished.then(() => ghost.remove());
-      }, 120);
-    };
-    return;
-  }
-  // Seconda schermata: il faccione di Vasanicola riempie lo schermo e il testo ci sta sopra, sulla sua "pancia"
-  // il vaso della mascotte si allunga fino in fondo allo schermo e il testo ci sta sopra
-  app.innerHTML = `<section class="onb2"><div class="onb2art">${bigFace()}<div class="onbpot"><div class="potrim"></div><div class="onb2body">
-      <div class="onbtext"><h1>Tranquillo, capita a tutti.</h1>
-      <p>Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.</p></div>
-      <div class="onbdots" aria-hidden="true"><i></i><i class="on"></i></div>
-      <button class="btn light" id="onbNext">Prima lezione: il basilico</button></div></div></div></section>`;
-  document.getElementById("onbNext").onclick = () => { S.onboarded = true; welcomed = true; save(); startLesson(0, 0); };
-  // Arrivando dalla schermata 1: parte rimpicciolita sulla testa della mascotte e si avvicina; poi "parla" e compare il testo
-  if (fromHead) {
-    const sec = app.querySelector(".onb2"), art = sec.querySelector(".onb2art");
-    const a = art.getBoundingClientRect(), h = biggestEllipse(art.querySelector(".bigface")).getBoundingClientRect();
-    const k = fromHead.width / h.width;
-    const dx = fromHead.left - a.left - k * (h.left - a.left), dy = fromHead.top - a.top - k * (h.top - a.top);
-    sec.classList.add("arrive");
-    art.style.transformOrigin = "0 0";
-    art.animate([{ transform: `translate(${dx}px,${dy}px) scale(${k})` }, { transform: "none" }], { duration: 760, easing: "cubic-bezier(.6,.05,.2,1)" });
-    sec.animate([{ backgroundColor: "#ffffff" }, { backgroundColor: "#e3f5dc" }], { duration: 500, easing: "ease-out" });
-  }
+let onbBig = false;
+function renderOnboarding(){
+  // il link "Ho già un account" c'è anche nella seconda schermata, invisibile: così titoli e bottoni stanno alla stessa altezza
+  const foot = (n, title, text, btn) => `<div class="onbfoot onbp${n}"${n === 2 && !onbBig ? " hidden" : n === 1 && onbBig ? " hidden" : ""}>
+    <div class="onbtext"><h1>${title}</h1><p>${text}</p></div>${btn}
+    <button class="plink onbacc" id="onbLogin${n}"${n === 2 ? ' tabindex="-1" aria-hidden="true"' : ""}>Ho già un account</button></div>`;
+  app.innerHTML = `<section class="onb${onbBig ? " big" : ""}"><div class="onbfill"></div><div class="onbm">${mascot(120, "happy")}</div>
+    ${foot(1, "Ciao, sono Vasanicola.", "In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.", `<button class="btn" id="onbNext">Avanti</button>`)}
+    ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Prima lezione: il basilico</button>`)}</section>`;
+  const sec = app.querySelector(".onb");
+  onbPlace(sec);
+  // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
+  document.getElementById("onbLogin1").onclick = () => typeof openSignIn === "function" && openSignIn();
+  document.getElementById("onbGo").onclick = () => { S.onboarded = true; welcomed = true; onbBig = false; save(); startLesson(0, 0); };
+  document.getElementById("onbNext").onclick = () => {
+    const m = sec.querySelector(".onbm"), from = m.style.transform;
+    onbBig = true; sec.classList.add("big");
+    sec.querySelector(".onbp2").hidden = false; onbPlace(sec);   // prima si mostra il testo nuovo: serve a misurare dove sta il titolo
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { sec.querySelector(".onbp1").hidden = true; return; }
+    // la mascotte va dalla posizione piccola a quella grande; il testo vecchio sparisce subito, quello nuovo arriva alla fine
+    m.animate([{ transform: from }, { transform: m.style.transform }], { duration: cssMs("--t-xlong"), easing: cssVar("--ease-inout") });
+    sec.querySelector(".onbp1").animate([{ opacity: 1 }, { opacity: 0 }], { duration: cssMs("--t-fast"), fill: "forwards" }).finished
+      .then(() => { sec.querySelector(".onbp1").hidden = true; });
+  };
 }
-const biggestEllipse = root => [...root.querySelectorAll("ellipse, circle")].reduce((m, e) => e.getBoundingClientRect().width > (m?.getBoundingClientRect().width || 0) ? e : m, null);
-// Il faccione: stesse forme e colori della mascotte, in grande; sotto c'è il vaso (.onbpot), che arriva fino in fondo
-const bigFace = () => `<svg class="bigface" viewBox="0 -14 200 164" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <g class="bfleaves"><ellipse cx="62" cy="34" rx="20" ry="32" transform="rotate(-30 62 34)" fill="#43b05c"/><ellipse cx="138" cy="34" rx="20" ry="32" transform="rotate(30 138 34)" fill="#43b05c"/><ellipse cx="100" cy="20" rx="19" ry="30" fill="#4fc06a"/></g>
-  <ellipse cx="100" cy="96" rx="92" ry="58" fill="#43b05c"/><ellipse cx="100" cy="78" rx="62" ry="30" fill="#5cc875" opacity=".6"/>
-  <g class="bfeyes"><circle cx="74" cy="84" r="15" fill="#fff"/><circle cx="126" cy="84" r="15" fill="#fff"/><circle class="bfpup" cx="77" cy="86" r="7.5" fill="#173b26"/><circle class="bfpup" cx="129" cy="86" r="7.5" fill="#173b26"/></g>
-  <path class="bfmouth" d="M84 103q16 8 32 0" stroke="#173b26" stroke-width="5" fill="#173b26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// Dove sta la mascotte (e da dove parte il fondo arancione) nella schermata attuale. Proporzioni prese dal disegno di Pat:
+// - piccola: testa al 37% dell'altezza, larga circa 2 volte la sua misura base ogni 400px di schermo;
+// - grande: occhi al 31,6% dell'altezza e il bordo del vaso al 62% (o sopra il titolo), la testa esce dai lati.
+function onbPlace(sec){
+  const W = sec.clientWidth, H = sec.clientHeight, m = sec.querySelector(".onbm");
+  let k, x, y;
+  if (onbBig) {
+    // il bordo del vaso va al 62% dell'altezza, ma sempre un po' sopra il titolo (sugli schermi bassi il testo sale)
+    const f = sec.querySelector(".onbp2"), title = f.offsetTop + f.querySelector("h1").offsetTop, rim = Math.min(H * .62, title - 24);
+    k = Math.max((rim - H * .316) / 34, W / 76);   // 34: dagli occhi al bordo del vaso; 76: larghezza della testa (unità del disegno)
+    x = W / 2 - 60 * k; y = H * .316 - 56 * k;
+    sec.style.setProperty("--rim", `${Math.round(y + 90 * k)}px`);   // il fondo arancione parte dal bordo del vaso
+  } else {
+    const top = sec.querySelector(".onbp1").offsetTop;
+    k = Math.min(W * .0049, H * .0026); x = W / 2 - 60 * k; y = Math.min(H * .37 - 62 * k, top - 16 - 132 * k);
+  }
+  m.style.transform = `translate(${r1(x)}px, ${r1(y)}px) scale(${k.toFixed(3)})`;
+}
+addEventListener("resize", () => { const sec = document.querySelector(".onb"); if (sec) onbPlace(sec); });
 
 /* --- Percorso --- */
 function renderPath(){
