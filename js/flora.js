@@ -976,7 +976,7 @@ const PETUNIA_U = [
   { u:["fiore-10"], p:[781, 416], dir:1, h:14, giu:16 } ];
 // quando sta male perde qualche fiore (cade: quali) e qualche petalo finisce sulla terra
 const PETUNIA_CADE = { fradicia: ["fiore-5", "fiore-9"], secca: ["fiore-5", "fiore-9", "fiore-10", "fiore-4", "fiore-8"], marcita: ["fiore-5", "fiore-9", "fiore-10", "fiore-4", "fiore-8"] };
-const PETUNIA_TERRA = [[430, 566, -20], [540, 562, 25], [380, 570, 40], [590, 568, -15]].map(([x, y, r]) =>
+const PETUNIA_TERRA = [[430, 526, -20], [540, 522, 25], [380, 530, 40], [590, 528, -15]].map(([x, y, r]) =>
   `<ellipse cx="${x}" cy="${y}" rx="22" ry="12" transform="rotate(${r} ${x} ${y})" fill="#D05DAD"/>`);
 FLORA.petunia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const gone = state === "secca" || state === "marcita", d = gone ? 1 : droop, cade = PETUNIA_CADE[state] || [], tf = {};
@@ -988,7 +988,7 @@ FLORA.petunia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   });
   const body = Object.entries(PETUNIA).filter(([id]) => !cade.includes(id))
     .map(([id, el]) => d && tf[id] ? `<g transform="${tf[id]}">${el}</g>` : el).join("");
-  const svg = `<g transform="translate(12 31) scale(.1)">${cade.length ? PETUNIA_TERRA.slice(0, cade.length > 2 ? 4 : 2).join("") : ""}${body}</g>`;
+  const svg = `<g transform="translate(12 35) scale(.1)">${cade.length ? PETUNIA_TERRA.slice(0, cade.length > 2 ? 4 : 2).join("") : ""}${body}</g>`;
   // foglie e steli #769562 #89AB70; fiori #D05DAD #B44894 #A1468E #8C3875, centro #E3C571
   const L = (a, b) => ({ "#769562":a, "#89AB70":b });
   const F = (a, b, c, e, f) => ({ "#D05DAD":a, "#B44894":b, "#A1468E":c, "#8C3875":e, "#E3C571":f });
