@@ -304,13 +304,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const leaf = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#8fc25a" stroke-width="5" stroke-linecap="round"/>` +
       Array.from({ length: Math.floor(h / 6) }, (_, k) => { const y = 82 - k * 6 - (86 - h > 0 ? 0 : 0); return y < 86 - h + 6 ? "" : `<circle cx="${x - 4}" cy="${y}" r="1.6" fill="#d64545"/><circle cx="${x + 4}" cy="${y - 3}" r="1.6" fill="#d64545"/><circle cx="${x - 4.4}" cy="${y - .5}" r=".6" fill="#ffffff"/><circle cx="${x + 3.6}" cy="${y - 3.5}" r=".6" fill="#ffffff"/>`; }).join("") + `</g>`;
     leaves = leaf(60, 58, 0) + leaf(52, 50, -14) + leaf(68, 52, 14) + leaf(44, 40, -30) + leaf(76, 42, 30) + leaf(36, 28, -48) + leaf(84, 30, 48);
-  } else if (id === "nepenthes") {
-    // foglie lunghe e anfore appese ai viticci: le anfore si disegnano sopra il vaso (pendono di lato)
-    const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="15" transform="rotate(${r} ${x} ${y})" fill="#4f9a4a"/>`;
-    const pitcher = (x, y) => `<path d="M${x - 5} ${y - 8}c-3 8-3 16 5 18 8-2 8-10 5-18z" fill="#a7c957"/><ellipse cx="${x}" cy="${y - 8}" rx="5.5" ry="2" fill="#c0392b"/><ellipse cx="${x + 2}" cy="${y - 12}" rx="5" ry="2.4" fill="#8aa83a"/><circle cx="${x - 2}" cy="${y + 2}" r="1.2" fill="#c0392b"/><circle cx="${x + 2}" cy="${y + 5}" r="1.2" fill="#c0392b"/>`;
-    leaves = `<path d="M60 86V44" stroke="#3f7d3a" stroke-width="3" stroke-linecap="round"/>` + lf(46, 60, -50) + lf(74, 58, 50) + lf(52, 44, -20) + lf(68, 42, 20) +
-      `<path d="M34 68c-6 6-8 14-6 22M86 66c6 6 8 14 6 22" stroke="#6aa84f" stroke-width="1.6" fill="none"/>`;
-    over = pitcher(28, 100) + pitcher(92, 98);
   } else if (id === "alocasia") {
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
