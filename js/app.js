@@ -827,7 +827,7 @@ const expertOf = id => (S.expert[id] || {}).g || 0;
 function delOf(id){ const n = PLANTS[id].name, v = /^[aeiouAEIOU]/.test(n);
   if (PLANTS[id].g === "f") return (v ? "dell’" : "della ") + n;
   return v ? "dell’" + n : /^(s[^aeiou]|z|gn|ps|x|y)/i.test(n) ? "dello " + n : "del " + n; }
-const titleOf = id => expertOf(id) ? `${EXPERT[expertOf(id)]} ${delOf(id)}` : "";
+const titleOf = (id, g = expertOf(id)) => g ? `${EXPERT[g]} ${delOf(id)}` : "";
 // Piante rare: per piantarle serve un titolo sulla "cugina facile"
 const gateOk = id => !PLANTS[id].gate || expertOf(PLANTS[id].gate.plant) >= PLANTS[id].gate.grade;
 const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.grade]} ${delOf(gt.plant)}`; };
@@ -1396,25 +1396,24 @@ function levelOf(id, k = kOf(id), e = S.expert[id] || {}){
   return { lv: k < max ? k : max + g, g, part: k < max ? 0 : g >= 3 ? 1 : (e.n || 0) / TITLE_NEED[g] };
 }
 // Nome del livello: fase della conoscenza, titolo o rarità
-const levelName = id => { const L0 = levelOf(id); return isRare(id) ? RAR[PLANTS[id].rar] || "Misteriosa" : L0.g ? titleOf(id) : kLabel(kOf(id)); };
-// La barra del livello. from: da quanto parte (a fine lezione si riempie animata fino al valore vero)
-function levelBar(id, from){
-  const pc = v => Math.round(v * 100), part = levelOf(id).part;
-  return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(part)}%"><i style="width:${pc(from ?? part)}%" data-to="${pc(part)}"></i></div>`;
+// lv: un livello di levelOf, di default quello di adesso (la card dopo un livello completato mostra ancora quello di prima)
+const levelName = (id, lv = levelOf(id)) => isRare(id) ? RAR[PLANTS[id].rar] || "Misteriosa" : lv.g ? titleOf(id, lv.g) : kLabel(lv.lv);
+// La barra del livello. from: da quanto parte (fillBars la riempie animata fino a to, di default il valore vero)
+function levelBar(id, from, to = levelOf(id).part){
+  const pc = v => Math.round(v * 100);
+  return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(to)}%"><i style="width:${pc(from ?? to)}%" data-to="${pc(to)}"></i></div>`;
 }
 // Card di una pianta col suo livello: nome, nome del livello e barra, che si vede solo se il livello è cresciuto
-// rispetto ad a (com'era prima). Se è salita di livello la barra arriva in fondo, poi riparte dal punto giusto del
-// livello nuovo (data-then). La usano la fine lezione e il riquadro dopo una risposta giusta.
+// rispetto ad a (com'era prima). Se ha completato un livello resta su quello, con la barra piena: il livello
+// nuovo si vedrà la prossima volta (ripartire subito da zero mostrerebbe sempre una barra vuota).
+// La usano la fine lezione e il riquadro dopo una risposta giusta.
 function levelCard(p, a, extra = ""){
-  const b = levelOf(p), up = b.lv > a.lv, to = Math.round(b.part * 100), grew = up || b.part > a.part;
-  const bar = grew ? levelBar(p, a.part).replace(`data-to="${to}"`, up ? `data-to="100" data-then="${to}"` : `data-to="${to}"`) : "";
-  return { grew, html: `<div class="kcard${b.g ? " t" + b.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p))}</small>${bar}</div>${extra}</div>` };
+  const b = levelOf(p), up = b.lv > a.lv, grew = up || b.part > a.part, lv = up ? a : b;
+  const bar = grew ? levelBar(p, a.part, up ? 1 : b.part) : "";
+  return { grew, html: `<div class="kcard${lv.g ? " t" + lv.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p, lv))}</small>${bar}</div>${extra}</div>` };
 }
-// Riempie le barre preparate da levelBar/levelCard; a livello nuovo la barra piena riparte da zero e arriva al punto giusto
-function fillBars(root){
-  root.querySelectorAll(".bar i[data-to]").forEach(i => { i.style.width = i.dataset.to + "%";
-    if (i.dataset.then !== undefined) setTimeout(() => { i.style.transition = "none"; i.style.width = "0%"; void i.offsetWidth; i.style.transition = ""; i.style.width = i.dataset.then + "%"; }, cssMs("--t-xlong") + 150); });
-}
+// Riempie, animate, le barre preparate da levelBar/levelCard
+const fillBars = root => root.querySelectorAll(".bar i[data-to]").forEach(i => i.style.width = i.dataset.to + "%");
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
   const name = levelName(id);

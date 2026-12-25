@@ -206,6 +206,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .sheet h3{font-size:var(--fs-xl);margin-bottom:var(--s-1);display:flex;align-items:center;gap:var(--s-2)}
 .sheet.ok h3{color:var(--leaf-dark)}
 .sheet.ko h3{color:var(--bad)}
+.sheet.ko p{color:var(--bad-dark)}
 .dots{margin-top:var(--s-1)}.dots i{}.dots i.on{}
 .lvtag{display:inline-block;margin-left:var(--s-2);padding:2px var(--s-2);border-radius:var(--r-pill);background:var(--bad-bg);color:var(--bad);font-size:var(--fs-xs);vertical-align:middle}
 .sheet p{margin:0 0 var(--s-3);white-space:pre-line}   /* pre-line: gli a capo scritti nel testo si vedono */
@@ -975,7 +976,7 @@ html:has(.modal){overflow:hidden}
 /* Annaffio o aspetto */
 .wscene{display:flex;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-3) 0}
 .wplant{width:132px;flex:none}
-.wsoil{display:flex;flex-direction:column;gap:2px;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--surface-2);min-width:120px}
+.wsoil{display:flex;flex-direction:column;gap:2px;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--bg);border:2px solid var(--line);min-width:120px}
 .wsoil i{display:block;height:16px;border-radius:var(--r-pill);background:var(--soil);margin-bottom:var(--s-1);box-shadow:inset 0 calc(var(--depth-s) * -1) 0 var(--shade-2)}
 .wsoil span{font-size:var(--fs-xs);font-weight:var(--fw-heavy);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
 .wsoil b{font-size:var(--fs-l)}
@@ -1128,7 +1129,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
    Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
 .onb{--pot:#d25d0c;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
-.onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
+.onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0}   /* niente will-change: Safari disegnerebbe l'SVG piccolo e poi lo ingrandirebbe sgranato */
 .onbm .mascot{display:block}
 .onb.big .onbm .mascot{animation:none}
 .onbm .mascot .mouth{transition:stroke-width var(--t-xlong) var(--ease-inout)}   /* la forma della bocca la anima onbMouth() */
