@@ -332,25 +332,35 @@ const thirstyCount = () => S.garden.filter(g => g.em || ["assetata","appassita",
    ========================================================= */
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-// Colore delle fasce di sistema: guarda cosa c'è appena sotto la barra di stato e appena sopra la barra home,
-// risale fino al primo elemento della schermata con uno sfondo pieno e usa quel colore (e lo stesso per il theme-color
-// della barra di Safari). Salta toast, barra in alto e navbar, che galleggiano sopra la schermata e non sono il suo fondo.
+// Colore delle fasce di sistema: guarda cosa c'è appena sotto la barra di stato e appena sopra la barra home e usa quel
+// colore (e lo stesso per il theme-color della barra di Safari). Salta toast, barra in alto e navbar, che galleggiano sopra
+// la schermata e non sono il suo fondo.
 const SAFE = (() => { const p = document.createElement("div"); p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.documentElement.appendChild(p); const s = getComputedStyle(p); const r = { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0 }; p.remove(); return r; })();
-function edgeColor(y, side){
+// Guarda tutta la pila di livelli in quel punto, anche quelli fuori da #app: modali, prova del dito, splash, schermate a
+// tutto schermo. Parte dal primo fondo pieno e ci sovrappone i velini trasparenti che stanno sopra (lo sfondo scuro delle
+// modali), così la fascia ha lo stesso colore che si vede sotto di lei.
+function edgeColor(y){
   const skip = ".toasts, .toast, .top, .shead, .tabs, .zfix, .hint, .update";
-  const hit = document.elementsFromPoint(innerWidth / 2, y).find(e => app.contains(e) && e !== app && !e.closest(skip));
-  for (let el = hit; el && el !== app; el = el.parentElement) {
-    const r = el.getBoundingClientRect();
-    if (r.width < innerWidth * .9) continue;                       // una casella, una card: contenuto, non il fondo della schermata
+  const veils = [];
+  for (const el of document.elementsFromPoint(innerWidth / 2, y)) {
+    if (el === document.documentElement || el === document.body || el === app || el.closest(skip)) continue;
+    if (el.getBoundingClientRect().width < innerWidth * .9) continue;   // una casella, una card: contenuto, non il fondo
     const cs = getComputedStyle(el);
-    if (cs.backgroundImage !== "none") return "";                    // fondi disegnati (la stanza della serra): li lasciamo stare
-    const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/), al = m && m[1].split(",")[3];
-    if (!m || (al !== undefined && +al < 1)) continue;
-    // se la schermata arriva già da sola sotto la barra, non serve colorarla
-    if (side === "t" ? r.top <= .5 : r.bottom >= innerHeight - .5) return "";
-    return cs.backgroundColor;
+    if (cs.backgroundImage !== "none" && !veils.length) return "";      // fondi disegnati (la stanza della serra): li lasciamo stare
+    const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) continue;
+    const v = m[1].split(",").map(Number), al = v.length > 3 ? v[3] : 1;
+    if (!al) continue;
+    if (al < 1) { veils.push(v); continue; }
+    return blend(v, veils);
   }
-  return "";
+  // nessun fondo pieno nella schermata: sotto c'è il colore della pagina (body cambia colore con la sezione, es. l'erbario)
+  const m = getComputedStyle(document.body).backgroundColor.match(/rgba?\(([^)]+)\)/);
+  return m ? blend(m[1].split(",").map(Number), veils) : "";
+}
+// il fondo pieno con sopra i velini trasparenti, dal più basso al più alto
+function blend([r, g, b], veils){
+  for (const [vr, vg, vb, va] of [...veils].reverse()) { r = r * (1 - va) + vr * va; g = g * (1 - va) + vg * va; b = b * (1 - va) + vb * va; }
+  return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
 }
 let edgeRaf = 0;
 function syncEdges(){
@@ -359,13 +369,15 @@ function syncEdges(){
     // una schermata a tutto colore (data-edge) decide da sola, senza cercare cosa c'è sotto le barre:
     // su iPhone la ricerca per punti a volte non la trovava (fasce bianche sulla schermata del fagiolo)
     const own = app.querySelector(":scope > [data-edge]")?.dataset.edge;
-    const t = own || edgeColor(SAFE.t + 2, "t"), b = own || edgeColor(innerHeight - SAFE.b - 2, "b"), root = document.documentElement.style;
+    const t = own || edgeColor(SAFE.t + 2), b = own || edgeColor(innerHeight - SAFE.b - 2), root = document.documentElement.style;
     t ? root.setProperty("--edge-t", t) : root.removeProperty("--edge-t");
     b ? root.setProperty("--edge-b", b) : root.removeProperty("--edge-b");
     document.querySelectorAll('meta[name="theme-color"]').forEach(mt => { mt.dataset.def ??= mt.content; mt.content = t || mt.dataset.def; });
   });
 }
+// cambia la schermata, o si apre/chiude qualcosa sopra (modali, prova del dito, splash): si ricalcola
 new MutationObserver(syncEdges).observe(app, { childList: true });
+new MutationObserver(syncEdges).observe(document.body, { childList: true });
 addEventListener("resize", syncEdges);
 // Toast in pila: se arrivano più eventi insieme compaiono uno sotto l'altro (al massimo TOAST_MAX, i più vecchi lasciano posto)
 // e se ne vanno in ordine dal primo, a TOAST_GAP l'uno dall'altro. Ognuno resta almeno il tempo per leggerlo.
