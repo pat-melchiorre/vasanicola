@@ -1149,7 +1149,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbp2 .btn.ghost{color:#fff}   /* Indietro, sul fondo arancione */
 .onbp2 .btn.light{color:var(--pot-d);box-shadow:0 var(--depth) 0 var(--pot-d)}
 .onbtext{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
-.onbtext h1{font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.onbtext h1{font-weight:var(--fw-semi);font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
 .onbtext p{font-size:var(--fs-body);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
 .onbp1 h1{color:var(--leaf-dark)}
 .onbp1 .onbtext p{color:var(--ink-2)}

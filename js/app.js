@@ -551,7 +551,7 @@ function renderOnboarding(){
     <div class="onbtext"><h1>${title}</h1><p>${text}</p></div>${btns}</div>`;
   app.innerHTML = `<section class="onb${onbBig ? " big" : ""}"><div class="onbfill"></div><div class="onbm">${mascot(120, "happy")}</div>
     ${foot(1, "Ciao, sono Vasanicola.", "Il basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.", `<button class="btn" id="onbNext">Avanti</button><button class="plink onbacc" id="onbLogin">Ho già un account</button>`)}
-    ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Prima lezione: il basilico</button><button class="btn ghost" id="onbBack">Indietro</button>`)}</section>`;
+    ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Stavolta è la volta buona</button><button class="btn ghost" id="onbBack">Indietro</button>`)}</section>`;
   const sec = app.querySelector(".onb");
   onbPlace(sec);
   // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
