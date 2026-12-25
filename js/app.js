@@ -1229,7 +1229,7 @@ function renderNegozio(){
   const lids = S.streak.lids, full = lids >= SPRAY.max;
   const lid = `<div class="shopcard${full ? " owned" : ""}"><div class="sart">${sprayerSVG(80)}</div><div class="t"><h3>Spruzzino</h3><span class="tag ptag study">Salva il fagiolo</span><p>Se salti un giorno, tiene umido il cotone e i giorni di fila non si perdono. Si usa da solo.</p>
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
-  return `<section class="sec shopsec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per chi se li merita.</p>
+  return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><p class="lead">Spruzzini per i giorni no, vasi per chi se li merita.</p>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
     <hr class="nbsep secsep"><h2 class="shoph">Vasi</h2><p class="pnote shopnote">Ogni vaso ospita una pianta alla volta. Non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
 }
