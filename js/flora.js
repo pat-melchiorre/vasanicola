@@ -975,7 +975,8 @@ const PETUNIA_U = [
   { u:["fiore-9"], p:[185, 436], dir:-1, h:14, giu:12 },
   { u:["fiore-10"], p:[781, 416], dir:1, h:14, giu:16 } ];
 // quando sta male perde qualche fiore (cade: quali) e qualche petalo finisce sulla terra
-const PETUNIA_CADE = { fradicia: ["fiore-5", "fiore-9"], secca: ["fiore-5", "fiore-9", "fiore-10", "fiore-4", "fiore-8"], marcita: ["fiore-5", "fiore-9", "fiore-10", "fiore-4", "fiore-8"] };
+// solo fiori che non reggono foglie né fanno da punta a un ramo: togliendoli non resta niente sospeso nel vuoto
+const PETUNIA_CADE = { fradicia: ["fiore-5", "fiore-10"], secca: ["fiore-5", "fiore-10", "fiore-6", "fiore-7"], marcita: ["fiore-5", "fiore-10", "fiore-6", "fiore-7"] };
 const PETUNIA_TERRA = [[430, 526, -20], [540, 522, 25], [380, 530, 40], [590, 528, -15]].map(([x, y, r]) =>
   `<ellipse cx="${x}" cy="${y}" rx="22" ry="12" transform="rotate(${r} ${x} ${y})" fill="#D05DAD"/>`);
 FLORA.petunia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
