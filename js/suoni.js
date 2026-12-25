@@ -148,6 +148,8 @@ const SND = (() => {
       for (let i = 0; i < 4; i++) noise(t + .04 + i * .035, { dur: .02, f: R(2500, 4500), q: 2, gain: .012, rev: .1 });
       noise(t + .2, { dur: .07, type: "lowpass", f: 900, gain: .05, rev: .2 }); },
     // Comprare: due note alte, come monetine
+    // barra del livello piena: tre note che salgono, brevi e luminose
+    full: t => { [5, 7, 10].forEach((d, i) => kal(pn(d), t + i * .07, { gain: .13, dur: .7, pan: (i - 1) * .2 })); },
     buy: t => { kal(pn(9), t, { gain: .14 }); kal(pn(12), t + .07, { gain: .14 }); },
     // La pianta cresce o fa un passo avanti: "pop" morbido
     grow: t => { const b = bus(1, 0, .4), o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine";

@@ -1404,16 +1404,25 @@ function levelBar(id, from, to = levelOf(id).part){
   return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(to)}%"><i style="width:${pc(from ?? to)}%" data-to="${pc(to)}"></i></div>`;
 }
 // Card di una pianta col suo livello: nome, nome del livello e barra, che si vede solo se il livello è cresciuto
-// rispetto ad a (com'era prima). Se ha completato un livello resta su quello, con la barra piena: il livello
-// nuovo si vedrà la prossima volta (ripartire subito da zero mostrerebbe sempre una barra vuota).
-// La usano la fine lezione e il riquadro dopo una risposta giusta.
+// rispetto ad a (com'era prima). Livello completato: se la barra del livello nuovo partirebbe vuota, la card resta
+// sul livello appena finito con la barra piena (il nuovo si vedrà la prossima volta); altrimenti mostra il livello
+// nuovo con la barra che parte da zero. La usano la fine lezione e il riquadro dopo una risposta giusta.
 function levelCard(p, a, extra = ""){
-  const b = levelOf(p), up = b.lv > a.lv, grew = up || b.part > a.part, lv = up ? a : b;
-  const bar = grew ? levelBar(p, a.part, up ? 1 : b.part) : "";
+  const b = levelOf(p), up = b.lv > a.lv, grew = up || b.part > a.part, keep = up && !b.part, lv = keep ? a : b;
+  const bar = grew ? levelBar(p, up && !keep ? 0 : a.part, keep ? 1 : b.part) : "";
   return { grew, html: `<div class="kcard${lv.g ? " t" + lv.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p, lv))}</small>${bar}</div>${extra}</div>` };
 }
-// Riempie, animate, le barre preparate da levelBar/levelCard
-const fillBars = root => root.querySelectorAll(".bar i[data-to]").forEach(i => i.style.width = i.dataset.to + "%");
+// Riempie, animate, le barre preparate da levelBar/levelCard. Una barra che arriva in fondo fa una piccola festa
+// (classe "barfull" sulla sua card) e un suono, uno solo anche se le barre piene sono più di una.
+function fillBars(root){
+  let rang = false;
+  root.querySelectorAll(".bar i[data-to]").forEach(i => {
+    const fills = i.dataset.to === "100" && i.style.width !== "100%";
+    i.style.width = i.dataset.to + "%";
+    if (fills) setTimeout(() => { (i.closest(".kcard") || i.parentNode.parentNode).classList.add("barfull");
+      if (!rang) { rang = true; sfx("full"); navigator.vibrate?.(30); } }, cssMs("--t-xlong"));
+  });
+}
 function titleBox(id){
   const k = kOf(id), max = RULES.knowledgeMax, rare = isRare(id), g = rare || k < max ? 0 : expertOf(id);
   const name = levelName(id);
