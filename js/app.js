@@ -1185,7 +1185,7 @@ function slotCard(g, i){
 }
 function renderArea(a){
   const A = AREAS[a];
-  if (a === "balcone" && !balconyOpen()) return `<div class="area"><h2>${A.title}</h2>${BUILDING}</div>`;
+  if (a === "balcone" && !balconyOpen()) return `<div class="area"><h2>${A.title}</h2><p class="lead">${A.lead}</p>${BUILDING}</div>`;
   const slots = [];
   S.garden.forEach((g, i) => { if (g.area === a) slots.push(slotCard(g, i)); });
   // un solo "Posto libero" anche se ce ne sono di più: quando ci pianti, se ne resta un altro ricompare
