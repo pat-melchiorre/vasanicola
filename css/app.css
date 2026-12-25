@@ -223,10 +223,9 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .bar{height:12px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:var(--s-1)}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:var(--r-pill);transition:width var(--t-xlong) ease}
 .bar.full i{background:var(--leaf)}
-@keyframes barDone{40%{transform:scaleY(1.5)}}
-@keyframes cardDone{25%{transform:scale(1.03);box-shadow:0 0 0 6px color-mix(in srgb, var(--leaf) 30%, transparent)}}
-@keyframes barDoneSoft{40%{transform:scaleY(1.25)}}
-@keyframes cardDoneSoft{25%{transform:scale(1.015);box-shadow:0 0 0 3px color-mix(in srgb, var(--leaf) 20%, transparent)}}
+/* Barra del livello piena: si allarga di poco e un alone verde si irradia e svanisce (--halo: quanto si allarga) */
+@keyframes barDone{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--leaf) 60%, transparent)}35%{transform:scale(1.03,1.2)}
+  100%{box-shadow:0 0 var(--halo,14px) calc(var(--halo,14px) / 2) color-mix(in srgb, var(--leaf) 0%, transparent)}}
 .tag{font-size:var(--fs-xs);font-weight:var(--fw-heavy);padding:3px var(--s-2);border-radius:var(--r-pill);white-space:nowrap}
 .tag.ready{background:var(--leaf);color:#fff}
 .tag.study{background:var(--surface-2);color:var(--ink-2)}
@@ -504,9 +503,8 @@ i.lvsun{font-style:normal;color:inherit}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:var(--z-modal);overflow:hidden}
 @media (prefers-reduced-motion: no-preference){
   /* barra del livello piena (fillBars): la barra fa un saltello e la card si illumina un attimo */
-  .barfull .bar{animation:barDone var(--t-slow) var(--ease-pop)}
-  .kcard.barfull{animation:cardDone var(--t-xlong) var(--ease-out)}
-  .barfull.soft .bar{animation-name:barDoneSoft}.kcard.barfull.soft{animation-name:cardDoneSoft}   /* più barre di fila: festa più leggera */
+  .barfull .bar{animation:barDone var(--t-xlong) var(--ease-out)}
+  .barfull.soft .bar{--halo:7px}   /* più barre di fila: alone più piccolo */
   /* Risposte: giusta rimbalza, sbagliata trema; la spiegazione sale con un po' di molla */
   .opt.ok{animation:okpop var(--t-slow) var(--ease-bounce)}
   .opt.ko{animation:koshake var(--t-slow) ease}
@@ -1136,7 +1134,11 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
    Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
-.onb{--pot:#d25d0c;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
+.onb{--pot:#d25d0c;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;overflow:hidden;background:var(--bg);
+  /* a tutto schermo, anche sotto la barra di stato e la riga in fondo (come nel disegno): esce dai margini di sicurezza della pagina
+     e sta sopra le bande colorate dei bordi */
+  margin:calc(env(safe-area-inset-top,0px) * -1) 0 calc(env(safe-area-inset-bottom,0px) * -1);
+  height:calc(var(--screen) + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));z-index:calc(var(--z-edge) + 1)}
 .onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0}   /* niente will-change: Safari disegnerebbe l'SVG piccolo e poi lo ingrandirebbe sgranato */
 .onbm .mascot{display:block}
 .onb.big .onbm .mascot{animation:none}
