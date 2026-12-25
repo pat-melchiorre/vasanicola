@@ -109,6 +109,9 @@ function potDrawing(id, model, color, wet, soilFx, state){
   return { back:"", soil:75.2, front: basePotArt(POTPAL[POTCOL[id]] || POTPAL.blu, wet, false, soilFx) + (wet ? '<ellipse cx="67" cy="74.6" rx="9" ry="1" fill="#8fcaff" opacity=".85"/>' : "") };
 }
 // bare = true: solo la pianta, senza vaso (serve alla scena della prova del dito, che ha il suo vaso grande)
+// Bordo tratteggiato con le estremità tonde e i trattini più radi (il "dashed" del CSS non permette né l'uno né l'altro).
+// Va dentro un elemento con position:relative e bordo da 2px trasparente; r: il token del suo border-radius. Colore: --dash.
+const dashBorder = (r = "--r-m") => `<svg class="dash" aria-hidden="true"><rect width="100%" height="100%" rx="${parseFloat(cssVar(r)) - 1}"/></svg>`;
 // Il foglio su cui è disegnata ogni pianta: 120x132, più 10 unità sopra per i fiori e le foglie più alti (spatifillo,
 // lavanda, olivo…) che altrimenti verrebbero tagliati. Stampato alla stessa misura di prima: tutte le piante risultano un po' più piccole.
 const PLANT_VB = "0 -10 120 142";
