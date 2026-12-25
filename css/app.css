@@ -25,7 +25,7 @@
 /* Livelli: dal basso verso l'alto. I valori piccoli (0-6) dentro i componenti restano locali. */
 :root{--sep-gap:calc(var(--s-5) + var(--s-3))}   /* distanza fra la linea tratteggiata e quello che le sta sopra e sotto */
 :root{--veil-1:rgba(255,255,255,.1);--veil-2:rgba(255,255,255,.3);--veil-3:rgba(255,255,255,.55);--veil-4:rgba(255,255,255,.85)}   /* bianchi trasparenti: riflessi, velature, testi chiari su colore */
-:root{--z-bar:10;--z-sheet:20;--z-modal:30;--z-fx:40;--z-toast:50;--z-coach:60;--z-update:70;--z-splash:100}
+:root{--z-bar:10;--z-sheet:20;--z-modal:30;--z-fx:40;--z-toast:50;--z-coach:60;--z-update:70;--z-splash:100;--z-edge:110}
 :root{--r-xs:8px;--r-s:12px;--r-m:16px;--r-l:20px;--r-xl:24px;--r-pill:999px}
 :root{
   --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#e8e8e4; --line-leaf:#d5e6c6;
@@ -66,9 +66,12 @@ html.locked{overflow:hidden}
 html{font-synthesis-weight:none}
 /* Le due fasce di sistema (barra di stato in alto, barra home in basso) prendono il colore della schermata che c'è sotto:
    syncEdges() lo legge e lo mette in --edge-t / --edge-b. Se la schermata non ha un colore suo restano trasparenti. */
-html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:3;pointer-events:none}
-html::before{top:0;height:env(safe-area-inset-top,0px);background:var(--edge-t,transparent)}
-html::after{bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--edge-b,transparent)}
+/* Stanno sopra a tutto (modali, toast, splash): così sotto la barra c'è sempre il colore calcolato, e Safari, che tinge la
+   barra guardando gli elementi fissi sul bordo, trova lui e non un toast o lo sfondo di una modale. Alte almeno 1px anche
+   quando non c'è area sicura (Safari con le barre), dove sono invisibili perché hanno il colore di quello che c'è sotto. */
+html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:var(--z-edge);pointer-events:none}
+html::before{top:0;height:max(env(safe-area-inset-top,0px),1px);background:var(--edge-t,transparent)}
+html::after{bottom:0;height:max(env(safe-area-inset-bottom,0px),1px);background:var(--edge-b,transparent)}
 body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:var(--fw-semi);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:var(--r-s)}
