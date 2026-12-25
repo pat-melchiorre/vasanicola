@@ -88,7 +88,7 @@ function renderErbario(){
   const all = Object.keys(PLANTS).filter(id => !isRare(id)), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
     // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
-    if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta">${dashBorder()}<div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da scoprire</span></div>`;
+    if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da scoprire</span></div>`;
     return `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span></button>`; }).join("")}</div></div>`).join("");
   return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}${famChapters()}</section>`;
 }
@@ -107,8 +107,8 @@ function famChapters(){
     const ids = famPlants(fam), got = ids.filter(id => S.rare[id]).length, done = !!(S.fams && S.fams[fam]);
     const page = id => S.rare[id]
       ? `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span></button>`
-      : `<div class="nbpage nbempty" aria-label="Pianta non ancora trovata">${dashBorder()}<div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da trovare</span></div>`;
-    const mys = S.rare[F.mystery] ? page(F.mystery) : done ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso">${dashBorder()}<div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
+      : `<div class="nbpage nbempty" aria-label="Pianta non ancora trovata"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da trovare</span></div>`;
+    const mys = S.rare[F.mystery] ? page(F.mystery) : done ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
     return `<div class="nbchap fam"><h2><small>Famiglia · ${got} su ${ids.length}</small>${esc(F.name)}${done ? '<span class="fbadge">Completa</span>' : ""}</h2>
       <div class="nbgrid">${ids.map(page).join("")}${mys}</div></div>`;
   }).join("");

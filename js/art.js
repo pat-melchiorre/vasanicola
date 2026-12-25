@@ -109,9 +109,28 @@ function potDrawing(id, model, color, wet, soilFx, state){
   return { back:"", soil:75.2, front: basePotArt(POTPAL[POTCOL[id]] || POTPAL.blu, wet, false, soilFx) + (wet ? '<ellipse cx="67" cy="74.6" rx="9" ry="1" fill="#8fcaff" opacity=".85"/>' : "") };
 }
 // bare = true: solo la pianta, senza vaso (serve alla scena della prova del dito, che ha il suo vaso grande)
-// Bordo tratteggiato con le estremità tonde e i trattini più radi (il "dashed" del CSS non permette né l'uno né l'altro).
-// Va dentro un elemento con position:relative e bordo da 2px trasparente; r: il token del suo border-radius. Colore: --dash.
-const dashBorder = (r = "--r-m") => `<svg class="dash" aria-hidden="true"><rect width="100%" height="100%" rx="${parseFloat(cssVar(r)) - 1}"/></svg>`;
+/* Riquadri tratteggiati con le estremità tonde. Il "dashed" del CSS non le ha, non si può diradare e dove il giro si
+   chiude lascia un trattino più corto: per gli elementi di DASHED il bordo lo disegna un SVG appoggiato sopra (.dash).
+   Colore, spessore e raggio li prende dal bordo CSS dell'elemento, che resta come riserva e diventa trasparente.
+   Quanti trattini ci stanno lo decide il perimetro, così il giro si chiude pari. Tutto da solo: un osservatore
+   aggiunge o toglie l'SVG quando gli elementi compaiono o cambiano classe (es. un posto della serra che si sblocca). */
+const DASHED = ".teaser,.slot.empty,.slot.locked,.potempty,.sfmore,.rcard.lock,.pmrow.off,.nbbox.off,.nbpage.nbempty";
+const DASH_STEP = 16, DASH_ON = 6;   // un trattino ogni 16px circa, lungo 6 più le estremità tonde
+const dashFit = new ResizeObserver(es => es.forEach(({ target: s, contentRect: { width: w, height: h } }) => {
+  const r = s.firstChild, rx = Math.min(+r.getAttribute("rx"), w / 2, h / 2), L = 2 * (w + h) - (8 - 2 * Math.PI) * rx;   // perimetro del rettangolo arrotondato
+  if (!(L > 0)) return;
+  const u = L / Math.max(1, Math.round(L / DASH_STEP)), on = u * DASH_ON / DASH_STEP;
+  r.style.strokeDasharray = `${on} ${u - on}`; }));
+function syncDashes(){
+  document.querySelectorAll(".dash").forEach(s => { if (!s.parentNode.matches(DASHED)) { dashFit.unobserve(s); s.remove(); } });
+  document.querySelectorAll(DASHED).forEach(el => { if (el.querySelector(":scope > .dash")) return;
+    const cs = getComputedStyle(el), w = parseFloat(cs.borderTopWidth) || 2, r = parseFloat(cs.borderTopLeftRadius) || 0;
+    el.insertAdjacentHTML("beforeend", `<svg class="dash" aria-hidden="true" style="--dash:${cs.borderTopColor};--dw:${w}px"><rect width="100%" height="100%" rx="${Math.max(0, r - w / 2)}" stroke-width="${w}"/></svg>`);
+    dashFit.observe(el.lastElementChild); });
+}
+let dashQ = 0;
+new MutationObserver(() => { if (!dashQ) dashQ = requestAnimationFrame(() => { dashQ = 0; syncDashes(); }); })
+  .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 // Il foglio su cui è disegnata ogni pianta: 120x132, più 10 unità sopra per i fiori e le foglie più alti (spatifillo,
 // lavanda, olivo…) che altrimenti verrebbero tagliati. Stampato alla stessa misura di prima: tutte le piante risultano un po' più piccole.
 const PLANT_VB = "0 -10 120 142";
