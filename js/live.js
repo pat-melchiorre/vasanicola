@@ -25,7 +25,7 @@ function openLive(){
   withName(() => {
     const m = modal(`<div class="sfintro"><div class="sfbadge">${SF_IC.replace('width="30" height="30"', 'width="48" height="48"')}</div><h2>Turno di notte dal vivo</h2>
       <p class="pnote">Stessi pazienti, stesso momento. Mentre giochi vedi i punti dell’altro salire.</p></div>
-      <button class="btn" id="lvNew">Crea una stanza</button><button class="btn ghost" id="lvJoin">Ho un codice</button>`, { back: true });
+      <button class="btn" id="lvNew">Crea una stanza</button><button class="btn outline" id="lvJoin">Ho un codice</button>`, { back: true });
     m.querySelector("#lvNew").onclick = () => { m.remove(); liveCreate(); };
     m.querySelector("#lvJoin").onclick = () => liveAskCode();
   });
@@ -87,7 +87,7 @@ function liveWaiting(code, guest){
   const m = modal(`<div class="lvwait"><h2>${guest ? "Sei dentro" : "La tua stanza"}</h2>
       <p class="pnote">${guest ? "Si parte appena siete pronti." : "Manda il codice al tuo amico. Si parte appena entra."}</p>
       <div class="lvbig" aria-label="Codice della stanza">${esc(code)}</div><p class="lvwho" aria-live="polite">${guest ? "" : "In attesa di un avversario…"}</p></div>
-      ${guest ? "" : `<button class="btn" id="lvShare">Manda il link</button>`}<button class="btn ghost" id="lvCancel">Annulla</button>`);
+      ${guest ? "" : `<button class="btn" id="lvShare">Manda il link</button>`}<button class="btn outline" id="lvCancel">Annulla</button>`);
   m.setCode = c => { code = c; m.querySelector(".lvbig").textContent = c; };
   m.querySelector("#lvShare")?.addEventListener("click", async () => {
     const url = location.origin + location.pathname + "#stanza=" + code, text = `🚑 Turno di notte dal vivo: entra nella mia stanza, codice ${code}`;

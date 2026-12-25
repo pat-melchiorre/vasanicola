@@ -32,7 +32,7 @@ function coachBubble(text, el, { btn = "Ok", ghost = false, live = false, onClos
   // lo spot viene ritagliato dentro lo schermo: un elemento più alto dello schermo (la stanza) resta comunque leggibile
   const top = Math.max(r.top - pad, 4), bot = Math.min(r.bottom + pad, innerHeight - 4);
   c.innerHTML = `<div class="coachspot" style="left:${r.left - pad}px;top:${top}px;width:${r.width + pad * 2}px;height:${bot - top}px"></div>
-    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p><button class="btn small${ghost ? " ghost" : ""}" id="coachOk">${btn}</button></div>`;
+    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p><button class="btn small${ghost ? " outline" : ""}" id="coachOk">${btn}</button></div>`;
   document.body.appendChild(c);
   // Il fumetto va dove c'è più spazio; se non ci sta né sopra né sotto, si appoggia in basso sopra l'elemento
   const b = c.querySelector(".coachbub"), h = b.offsetHeight;

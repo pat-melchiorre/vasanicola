@@ -53,7 +53,7 @@ function openAllena(){
     <button class="alcard" id="alRev" ${due ? "" : "disabled"}><span class="alic rev">${ICON.x.replace("<svg", '<svg width="26" height="26"')}</span><span><b>Ripassa gli errori</b>
       <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare."}</small></span></button>
     <button class="alcard" id="alLampo"><span class="alic lampo">${AL_LAMPO}</span><span><b>Mito o verità</b><small>60 secondi di vero o falso a raffica.${rec ? ` Record: ${rec}.` : ""}</small></span></button>
-    <button class="btn ghost" data-close="1">Chiudi</button>`);
+    <button class="btn outline" data-close="1">Chiudi</button>`);
   m.querySelector("#alRev").onclick = () => { m.remove(); startReview(null); };
   m.querySelector("#alLampo").onclick = () => { m.remove(); startLampo(null); };
 }
@@ -127,7 +127,7 @@ function lampoEnd(){
     <h2>Tempo!</h2><p class="sfscore"><b>${sc}</b> giuste</p>
     <p class="sfline">${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}${rec ? " · nuovo record!" : best ? ` · record ${best}` : ""}</p>
     <p class="sfline">${wr ? "Gli errori li ritrovi da domani nel Ripasso, con le spiegazioni." : "Nessun errore, ti teniamo d’occhio."}</p>
-    <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn ghost" id="lmBack">Torna al percorso</button></div></section>`;
+    <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
   if (rec) celebrate(true);
   document.getElementById("quit").onclick = document.getElementById("lmBack").onclick = () => render();
   document.getElementById("lmAgain").onclick = () => startLampo(zone);

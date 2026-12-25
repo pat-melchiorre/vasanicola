@@ -183,7 +183,7 @@ function openCard(id){
       <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
     <div class="paper nbpaper"><hr class="nbsep">${water}${place}${orig}<hr class="nbsep">
       <div class="nbnotes"><div class="nbstack" role="list" tabindex="0" aria-label="Appunti: tocca per passare al prossimo">${notes}</div>${shown > 1 ? `<p class="nbhint">Tocca per vedere gli altri</p>` : ""}</div></div>
-    <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn ghost" data-close="1">Chiudi</button></div>`);
+    <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn outline" data-close="1">Chiudi</button></div>`);
   m.classList.add("nbmodal");
   m.querySelector(".nbplant svg").classList.add("reveal");   // la pianta compare come se venisse disegnata
   m.querySelector("#fridge").addEventListener("click", () => fridgeCard(id));
@@ -244,6 +244,6 @@ async function fridgeCard(id){
   const blob = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([blob], `schedina-${id}.png`, { type:"image/png" });
   try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`Schedina: ${p.name}` }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const url = URL.createObjectURL(blob);
-  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:var(--r-m);border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:var(--s-3);text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn ghost" data-close="1" style="margin-top:var(--s-2)">Chiudi</button>`);
+  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:var(--r-m);border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:var(--s-3);text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn outline" data-close="1" style="margin-top:var(--s-2)">Chiudi</button>`);
   mm.addEventListener("click", e => { if (e.target.closest("[data-close]")) setTimeout(() => URL.revokeObjectURL(url), 1000); });
 }

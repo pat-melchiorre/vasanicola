@@ -19,9 +19,9 @@ function renderProfMain(){
   setTimeout(() => fitAvatars(app), 0);   // rete di sicurezza: di solito lo ha già fatto render(), subito (js/app.js)
   const head = `<div class="pcard">${avatarCircle()}<div class="pinfo">
       <h2>${name ? esc(name) : "Senza nome"}</h2><p class="pwho">${who}</p><p class="psince">Coltivi da ${MESI[d.getMonth()]} ${d.getFullYear()}</p></div></div>`;
-  const cta = logged() ? (CLOUD.user.emailVerified ? "" : `<div class="pnotice"><b>Conferma la tua email</b><span>Ti abbiamo scritto a ${esc(CLOUD.user.email)}. Serve per recuperare la password se un giorno la dimentichi.</span><button class="btn small ghost" data-prof="verify">Invia di nuovo</button></div>`)
+  const cta = logged() ? (CLOUD.user.emailVerified ? "" : `<div class="pnotice"><b>Conferma la tua email</b><span>Ti abbiamo scritto a ${esc(CLOUD.user.email)}. Serve per recuperare la password se un giorno la dimentichi.</span><button class="btn small outline" data-prof="verify">Invia di nuovo</button></div>`)
     : `<div class="pjoin"><h3>Crea un profilo</h3><p>Così la serra non muore insieme al telefono, e la ritrovi ovunque entri con la tua email.</p>
-      <button class="btn" data-prof="signup">Crea un profilo</button><button class="btn ghost" data-prof="signin">Ho già un account</button></div>`;
+      <button class="btn" data-prof="signup">Crea un profilo</button><button class="btn outline" data-prof="signin">Ho già un account</button></div>`;
   const lv = levelInfo(S.xp), alive = S.garden.filter(g => !g.dead).length;
   const tile = (ic, val, label) => `<div class="ptile">${ic}<div><b>${val}</b><span>${label}</span></div></div>`;
   const stats = [
@@ -45,7 +45,7 @@ function renderSettings(){
   const account = logged()
     ? row("rename", "Nome", name ? esc(name) : "Aggiungi il tuo nome") + info("Email", esc(CLOUD.user.email) + (CLOUD.user.emailVerified ? "" : " · da confermare")) + row("password", "Password", "Cambia password")
     : row("rename", "Nome", name ? esc(name) : "Aggiungi il tuo nome") + row("signup", "Crea un profilo", "Salva i progressi online") + row("signin", "Accedi", "Hai già un account");
-  const out = logged() ? `<button class="btn ghost" data-prof="signout">Esci</button><button class="plink bad" data-prof="delete">Elimina account</button>` : "";
+  const out = logged() ? `<button class="btn outline" data-prof="signout">Esci</button><button class="plink bad" data-prof="delete">Elimina account</button>` : "";
   return `<section class="sec prof"><div class="sechead pback"><button class="picon" data-prof="back" aria-label="Torna al profilo">${BACK}</button><h1>Impostazioni</h1></div>
     <h2 class="shoph">Account</h2><div class="plist">${account}</div>
     <h2 class="shoph">Informazioni</h2><div class="plist">${row("privacy", "Cosa salviamo", "Quali dati teniamo e dove")}${info("Versione", esc(VERSION))}</div>
@@ -92,7 +92,7 @@ function keepChoice(c){
     const line = x => x ? `livello ${levelInfo(x.xp || 0).n}, ${(x.done || []).length} caselle, ${(x.garden || []).filter(g => !g.dead).length} piante` : "";
     const m = modal(`<h2>Quali progressi teniamo?</h2><p class="pnote">Su questo telefono hai giocato da ospite, e l’account ha già i suoi progressi. Quelli che non scegli vengono sostituiti.</p>
       <div class="pchoice"><b>Account</b><span>${line(cl)}</span></div><div class="pchoice"><b>Questo telefono</b><span>${line(S)}</span></div>
-      <button class="btn" id="kCloud">Usa quelli dell’account</button><button class="btn ghost" id="kLocal">Tieni quelli del telefono</button>`);
+      <button class="btn" id="kCloud">Usa quelli dell’account</button><button class="btn outline" id="kLocal">Tieni quelli del telefono</button>`);
     m.querySelector("#kCloud").onclick = () => { m.remove(); res("cloud"); };
     m.querySelector("#kLocal").onclick = () => { m.remove(); res("local"); };
     m.cancel = () => { m.remove(); res("cloud"); };
@@ -114,7 +114,7 @@ function openChangePw(){
 }
 function openDelete(){
   const m = modal(`<h2>Eliminare l’account?</h2><p class="pnote">Spariscono per sempre il profilo e tutti i progressi salvati online: piante, gocce, livello. Non si torna indietro.</p>
-    ${fld("dlPw", "Scrivi la password per confermare", "password", "current-password")}<p class="perr" role="alert"></p><button class="btn bad" id="pOk">Elimina per sempre</button><button class="btn ghost" data-close="1">Annulla</button>`);
+    ${fld("dlPw", "Scrivi la password per confermare", "password", "current-password")}<p class="perr" role="alert"></p><button class="btn bad" id="pOk">Elimina per sempre</button><button class="btn outline" data-close="1">Annulla</button>`);
   formUp(m, async () => { const msg = await accDelete(val(m, "dlPw")); if (msg) return msg; m.remove(); profView = "main"; toast("Account eliminato. Le piante non te lo perdoneranno, ma rispettano la scelta."); });
 }
 function openPrivacy(){

@@ -56,8 +56,8 @@
 /* Testo: una scala sola. xs 12 didascalie e chip · s 14 testo piccolo · m 15 testo normale · l 18 titoletti
    xl 22 titoli · 2xl 28 titoli grandi · 3xl 34 titoli di schermata · 4xl 44 e 5xl 64 numeri grandi.
    Tre pesi (semi 600, bold 700, heavy 800) e tre interlinee (tight per i titoli, snug per testi brevi, normal per i paragrafi). */
-:root{--fs-xs:12px;--fs-s:14px;--fs-m:15px;--fs-l:18px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:34px;--fs-4xl:44px;--fs-5xl:64px;
-  --fw-body:500;--fw-semi:600;--fw-bold:700;--fw-heavy:800;--lh-tight:1.1;--lh-snug:1.25;--lh-normal:1.4}
+:root{--fs-xs:12px;--fs-s:14px;--fs-m:15px;--fs-body:17px;--fs-l:18px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:34px;--fs-4xl:44px;--fs-5xl:64px;
+  --fw-body:500;--fw-semi:600;--fw-bold:700;--fw-heavy:800;--lh-tight:1.1;--lh-snug:1.25;--lh-normal:1.3}   /* interlinea dei testi da leggere: compatta come Duolingo */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
 /* Pagina ferma sotto le modali: overflow solo su html. Se lo mettevamo anche su body, body diventava lui il contenitore
@@ -83,7 +83,8 @@ h1,h2,h3{font-family:var(--display);font-weight:var(--fw-bold);margin:0;letter-s
 .btn.water{background:var(--water);box-shadow:0 var(--depth) 0 var(--water-dark)}
 .btn.sun{background:var(--sun);color:var(--sun-ink);box-shadow:0 var(--depth) 0 var(--sun-dark)}
 .btn.bad{background:var(--bad);box-shadow:0 var(--depth) 0 var(--bad-dark)}
-.btn.ghost{background:var(--bg);color:var(--ink);box-shadow:0 var(--depth) 0 var(--line);border:2px solid var(--line)}
+.btn.outline{background:var(--bg);color:var(--ink);box-shadow:0 var(--depth) 0 var(--line);border:2px solid var(--line)}   /* secondario con bordo */
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:0}   /* solo testo: niente bordo, niente spessore */
 .btn:disabled{background:var(--locked);color:var(--locked-dark);box-shadow:0 var(--depth) 0 var(--locked-dark);cursor:not-allowed}
 .btn.small{min-height:40px;font-size:var(--fs-m);border-radius:var(--r-s);padding:var(--s-2) var(--s-4)}
 
@@ -366,8 +367,6 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 @keyframes pop{from{transform:scale(.8);opacity:0}}
 @keyframes blink{40%{opacity:1}}
 /* ---- Onboarding ---- */
-.onb h1{font-size:var(--fs-3xl);line-height:var(--lh-tight);color:var(--leaf-dark)}
-.onb p{font-size:var(--fs-l);line-height:var(--lh-normal);color:var(--ink-2);margin:0;max-width:340px}
 .dots{display:flex;gap:var(--s-2)}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--leaf);width:26px;border-radius:var(--r-pill)}
 .mascot{animation:wobble 3s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes wobble{50%{transform:rotate(-3deg)}}
@@ -683,7 +682,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
    (resta un filo, non sparisce), mentre il fondo del bottone resta fermo dov'è.
    --d è lo spessore a riposo, --sh il suo colore. */
 .btn{--d:var(--depth);--sh:var(--leaf-shadow);transition:transform var(--t-tap) ease-out,box-shadow var(--t-tap) ease-out}
-.btn.water{--sh:var(--water-dark)} .btn.sun{--sh:var(--sun-dark)} .btn.bad{--sh:var(--bad-dark)} .btn.ghost{--sh:var(--line)}
+.btn.water{--sh:var(--water-dark)} .btn.sun{--sh:var(--sun-dark)} .btn.bad{--sh:var(--bad-dark)} .btn.outline{--sh:var(--line)} .btn.ghost{--d:1.5px;--sh:transparent}
 .acts .btn.water{--d:var(--depth)}
 .btn:not(:disabled):active{transform:translateY(calc(var(--d) - 1.5px));box-shadow:0 1.5px 0 var(--sh)}
 
@@ -742,7 +741,7 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 
 /* Bottoni disabilitati: grigi anche nello spessore. Le varianti colorate (blu, giallo, rosso) definiscono
    la loro ombra con regole più specifiche, quindi qui le ripetiamo tutte e vincono loro. */
-.btn:disabled,.btn.water:disabled,.btn.sun:disabled,.btn.bad:disabled,.btn.ghost:disabled,.acts .btn.water:disabled{
+.btn:disabled,.btn.water:disabled,.btn.sun:disabled,.btn.bad:disabled,.btn.outline:disabled,.acts .btn.water:disabled{
   --sh:var(--locked-dark);background:var(--locked);color:var(--locked-dark);border-color:var(--locked);box-shadow:0 var(--d) 0 var(--locked-dark)}
 
 /* Percorso: intestazione della zona "agganciata" sotto la barra in alto.
@@ -1136,7 +1135,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
    Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
-.onb{--pot:#d9692a;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
+.onb{--pot:#bf5516;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
 .onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
 .onbm .mascot{display:block}
 .onb.big .onbm .mascot{animation:none}   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
@@ -1147,11 +1146,12 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbfoot{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-6) var(--foot-pad)}
 .onbfoot[hidden]{display:none}   /* display:flex sopra vincerebbe sull'attributo hidden */
 .onbp2{color:#fff}
-.onbp2 .btn.ghost{color:#fff;border-color:var(--veil-3);background:transparent;box-shadow:0 var(--depth) 0 var(--veil-3)}   /* Indietro, sul fondo arancione */
+.onbp2 .btn.ghost{color:#fff}   /* Indietro, sul fondo arancione */
 .onbp2 .btn.light{color:var(--pot-d);box-shadow:0 var(--depth) 0 var(--pot-d)}
 .onbtext{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
 .onbtext h1{font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
-.onbtext p{font-size:var(--fs-l);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
+.onbtext p{font-size:var(--fs-body);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
+.onbp1 h1{color:var(--leaf-dark)}
 .onbp1 .onbtext p{color:var(--ink-2)}
 .onbp2 h1,.onbp2 .onbtext p{color:#fff}
 
@@ -1428,7 +1428,7 @@ button.prow:active{background:var(--surface)}
 .pchoice span{color:var(--ink-2);font-size:var(--fs-s)}
 .pprivacy p{color:var(--ink-2);line-height:var(--lh-normal);margin:var(--s-2) 0}
 .pprivacy b{color:var(--ink)}
-.onbacc{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto}   /* alto come un .btn, così in tutte e due le schermate titoli e bottoni stanno alla stessa altezza dell'Indietro */
+.onbacc{color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto}   /* alto come un .btn, così in tutte e due le schermate titoli e bottoni stanno alla stessa altezza dell'Indietro */
 /* Turno di notte dal vivo (js/live.js) */
 .lvwait{text-align:center}
 .lvbig{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-5xl);letter-spacing:.18em;margin:var(--s-3) 0 var(--s-1);color:var(--ink)}

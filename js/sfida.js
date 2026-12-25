@@ -121,7 +121,7 @@ function openSfida(from){
     <li>Risposta sbagliata: <b>−${SF.WRONG_S} secondi</b> e la serie riparte da zero.</li></ol>`;
   const text = from ? "" : `<p class="pnote">Ancora sveglio? Anche le piante, e hanno sempre qualcosa che non va.</p><p class="pnote">Fai un turno quando vuoi e manda il link a un amico: avrà gli stessi pazienti e vince chi ne salva di più.</p>`;
   const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div><h2>Sfida</h2>${intro}${text}${rules}</div>
-    <button class="btn" id="sfGo">${from ? "Accetta la sfida" : "Inizia il turno"}</button>${!from && typeof CLOUD !== "undefined" && CLOUD.on ? `<button class="btn ghost" id="sfLive">Sfida dal vivo</button>` : ""}`);
+    <button class="btn" id="sfGo">${from ? "Accetta la sfida" : "Inizia il turno"}</button>${!from && typeof CLOUD !== "undefined" && CLOUD.on ? `<button class="btn outline" id="sfLive">Sfida dal vivo</button>` : ""}`);
   m.querySelector("#sfGo").onclick = () => { m.remove(); startGame(seed, from); };
   m.querySelector("#sfLive")?.addEventListener("click", () => openLive());   // due giocatori nello stesso momento (js/live.js)
 }
@@ -220,7 +220,7 @@ function showResult(seed, ev, from, live){
     <h2>Fine turno</h2><p class="sfscore"><b>${me.sc}</b> punti</p>
     <p class="sfline">${me.saved} ${me.saved === 1 ? "salvata" : "salvate"} · ${lost} ${lost === 1 ? "persa" : "perse"} · serie migliore ${me.best}</p>
     ${vs}<ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
-    <div class="lfoot sfacts">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn ghost" id="sfNew">Nuovo turno</button></div></section>`;
+    <div class="lfoot sfacts">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn outline" id="sfNew">Nuovo turno</button></div></section>`;
   scrollTo(0, 0);
   if (live) liveResultUpdate();
   document.getElementById("sfLiveAgain")?.addEventListener("click", () => { liveStop(); openLive(); });
@@ -272,7 +272,7 @@ function nightIntro(i){
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
     <p class="pnote">${text}</p>
 </div>
-    <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn ghost" data-close="1">Non ora</button>`);
+    <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn outline" data-close="1">Non ora</button>`);
   m.querySelector("#ntGo").onclick = () => { m.remove();
     startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) });
     if (tut && G) G.tut = true; };
@@ -312,7 +312,7 @@ function nightResult(seed, ev, night){
     <h2>Turno finito</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
     <p class="sfline">Ne servivano ${night.goal}. Il sonno non arriva comunque: tanto vale riprovare.</p>
     <ul class="sflist">${rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>`}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="ntAgain">Riprova</button><button class="btn ghost" id="ntBack">Torna al percorso</button></div></section>`;
+    <div class="lfoot sfacts"><button class="btn" id="ntAgain">Riprova</button><button class="btn outline" id="ntBack">Torna al percorso</button></div></section>`;
   scrollTo(0, 0);
   const back = () => { tab = "path"; render(); };
   document.getElementById("quit").onclick = back; document.getElementById("ntBack").onclick = back;
