@@ -57,7 +57,7 @@
    xl 22 titoli · 2xl 28 titoli grandi · 3xl 34 titoli di schermata · 4xl 44 e 5xl 64 numeri grandi.
    Tre pesi (semi 600, bold 700, heavy 800) e tre interlinee (tight per i titoli, snug per testi brevi, normal per i paragrafi). */
 :root{--fs-xs:12px;--fs-s:14px;--fs-m:15px;--fs-l:18px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:34px;--fs-4xl:44px;--fs-5xl:64px;
-  --fw-semi:600;--fw-bold:700;--fw-heavy:800;--lh-tight:1.1;--lh-snug:1.25;--lh-normal:1.4}
+  --fw-body:500;--fw-semi:600;--fw-bold:700;--fw-heavy:800;--lh-tight:1.1;--lh-snug:1.25;--lh-normal:1.4}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%;overscroll-behavior:none}
 /* Pagina ferma sotto le modali: overflow solo su html. Se lo mettevamo anche su body, body diventava lui il contenitore
@@ -70,7 +70,7 @@ html{font-synthesis-weight:none}
 html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:var(--z-edge);pointer-events:none}
 html::before{top:0;height:env(safe-area-inset-top,0px);background:var(--edge-t,transparent)}
 html::after{bottom:0;height:env(safe-area-inset-bottom,0px);background:var(--edge-b,transparent)}
-body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:var(--fw-semi);-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:var(--fw-body);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:var(--r-s)}
 .app{max-width:460px;margin:0 auto;min-height:var(--screen);display:flex;flex-direction:column;position:relative}
@@ -1142,20 +1142,18 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onb.big .onbm .mascot{animation:none}   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
 .onbm .mascot > path:last-of-type,.onbm .mascot > rect{transition:fill var(--t-xlong) var(--ease-inout)}
 .onb.big .onbm .mascot > path:last-of-type,.onb.big .onbm .mascot > rect{fill:var(--pot)}
-.onbfill{position:absolute;left:0;right:0;bottom:0;top:var(--rim,100%);background:var(--pot);opacity:0;transition:opacity var(--t-base) calc(var(--t-xlong) - var(--t-base))}
-.onb.big .onbfill{opacity:1}
+.onbfill{position:absolute;left:0;right:0;bottom:0;top:var(--rim,100%);background:var(--pot);opacity:0;transition:opacity var(--t-fast)}
+.onb.big .onbfill{opacity:1;transition:opacity var(--t-base) calc(var(--t-xlong) - var(--t-base))}   /* arriva a zoom quasi finito; tornando indietro sparisce subito */
 .onbfoot{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:var(--s-4);padding:var(--s-4) var(--s-6) var(--foot-pad)}
 .onbfoot[hidden]{display:none}   /* display:flex sopra vincerebbe sull'attributo hidden */
 .onbp2{color:#fff}
-.onbp2:not([hidden]){animation:bfText var(--t-slow) calc(var(--t-xlong) - var(--t-fast)) var(--ease-out) both}
-.onbp2 .onbacc{visibility:hidden}
+.onbp2 .btn.ghost{color:#fff;border-color:var(--veil-3);background:transparent;box-shadow:0 var(--depth) 0 var(--veil-3)}   /* Indietro, sul fondo arancione */
 .onbp2 .btn.light{color:var(--pot-d);box-shadow:0 var(--depth) 0 var(--pot-d)}
 .onbtext{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
 .onbtext h1{font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
 .onbtext p{font-size:var(--fs-l);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
 .onbp1 .onbtext p{color:var(--ink-2)}
 .onbp2 h1,.onbp2 .onbtext p{color:#fff}
-.onbp2 .onbtext p{font-weight:var(--fw-semi)}
 
 /* Tutti i pulsanti "rientrano" quando li premi: scendono e perdono l'ombra sotto.
    Uso la proprietà translate (non transform) perché si somma alle trasformazioni che alcuni bottoni hanno già per stare al loro posto.
@@ -1233,7 +1231,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .sdot .spk:first-of-type{top:-9px;right:-8px}
 .sdot .spk:last-of-type{bottom:-7px;left:-8px;width:9px;height:9px;animation-delay:.8s}
 @keyframes sTwinkle{50%{transform:scale(.5) rotate(45deg);opacity:.5}}
-.ssub{font-size:var(--fs-m);font-weight:var(--fw-semi);line-height:var(--lh-normal);color:var(--veil-4);margin:var(--s-5) 0 0;max-width:320px;text-wrap:pretty;animation:bfText var(--t-slow) .6s both}
+.ssub{font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--veil-4);margin:var(--s-5) 0 0;max-width:320px;text-wrap:pretty;animation:bfText var(--t-slow) .6s both}
 .sprize{display:flex;align-items:center;gap:var(--s-1);margin-top:var(--s-3);background:var(--bg);color:var(--sgd);padding:var(--s-2) var(--s-4) var(--s-2) var(--s-2);border-radius:var(--r-pill);font-weight:var(--fw-semi);animation:sPop var(--t-long) var(--ease-bounce) 2s both}
 .sprize svg{width:26px;height:26px}.sprize b{font-weight:var(--fw-heavy)}
 .sscreen .sgo{margin-top:auto;width:100%;background:var(--bg);color:var(--sgd);box-shadow:0 var(--depth) 0 var(--sgd);animation:bfText var(--t-slow) .8s both}
@@ -1430,7 +1428,7 @@ button.prow:active{background:var(--surface)}
 .pchoice span{color:var(--ink-2);font-size:var(--fs-s)}
 .pprivacy p{color:var(--ink-2);line-height:var(--lh-normal);margin:var(--s-2) 0}
 .pprivacy b{color:var(--ink)}
-.onbacc{display:block;margin:var(--s-1) auto 0}
+.onbacc{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto}   /* alto come un .btn, così in tutte e due le schermate titoli e bottoni stanno alla stessa altezza dell'Indietro */
 /* Turno di notte dal vivo (js/live.js) */
 .lvwait{text-align:center}
 .lvbig{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-5xl);letter-spacing:.18em;margin:var(--s-3) 0 var(--s-1);color:var(--ink)}
@@ -1656,7 +1654,7 @@ button.prow:active{background:var(--surface)}
 /* appunti: una pila di foglietti sul fondo della mappa. Sopra dritto e bianco, sotto storti e più scuri.
    --pos: posto nella pila (0 sopra); --r: quanto è storto; --sway: l'ondeggiare mentre scorri */
 .nbnotes{padding:var(--s-5) var(--s-6);border-radius:var(--r-l);background:var(--surface)}
-.nbhint{margin:var(--s-4) 0 0;text-align:center;font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--ink-2)}   /* sotto la pila, solo se gli appunti sono più di uno */
+.nbhint{margin:var(--s-4) 0 0;text-align:center;font-size:var(--fs-xs);color:var(--ink-2)}   /* sotto la pila, solo se gli appunti sono più di uno */
 /* separatore tratteggiato color carta tra le sezioni della scheda */
 /* Linea di divisione tratteggiata, condivisa: scheda dell'erbario e serra (fra Casa e Balcone). Grigio chiaro; sulla carta il marroncino */
 .nbsep,.area + .area::before{content:"";display:block;width:100%;height:0;margin:calc(var(--sep-gap) - var(--s-3)) 0;border:0;border-top:2px dashed var(--sepc,var(--line))}   /* nell'erbario il gap della colonna (--s-3) completa la distanza */

@@ -546,28 +546,31 @@ function goToPlant(i){
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
 let onbBig = false;
 function renderOnboarding(){
-  // il link "Ho già un account" c'è anche nella seconda schermata, invisibile: così titoli e bottoni stanno alla stessa altezza
-  const foot = (n, title, text, btn) => `<div class="onbfoot onbp${n}"${n === 2 && !onbBig ? " hidden" : n === 1 && onbBig ? " hidden" : ""}>
-    <div class="onbtext"><h1>${title}</h1><p>${text}</p></div>${btn}
-    <button class="plink onbacc" id="onbLogin${n}"${n === 2 ? ' tabindex="-1" aria-hidden="true"' : ""}>Ho già un account</button></div>`;
+  // ogni schermata ha un bottone e un'azione sotto ("Ho già un account" / "Indietro"): titoli e bottoni stanno alla stessa altezza
+  const foot = (n, title, text, btns) => `<div class="onbfoot onbp${n}"${(n === 2) !== onbBig ? " hidden" : ""}>
+    <div class="onbtext"><h1>${title}</h1><p>${text}</p></div>${btns}</div>`;
   app.innerHTML = `<section class="onb${onbBig ? " big" : ""}"><div class="onbfill"></div><div class="onbm">${mascot(120, "happy")}</div>
-    ${foot(1, "Ciao, sono Vasanicola.", "In abruzzese vuol dire basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.", `<button class="btn" id="onbNext">Avanti</button>`)}
-    ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Prima lezione: il basilico</button>`)}</section>`;
+    ${foot(1, "Ciao, sono Vasanicola.", "Il basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.", `<button class="btn" id="onbNext">Avanti</button><button class="plink onbacc" id="onbLogin">Ho già un account</button>`)}
+    ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Prima lezione: il basilico</button><button class="btn ghost" id="onbBack">Indietro</button>`)}</section>`;
   const sec = app.querySelector(".onb");
   onbPlace(sec);
   // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
-  document.getElementById("onbLogin1").onclick = () => typeof openSignIn === "function" && openSignIn();
+  document.getElementById("onbLogin").onclick = () => typeof openSignIn === "function" && openSignIn();
   document.getElementById("onbGo").onclick = () => { S.onboarded = true; welcomed = true; onbBig = false; save(); startLesson(0, 0); };
-  document.getElementById("onbNext").onclick = () => {
-    const m = sec.querySelector(".onbm"), from = m.style.transform;
-    onbBig = true; sec.classList.add("big");
-    sec.querySelector(".onbp2").hidden = false; onbPlace(sec);   // prima si mostra il testo nuovo: serve a misurare dove sta il titolo
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { sec.querySelector(".onbp1").hidden = true; return; }
-    // la mascotte va dalla posizione piccola a quella grande; il testo vecchio sparisce subito, quello nuovo arriva alla fine
+  // Avanti e Indietro: la stessa mascotte va dalla posizione piccola a quella grande, o il contrario.
+  // Il testo di partenza sparisce subito, quello d'arrivo compare alla fine.
+  const go = big => {
+    const m = sec.querySelector(".onbm"), from = m.style.transform, out = sec.querySelector(big ? ".onbp1" : ".onbp2"), inn = sec.querySelector(big ? ".onbp2" : ".onbp1");
+    onbBig = big; sec.classList.toggle("big", big);
+    inn.hidden = false; onbPlace(sec);   // prima si mostra il testo d'arrivo: serve a misurare dove sta il titolo
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { out.hidden = true; return; }
     m.animate([{ transform: from }, { transform: m.style.transform }], { duration: cssMs("--t-xlong"), easing: cssVar("--ease-inout") });
-    sec.querySelector(".onbp1").animate([{ opacity: 1 }, { opacity: 0 }], { duration: cssMs("--t-fast"), fill: "forwards" }).finished
-      .then(() => { sec.querySelector(".onbp1").hidden = true; });
+    inn.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+      { duration: cssMs("--t-slow"), delay: cssMs("--t-xlong") - cssMs("--t-fast"), easing: cssVar("--ease-out"), fill: "backwards" });
+    out.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cssMs("--t-fast") }).finished.then(() => { out.hidden = true; });
   };
+  document.getElementById("onbNext").onclick = () => go(true);
+  document.getElementById("onbBack").onclick = () => go(false);
 }
 // Dove sta la mascotte (e da dove parte il fondo arancione) nella schermata attuale. Proporzioni prese dal disegno di Pat:
 // - piccola: testa al 37% dell'altezza, larga circa 2 volte la sua misura base ogni 400px di schermo;
