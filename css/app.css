@@ -1691,8 +1691,9 @@ button.prow:active{background:var(--surface)}
 /* separatore tratteggiato color carta tra le sezioni della scheda */
 /* Linea di divisione tratteggiata, condivisa: scheda dell'erbario e serra (fra Casa e Balcone). Grigio chiaro; sulla carta il marroncino */
 .nbsep,.area + .area::before{content:"";display:block;width:100%;height:0;margin:var(--s-4) 0;border:0;border-top:2px dashed var(--sepc,var(--line))}   /* + il gap della colonna: più aria attorno alle linee */
-.area + .area{margin-top:var(--s-6)}
-.area + .area::before{margin:0 0 var(--s-6)}
+.area + .area{margin-top:calc(var(--s-4) + var(--s-3))}   /* come nell'erbario: margine della linea + gap della colonna */
+.area + .area::before{margin:0 0 calc(var(--s-4) + var(--s-3))}
+.area > h2 + .slot{margin-top:var(--s-4)}   /* balcone in costruzione: il box non si attacca al titolo */
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
 .nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
 .nbstack > .pit{grid-area:1 / 1;min-height:150px;z-index:calc(10 - var(--pos));
