@@ -5,7 +5,7 @@
    Si carica prima di app.js: le cose di app.js qui si usano solo quando un fumetto parte. */
 
 const TIPS = {
-  termini: "Le parole sottolineate si toccano: si apre una spiegazione breve, poi torni alla domanda.",
+  termini: "Le parole sottolineate puoi toccarle. Si apre una breve spiegazione e poi tornerai alla domanda.",
   gocce:   "Le gocce servono ad annaffiare e a comprare semi e vasi. L’esperienza ti fa salire di livello, e ogni livello apre un posto nuovo in serra.",
   serra:   "Questa è la tua serra. Quando conosci una pianta fino alla terza barretta la puoi seminare qui, e il primo basilico te lo regalo io.",
   // la prova del trascinamento: non si chiude con Ok, finisce quando sposti davvero un vaso
