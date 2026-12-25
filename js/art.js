@@ -346,8 +346,12 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   }
   return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}</svg>`;
 }
+// Le bocche felici della mascotte, tutte come una curva con gli stessi punti (inizio, due maniglie, fine): così
+// nell'onboarding si passa da una all'altra. Aperta (col pieno), chiusa in una linea, sorriso a bocca chiusa.
+const MOUTH = { open: [48,68, 56,76, 64,76, 72,68], line: [48,68, 56,68, 64,68, 72,68], smile: [50.4,68.5, 55.5,74.2, 64.5,74.2, 69.6,68.5] };
+const mouthD = v => `M${v[0]} ${v[1]}C${v.slice(2).join(" ")}`;
 const mascot = (size = 150, mood = "happy") => {
-  const mouth = mood === "sad" ? '<path d="M50 72q10-8 20 0" stroke="#173b26" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path class="mouth" d="M48 68q12 12 24 0" stroke="#173b26" stroke-width="3.5" fill="#173b26" stroke-linecap="round"/>';
+  const mouth = mood === "sad" ? '<path d="M50 72q10-8 20 0" stroke="#173b26" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : `<path class="mouth" d="${mouthD(MOUTH.open)}" stroke="#173b26" stroke-width="3.5" fill="#173b26" stroke-linecap="round"/>`;
   return `<svg class="mascot" width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true">
   <ellipse cx="38" cy="30" rx="12" ry="18" transform="rotate(-30 38 30)" fill="#43b05c"/><ellipse cx="82" cy="30" rx="12" ry="18" transform="rotate(30 82 30)" fill="#43b05c"/><ellipse cx="60" cy="20" rx="11" ry="17" fill="#4fc06a"/>
   <ellipse cx="60" cy="62" rx="38" ry="34" fill="#43b05c"/><ellipse cx="60" cy="56" rx="30" ry="22" fill="#5cc875" opacity=".6"/>

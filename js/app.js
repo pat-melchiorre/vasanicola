@@ -553,7 +553,7 @@ function renderOnboarding(){
     ${foot(1, "Ciao, sono Vasanicola.", "Il basilico, come quello del supermercato che ti è morto sul davanzale dopo due settimane.", `<button class="btn" id="onbNext">Avanti</button><button class="plink onbacc" id="onbLogin">Ho già un account</button>`)}
     ${foot(2, "Tranquillo, capita a tutti.", "Da qui in poi le piante le teniamo vive insieme, una domanda alla volta.", `<button class="btn light" id="onbGo">Stavolta è la volta buona</button><button class="btn ghost" id="onbBack">Indietro</button>`)}</section>`;
   const sec = app.querySelector(".onb");
-  onbPlace(sec);
+  onbPlace(sec); onbMouth(sec, onbBig);
   // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
   document.getElementById("onbLogin").onclick = () => typeof openSignIn === "function" && openSignIn();
   document.getElementById("onbGo").onclick = () => { S.onboarded = true; welcomed = true; onbBig = false; save(); startLesson(0, 0); };
@@ -563,7 +563,8 @@ function renderOnboarding(){
     const m = sec.querySelector(".onbm"), from = m.style.transform, out = sec.querySelector(big ? ".onbp1" : ".onbp2"), inn = sec.querySelector(big ? ".onbp2" : ".onbp1");
     onbBig = big; sec.classList.toggle("big", big);
     inn.hidden = false; onbPlace(sec);   // prima si mostra il testo d'arrivo: serve a misurare dove sta il titolo
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { out.hidden = true; return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { out.hidden = true; onbMouth(sec, big); return; }
+    onbMouth(sec, big, cssMs("--t-xlong"));
     m.animate([{ transform: from }, { transform: m.style.transform }], { duration: cssMs("--t-xlong"), easing: cssVar("--ease-inout") });
     inn.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
       { duration: cssMs("--t-slow"), delay: cssMs("--t-xlong") - cssMs("--t-fast"), easing: cssVar("--ease-out"), fill: "backwards" });
@@ -571,6 +572,21 @@ function renderOnboarding(){
   };
   document.getElementById("onbNext").onclick = () => go(true);
   document.getElementById("onbBack").onclick = () => go(false);
+}
+// La bocca della mascotte: aperta in piccolo, sorriso chiuso in grande. Con ms anima il passaggio: nella prima metà
+// si chiude in una linea (e il pieno sparisce), nella seconda la linea si inarca e si accorcia fino al sorriso.
+// Tornando indietro, lo stesso al contrario. Senza ms mette subito la bocca giusta.
+function onbMouth(sec, big, ms = 0){
+  const el = sec.querySelector(".mouth"), set = (v, fill) => { el.setAttribute("d", mouthD(v)); el.style.fillOpacity = fill; };
+  const [a, b] = big ? [MOUTH.open, MOUTH.smile] : [MOUTH.smile, MOUTH.open];
+  if (!ms) return set(b, big ? 0 : 1);
+  const mix = (p, q, t) => p.map((x, i) => x + (q[i] - x) * t), ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+  const t0 = el._t0 = performance.now();   // un nuovo passaggio ferma quello in corso
+  const step = now => { if (el._t0 !== t0) return;
+    const t = Math.min(1, (now - t0) / ms), h1 = ease(Math.min(1, t * 2)), h2 = ease(Math.max(0, t * 2 - 1));
+    set(t < .5 ? mix(a, MOUTH.line, h1) : mix(MOUTH.line, b, h2), big ? 1 - h1 : h2);
+    if (t < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 // Dove sta la mascotte (e da dove parte il fondo arancione) nella schermata attuale. Proporzioni prese dal disegno di Pat:
 // - piccola: testa al 37% dell'altezza, larga circa 2 volte la sua misura base ogni 400px di schermo;

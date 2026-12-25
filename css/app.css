@@ -194,6 +194,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .tf .opt{text-align:center;font-size:var(--fs-l);padding:var(--s-6)}
 .ids{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
 .ids .opt{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-6) var(--s-3) var(--s-4)}
+.ids .opt:nth-child(3):last-child{grid-column:1 / -1;justify-self:center;width:calc((100% - var(--s-3)) / 2)}   /* tre piante: la terza sotto, al centro */
 .match{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .match .opt{text-align:center;font-size:var(--fs-m);padding:var(--s-3) var(--s-2);min-height:62px;display:grid;place-items:center}
 .match .opt.ok:disabled{opacity:.55;cursor:default;transform:none}
@@ -207,7 +208,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .sheet.ko h3{color:var(--bad)}
 .dots{margin-top:var(--s-1)}.dots i{}.dots i.on{}
 .lvtag{display:inline-block;margin-left:var(--s-2);padding:2px var(--s-2);border-radius:var(--r-pill);background:var(--bad-bg);color:var(--bad);font-size:var(--fs-xs);vertical-align:middle}
-.sheet p{margin:0 0 var(--s-3);font-size:var(--fs-m);line-height:var(--lh-normal);white-space:pre-line}   /* pre-line: gli a capo scritti nel testo si vedono */
+.sheet p{margin:0 0 var(--s-3);white-space:pre-line}   /* pre-line: gli a capo scritti nel testo si vedono */
 .sheet > .btn{margin-top:var(--s-6)}
 
 /* ---- Risultato ---- */
@@ -489,6 +490,7 @@ i.lvsun{font-style:normal;color:inherit}
   padding:var(--s-3) 0 calc(var(--s-4) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
 .kcard .tag{font-size:var(--fs-xs)}
 .kcar:has(.kcard:only-child) .kcard,.sheet .kcard{flex-basis:100%;flex-direction:row;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-align:left}   /* card da sola: in riga, pianta a sinistra */
+.sheet .kcard{border:0}
 /* =========================================================
    Animazioni: tutte dentro "no-preference", così chi ha "Riduci movimento" non le vede
    ========================================================= */
@@ -1125,12 +1127,12 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Onboarding: una sola mascotte (.onbm) che da piccola diventa il faccione; posizione e scala le calcola onbPlace().
    Il vaso, ingrandito, diventa il fondo arancione: .onbfill lo continua fino in fondo allo schermo. */
-.onb{--pot:#c85000;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
+.onb{--pot:#d25d0c;--pot-d:#9c461a;--foot-pad:calc(var(--s-4) + env(safe-area-inset-bottom,0px));position:relative;height:var(--screen);overflow:hidden;background:var(--bg)}
 .onbm{position:absolute;left:0;top:0;width:120px;height:132px;transform-origin:0 0;will-change:transform}
 .onbm .mascot{display:block}
 .onb.big .onbm .mascot{animation:none}
-.onbm .mascot .mouth{transition:fill var(--t-xlong) var(--ease-inout)}
-.onb.big .onbm .mascot .mouth{fill:transparent}   /* in grande la bocca si chiude: resta solo il sorriso */   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
+.onbm .mascot .mouth{transition:stroke-width var(--t-xlong) var(--ease-inout)}   /* la forma della bocca la anima onbMouth() */
+.onb.big .onbm .mascot .mouth{stroke-width:2.8}   /* il sorriso in grande, più sottile */   /* in grande l'oscillazione farebbe ballare tutto lo schermo */
 .onbm .mascot > path:last-of-type,.onbm .mascot > rect{transition:fill var(--t-xlong) var(--ease-inout)}
 .onb.big .onbm .mascot > path:last-of-type,.onb.big .onbm .mascot > rect{fill:var(--pot)}
 .onbfill{position:absolute;left:0;right:0;bottom:0;top:var(--rim,100%);background:var(--pot);opacity:0;transition:opacity var(--t-fast)}
@@ -1142,9 +1144,10 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .onbp2 .btn.light{color:var(--pot-d);box-shadow:0 var(--depth) 0 var(--pot-d)}
 .onbtext{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center}
 .onbtext h1{font-weight:var(--fw-semi);font-size:var(--fs-2xl);line-height:var(--lh-tight);letter-spacing:-.01em;margin:0;text-wrap:balance}
-.onbtext p{font-size:var(--fs-body);line-height:var(--lh-normal);max-width:34ch;margin:0 auto;text-wrap:pretty}
+/* Il testo da leggere sotto un titolo: uguale nell'onboarding e nel riquadro dopo una risposta */
+.onbtext p,.sheet p{font-size:var(--fs-body);line-height:var(--lh-normal);color:var(--ink-2);text-wrap:pretty}
+.onbtext p{max-width:34ch;margin:0 auto}
 .onbp1 h1{color:var(--leaf-dark)}
-.onbp1 .onbtext p{color:var(--ink-2)}
 .onbp2 h1,.onbp2 .onbtext p{color:#fff}
 
 /* Tutti i pulsanti "rientrano" quando li premi: scendono e perdono l'ombra sotto.
