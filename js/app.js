@@ -573,18 +573,19 @@ function renderOnboarding(){
   document.getElementById("onbNext").onclick = () => go(true);
   document.getElementById("onbBack").onclick = () => go(false);
 }
-// La bocca della mascotte: aperta in piccolo, sorriso chiuso in grande. Con ms anima il passaggio: nella prima metà
-// si chiude in una linea (e il pieno sparisce), nella seconda la linea si inarca e si accorcia fino al sorriso.
+// La bocca della mascotte: aperta in piccolo, sorriso chiuso in grande. Con ms anima il passaggio: prima si chiude in
+// una linea (e il pieno sparisce), poi la linea si inarca e si accorcia fino al sorriso.
 // Tornando indietro, lo stesso al contrario. Senza ms mette subito la bocca giusta.
 function onbMouth(sec, big, ms = 0){
   const el = sec.querySelector(".mouth"), set = (v, fill) => { el.setAttribute("d", mouthD(v)); el.style.fillOpacity = fill; };
   const [a, b] = big ? [MOUTH.open, MOUTH.smile] : [MOUTH.smile, MOUTH.open];
   if (!ms) return set(b, big ? 0 : 1);
-  const mix = (p, q, t) => p.map((x, i) => x + (q[i] - x) * t), ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+  const mix = (p, q, t) => p.map((x, i) => x + (q[i] - x) * t);
   const t0 = el._t0 = performance.now();   // un nuovo passaggio ferma quello in corso
   const step = now => { if (el._t0 !== t0) return;
-    const t = Math.min(1, (now - t0) / ms), h1 = ease(Math.min(1, t * 2)), h2 = ease(Math.max(0, t * 2 - 1));
-    set(t < .5 ? mix(a, MOUTH.line, h1) : mix(MOUTH.line, b, h2), big ? 1 - h1 : h2);
+    // la linea dura un attimo: ci si arriva accelerando (primo 35%) e se ne riparte subito verso il sorriso
+    const t = Math.min(1, (now - t0) / ms), cut = .35, h1 = Math.min(1, t / cut) ** 2, h2 = 1 - (1 - Math.max(0, (t - cut) / (1 - cut))) ** 2;
+    set(t < cut ? mix(a, MOUTH.line, h1) : mix(MOUTH.line, b, h2), big ? 1 - h1 : h2);
     if (t < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }

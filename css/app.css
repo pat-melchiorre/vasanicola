@@ -168,7 +168,8 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .zsec .bubble{color:var(--zs)}
 /* Riquadri tratteggiati con le estremità tonde (syncDashes in art.js): l'SVG sta centrato sul bordo dell'elemento,
    che diventa trasparente. !important: il bordo tratteggiato è scritto in regole diverse, alcune molto specifiche. */
-:has(> .dash){position:relative;border-color:transparent !important}
+:where(:has(> .dash)){position:relative}   /* :where = peso zero: chi ha già una sua posizione (le sagome in casa) la tiene */
+:has(> .dash){border-color:transparent !important}
 .dash{position:absolute;left:calc(var(--dw) / -2);top:calc(var(--dw) / -2);width:calc(100% + var(--dw));height:calc(100% + var(--dw));overflow:visible;pointer-events:none}
 .dash rect{fill:none;stroke:var(--dash);stroke-dasharray:6 10;stroke-linecap:round}
 /* Linee tratteggiate (separatori): stessi trattini tondi, con una maschera che si ripete un numero intero di volte (round) */
@@ -737,6 +738,9 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 /* ci entri con la pianta: la sagoma si gonfia un po', si schiarisce, il bordo diventa verde pieno e respira */
 .room.dragging .rghost.ok.over{transform:translate(-50%,-100%) scale(1.08);background:var(--veil-3);border-style:solid;border-color:var(--leaf);animation:ghostPulse 1.2s ease-in-out var(--t-slow) infinite}
 .room.dragging .rghost.ok.over.floor::after{background:rgba(94,200,106,.28)}
+/* il bordo delle sagome lo disegna syncDashes: sopra la sagoma giusta diventa verde e pieno, quando la scegli verde */
+.room.dragging .rghost.ok.over .dash rect{stroke:var(--leaf);stroke-dasharray:none !important}
+.rghost.pick .dash rect{stroke:var(--leaf)}
 @keyframes ghostPulse{50%{box-shadow:0 0 0 7px rgba(94,200,106,.2)}}
 
 /* Ganci: cerchio trasparente tratteggiato sopra il gancio, solo se libero (durante il trascinamento resta trasparente, verde se ci sei sopra) */
@@ -986,7 +990,7 @@ html:has(.modal){overflow:hidden}
 .blank.filled{height:auto;border-bottom-style:solid;padding:0 .15em;animation:bump var(--t-slow)}
 .blank.ko{color:var(--bad);border-color:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s-2);justify-content:center}
-.chips .opt{text-align:center;font-weight:var(--fw-heavy);padding:var(--s-3) var(--s-5);flex:1 1 auto}
+.chips .opt{text-align:center;font-weight:var(--fw-heavy);padding:var(--s-5);flex:1 1 auto}
 /* Annaffio o aspetto */
 .wscene{display:flex;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-3) 0}
 .wplant{width:132px;flex:none}

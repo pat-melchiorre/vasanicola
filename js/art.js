@@ -114,18 +114,22 @@ function potDrawing(id, model, color, wet, soilFx, state){
    Colore, spessore e raggio li prende dal bordo CSS dell'elemento, che resta come riserva e diventa trasparente.
    Quanti trattini ci stanno lo decide il perimetro, così il giro si chiude pari. Tutto da solo: un osservatore
    aggiunge o toglie l'SVG quando gli elementi compaiono o cambiano classe (es. un posto della serra che si sblocca). */
-const DASHED = ".teaser,.slot.empty,.slot.locked,.potempty,.sfmore,.rcard.lock,.pmrow.off,.nbbox.off,.nbpage.nbempty";
+const DASHED = ".rghost,.teaser,.slot.empty,.slot.locked,.potempty,.sfmore,.rcard.lock,.pmrow.off,.nbbox.off,.nbpage.nbempty";
 const DASH_STEP = 16, DASH_ON = 6;   // un trattino ogni 16px circa, lungo 6 più le estremità tonde
 const dashFit = new ResizeObserver(es => es.forEach(({ target: s, contentRect: { width: w, height: h } }) => {
-  const r = s.firstChild, rx = Math.min(+r.getAttribute("rx"), w / 2, h / 2), L = 2 * (w + h) - (8 - 2 * Math.PI) * rx;   // perimetro del rettangolo arrotondato
+  const r = s.firstChild, px = (v, d) => v.endsWith("%") ? parseFloat(v) / 100 * d : +v;   // rx e ry anche in % (angoli ellittici)
+  const rx = Math.min(px(r.getAttribute("rx"), w), w / 2), ry = Math.min(px(r.getAttribute("ry"), h), h / 2);
+  const L = 2 * (w - 2 * rx + h - 2 * ry) + Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));   // perimetro, angoli compresi
   if (!(L > 0)) return;
   const u = L / Math.max(1, Math.round(L / DASH_STEP)), on = u * DASH_ON / DASH_STEP;
   r.style.strokeDasharray = `${on} ${u - on}`; }));
 function syncDashes(){
   document.querySelectorAll(".dash").forEach(s => { if (!s.parentNode.matches(DASHED)) { dashFit.unobserve(s); s.remove(); } });
   document.querySelectorAll(DASHED).forEach(el => { if (el.querySelector(":scope > .dash")) return;
-    const cs = getComputedStyle(el), w = parseFloat(cs.borderTopWidth) || 2, r = parseFloat(cs.borderTopLeftRadius) || 0;
-    el.insertAdjacentHTML("beforeend", `<svg class="dash" aria-hidden="true" style="--dash:${cs.borderTopColor};--dw:${w}px"><rect width="100%" height="100%" rx="${Math.max(0, r - w / 2)}" stroke-width="${w}"/></svg>`);
+    const cs = getComputedStyle(el), w = parseFloat(cs.borderTopWidth) || 2;
+    // raggio: in px meno mezzo tratto (il tratto è centrato sul bordo), in % così com'è; due valori = angolo ellittico
+    const [rx, ry = rx] = cs.borderTopLeftRadius.split(" ").map(v => v.endsWith("%") ? v : Math.max(0, parseFloat(v) - w / 2) || 0);
+    el.insertAdjacentHTML("beforeend", `<svg class="dash" aria-hidden="true" style="--dash:${cs.borderTopColor};--dw:${w}px"><rect width="100%" height="100%" rx="${rx}" ry="${ry}" stroke-width="${w}"/></svg>`);
     dashFit.observe(el.lastElementChild); });
 }
 let dashQ = 0;
