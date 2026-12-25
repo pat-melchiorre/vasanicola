@@ -573,6 +573,7 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
 .sechead h1{margin:0}
 .sec > .sechead + .rwrap{margin-top:var(--s-4)}   /* serra: l'illustrazione si stacca dal titolo */
+.sec > .sechead + .shoph{margin-top:var(--s-6)}   /* negozio: senza descrizione, la prima sezione resta staccata dal titolo */
 .sechead .pill{height:38px;box-sizing:border-box;padding:0 var(--s-3);gap:var(--s-1);flex:none}
 /* ---- Percorso: niente si vede passare sotto la barra in alto ---- */
 .top{margin:0;border-radius:0;padding:var(--s-3) var(--s-6) var(--s-3)}
