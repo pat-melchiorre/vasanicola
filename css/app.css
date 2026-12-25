@@ -1676,7 +1676,7 @@ button.prow:active{background:var(--surface)}
 .nbtitle .pmtip{right:0}
 /* La parte sotto il titolo è il quaderno: i marroni della carta. .paper ridefinisce le variabili dei colori, così
    riquadri, mappa, appunti e il bottone (es. "Condividi") prendono da soli i toni giusti; .nbpaper è l'impaginazione */
-.paper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--leaf-shadow:#5c3a20;--line:#e6d8c6;--line-leaf:#dcc6ab}
+.paper{--surface:#f6ede2;--surface-2:#ecdcc8;--ink:#3e2715;--ink-2:#7a5a3f;--leaf:#8a5a35;--leaf-dark:#6b4426;--leaf-shadow:#5c3a20;--line:#e6d8c6;--line-leaf:#dcc6ab;--sepc:var(--line-leaf)}
 .nbpaper{display:flex;flex-direction:column;gap:var(--s-3);color:var(--ink)}
 .nbpaper .nbbox{background:var(--surface);border-color:var(--surface)}   /* acqua, posto, origine: il fondo della mappa */
 .nbpaper .nbbox p{color:var(--ink-2)}
@@ -1689,7 +1689,10 @@ button.prow:active{background:var(--surface)}
 .nbnotes{padding:var(--s-5) var(--s-6);border-radius:var(--r-l);background:var(--surface)}
 .nbhint{margin:var(--s-4) 0 0;text-align:center;font-size:var(--fs-xs);font-weight:var(--fw-semi);color:var(--ink-2)}   /* sotto la pila, solo se gli appunti sono più di uno */
 /* separatore tratteggiato color carta tra le sezioni della scheda */
-.nbsep{width:100%;height:0;margin:var(--s-4) 0;border:0;border-top:2px dashed var(--line-leaf)}   /* + il gap della colonna: più aria attorno alle linee */
+/* Linea di divisione tratteggiata, condivisa: scheda dell'erbario e serra (fra Casa e Balcone). Grigio chiaro; sulla carta il marroncino */
+.nbsep,.area + .area::before{content:"";display:block;width:100%;height:0;margin:var(--s-4) 0;border:0;border-top:2px dashed var(--sepc,var(--line))}   /* + il gap della colonna: più aria attorno alle linee */
+.area + .area{margin-top:var(--s-6)}
+.area + .area::before{margin:0 0 var(--s-6)}
 .nbstack{--sway:0deg;position:relative;display:grid;cursor:pointer;outline:none}
 .nbstack:focus-visible{box-shadow:0 0 0 3px var(--leaf);border-radius:var(--r-m)}
 .nbstack > .pit{grid-area:1 / 1;min-height:150px;z-index:calc(10 - var(--pos));
