@@ -284,7 +284,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 
 /* ---- Erbario e schede ---- */.xnote{margin:var(--s-1) 0 0;font-size:var(--fs-s);color:var(--ink-2);line-height:var(--lh-normal)}
 .shop{display:flex;flex-direction:column;gap:var(--s-3)}
-.shopcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s-3);align-items:start;padding:var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 var(--depth) 0 var(--line);background:var(--bg)}
+.shopcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s-3);align-items:start;padding:var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);background:var(--bg)}   /* card piatte: niente spessore, non sono bottoni */
 .shopcard h3{font-size:var(--fs-l)}.shopcard p{margin:var(--s-1) 0 0;font-size:var(--fs-s);line-height:var(--lh-normal);color:var(--ink-2)}
 .shopcard .btn,.shopcard .tag{margin-top:var(--s-2);display:inline-flex}
 .pnote{display:block}.pnote b{color:var(--ink)}
@@ -387,6 +387,11 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .kind.isnew{color:var(--new)}
 .kind.isnew::after{content:"";display:inline-block;width:8px;height:8px;margin-left:var(--s-1);border-radius:50%;background:var(--new);vertical-align:middle;animation:bump 1s infinite}
 .shoph{font-size:var(--fs-l);margin:var(--s-4) 0 var(--s-2)}
+.shopsec .lead{margin-top:var(--s-3)}   /* un po' più staccato dal titolo Negozio */
+.shopnote{margin:calc(var(--s-1) * -1) 0 var(--s-3)}
+/* linea tratteggiata fra due sezioni di una pagina (Negozio): stessa distanza che ha nell'erbario */
+.secsep{margin:calc(var(--s-4) + var(--s-3)) 0}
+.secsep + .shoph{margin-top:0}
 /* ---- Livelli ---- */
 button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-m);cursor:pointer}
 .lvbar{height:14px}
@@ -592,7 +597,7 @@ main.notop{padding-top:calc(env(safe-area-inset-top,0px) + var(--s-2))}
 .brand svg{width:58px;margin:calc(var(--s-1) * -1) 0}
 .tstats{flex:1;display:flex;align-items:center}
 /* Vaso già comprato: card grigia piena e tag "disabilitati" come i bottoni, non solo sbiaditi */
-.shopcard.owned{--off-bg:#f3f4f1;--off-chip:var(--line);--off-ink:#8f998c;filter:none;opacity:1;background:var(--off-bg);border-color:var(--off-chip);box-shadow:0 var(--depth) 0 var(--off-chip)}
+.shopcard.owned{--off-bg:#f3f4f1;--off-chip:var(--line);--off-ink:#8f998c;filter:none;opacity:1;background:var(--off-bg);border-color:var(--off-chip)}
 .shopcard.owned .sart{filter:grayscale(1);opacity:.5}
 .shopcard.owned h3,.shopcard.owned p{color:var(--off-ink)}
 .shopcard.owned .tag{background:var(--off-chip);color:var(--off-ink)}
