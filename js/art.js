@@ -252,12 +252,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     leaves = `<path d="M60 86C58 66 44 54 34 40M60 86C62 66 74 52 86 38M60 86V30" stroke="#6b4f3a" stroke-width="3" fill="none" stroke-linecap="round"/>` +
       [[42,62],[78,60],[54,48],[68,44]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="5.5" fill="#4e8a3c"/>`).join("") +
       [[34,42],[45,54],[86,40],[76,52],[60,30],[52,66],[68,64],[60,46]].map(a => bract(...a)).join("");
-  } else if (id === "dionea") {
-    // rosetta di trappole a bocca: due lobi verdi, rossi dentro, con le ciglia sui bordi
-    const trap = (x, y, r) => `<path d="M60 84Q${(60 + x) / 2} ${y + 14} ${x} ${y + 4}" stroke="#6aa84f" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(${x} ${y}) rotate(${r})">` +
-      `<ellipse cx="0" cy="-4" rx="9" ry="4.8" fill="#79b85a"/><ellipse cx="0" cy="-3.4" rx="6.2" ry="2.8" fill="#d64545"/><ellipse cx="0" cy="4" rx="9" ry="4.8" fill="#79b85a"/><ellipse cx="0" cy="3.4" rx="6.2" ry="2.8" fill="#d64545"/>` +
-      [-6,-3,0,3,6].map(k => `<path d="M${k} -8.6v-3.4M${k} 8.6v3.4" stroke="#79b85a" stroke-width="1.3" stroke-linecap="round"/>`).join("") + `</g>`;
-    leaves = trap(36, 66, -35) + trap(84, 66, 35) + trap(46, 46, -15) + trap(74, 44, 15) + trap(60, 30, 0);
   } else if (id === "sarracenia") {
     // trombe dritte con il cappuccio, venate di rosso
     const tube = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - 2} 86L${x - 7} ${86 - h}Q${x} ${82 - h} ${x + 7} ${86 - h}L${x + 2} 86z" fill="#c2d04f"/>` +
