@@ -1148,7 +1148,9 @@ function finishLesson(){
   celebrate(perfect && !L.replay);
   const back = L.from || "path";
   // Prima di tornare: se è il primo quiz di oggi, la schermata della goccia
-  const go = dest => { L = null; if (day) showStreak(day, () => { tab = dest; render(); window.scrollTo(0, 0); }); else { tab = dest; render(); } };
+  // tornando al percorso si riparte dalla casella da cui era partita la lezione (come quando esci a metà)
+  const from = L.i, land = dest => { tab = dest; render(); if (dest === "path") centerCurrent(false, from); else window.scrollTo(0, 0); };
+  const go = dest => { L = null; if (day) showStreak(day, () => land(dest)); else land(dest); };
   document.getElementById("toPath").onclick = () => go(back);
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => go("serra");
 }

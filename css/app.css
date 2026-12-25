@@ -938,7 +938,7 @@ html:has(.modal){overflow:hidden}
    In alto Vasanicola con il fumetto della domanda; in mezzo la pianta; le risposte in basso, nella zona del pollice.
    I colori seguono la zona (--z, --zs impostati su .lesson). */
 .lesson .prog i{background:var(--z,var(--leaf))}
-.lstreak{flex:none;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface-2);color:var(--zs,var(--leaf-dark));font-weight:var(--fw-bold);font-size:var(--fs-xs);white-space:nowrap}
+.lstreak{flex:none;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:color-mix(in srgb,var(--z,var(--leaf)) 15%,#fff);   /* in tono con la zona */color:var(--zs,var(--leaf-dark));font-weight:var(--fw-bold);font-size:var(--fs-xs);white-space:nowrap}
 .lstreak.hot{background:var(--z,var(--leaf));color:#fff;animation:bump var(--t-long)}
 .lchips{flex:none;display:flex;gap:var(--s-1)}
 .lx2{flex:none;padding:var(--s-1) var(--s-2);border-radius:var(--r-pill);background:var(--zs,var(--leaf-dark));color:#fff;font-weight:var(--fw-heavy);font-size:var(--fs-xs);animation:bump var(--t-long)}
