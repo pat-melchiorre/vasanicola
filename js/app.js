@@ -1231,7 +1231,7 @@ function renderNegozio(){
     <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
   return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
-    <hr class="nbsep secsep"><h2 class="shoph">Vasi</h2><p class="pnote shopnote">Ogni vaso ospita una pianta alla volta. Non tutti stanno bene a tutte.</p><div class="shop">${cards}</div></section>`;
+    <hr class="nbsep secsep"><h2 class="shoph">Vasi</h2><div class="shop">${cards}</div></section>`;
 }
 // Serra: due viste. "stanza" è la prova nuova (js/room.js), "elenco" quella di sempre. Si cambia con l'interruttore.
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";

@@ -388,7 +388,6 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .kind.isnew{color:var(--new)}
 .kind.isnew::after{content:"";display:inline-block;width:8px;height:8px;margin-left:var(--s-1);border-radius:50%;background:var(--new);vertical-align:middle;animation:bump 1s infinite}
 .shoph{font-size:var(--fs-l);margin:var(--s-4) 0 var(--s-2)}
-.shopnote{margin:calc(var(--s-1) * -1) 0 var(--s-3)}
 /* linea tratteggiata fra due sezioni di una pagina (Negozio): stessa distanza che ha nell'erbario */
 .nbsep.secsep{margin:var(--sep-gap) 0}   /* fuori dall'erbario non c'è il gap di colonna: distanza piena */
 .secsep + .shoph{margin-top:0}
