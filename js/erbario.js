@@ -190,33 +190,60 @@ function openCard(id){
   notesStack(m.querySelector(".nbstack"), m.querySelector(".mbody"));
 }
 
-// --- Schedina da frigo: un'immagine 1080×1350 disegnata su canvas, da condividere o salvare ---
+// --- Schedina da frigo: un'immagine larga 1080 disegnata su canvas, da condividere o salvare ---
+// Stesso stile della scheda dell'erbario: testa con pianta, nome e titolo, linea tratteggiata, poi i riquadri color carta
+// (acqua, dove metterla, origine con la mappa). Colori, raggi e font li legge dalle variabili CSS, niente valori a mano.
 async function fridgeCard(id){
-  const p = PLANTS[id], c = p.care, o = ORIGIN[id];
+  const p = PLANTS[id], c = p.care, o = ORIGIN[id], [sci, aka] = p.sci.split(", ");
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : (p.indoor ? "In casa" : "All’aperto");
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const x = cv.getContext("2d");
-  // carta, righe, nastro
-  x.fillStyle = "#F1F8E9"; x.fillRect(0, 0, W, H);   // i colori dell'app (--surface, --surface-2, --ink, --leaf)
-  x.fillStyle = "#E3F1D3"; x.beginPath(); x.arc(270, 330, 235, 0, Math.PI * 2); x.fill();
-  // pianta (SVG → immagine)
-  const img = new Image(), svg = plantSVG(id, 420).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-  await new Promise(r => { img.onload = r; img.onerror = r; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
-  x.drawImage(img, 60, 120, 420, 420);
-  const F = getComputedStyle(document.body).getPropertyValue("--display").trim() || "sans-serif", B = getComputedStyle(document.body).fontFamily;
-  x.fillStyle = "#173B26"; x.font = `700 76px ${F}`; x.fillText(p.name, 500, 300);
-  x.fillStyle = "#4D6B57"; x.font = `italic 34px ${B}`; x.fillText(p.sci, 500, 352);
-  if (o) { x.font = `600 30px ${B}`; x.fillText("Da: " + o[2], 500, 420); }
-  // righe della scheda
-  const rows = [["💧 Acqua", c.rule], ["☀️ Dove metterla", where], ["🖐️ Quando annaffiare", c.wetTip], ["⏳ Quanto regge", c.dryTip]];
-  const wrap = (t, mw) => { const w = String(t).split(" "), out = []; let l = ""; w.forEach(s => { const tt = l ? l + " " + s : s; if (x.measureText(tt).width > mw) { out.push(l); l = s; } else l = tt; }); if (l) out.push(l); return out; };
-  let y = 640;
-  rows.forEach(([h, t]) => { x.fillStyle = "#1F7A44"; x.font = `700 40px ${B}`; x.fillText(h, 80, y); y += 52;
-    x.fillStyle = "#173B26"; x.font = `400 36px ${B}`; wrap(t, W - 160).forEach(l => { x.fillText(l, 80, y); y += 48; }); y += 30; });
-  x.fillStyle = "#2F9E55"; x.font = `700 30px ${F}`; x.fillText("Vasanicola", 80, H - 60);
+  // i colori della carta stanno su .paper: li leggo da un elemento d'appoggio
+  const tmp = document.createElement("div"); tmp.className = "paper"; document.body.appendChild(tmp);
+  const pv = n => getComputedStyle(tmp).getPropertyValue(n).trim(), P = { surface: pv("--surface"), ink: pv("--ink"), ink2: pv("--ink-2"), sep: pv("--line-leaf"), dark: pv("--leaf-dark") }; tmp.remove();
+  const g = levelOf(id).g, A = { ink: cssVar("--ink"), ink2: cssVar("--ink-2"), bg: cssVar("--bg") || "#fff", tier: g ? cssVar(`--tier-${g}`) : cssVar("--ink") };
+  const K = 2.5, R = parseFloat(cssVar("--r-l")) * K, PAD = 80, W = 1080, IW = W - PAD * 2;   // K: da pixel dell'app a pixel dell'immagine
+  const F = cssVar("--display") || "sans-serif", B = getComputedStyle(document.body).fontFamily;
+  const svgImg = async (svg, color) => { const img = new Image();
+    svg = svg.replace(/currentColor/g, color || "#000"); if (!/xmlns=/.test(svg)) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    await new Promise(r => { img.onload = r; img.onerror = r; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }); return img; };
+  const [plant, drop, ask] = await Promise.all([svgImg(nbPlant(id, 360)), svgImg(ICON.drop, P.ink2), svgImg(ASK_IC, P.ink2)]);
+  const cv = document.createElement("canvas"), x = cv.getContext("2d");
+  const wrap = (t, mw) => { const w = String(t).split(" "), out = []; let l = ""; w.forEach(s => { const tt = l ? l + " " + s : s; if (x.measureText(tt).width > mw && l) { out.push(l); l = s; } else l = tt; }); if (l) out.push(l); return out; };
+  // due passate: la prima misura l'altezza, la seconda disegna sulla tela della misura giusta
+  const hs = [];
+  const draw = on => { let y = PAD, bi = 0;
+    const text = (t, font, color, tx, mw, lh) => { x.font = font; const ls = wrap(t, mw); if (on) { x.fillStyle = color; ls.forEach((l, i) => x.fillText(l, tx, y + lh * (i + 1) - lh * .25)); } y += ls.length * lh; };
+    // testa: pianta a sinistra, nome, nome scientifico e titolo a destra
+    if (on) x.drawImage(plant, PAD - 20, y, 360, 360);
+    const top = y, tx = PAD + 380, tw = W - PAD - tx; y += 70;
+    text(p.name, `400 84px ${F}`, A.ink, tx, tw, 96);
+    text(sci, `italic 600 38px ${B}`, A.ink2, tx, tw, 50);
+    if (aka) text(aka.charAt(0).toUpperCase() + aka.slice(1), `italic 600 38px ${B}`, A.ink2, tx, tw, 50);
+    y += 30; text(levelName(id), `800 42px ${B}`, A.tier, tx, tw, 54);
+    y = Math.max(y, top + 360) + 50;
+    const sep = () => { if (on) { x.save(); x.strokeStyle = P.sep; x.lineWidth = 5; x.setLineDash([22, 16]); x.beginPath(); x.moveTo(PAD, y); x.lineTo(W - PAD, y); x.stroke(); x.restore(); } y += 60; };
+    sep();
+    // riquadro color carta, con l'altezza del suo contenuto
+    // il fondo va disegnato prima del contenuto: l'altezza viene dalla passata di misura (hs)
+    const box = fill => { const y0 = y, bp = 50, k = bi++;
+      if (on) { x.fillStyle = P.surface; x.beginPath(); x.roundRect(PAD, y0, IW, hs[k], R); x.fill(); }
+      y += bp; fill(); y += bp; if (!on) hs[k] = y - y0; y += 30; };
+    const row = (icon, title, body) => box(() => { const ix = PAD + 50, cx = ix + 90, cw = IW - 50 - 90 - 50, iy = y;
+      text(title, `800 42px ${B}`, P.ink, cx, cw, 54); text(body, `600 38px ${B}`, P.ink2, cx, cw, 50);
+      if (on) x.drawImage(icon, ix, iy + (y - iy) / 2 - 30, 60, 60); });
+    row(drop, "Acqua", c.rule);
+    row(ask, "Dove metterla", where);
+    if (o) box(() => { const mw = IW - 100, mh = mw * 150 / 360, mx = PAD + 50;
+      if (on) { const [px, py] = mapXY(o), s = mw / 360; x.save(); x.translate(mx, y - 12 * s); x.scale(s, s);
+        x.fillStyle = P.sep; x.fill(new Path2D(LAND_D), "evenodd");
+        x.beginPath(); x.arc(px, py, 3.6, 0, Math.PI * 2); x.fillStyle = P.dark; x.fill(); x.lineWidth = 1.4; x.strokeStyle = A.bg; x.stroke(); x.restore(); }
+      y += mh + 10; text("Origine: " + o[2], `800 42px ${B}`, P.ink, mx, mw, 54); text(o[3], `600 38px ${B}`, P.ink, mx, mw, 50); });
+    y += 10; text("Vasanicola", `400 44px ${F}`, P.dark, PAD, IW, 56);
+    return y + PAD - 30; };
+  cv.width = W; cv.height = 10; const H = draw(false); cv.height = H;
+  x.fillStyle = A.bg; x.fillRect(0, 0, W, H); draw(true);
   const blob = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([blob], `schedina-${id}.png`, { type:"image/png" });
   try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`Schedina: ${p.name}` }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const url = URL.createObjectURL(blob);
-  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:14px;border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:var(--s-3);text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn ghost" data-close="1" style="margin-top:var(--s-2)">Chiudi</button>`);
+  const mm = modal(`<h2>Schedina da frigo</h2><img src="${url}" alt="Schedina di cura: ${p.name}" style="width:100%;border-radius:var(--r-m);border:2px solid var(--line)"><a class="btn" href="${url}" download="schedina-${id}.png" style="margin-top:var(--s-3);text-align:center;text-decoration:none">Salva l’immagine</a><button class="btn ghost" data-close="1" style="margin-top:var(--s-2)">Chiudi</button>`);
   mm.addEventListener("click", e => { if (e.target.closest("[data-close]")) setTimeout(() => URL.revokeObjectURL(url), 1000); });
 }

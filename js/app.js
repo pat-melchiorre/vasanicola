@@ -1274,6 +1274,7 @@ function ask(title, text, okLabel, onOk, cancelLabel){
 const INFO_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
 // Il punto di domanda, gemello della "i" (stesso cerchio, stesso tratto)
 const ASK_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.4" fill="currentColor"/></svg>`;
+const TIP_MS = 4000;   // quanto resta aperto il fumetto di una "i"
 const infoTip = (text, label = "Come funziona") => `<button class="pminfo" aria-expanded="false" aria-label="${label}">${INFO_IC}</button><span class="pmtip" role="tooltip" hidden>${text}</span>`;
 function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
@@ -1333,7 +1334,9 @@ function modal(html, opt = {}){
     // fumetti delle "i": tocchi la i e si apre (o si chiude) il suo, tocchi altrove e si chiudono tutti
     const ib = e.target.closest(".pminfo");
     m.querySelectorAll(".pminfo").forEach(b => { const tip = b.nextElementSibling, open = b === ib && tip.hidden;
-      tip.hidden = !open; b.setAttribute("aria-expanded", open); });
+      tip.hidden = !open; b.setAttribute("aria-expanded", open);
+      // aperto, si richiude da solo dopo un po'
+      clearTimeout(b._t); if (open) b._t = setTimeout(() => { tip.hidden = true; b.setAttribute("aria-expanded", false); }, TIP_MS); });
     if (ib) return;
     // data-gotab="negozio" (o serra, erbario…): chiude la finestra e porta a quella sezione
     const go = e.target.closest("[data-gotab]"); if (go) { m.remove(); tab = go.dataset.gotab; profView = "main"; render(); scrollTo(0, 0); }
