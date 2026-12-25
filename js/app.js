@@ -215,14 +215,15 @@ function soilFeel(g){
    1. compare il vaso della pianta in grande; 2. un dito col guanto da giardinaggio scende e affonda nel terriccio;
    3. risale (sporco di terra se è bagnata); 4. al suo posto il verdetto in grande, il tempo di leggerlo, poi sparisce tutto.
    Il guanto evita di scegliere un colore di pelle e sta bene col tema. */
-// pianta -> punto (x) dove entra il dito: dove le foglie lasciano scoperta la terra
+// pianta -> punto (x) dove entra il dito: dove le foglie lasciano scoperta la terra (il centro della pianta è 100;
+// la bocca del vaso nuovo è più stretta, quindi i punti stanno più vicini al centro)
 // per ogni pianta: dove entra il dito (x, dove le foglie lasciano scoperta la terra) e a che altezza "sparisce" (cut):
 // per le piante con la chioma che arriva fino alla terra (menta) il taglio è più alto, così non si vede il dito sotto le foglie
-const FINGER_AT = { basilico: { x: 97 }, menta: { x: 146, cut: 73 }, spatifillo: { x: 122 }, pothos: { x: 134, cut: 74 },
-  sansevieria: { x: 138 }, monstera: { x: 136 }, lavanda: { x: 132 }, olivo: { x: 136 }, alocasia: { x: 138 },
+const FINGER_AT = { basilico: { x: 98 }, menta: { x: 132, cut: 73 }, spatifillo: { x: 115 }, pothos: { x: 124, cut: 74 },
+  sansevieria: { x: 127 }, monstera: { x: 125 }, lavanda: { x: 122 }, olivo: { x: 125 }, alocasia: { x: 127 },
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
-  rosmarino: { x: 136 }, salvia: { x: 134 }, limone: { x: 132 }, ficodindia: { x: 138 }, orchidea: { x: 130 },
-  zamioculcas: { x: 146 }, calathea: { x: 146 }, felce: { x: 146 }, ficus: { x: 140 }, geranio: { x: 136 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+  rosmarino: { x: 125 }, salvia: { x: 124 }, limone: { x: 122 }, ficodindia: { x: 127 }, orchidea: { x: 121 },
+  zamioculcas: { x: 132 }, calathea: { x: 132 }, felce: { x: 132 }, ficus: { x: 128 }, geranio: { x: 125 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
