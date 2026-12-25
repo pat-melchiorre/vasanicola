@@ -591,15 +591,15 @@ function onbMouth(sec, big, ms = 0){
 }
 // Dove sta la mascotte (e da dove parte il fondo arancione) nella schermata attuale. Proporzioni prese dal disegno di Pat:
 // - piccola: testa al 37% dell'altezza, larga circa 2 volte la sua misura base ogni 400px di schermo;
-// - grande: occhi al 31,6% dell'altezza e il bordo del vaso al 62% (o sopra il titolo), la testa esce dai lati.
+// - grande: occhi al 29% dell'altezza e il bordo del vaso al 60% (e comunque un po' sopra il titolo), la testa esce dai lati.
 function onbPlace(sec){
   const W = sec.clientWidth, H = sec.clientHeight, m = sec.querySelector(".onbm");
   let k, x, y;
   if (onbBig) {
-    // il bordo del vaso va al 62% dell'altezza, ma sempre un po' sopra il titolo (sugli schermi bassi il testo sale)
-    const f = sec.querySelector(".onbp2"), title = f.offsetTop + f.querySelector("h1").offsetTop, rim = Math.min(H * .62, title - 24);
-    k = Math.max((rim - H * .316) / 34, W / 76);   // 34: dagli occhi al bordo del vaso; 76: larghezza della testa (unità del disegno)
-    x = W / 2 - 60 * k; y = H * .316 - 56 * k;
+    // il bordo del vaso va al 60% dell'altezza, ma sempre almeno --s-10 sopra il titolo (sugli schermi bassi il testo sale)
+    const f = sec.querySelector(".onbp2"), title = f.offsetTop + f.querySelector("h1").offsetTop, rim = Math.min(H * .6, title - parseFloat(cssVar("--s-10")));   // il taglio del vaso sta un po' sopra il titolo
+    k = Math.max((rim - H * .29) / 34, W / 76);   // 34: dagli occhi al bordo del vaso; 76: larghezza della testa (unità del disegno)
+    x = W / 2 - 60 * k; y = H * .29 - 56 * k;
     sec.style.setProperty("--rim", `${Math.round(y + 90 * k)}px`);   // il fondo arancione parte dal bordo del vaso
   } else {
     const top = sec.querySelector(".onbp1").offsetTop;
