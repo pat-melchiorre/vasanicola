@@ -336,26 +336,38 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">"
 // colore (e lo stesso per il theme-color della barra di Safari). Salta toast, barra in alto e navbar, che galleggiano sopra
 // la schermata e non sono il suo fondo.
 const SAFE = (() => { const p = document.createElement("div"); p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.documentElement.appendChild(p); const s = getComputedStyle(p); const r = { t: parseFloat(s.paddingTop) || 0, b: parseFloat(s.paddingBottom) || 0 }; p.remove(); return r; })();
-// Guarda tutta la pila di livelli in quel punto, anche quelli fuori da #app: modali, prova del dito, splash, schermate a
-// tutto schermo. Parte dal primo fondo pieno e ci sovrappone i velini trasparenti che stanno sopra (lo sfondo scuro delle
-// modali), così la fascia ha lo stesso colore che si vede sotto di lei.
-function edgeColor(y){
+// Due usi diversi:
+// - fasce (html::before/after, sotto modali e splash): solo la pagina. Se la pagina arriva già da sola sotto la barra
+//   la fascia resta trasparente, così il contenuto che scorre si vede e non viene tagliato.
+// - colore della barra di stato (theme-color, che su iPhone colora la barra in alto): tutta la pila, modali, prova del dito
+//   e splash compresi. Parte dal primo fondo pieno e ci sovrappone i velini trasparenti sopra (lo sfondo scuro delle modali).
+// Un fondo a sfumatura (la stanza della serra) conta col suo primo colore in alto e con l'ultimo in basso.
+function edgeColor(y, side, over){
   const skip = ".toasts, .toast, .top, .shead, .tabs, .zfix, .hint, .update";
-  const veils = [];
+  const veils = [], rgb = s => s.match(/[\d.]+/g).map(Number);
   for (const el of document.elementsFromPoint(innerWidth / 2, y)) {
     if (el === document.documentElement || el === document.body || el === app || el.closest(skip)) continue;
-    if (el.getBoundingClientRect().width < innerWidth * .9) continue;   // una casella, una card: contenuto, non il fondo
-    const cs = getComputedStyle(el);
-    if (cs.backgroundImage !== "none" && !veils.length) return "";      // fondi disegnati (la stanza della serra): li lasciamo stare
-    const m = cs.backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) continue;
-    const v = m[1].split(",").map(Number), al = v.length > 3 ? v[3] : 1;
-    if (!al) continue;
-    if (al < 1) { veils.push(v); continue; }
+    if (!over && !app.contains(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < innerWidth * .9) continue;   // una casella, una card: contenuto, non il fondo
+    const cs = getComputedStyle(el); let v;
+    if (cs.backgroundImage !== "none") {
+      const cols = /gradient/.test(cs.backgroundImage) && cs.backgroundImage.match(/rgba?\([^)]+\)/g);
+      if (!cols) { if (veils.length) continue; return ""; }   // un'immagine vera: non si sa che colore ha
+      v = rgb(side === "t" ? cols[0] : cols[cols.length - 1]).slice(0, 3);
+    } else {
+      const m = cs.backgroundColor.match(/rgba?\([^)]+\)/); if (!m) continue;
+      v = rgb(m[0]); const al = v.length > 3 ? v[3] : 1;
+      if (!al) continue;
+      if (al < 1) { veils.push(v); continue; }
+    }
+    if (!over && (side === "t" ? r.top <= .5 : r.bottom >= innerHeight - .5)) return "";
     return blend(v, veils);
   }
-  // nessun fondo pieno nella schermata: sotto c'è il colore della pagina (body cambia colore con la sezione, es. l'erbario)
-  const m = getComputedStyle(document.body).backgroundColor.match(/rgba?\(([^)]+)\)/);
-  return m ? blend(m[1].split(",").map(Number), veils) : "";
+  if (!over) return "";
+  // nessun fondo pieno: sotto c'è il colore della pagina (body cambia colore con la sezione, es. l'erbario)
+  const m = getComputedStyle(document.body).backgroundColor.match(/rgba?\([^)]+\)/);
+  return m ? blend(rgb(m[0]), veils) : "";
 }
 // il fondo pieno con sopra i velini trasparenti, dal più basso al più alto
 function blend([r, g, b], veils){
@@ -369,10 +381,11 @@ function syncEdges(){
     // una schermata a tutto colore (data-edge) decide da sola, senza cercare cosa c'è sotto le barre:
     // su iPhone la ricerca per punti a volte non la trovava (fasce bianche sulla schermata del fagiolo)
     const own = app.querySelector(":scope > [data-edge]")?.dataset.edge;
-    const t = own || edgeColor(SAFE.t + 2), b = own || edgeColor(innerHeight - SAFE.b - 2), root = document.documentElement.style;
+    const yt = SAFE.t + 2, yb = innerHeight - SAFE.b - 2, root = document.documentElement.style;
+    const t = own || edgeColor(yt, "t"), b = own || edgeColor(yb, "b"), bar = edgeColor(yt, "t", true) || t;
     t ? root.setProperty("--edge-t", t) : root.removeProperty("--edge-t");
     b ? root.setProperty("--edge-b", b) : root.removeProperty("--edge-b");
-    document.querySelectorAll('meta[name="theme-color"]').forEach(mt => { mt.dataset.def ??= mt.content; mt.content = t || mt.dataset.def; });
+    document.querySelectorAll('meta[name="theme-color"]').forEach(mt => { mt.dataset.def ??= mt.content; mt.content = bar || mt.dataset.def; });
   });
 }
 // cambia la schermata, o si apre/chiude qualcosa sopra (modali, prova del dito, splash): si ricalcola
