@@ -328,8 +328,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
       `<path d="M66 70C74 56 84 44 92 34" stroke="#6a8f3a" stroke-width="2" fill="none"/>` + fl(76, 52) + fl(86, 40) + fl(96, 30);
     over = `<path d="M44 102c-2 10 2 18-2 26M52 102c2 10-2 16 0 24M62 102c-2 8 2 14 0 22M72 102c3 8-1 16 3 22M80 102c-2 8 1 12-2 18" stroke="#b8cbb0" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   }
-  // Le piante di palude stanno in un sottovaso pieno d’acqua (stavolta è giusto così)
-  const tray = !bare && PLANTS[id]?.care?.bog ? `<path d="M34 124.6h52l-2.6 5.6H36.6z" fill="#8fcaff"/><path d="M38 126.4h44" stroke="#fff" stroke-width="1.2" opacity=".75" stroke-linecap="round"/>` : "";
+  // Le piante di palude stanno in un sottovaso pieno d’acqua (stavolta è giusto così). Non sotto il vaso appeso: resterebbe sospeso nel vuoto
+  const tray = !bare && PLANTS[id]?.care?.bog && !String(model || "").startsWith("appeso") ? `<path d="M34 124.6h52l-2.6 5.6H36.6z" fill="#8fcaff"/><path d="M38 126.4h44" stroke="#fff" stroke-width="1.2" opacity=".75" stroke-linecap="round"/>` : "";
   return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 120 132" aria-hidden="true" class="p-${state}${own}">${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}${tray}</svg>`;
 }
 const mascot = (size = 150, mood = "happy") => {
