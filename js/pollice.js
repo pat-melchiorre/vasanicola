@@ -67,14 +67,10 @@ let polId = 0;
 // la parte vuota è la stessa icona in grigioverde chiaro.
 const THUMB = { vb:"100 -1128 879 879", top:-1087, h:799, full:`<path fill="#64AD64" d="M252-289h-74c-33,0-60-27-60-60V-716c0-33,27-60,60-60h74c33,0,60,27,60,60 v368C312-315,285-289,252-289z"/><path fill="#4E8C4F" d="M397-752v404c0,33,27,60,60,60h336c45,0,85-32,95-76l73-329 c13-61-33-118-95-118H632l42-154c17-62-30-122-94-122H560L408-797 C400-783,397-768,397-752z"/>`, empty:`<path fill="#DCE6D8" d="M252-289h-74c-33,0-60-27-60-60V-716c0-33,27-60,60-60h74c33,0,60,27,60,60 v368C312-315,285-289,252-289z"/><path fill="#C5D4C0" d="M397-752v404c0,33,27,60,60,60h336c45,0,85-32,95-76l73-329 c13-61-33-118-95-118H632l42-154c17-62-30-122-94-122H560L408-797 C400-783,397-768,397-752z"/>` };
 // f: quanto è pieno (0-1). Si passano solo le tacche intere (n/3), così il pollice dice lo stesso numero della pillola;
-// la tacca che si sta ricaricando si vede nella barra a segmenti (polBar).
+// quanto manca alla prossima tacca lo dice il testo con la sveglia (polTop).
 function thumbSVG(f, s = 24){
   const id = "pth" + (++polId), y = Math.round(THUMB.top + THUMB.h * (1 - Math.max(0, Math.min(1, f))));
   return `<svg class="thumb" width="${s}" height="${s}" viewBox="${THUMB.vb}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="-9999" y="${y}" width="99999" height="99999"/></clipPath></defs>${THUMB.empty}<g clip-path="url(#${id})">${THUMB.full}</g></svg>`;
-}
-function polBar(){
-  const v = pol().v;
-  return `<span class="polbar">${[0, 1, 2].map(k => `<i><b style="width:${r1(Math.max(0, Math.min(100, v - k * 100)))}%"></b></i>`).join("")}</span>`;
 }
 // In alto a sinistra, al posto della mascotte (per ora)
 function polPill(){
@@ -84,23 +80,23 @@ function polPill(){
 const polWhen = () => { const P = pol(); if (P.v >= POL_MAX) return "";
   const min = Math.ceil((100 - P.v % 100) / 100 * polPeriod() / 60e3), h = Math.floor(min / 60), m = min % 60;   // prima i minuti interi, poi ore e minuti: niente "5 ore e 60 min"
   return h ? `${h} or${h === 1 ? "a" : "e"}${m ? ` e ${m} min` : ""}` : `${m} min`; };
-// Nella scheda della casella
-function limInfo(){
-  const n = polTacche();
-  return `<div class="gday polday" role="img" aria-label="Pollice verde: ${n} ${n === 1 ? "tacca" : "tacche"} su 3">${thumbSVG(Math.floor(pol().v / 100) / 3, 30)}${polBar()}
-    <span class="gtxt">${n ? `Pollice verde: <b>${n} ${n === 1 ? "lezione" : "lezioni"}</b>` : `Prossima tacca tra <b>${polWhen()}</b>`}</span></div>`;
-}
-
-// Cosa si può fare adesso in serra per ricaricare (per il pollice scarico)
+// Cosa si può fare adesso in serra per ricaricare (per il pollice scarico): righe come quelle della finestra del pollice
 function polTodo(){
   const P = pol(); if (P.care >= POL_CARE_MAX) return "";
   const alive = S.garden.filter(g => !g.dead);
   const thirsty = alive.filter(g => ["assetata", "appassita"].includes(plantState(g)));
   const feel = alive.filter(g => !P.felt.includes(S.garden.indexOf(g)));
-  const li = [];
-  if (thirsty.length) li.push(`${esc(nameOf(thirsty[0]))}${thirsty.length > 1 ? ` e altre ${thirsty.length - 1}` : ""} ${thirsty.length > 1 ? "hanno" : "ha"} sete: annaffiarle <b>ricarica</b> il pollice`);
-  if (feel.length) li.push(`Prova del dito su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: <b>aiuta</b> anche quella`);
-  return li.length ? `<ul class="poltodo">${li.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
+  const row = (ic, t, s) => `<div class="pmrow">${ic}<p><b>${t}</b>${s}</p></div>`;
+  return (thirsty.length ? row(ILL.drop, "Annaffia chi ha sete", `${esc(nameOf(thirsty[0]))}${thirsty.length > 1 ? ` e altre ${thirsty.length - 1}` : ""}: ricarica il pollice`) : "")
+    + (feel.length ? row(ILL.serra, "Fai la prova del dito", `Su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: aiuta anche quella`) : "");
+}
+// La parte alta della finestra del pollice: icona grande, quando si ricarica (con la sveglia) e una battuta.
+// La usano sia la finestra del pollice sia quella del pollice scarico, così i due stati sono uguali.
+function polTop(say){
+  const when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto
+  return `<div class="pmtop"><div class="pmhero">${thumbSVG(Math.floor(pol().v / 100) / 3, 96)}</div>
+    <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
+    <p class="pmsub">${say}</p></div>`;
 }
 const POL_FINE = [
   "Pollice verde scarico. Torna in serra a sporcarti le mani.",
@@ -111,11 +107,11 @@ const POL_FINE = [
 // Al posto della scheda della casella, quando il pollice è scarico
 function limStop(i){
   const P = pol(), cost = POL_COSTI[P.bought], can = cost !== undefined && S.gocce >= cost, todo = polTodo();
-  const m = modal(`<div class="nodecard gend"><div class="kind" style="margin:0">Pollice verde</div><h2>Pollice scarico</h2>${limInfo()}
-    <p>${POL_FINE[P.day % POL_FINE.length]}</p>${todo}
-    <div style="display:flex;flex-direction:column;gap:var(--s-3)">
+  // stessa forma della finestra del pollice (polTop + righe), con in più come ricaricarlo
+  const m = modal(`<div class="pm">${polTop(POL_FINE[P.day % POL_FINE.length])}${todo}
+    <div class="pmbtns">
       ${todo ? `<button class="btn" data-gotab="serra">Vai in serra</button>` : ""}
-      ${cost === undefined ? `<p class="gnote">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
+      ${cost === undefined ? `<p class="pmsub">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
         : `<button class="btn outline" id="polBuy"${can ? "" : " disabled"}>${can ? `Ricarica una tacca · ${cost} ${ILL.drop}` : `Una tacca costa ${cost} ${ILL.drop}`}</button>`}
       ${todo ? "" : `<button class="btn" data-close="1">Va bene, aspetto</button>`}</div></div>`);
   const buy = m.querySelector("#polBuy"); if (buy) buy.onclick = () => {
@@ -130,12 +126,9 @@ function limStop(i){
 const POL_SAY = ["Lui riposa, le tue piante no.", "Ultima tacca: usala con saggezza, o almeno con una lezione.",
   "Due tacche, ancora un bel pollice.", "Pollice carico. Le piante tremano, ma di gioia."];
 function polExplain(){
-  const n = polTacche(), when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto
   // il tempo di ricarica scritto come la scadenza dei post-it nelle Missioni: testo e sveglia
   // tre gruppi ben staccati: chi sei (icona, ricarica, battuta), cosa puoi fare, il bottone
-  const m = modal(`<div class="pm"><div class="pmtop"><div class="pmhero">${thumbSVG(Math.floor(pol().v / 100) / 3, 96)}</div>
-    <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
-    <p class="pmsub">${POL_SAY[n]}</p></div>
+  const m = modal(`<div class="pm">${polTop(POL_SAY[polTacche()])}
     <div class="pmrow">${ILL.serra}<p>Se ti prendi cura delle piante, le piante ricambieranno.</p>
       ${infoTip("Annaffia chi ha sete o fai la prova del dito.")}</div>
     <button class="btn" data-close="1">Ok</button></div>`);

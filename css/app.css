@@ -1518,16 +1518,9 @@ button.prow:active{background:var(--surface)}
 .gend .gnote{font-size:var(--fs-s);margin-top:calc(var(--s-1) * -1)}
 .gend .btn svg{width:16px;height:16px;vertical-align:-2px}
 
-/* Pollice verde: la pillola in alto (al posto della mascotte), la barra a tre tacche, la lista delle cure possibili */
+/* Pollice verde: la pillola in alto (al posto della mascotte) */
 .pill.pol{background:var(--surface);color:var(--leaf-dark)}
 .pill.pol .thumb{width:24px;height:24px}
-.polbar{display:flex;gap:var(--s-1);flex:none}
-.polbar i{width:22px;height:10px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
-.polbar b{display:block;height:100%;background:var(--leaf);border-radius:var(--r-pill)}
-.polday .thumb{flex:none}
-.poltodo{margin:0 0 var(--s-4);padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s-1)}
-.poltodo li{padding:var(--s-2) var(--s-3);border-radius:var(--r-s);background:var(--surface);font-size:var(--fs-s);color:var(--ink-2)}
-.poltodo b{color:var(--leaf-dark)}
 /* Toast con il pollice: icona bianca, a sinistra e centrata in altezza sul testo anche quando va a capo */
 .toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-3);text-align:left}   /* gruppo icona + testo al centro, testo allineato a sinistra */
 .toast .thumb{flex:none;margin:0}
@@ -1593,7 +1586,10 @@ button.prow:active{background:var(--surface)}
 .pm > *{margin:0}
 .pm > .bweek{margin:0 auto}
 .pm > .pmtop{margin-bottom:var(--s-2)}
-.pm > .btn{margin-top:var(--s-2)}   /* i gruppi in cima e in fondo si staccano un po' di più di quelli in mezzo */
+.pm > .btn,.pm > .pmbtns{margin-top:var(--s-2)}
+.pmbtns{display:flex;flex-direction:column;gap:var(--s-3)}
+.pmbtns .btn svg{width:16px;height:16px;vertical-align:-2px}   /* la goccia del prezzo, alta come il testo */
+.pm > .pmrow + .pmrow{margin-top:calc(var(--s-6) * -1 + var(--s-3))}   /* righe dello stesso gruppo più vicine */   /* i gruppi in cima e in fondo si staccano un po' di più di quelli in mezzo */
 .pmtop{display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}
 .pmtop h2{margin:var(--s-2) 0 0}
 .pmhero{display:grid;place-items:center;min-height:110px}
