@@ -1278,8 +1278,8 @@ function openPicker(a, fromRoom = false){
   pickArea = a; pickFromRoom = fromRoom;
   // stai piantando nella metà libera di una balconiera: vanno bene solo le piante che ci stanno
   const box = a === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
-  // le rare ci sono finché hai semi, anche se una è già in serra; le altre una per specie
-  const list = Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id) && !inGarden(id));
+  // tutte le piante scoperte, anche quelle già piantate: la stessa pianta si può mettere più volte. Le rare finché hai semi
+  const list = Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
     if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
     if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;

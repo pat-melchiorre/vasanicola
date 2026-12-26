@@ -226,7 +226,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .result h1{font-size:var(--fs-3xl);color:var(--leaf-dark)}
 .result .sub{color:var(--ink-2);font-size:var(--fs-m);margin:calc(var(--s-1) * -1) 0 var(--s-1);max-width:320px}
 .kl{width:100%;text-align:left;display:flex;flex-direction:column;gap:var(--s-2)}
-.krow{display:flex;align-items:center;gap:var(--s-3);background:var(--surface);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--s-3) var(--s-3)}
+.krow{display:flex;align-items:center;gap:var(--s-3);background:var(--bg);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--s-3) var(--s-3)}
 .krow .t{flex:1}
 .krow .t b{display:block;font-size:var(--fs-m)}
 .bar{height:12px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:var(--s-1)}
@@ -1543,7 +1543,6 @@ button.prow:active{background:var(--surface)}
 @keyframes emKo{0%{transform:scale(.7);opacity:0}40%{transform:scale(1);opacity:1}55%{transform:translateX(-8px)}70%{transform:translateX(8px)}85%{transform:translateX(-4px)}100%{transform:none}}
 
 /* scelta del vaso: le card usabili sono bianche, quelle che non si possono usare tutte grigie; la pillola (x1) dice quanti ne restano */
-.krow.potrow{background:var(--bg)}
 .krow.potrow .t b{display:flex;align-items:center;gap:var(--s-2)}
 .potqty{font-size:var(--fs-xs);font-weight:var(--fw-heavy);line-height:1;padding:var(--s-1) var(--s-2);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark)}
 .krow.potrow.off{background:var(--off-bg);border-color:var(--line)}
