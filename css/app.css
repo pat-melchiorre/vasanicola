@@ -200,7 +200,7 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .opt.ok{border-color:var(--leaf);background:var(--surface);box-shadow:0 var(--depth) 0 var(--leaf)}
 .opt.ko{border-color:var(--bad);background:var(--bad-bg);box-shadow:0 var(--depth) 0 var(--bad)}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
-.tf .opt{text-align:center;font-size:var(--fs-l);padding:var(--s-6)}
+.tf .opt{text-align:center;font-size:var(--fs-l);padding:var(--s-10) var(--s-6)}   /* solo Vero/Falso: due card grandi, più alte delle altre opzioni */
 .ids{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
 .ids .opt{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-6) var(--s-3) var(--s-4)}
 .ids .opt:nth-child(3):last-child{grid-column:1 / -1;justify-self:center;width:calc((100% - var(--s-3)) / 2)}   /* tre piante: la terza sotto, al centro */
