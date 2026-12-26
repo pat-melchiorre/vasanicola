@@ -97,12 +97,17 @@ function polTop(say){
     <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
     <p class="pmsub">${say}</p></div>`;
 }
-const POL_FINE = "Troppa teoria per oggi, è il momento di comprare davvero una piantina.";
+// una al giorno, a rotazione
+const POL_FINE = [
+  "Troppa teoria per oggi, è il momento di comprare davvero una piantina.",
+  "Le piante non si curano leggendo.",
+  "È il momento di mettere davvero quel dito nella terra."
+];
 // Al posto della scheda della casella, quando il pollice è scarico
 function limStop(i){
   const P = pol(), cost = POL_COSTI[P.bought], can = cost !== undefined && S.gocce >= cost, todo = polCanCare();
   // stessa forma della finestra del pollice (polTop + riga della serra), con in più come ricaricarlo
-  const m = modal(`<div class="pm">${polTop(POL_FINE)}${polCareRow()}
+  const m = modal(`<div class="pm">${polTop(POL_FINE[P.day % POL_FINE.length])}${polCareRow()}
     <div class="pmbtns">
       ${todo ? `<button class="btn" data-gotab="serra">Vai in serra</button>` : ""}
       ${cost === undefined ? `<p class="pmsub">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
