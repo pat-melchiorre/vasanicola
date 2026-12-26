@@ -1522,7 +1522,7 @@ button.prow:active{background:var(--surface)}
 .pill.pol{background:var(--surface);color:var(--leaf-dark)}
 .pill.pol .thumb{width:24px;height:24px}
 /* Toast con il pollice: icona bianca, a sinistra e centrata in altezza sul testo anche quando va a capo */
-.toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-3);text-align:left}   /* gruppo icona + testo al centro, testo allineato a sinistra */
+.toast:has(> .thumb){display:flex;align-items:center;justify-content:center;gap:var(--s-6);text-align:left}   /* gruppo icona + testo al centro, testo allineato a sinistra; tra icona e testo lo stesso spazio del bordo (padding laterale --s-6) */
 .toast .thumb{flex:none;margin:0}
 .toast .thumb *{fill:#fff}
 
