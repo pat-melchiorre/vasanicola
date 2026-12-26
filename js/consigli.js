@@ -12,7 +12,7 @@ const TIPS = {
   // la prova del trascinamento: non si chiude con Ok, finisce quando sposti davvero un vaso
   sposta:  "Prova a spostarlo: tieni premuto il vaso finché non si solleva, poi trascinalo su un altro posto.",
   spostato:"Ecco fatto. Se lo lasci su un posto già occupato, le due piante si scambiano.",
-  erbario: "Ogni pianta che incontri finisce in questo quaderno. All’inizio è uno schizzo a matita e si colora man mano che la conosci.",
+  erbario: "Ogni pianta che incontri finisce in questo quaderno. Più la conosci, più la sua scheda si riempie di appunti.",
   allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
   sfida:   "Eccola qui: la Sfida è lo stesso turno di notte di prima. Puoi rifarlo quando vuoi e mandarlo agli amici, così vediamo chi salva più piante.",
   // parte appena finisci la zona 1, quando le lezioni smettono di essere gratis (js/pollice.js)

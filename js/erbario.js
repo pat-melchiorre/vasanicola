@@ -1,10 +1,9 @@
 /* ===================== ERBARIO: IL QUADERNO =====================
    L'erbario non è più una lista: è un quaderno di piante "pressate", diviso in capitoli (le zone del percorso).
-   - Ogni pianta è una card pulita: niente nastro, righe o timbri (troppo "appunto appeso"). Il quaderno lo racconta
-     il disegno, che parte a matita e si colora. Sotto, i pallini della conoscenza. La data di scoperta è nella scheda.
-     Le piante non ancora trovate hanno solo la sagoma a matita.
-   - La tavola si colora: la pianta parte come schizzo a matita e si colora dal vaso in su man mano che la conosci
-     (le tre barrette). Ogni barretta sblocca un cartellino: Acqua, Dove metterla, Origine.
+   - Ogni pianta è una card pulita: niente nastro, righe o timbri (troppo "appunto appeso"). Appena la incontri è
+     disegnata a colori; le piante non ancora trovate hanno solo la sagoma, nel riquadro tratteggiato.
+   - La scheda si riempie man mano che la conosci: gli appunti si aggiungono uno alla volta, e i cartellini
+     (Acqua, Dove metterla, Origine) si sbloccano con la conoscenza. La data di scoperta è nella scheda.
    - Origine: una mappa del mondo da quaderno con il punto da cui viene la pianta, e perché questo spiega come curarla.
    - Schedina da frigo: quando la conosci del tutto, un'immagine con le regole di cura da salvare o condividere.
    Si carica DOPO app.js: usa le sue funzioni (modal, plantSVG, kOf...) e quelle di esercizi.js (stepPlants, PLACE). */
