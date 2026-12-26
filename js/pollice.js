@@ -99,7 +99,7 @@ function polTop(say){
 }
 const POL_FINE = [
   "Pollice verde scarico. Torna in serra a sporcarti le mani.",
-  "Troppa teoria e zero terra sotto le unghie: la serra ti aspetta.",
+  "Troppa teoria per oggi, è il momento di comprare davvero una piantina.",
   "Le piante non si curano leggendo. Più o meno.",
   "Il pollice è diventato beige. Una visita in serra e torna verde."
 ];
