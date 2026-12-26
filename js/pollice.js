@@ -109,7 +109,7 @@ function limStop(i){
     <div class="pmbtns">
       ${todo ? `<button class="btn" data-gotab="serra">Vai in serra</button>` : ""}
       ${cost === undefined ? `<p class="pmsub">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
-        : `<button class="btn outline" id="polBuy"${can ? "" : " disabled"}>${can ? `Ricarica una tacca · ${cost} ${ILL.drop}` : `Una tacca costa ${cost} ${ILL.drop}`}</button>`}
+        : `<button class="btn outline" id="polBuy"${can ? "" : " disabled"}>${can ? `Ricarica una tacca ${cost} ${ILL.drop}` : `Una tacca costa ${cost} ${ILL.drop}`}</button>`}
       ${todo ? "" : `<button class="btn" data-close="1">Va bene, aspetto</button>`}</div></div>`);
   const buy = m.querySelector("#polBuy"); if (buy) buy.onclick = () => {
     if (!can) return;
