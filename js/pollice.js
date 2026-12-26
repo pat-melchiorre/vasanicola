@@ -88,11 +88,12 @@ function polCanCare(){
 // La riga della serra: uguale in tutti gli stati del pollice
 const polCareRow = () => `<div class="pmrow">${ILL.serra}<p>Se ti prendi cura delle piante, le piante ricambieranno.</p>
       ${infoTip("Annaffia chi ha sete o fai la prova del dito.")}</div>`;
-// La parte alta della finestra del pollice: icona grande, quando si ricarica (con la sveglia) e una battuta.
+// La parte alta della finestra del pollice: icona grande (spenta, come un bottone disattivato, se è scarico),
+// quando si ricarica (con la sveglia) e una battuta.
 // La usano sia la finestra del pollice sia quella del pollice scarico, così i due stati sono uguali.
 function polTop(say){
   const when = polWhen().replace(/ or[ae] e /, " h ").replace(/ or[ae]$/, " h");   // corto
-  return `<div class="pmtop"><div class="pmhero">${thumbSVG(Math.floor(pol().v / 100) / 3, 96)}</div>
+  return `<div class="pmtop"><div class="pmhero${polTacche() ? "" : " off"}">${thumbSVG(Math.floor(pol().v / 100) / 3, 96)}</div>
     <h2 class="pmtime">${when ? `Si ricarica tra ${when}${MI_CLOCK}` : "Pollice carico"}</h2>
     <p class="pmsub">${say}</p></div>`;
 }
