@@ -80,15 +80,12 @@ function polPill(){
 const polWhen = () => { const P = pol(); if (P.v >= POL_MAX) return "";
   const min = Math.ceil((100 - P.v % 100) / 100 * polPeriod() / 60e3), h = Math.floor(min / 60), m = min % 60;   // prima i minuti interi, poi ore e minuti: niente "5 ore e 60 min"
   return h ? `${h} or${h === 1 ? "a" : "e"}${m ? ` e ${m} min` : ""}` : `${m} min`; };
-// Cosa si può fare adesso in serra per ricaricare (per il pollice scarico): righe come quelle della finestra del pollice
+// Cosa si può fare adesso in serra per ricaricare (per il pollice scarico): una riga come quella della finestra del pollice
 function polTodo(){
   const P = pol(); if (P.care >= POL_CARE_MAX) return "";
   const alive = S.garden.filter(g => !g.dead);
-  const thirsty = alive.filter(g => ["assetata", "appassita"].includes(plantState(g)));
   const feel = alive.filter(g => !P.felt.includes(S.garden.indexOf(g)));
-  const row = (ic, t, s) => `<div class="pmrow">${ic}<p><b>${t}</b>${s}</p></div>`;
-  return (thirsty.length ? row(ILL.drop, "Annaffia chi ha sete", `${esc(nameOf(thirsty[0]))}${thirsty.length > 1 ? ` e altre ${thirsty.length - 1}` : ""}: ricarica il pollice`) : "")
-    + (feel.length ? row(ILL.serra, "Fai la prova del dito", `Su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: aiuta anche quella`) : "");
+  return feel.length ? `<div class="pmrow">${ILL.serra}<p><b>Fai la prova del dito</b>Su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: aiuta anche quella</p></div>` : "";
 }
 // La parte alta della finestra del pollice: icona grande, quando si ricarica (con la sveglia) e una battuta.
 // La usano sia la finestra del pollice sia quella del pollice scarico, così i due stati sono uguali.
