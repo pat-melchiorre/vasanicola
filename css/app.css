@@ -1604,7 +1604,7 @@ button.prow:active{background:var(--surface)}
 .pmrow b{display:block;font-size:var(--fs-m);color:var(--ink)}
 /* il solito riquadro tratteggiato per ciò che non c'è ancora (spruzzini finiti, ricerca chiusa, scheda da scoprire) */
 .pmrow.off,.nbbox.off{border-style:dashed;box-shadow:none;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
-.pmrow.off > svg{filter:grayscale(1);opacity:.55}
+.pmrow.off > svg,.btn:disabled svg{filter:grayscale(1);opacity:.55}   /* spento: anche le icone (es. la goccia del prezzo) perdono il colore */
 .pmrow.off b{color:var(--ink-2)}
 .pmrow p{flex:1}
 .pmrow .btn{flex:none;width:auto;margin-bottom:var(--depth)}   /* la CTA dentro la riga resta della sua misura; il margine pari allo spessore centra bottone + spessore nella riga */

@@ -80,13 +80,14 @@ function polPill(){
 const polWhen = () => { const P = pol(); if (P.v >= POL_MAX) return "";
   const min = Math.ceil((100 - P.v % 100) / 100 * polPeriod() / 60e3), h = Math.floor(min / 60), m = min % 60;   // prima i minuti interi, poi ore e minuti: niente "5 ore e 60 min"
   return h ? `${h} or${h === 1 ? "a" : "e"}${m ? ` e ${m} min` : ""}` : `${m} min`; };
-// Cosa si può fare adesso in serra per ricaricare (per il pollice scarico): una riga come quella della finestra del pollice
-function polTodo(){
-  const P = pol(); if (P.care >= POL_CARE_MAX) return "";
-  const alive = S.garden.filter(g => !g.dead);
-  const feel = alive.filter(g => !P.felt.includes(S.garden.indexOf(g)));
-  return feel.length ? `<div class="pmrow">${ILL.serra}<p><b>Fai la prova del dito</b>Su ${feel.length} ${feel.length === 1 ? "pianta" : "piante"}: aiuta anche quella</p></div>` : "";
+// Se adesso in serra c'è qualcosa che ricarica il pollice (per il pollice scarico: decide se mostrare "Vai in serra")
+function polCanCare(){
+  const P = pol(); if (P.care >= POL_CARE_MAX) return false;
+  return S.garden.some(g => !g.dead && !P.felt.includes(S.garden.indexOf(g)));
 }
+// La riga della serra: uguale in tutti gli stati del pollice
+const polCareRow = () => `<div class="pmrow">${ILL.serra}<p>Se ti prendi cura delle piante, le piante ricambieranno.</p>
+      ${infoTip("Annaffia chi ha sete o fai la prova del dito.")}</div>`;
 // La parte alta della finestra del pollice: icona grande, quando si ricarica (con la sveglia) e una battuta.
 // La usano sia la finestra del pollice sia quella del pollice scarico, così i due stati sono uguali.
 function polTop(say){
@@ -103,9 +104,9 @@ const POL_FINE = [
 ];
 // Al posto della scheda della casella, quando il pollice è scarico
 function limStop(i){
-  const P = pol(), cost = POL_COSTI[P.bought], can = cost !== undefined && S.gocce >= cost, todo = polTodo();
-  // stessa forma della finestra del pollice (polTop + righe), con in più come ricaricarlo
-  const m = modal(`<div class="pm">${polTop(POL_FINE[P.day % POL_FINE.length])}${todo}
+  const P = pol(), cost = POL_COSTI[P.bought], can = cost !== undefined && S.gocce >= cost, todo = polCanCare();
+  // stessa forma della finestra del pollice (polTop + riga della serra), con in più come ricaricarlo
+  const m = modal(`<div class="pm">${polTop(POL_FINE[P.day % POL_FINE.length])}${polCareRow()}
     <div class="pmbtns">
       ${todo ? `<button class="btn" data-gotab="serra">Vai in serra</button>` : ""}
       ${cost === undefined ? `<p class="pmsub">Due ricariche con le gocce per oggi bastano: il resto lo fa la serra.</p>`
@@ -126,8 +127,7 @@ function polExplain(){
   // il tempo di ricarica scritto come la scadenza dei post-it nelle Missioni: testo e sveglia
   // tre gruppi ben staccati: chi sei (icona, ricarica, battuta), cosa puoi fare, il bottone
   const m = modal(`<div class="pm">${polTop(POL_SAY[polTacche()])}
-    <div class="pmrow">${ILL.serra}<p>Se ti prendi cura delle piante, le piante ricambieranno.</p>
-      ${infoTip("Annaffia chi ha sete o fai la prova del dito.")}</div>
+    ${polCareRow()}
     <button class="btn" data-close="1">Ok</button></div>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-pol]")) { e.stopPropagation(); polExplain(); } }, true);
