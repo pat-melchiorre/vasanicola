@@ -81,7 +81,7 @@ function startLampo(zone){
   const z = ZONES.find(x => x.id === (zone || curZone())) || ZONES[0];
   app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
     <div class="lmdeck"></div>
-    <div class="lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>
+    <div class="tf lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>
     <p class="lmhint">Scorri a destra se è vero, a sinistra se è falso</p></section>`;
   document.getElementById("quit").onclick = () => { LM.over = true; LM = null; render(); };
   app.querySelectorAll(".lmbtns .opt").forEach(b => b.onclick = () => lampoAnswer(b.dataset.v === "true"));

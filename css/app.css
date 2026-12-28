@@ -1162,8 +1162,7 @@ html:has(.modal){overflow:hidden}
 .lmstamp.no{right:16px;color:var(--bad);opacity:var(--no);transform:rotate(12deg)}
 .lmcard.ok .lmstamp.yes{opacity:1}
 .lmwas{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-weight:var(--fw-heavy);color:var(--bad);white-space:nowrap}
-.lmbtns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
-.lmbtns .opt{display:flex;align-items:center;justify-content:center;gap:var(--s-2);font-size:var(--fs-l);font-weight:var(--fw-heavy);min-height:60px}
+.lmbtns .opt{display:flex;align-items:center;justify-content:center;gap:var(--s-2);font-weight:var(--fw-heavy)}   /* griglia e altezza sono quelle di .tf, come nelle lezioni */
 .lmno{color:var(--bad)}.lmyes{color:var(--leaf-dark)}
 .lmhint{text-align:center;font-size:var(--fs-xs);color:var(--ink-2);margin:var(--s-2) 0 0}
 
