@@ -1364,6 +1364,8 @@ function modal(html, opt = {}){
     const ib = e.target.closest(".pminfo");
     m.querySelectorAll(".pminfo").forEach(b => { const tip = b.nextElementSibling, open = b === ib && tip.hidden;
       tip.hidden = !open; b.setAttribute("aria-expanded", open);
+      // la punta del fumetto va sopra il centro della "i", ovunque sia l'icona (--ax: distanza dal bordo destro del fumetto)
+      if (open) { const t = tip.getBoundingClientRect(), r = b.getBoundingClientRect(); tip.style.setProperty("--ax", `${t.right - (r.left + r.width / 2)}px`); }
       // aperto, si richiude da solo dopo un po'
       clearTimeout(b._t); if (open) b._t = setTimeout(() => { tip.hidden = true; b.setAttribute("aria-expanded", false); }, TIP_MS); });
     if (ib) return;

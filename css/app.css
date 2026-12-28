@@ -348,11 +348,13 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .mssplash .kind{color:#fff;opacity:.85;margin:0}
 .mssplash h2{margin:0 0 var(--s-4);font-size:var(--fs-4xl)}
 .mtodos{display:flex;flex-direction:column;gap:var(--s-3);width:min(320px,80vw)}
-.mtodo{display:flex;align-items:center;gap:var(--s-3);width:100%;padding:var(--s-5);border:0;border-radius:var(--r-m);background:var(--note);color:var(--note-ink);
-  box-shadow:0 var(--depth) 0 var(--note-edge);font:inherit;font-size:var(--fs-l);font-weight:var(--fw-semi);line-height:var(--lh-snug);text-align:left;touch-action:none;cursor:pointer;transform:rotate(-1.5deg)}
-.mtodo + .mtodo{transform:rotate(1deg)}
-.mtbox{flex:none;width:26px;height:26px;border:3px solid var(--note-ink-3);border-radius:var(--r-xs);transition:background var(--t-fast),border-color var(--t-fast)}
-.mtodo.done .mtbox{background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--leaf)}
+/* la missione compiuta è lo stesso post-it della lista Missioni (.pit): striscia "To do list:" e testo; niente casella
+   da spuntare (non si tocca), il bollino di fatto compare solo quando l'hai barrata */
+.mtodo{width:100%;padding:0;border:0;color:var(--note-ink);font:inherit;font-size:var(--fs-l);font-weight:var(--fw-semi);line-height:var(--lh-snug);text-align:left;touch-action:none;cursor:pointer}
+.mtodo.pit{flex:none;min-height:0}
+.mtodo .pbody{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-4)}
+.mtdone{flex:none;display:flex;opacity:0;transform:scale(.4);transition:opacity var(--t-fast),transform var(--t-base) var(--ease-pop)}
+.mtodo.done .mtdone{opacity:1;transform:none}
 .mtwrap{flex:0 1 auto}   /* larga quanto il testo: il segno si ferma dove finisce la frase */
 /* il segno di penna è uno sfondo della riga: cresce sotto il dito (--strike) e, se la frase va a capo, barra ogni riga */
 .mttext{background:linear-gradient(var(--note-ink),var(--note-ink)) no-repeat 0 58% / var(--strike,0%) 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
@@ -503,6 +505,8 @@ i.lvsun{font-style:normal;color:inherit}
    (con l'app salvata in home, dove il margine non è zero, i bottoni salivano del doppio) */
 .lresbtns{position:sticky;bottom:env(safe-area-inset-bottom,0px);width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3);
   padding:var(--s-3) 0 var(--s-4);background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
+/* l'alone bianco sopra i bottoni (--s-4) non deve coprire il fondo delle card: chi sta subito sopra lascia quello spazio */
+.lres :has(+ .lresbtns){margin-bottom:var(--s-4)}
 .kcard .tag{font-size:var(--fs-xs)}
 .kcar:has(.kcard:only-child) .kcard,.sheet .kcard{flex-basis:100%;flex-direction:row;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-align:left}   /* card da sola: in riga, pianta a sinistra */
 .sheet .kcard{border:0}
@@ -1612,7 +1616,7 @@ button.prow:active{background:var(--surface)}
 .pminfo[aria-expanded="true"],.pminfo:active{color:var(--ink-2)}   /* toccata non si schiaccia: cambia solo colore */
 /* il fumetto dell'info: bianco col bordo grigio come "Avanti" sulle caselle, sopra il box */
 .pmtip{position:absolute;right:0;bottom:calc(100% + var(--s-3));width:min(260px,80vw);padding:var(--s-3);border:2px solid var(--line);border-radius:var(--r-s);background:var(--bg);color:var(--ink-2);font-size:var(--fs-s);line-height:var(--lh-snug);text-align:left;box-shadow:var(--shadow-float);z-index:1}
-.pmtip::after{content:"";position:absolute;right:18px;bottom:-8px;width:12px;height:12px;background:var(--bg);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.pmtip::after{content:"";position:absolute;right:calc(var(--ax, 24px) - 6px);bottom:-8px;width:12px;height:12px;background:var(--bg);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
 
 .sfcauses{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin:var(--s-3) 0 0;padding:0;list-style:none}
 .sfcauses li{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}

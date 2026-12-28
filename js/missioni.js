@@ -115,7 +115,9 @@ function missSplash(){
   if (!missQ.length || !S.onboarded || missBusy()) return;
   const q = missQ.shift();
   const prize = [q.g && `<span>${ILL.drop}<b>+${q.g}</b> gocce</span>`, q.x && `<span>${ILL.sun}<b>+${q.x}</b> esperienza</span>`].filter(Boolean).join("");
-  const items = q.list.map((t, i) => `<button class="mtodo" data-i="${i}" aria-label="Barra la missione: ${esc(t)}"><i class="mtbox" aria-hidden="true"></i><span class="mtwrap"><span class="mttext">${esc(t)}</span></span></button>`).join("");
+  // lo stesso post-it della lista Missioni; il bollino di fatto (MI_DONE) compare solo dopo averla barrata
+  const items = q.list.map((t, i) => `<button class="mtodo pit" data-i="${i}" style="--pr:${PI_ROT[i % PI_ROT.length]}deg" aria-label="Barra la missione: ${esc(t)}">
+    <span class="ptop"><span>To do list:</span></span><span class="pbody"><span class="mtwrap"><span class="mttext">${esc(t)}</span></span><span class="mtdone" aria-hidden="true">${MI_DONE}</span></span></button>`).join("");
   const { el, close } = splashOver(`<div class="splash-in mssplash-in"><div class="kind">${q.list.length > 1 ? "Missioni compiute" : "Missione compiuta"}</div>
     <h2>Fatto!</h2><div class="mtodos">${items}</div><div class="mprize">${prize}</div><p class="mthint">${q.list.length > 1 ? "Barrale col dito per segnarle come fatte" : "Barrala col dito per segnarla come fatta"}</p></div>`,
     { cls: "mssplash", label: "Missione compiuta", manual: true });
