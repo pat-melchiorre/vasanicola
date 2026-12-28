@@ -405,6 +405,6 @@ function bugResult(b){
     art: `<div class="sfmascot bpic lossart${bugWide(plant)}"><i class="bdisc"></i>${plantSVG(plant, 96, "secca")}${party.map(id => `<span class="bug party${OSPITI[id].side ? " side" : ""}">${ospiteArt(id)}</span>`).join("")}</div>`,
     text: `${!score ? "Nessun ospite sfrattato" : `Hai sfrattato ${score === 1 ? "un ospite" : `${score} ospiti`}`}, ${score ? "ma" : "e"} ${who} non ha retto.`,
     bar: [s, BUG.TIME, `Hai resistito ${s} ${s === 1 ? "secondo" : "secondi"}`],
-    why: `<ul>${why.sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]).join("")}</ul>`,
+    why: `<ul class="losslist">${why.sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]).join("")}</ul>`,
     next: lost => lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano." });
 }

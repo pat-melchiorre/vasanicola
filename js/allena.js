@@ -77,7 +77,7 @@ function lampoPool(zone){
 function startLampo(zone){
   const pool = shuffle(lampoPool(zone));
   if (pool.length < 5) { toast("In questa zona servono più caselle aperte per giocare. Studia ancora un po’."); return; }
-  LM = { pool, zone, i: 0, score: 0, wrong: 0, t0: performance.now(), busy: false, over: false };
+  LM = { pool, zone, i: 0, score: 0, miss: [], t0: performance.now(), busy: false, over: false };
   const z = ZONES.find(x => x.id === (zone || curZone())) || ZONES[0];
   app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
     <div class="lmdeck"></div>
@@ -110,7 +110,7 @@ function lampoCard(){
 function lampoAnswer(v){
   if (!LM || LM.busy || LM.over) return; LM.busy = true;
   const it = LM.pool[LM.i % LM.pool.length], ok = v === it.a, card = app.querySelector(".lmcard");
-  if (ok) LM.score++; else LM.wrong++;
+  if (ok) LM.score++; else LM.miss.push(it);
   noteAnswer(ok, it, false);
   document.getElementById("lmSc").textContent = LM.score;
   card.classList.add(ok ? "ok" : "ko");
@@ -119,17 +119,27 @@ function lampoAnswer(v){
   navigator.vibrate?.(ok ? 8 : [20, 40, 20]);
   setTimeout(() => { if (!LM || LM.over) return; LM.busy = false; LM.i++; lampoCard(); }, ok ? 260 : 750);
 }
+// La fine ha la stessa forma delle altre partite (.lres, js/sfida.js). È andata bene se le giuste sono più delle sbagliate:
+// Vasanicola contento, titolo verde e coriandoli se è un record; altrimenti triste, come nel Turno da rifare.
+const LAMPO_SHOW = 2;   // quanti errori far vedere: gli altri aspettano nel Ripasso
 function lampoEnd(){
   LM.over = true;
-  const zone = LM.zone, rb = (S.lampoBestZ = S.lampoBestZ || {}), sc = LM.score, wr = LM.wrong, best = rb[zone || "all"] || 0, rec = sc > best; if (rec) { rb[zone || "all"] = sc; save(); }   // record per zona
+  const zone = LM.zone, key = zone || "all", rb = (S.lampoBestZ = S.lampoBestZ || {}), sc = LM.score, miss = LM.miss, wr = miss.length, best = rb[key] || 0, rec = sc > best, won = sc > wr;
+  if (rec) { rb[key] = sc; save(); }   // record per zona
   LM = null;
-  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>Tempo!</h2><p class="sfscore"><b>${sc}</b> giuste</p>
-    <p class="sfline">${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}${rec ? " · nuovo record!" : best ? ` · record ${best}` : ""}</p>
-    <p class="sfline">${wr ? "Gli errori li ritrovi da domani nel Ripasso, con le spiegazioni." : "Nessun errore, ti teniamo d’occhio."}</p>
-    <div class="lfoot sfacts"><button class="btn" id="lmAgain">Ancora</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
-  if (rec) celebrate(true);
-  document.getElementById("quit").onclick = document.getElementById("lmBack").onclick = () => render();
+  const title = !sc && !wr ? "Ti sei addormentato?" : !won ? "Ci sei cascato" : rec ? "Nuovo record!" : "Leggende smontate!";
+  const text = !sc && !wr ? "Un minuto e nessuna risposta: una pianta grassa è più svelta." : !won ? "Consolati, a certe leggende ci crede anche tua zia."
+    : wr ? "Le leggende sulle piante con te non attaccano. Quasi mai." : "Nessun errore, ti teniamo d’occhio.";
+  const list = [...new Set(miss)].slice(0, LAMPO_SHOW).map(it => `<li><div><b>Era ${it.a ? "vero" : "falso"}</b><small>${esc(it.q)}</small></div></li>`).join("");
+  app.innerHTML = `<section class="result lres${won ? "" : " loss"}">${mascot(72, won ? "happy" : "sad")}<div class="kind" style="margin:0">Mito o verità: tempo scaduto</div><h1>${title}</h1><p class="sub">${text}</p>
+    ${scoreBar(sc, Math.max(sc, best), `${sc} ${sc === 1 ? "giusta" : "giuste"}, ${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}`, rec ? "il tuo record" : best ? `record ${best}` : "")}
+    ${list && `<div class="kl"><div class="kind" style="margin:0">Cosa è andato storto</div><ul class="losslist">${list}</ul></div>`}
+    <div class="lresbtns">${wr ? `<p class="lossnote"><span>Da domani ${wr === 1 ? "lo ritrovi" : "li ritrovi"} nel Ripasso, con il perché.</span></p>` : ""}
+      <button class="btn" id="lmAgain">${won ? "Ancora" : "Riprova"}</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
+  scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
+  if (won) sfx("done");
+  celebrate(won && rec);
+  document.getElementById("lmBack").onclick = () => render();
   document.getElementById("lmAgain").onclick = () => startLampo(zone);
 }
 

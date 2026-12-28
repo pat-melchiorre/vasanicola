@@ -183,6 +183,8 @@ function dryRun(st, fn){
 // art: il disegno in alto · bar: [quanto hai fatto, su quanto, come si dice]
 // why: cosa mettere sotto "Cosa è andato storto" · next(lost): se c'è, una frase in più prima di riprovare (lost: le sconfitte di fila)
 const LOSS_SKIP = 3;
+// il riquadro grigio coi conti della partita, anche per Mito o verità (js/allena.js); la barra la riempie fillBars
+const scoreBar = (now, max, say, side) => `<div class="lossbar"><div class="lvhead"><b>${say}</b><em>${side}</em></div><div class="bar"><i style="width:0%" data-to="${max ? Math.round(now / max * 100) : 0}"></i></div></div>`;
 function lossScreen({ i, test, art, title, text, bar: [now, max, say], why, next, again }){
   const st = STEPS[i], N = bugs(), replay = S.done.includes(st.id), lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, pays = !replay && !limFree(st);
   if (pays) limUse(st);
@@ -191,7 +193,7 @@ function lossScreen({ i, test, art, title, text, bar: [now, max, say], why, next
   const cost = !pays ? "" : empty ? "Era la tua ultima tacca." : `Ti è costata una tacca, te ne ${left === 1 ? "resta una" : "restano due"}.`;
   const note = `${cost} ${next?.(lost) || ""}`.trim();
   app.innerHTML = `<section class="result lres loss">${art}<h1>${title}</h1><p class="sub">${text}</p>
-    <div class="lossbar"><div class="lvhead"><b>${say}</b><em>su ${max}</em></div><div class="bar"><i style="width:0%" data-to="${Math.round(now / max * 100)}"></i></div></div>
+    ${scoreBar(now, max, say, `su ${max}`)}
     ${why ? `<div class="kl"><div class="kind">Cosa è andato storto</div>${why}</div>` : ""}
     <div class="lresbtns">${note && `<p class="lossnote">${pays ? thumbSVG(left / 3, 28) : ""}<span>${note}</span></p>`}
       <button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;

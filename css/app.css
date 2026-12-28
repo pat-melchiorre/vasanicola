@@ -1023,10 +1023,10 @@ html:has(.modal){overflow:hidden}
 .bguest .pmtip{left:50%;right:auto;bottom:calc(100% + var(--s-1));translate:calc(-50% + var(--dx,0px));width:max-content;padding:var(--s-2) var(--s-3);color:var(--ink);font-weight:var(--fw-semi)}
 .bguest svg{flex:none;display:block;width:36px;height:36px;overflow:visible}
 @media (max-height:700px){ .bpic{--pot:60px}.bpic svg{width:60px;height:66px}.bwrow{padding-block:0} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
-/* ---- Partita persa (lossScreen in js/sfida.js): la forma è quella di fine lezione (.lres), senza il verde delle cose andate bene ---- */
+/* ---- Partita persa (lossScreen in js/sfida.js) e fine di Mito o verità (lampoEnd in js/allena.js): la forma è quella di fine lezione (.lres), senza il verde delle cose andate bene ---- */
 .result.loss h1{color:var(--ink)}
 .loss .kind{margin:0;color:var(--ink-2)}
-.loss .sub{text-wrap:balance}
+.lres .sub{text-wrap:balance}
 .lossart{margin-bottom:var(--s-1)}.lossart.bpic{margin-top:calc(var(--s-3) * -1)}   /* sopra la pianta il disegno ha già il suo spazio vuoto */
 .lossart .bdisc{top:95%}
 .lossart .bug{--x:-.7;left:calc(50% + var(--pot)*var(--x));top:auto;bottom:0;width:calc(var(--pot)*.46);aspect-ratio:1;translate:-50% 0}   /* i colpevoli, ai due lati del vaso */
@@ -1037,10 +1037,10 @@ html:has(.modal){overflow:hidden}
 .lossbar .lvhead b{color:var(--ink)}
 .lossbar .bar{height:14px;background:var(--bg)}
 .lossbar .bar i{background:var(--leaf);box-shadow:var(--bar-depth)}
-.loss ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
-.loss li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
-.loss li b{display:block;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);line-height:var(--lh-tight);letter-spacing:.01em}
-.loss li small{display:block;margin-top:var(--s-1);font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2);text-wrap:pretty}
+.losslist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
+.losslist li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
+.losslist li b{display:block;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);line-height:var(--lh-tight);letter-spacing:.01em}
+.losslist li small{display:block;margin-top:var(--s-1);font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2);text-wrap:pretty}
 .lpic{flex:none;display:grid;width:44px;height:44px}
 .lpic svg{grid-area:1/1;width:100%;height:100%;overflow:visible}
 .lpic svg:not(:only-child){width:68%;height:68%}.lpic svg + svg{place-self:end}   /* due nello stesso riquadro: uno in alto a sinistra, l'altro in basso a destra */
