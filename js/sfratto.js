@@ -2,7 +2,8 @@
    La casella-gioco del percorso, due per zona. Al centro c'è una pianta, dai quattro lati dello schermo arrivano gli ospiti
    (js/ospiti.js). Per 60 secondi si mandano via gli abusivi, ognuno col suo gesto, e si lasciano lavorare quelli che aiutano.
    La barra della vita non c'è: è la pianta che si affloscia, con gli stessi disegni che ha in serra quando sta male.
-   Superato, vale come il Turno di notte: una tacca di pollice verde (non in zona 1) e le stesse gocce. Perso, si riprova gratis.
+   Superato, dà le stesse gocce del Turno di notte. Una partita finita usa una tacca di pollice verde, vinta o persa che sia:
+   sono gratis solo la zona 1, le partite rigiocate e quelle lasciate a metà.
 
    Com'è fatto: bugStep(dt) fa passare un attimo e decide cosa succede, bugDraw() lo mette sullo schermo. Il tempo è quello
    del gioco (la somma dei dt), non quello dell'orologio: in pausa, o con l'app in secondo piano, si ferma tutto da solo.
@@ -10,12 +11,13 @@
 
 const BUG = {
   TIME: 60, HP: 100,
+  SIZE: .86,                      // quanto sono grandi gli ospiti rispetto alle misure del catalogo (js/ospiti.js)
   FACE: [66, 33],                 // sotto queste vite la pianta passa ad "assetata" e poi ad "appassita"
   PEEL: .5,                       // secondi di pressione per staccare chi è attaccato
   SWIPE: 260, THROW: 240,         // velocità minima del dito (px al secondo) per scacciare e per lanciare
   OOPS: { hp: 8, pt: 2 },         // toccare uno che aiuta: quanto ci resta male la pianta e quanti punti si perdono
   EASE: .12, EASE_MAX: 3,         // ogni sconfitta di fila sulla stessa casella: gli ospiti rallentano del 12% (al massimo 3 volte)
-  SKIP: 2                         // dopo quante sconfitte si può saltare la casella
+  SKIP: 3                         // da quale sconfitta di fila si può saltare la casella (tre, come le tacche: a quel punto il pollice è vuoto)
 };
 // Le tre ondate: [da che secondo, a che secondo, ogni quanti secondi arriva qualcuno, quanti tipi diversi di abusivi]
 const BUG_WAVES = [[1, 17, 2.1, 3], [20, 37, 1.5, 5], [40, 57, 1.1, 99]], BUG_BOSS = 44;
@@ -84,8 +86,7 @@ function bugStart(i, plant, test){
   // k: quanto vanno svelti (e fitti). Un po' di più a ogni zona e nella seconda casella, un po' di meno se hai già perso o vuoi meno
   // movimento. Provato con giocatori finti: chi è lento vince quasi sempre in zona 1, uno medio perde ogni tanto dalla 6 in poi
   const k = (.86 + zi * .05 + (st.bugs - 1) * .04 - Math.min(BUG.EASE_MAX, lost) * BUG.EASE) * (lessMotion() ? .8 : 1);
-  const bg = "#" + [1, 3, 5].map(n => Math.round(255 - (255 - parseInt(z.color.slice(n, n + 2), 16)) * .14).toString(16).padStart(2, "0")).join("");
-  app.innerHTML = `<section class="lesson bugs" data-edge="${bg}" style="--z:${z.color};--zs:${z.shade};background:${bg}" aria-label="Sfratto: gioco d’azione a tocchi">
+  app.innerHTML = `<section class="lesson bugs" style="--z:${z.color};--zs:${z.shade}" aria-label="Sfratto: gioco d’azione a tocchi">
     <div class="bfield"><div class="bdisc"></div><div class="bplant"></div></div>
     <div class="sfhud"><button id="quit" aria-label="Metti in pausa">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b>0</b><small>fuori</small></div></div>
     <div class="sffx bshout" role="status"></div><div class="sfcount">3</div></section>`;
@@ -108,11 +109,13 @@ function bugStart(i, plant, test){
     if (B === me) { bugDraw(); requestAnimationFrame(loop); }
   });
 }
-// Misure: la pianta sta poco sotto il centro. Le foglie (dove si va a mangiare) si misurano sul disegno vero, che cambia da pianta a pianta
+// Misure: la base del vaso sta al centro dello spazio libero sotto la barra, e il cerchio per terra le gira attorno.
+// Le foglie (dove si va a mangiare) si misurano sul disegno vero, che cambia da pianta a pianta
 function bugLayout(){
-  const W = B.field.clientWidth, H = B.field.clientHeight, size = Math.max(160, Math.min(240, W * .5, H * .27)), cx = W / 2, cy = H * .54;
-  Object.assign(B, { W, H, size, top: B.bar.parentNode.getBoundingClientRect().bottom, x: cx, y: cy, base: cy + size * .5, soil: cy + size * .2, R: size * .72 });
-  B.pot.style.cssText = `left:${cx}px;top:${cy}px`; B.disc.style.cssText = `left:${cx}px;top:${cy}px;width:${B.R * 2}px;height:${B.R * 2}px`;
+  const W = B.field.clientWidth, H = B.field.clientHeight, top = B.bar.parentNode.getBoundingClientRect().bottom;
+  const size = Math.max(136, Math.min(200, W * .42, H * .225)), x = W / 2, base = (top + H) / 2;
+  [B.pot, B.disc].forEach(e => e.style.cssText = `left:${x}px;top:${base}px;--pot:${size}px`);
+  Object.assign(B, { W, H, top, size, x, base, y: base - size * .5, soil: base - size * .3, R: B.disc.offsetWidth / 2 });
 }
 addEventListener("resize", () => { if (B) { bugLayout(); bugFace(B.face, true); } });
 // Il disegno della pianta, che dice come sta
@@ -132,10 +135,10 @@ function bugHeal(n){ B.hp = Math.min(BUG.HP, B.hp + n); }
 // st: go (arriva), on (sulla pianta, mangia), work (un buono al lavoro), held (in mano), out (volato via), flat (schiacciato), bye (se ne va)
 const bugLive = g => !(g.wait > 0) && ["go", "on", "work"].includes(g.st);
 function bugAdd(id, x, y, more){
-  const o = OSPITI[id], el = document.createElement("div"), [w, h] = o.box || [1, 1];
-  el.className = "bug" + (o.va === "volo" || o.boss ? " fly" : ""); el.style.width = `${o.s}px`; el.style.height = `${o.s * h / w}px`;
+  const o = OSPITI[id], el = document.createElement("div"), [bw, bh] = o.box || [1, 1], w = o.s * BUG.SIZE, h = w * bh / bw;
+  el.className = "bug" + (o.va === "volo" || o.boss ? " fly" : ""); el.style.width = `${w}px`; el.style.height = `${h}px`;
   el.style.transform = "translate(-400px,-400px)"; el.innerHTML = ospiteArt(id); B.field.appendChild(el);
-  const g = { id, o, el, x, y, w: o.s, h: o.s * h / w, st: "go", hp: o.hp || 1, age: 0, ph: 0, wait: 0, rot: 0, ...more };
+  const g = { id, o, el, x, y, w, h, st: "go", hp: o.hp || 1, age: 0, ph: 0, wait: 0, rot: 0, ...more };
   B.list.push(g); return g;
 }
 function bugGoal(o){
@@ -264,11 +267,12 @@ function bugDrop(P){ const g = P.g; P.g = null; if (g.st === "held") { g.st = "g
 const bugHands = () => { B.ptr.forEach(P => P.g && bugDrop(P)); B.ptr.clear(); };
 
 /* --- I guai grossi --- */
+const bugPerch = side => ({ tx: B.x + side * B.size * .58, ty: B.base - B.size * .18 });   // dove si posa il piccione, accanto al vaso
 function bugBoss(id){
   const { W, H } = B, dir = Math.random() < .5 ? 1 : -1;   // dir: da che parte guarda (1: entra da sinistra)
   sfx("door");
-  if (id === "gatto") return bugAdd(id, 0, 0, { dir, u: 0, y: B.soil + B.size * .14, x: dir > 0 ? 0 : W });
-  bugAdd(id, dir > 0 ? -90 : W + 90, H * .12, { dir, tx: B.x - dir * B.size * .58, ty: B.base - 34, v: 190 });
+  if (id === "gatto") { const g = bugAdd(id, 0, 0, { dir, u: 0, y: B.soil + B.size * .14, x: dir > 0 ? 0 : W }); g.el.innerHTML = ospiteArt(id, () => OART.gatto(W)); return g; }
+  bugAdd(id, dir > 0 ? -90 : W + 90, H * .12, { dir, v: 190, ...bugPerch(-dir) });
 }
 // Il piccione, scacciato, svolazza un po' più in là e poi ci riprova
 function bugShoo(g, vx){
@@ -318,7 +322,7 @@ function bugWalk(g, dt){
   g.x += Math.cos(a) * v * dt; g.y += Math.sin(a) * v * dt;
   if (g.st === "bye") { if (d < 24 || g.x < -g.w || g.x > B.W + g.w || g.y < -g.w || g.y > B.H + g.w) bugGone(g); return; }
   if (d > 5 + v * dt) return;
-  if (g.away) { g.away = false; Object.assign(g, { tx: B.x + (g.x < B.x ? -1 : 1) * B.size * .58, ty: B.base - 34, v: 120 }); return; }
+  if (g.away) { g.away = false; Object.assign(g, { v: 120 }, bugPerch(g.x < B.x ? -1 : 1)); return; }
   if (o.come === "buono") { g.st = "work"; g.left = o.pranzo ? .12 : o.mangia ? 4.5 : 1.7; g.next = .5; }
   else { g.st = "on"; g.el.classList.remove("fly"); if (!o.boss) g.el.classList.add("eat"); sfx("bite"); }
 }
@@ -393,19 +397,21 @@ function bugResult(b){
       title: `${score} ${score === 1 ? "ospite" : "ospiti"} fuori`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
     return finishLesson();
   }
-  const lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1; save();
+  const lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, pays = !replay && !limFree(st); if (pays) limUse(st);   // anche perdere usa la tacca
+  save();
   // chi ha fatto più danni, col gesto giusto per la prossima volta
   const worst = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id === "tu" ? `<li>${mascot(38, "sad")}<span>Tu<small>Hai toccato chi lavorava per la pianta</small></span></li>`
     : `<li><span class="bface">${ospiteArt(id)}</span><span>${OSPITI[id].n}<small>${COME[OSPITI[id].come].t}: ${OSPITI[id].l || COME[OSPITI[id].come].s}</small></span></li>`).join("");
-  const s = Math.ceil(BUG.TIME - b.t), skip = !replay && lost >= BUG.SKIP;
+  const s = Math.ceil(BUG.TIME - b.t), left = limLeft(), skip = !replay && lost >= BUG.SKIP;
+  const cost = !pays ? "" : left ? `Ti è costata una tacca, te ne ${left === 1 ? "resta una" : "restano due"}.` : "Era la tua ultima tacca.";
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
     <h2>Si sono presi la casa</h2><p class="sfscore"><b>${score}</b> fuori</p>
-    <p class="sfline">Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${lost > 1 ? "La prossima volta arrivano più piano." : "Ecco chi ha mangiato di più."}</p>
+    <p class="sfline">Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}</p>
     <ul class="sflist bworst">${worst}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="bgAgain">Riprova</button><button class="btn outline" id="bgBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="bgSkip">Salta, senza gocce</button>` : ""}</div></section>`;
+    <div class="lfoot sfacts"><button class="btn" id="bgAgain">${pays && !left ? limEmpty : "Riprova"}</button><button class="btn outline" id="bgBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="bgSkip">Salta, senza gocce</button>` : ""}</div></section>`;
   scrollTo(0, 0);
   document.getElementById("quit").onclick = document.getElementById("bgBack").onclick = back;
-  document.getElementById("bgAgain").onclick = () => bugIntro(i);
-  // un gioco di riflessi non deve chiudere la strada a nessuno: dopo due sconfitte la casella si può saltare (usa la tacca, niente gocce)
-  if (skip) document.getElementById("bgSkip").onclick = () => { S.prog[st.id] = 1; S.done.push(st.id); limUse(st); delete N.lost[st.id]; save(); back(); };
+  document.getElementById("bgAgain").onclick = () => bugIntro(i);   // col pollice scarico apre la finestra per ricaricarlo
+  // un gioco di riflessi non deve chiudere la strada a nessuno: dopo qualche sconfitta la casella si può saltare (niente gocce; le tacche le hai già pagate)
+  if (skip) document.getElementById("bgSkip").onclick = () => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); };
 }
