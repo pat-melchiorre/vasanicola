@@ -861,9 +861,11 @@ html:has(.modal){overflow:hidden}
 .zfixin .zone.swap{animation:zswap var(--t-slow) ease-out}
 @keyframes zswap{from{transform:translateY(-6px);opacity:.6}}
 /* Sfida e Allenati: sempre sotto il banner, a sinistra */
-.pathside{position:absolute;left:14px;top:100%;display:flex;flex-direction:column;gap:var(--s-2);pointer-events:auto}
+/* --side: quanto sono grandi le caselle ai lati. Si rimpicciolisce tutto insieme (casella, disegno e scritta),
+   così le proporzioni restano quelle disegnate; si restringe verso l'angolo in alto, dove la casella è attaccata */
+.pathside{--side:.88;position:absolute;left:14px;top:100%;display:flex;flex-direction:column;gap:var(--s-2);pointer-events:auto;transform:scale(var(--side));transform-origin:top left}
 .pathside > [hidden]{display:none}
-.pathside.r{left:auto;right:14px}
+.pathside.r{left:auto;right:14px;transform-origin:top right}
 /* Missioni: gemella della Sfida, a destra. Viola, con il blocchetto di post-it che sporge in alto e il conto in un bollino */
 .sfbox.msbox{--z:var(--missions);--zs:var(--missions-dark);width:70px;margin-top:var(--s-5);padding-top:var(--s-10)}
 .msbox .sfill{top:-17px;width:54px}
