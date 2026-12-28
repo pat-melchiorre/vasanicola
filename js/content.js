@@ -988,7 +988,7 @@ const ZONES = [
   { id:"z2", color:"#2284cf", shade:"#1764a0", title:"Mediterraneo", desc:"Sole, sassi e poca acqua, per piante che d’estate non si lamentano. Si vive sul balcone." },
   { id:"z3", color:"#1f9a55", shade:"#157240", title:"Giungla in salotto", desc:"Luce filtrata, aria umida, piante che vogliono attenzioni. Tutte da casa, nessuna al sole." },
   { id:"z4", color:"#d6488d", shade:"#a8306b", title:"Fiori da balcone", desc:"Gerani, petunie, ortensie e bouganville: il balcone della nonna, ma stavolta sopravvive." },
-  { id:"z5", color:"#8e44ad", shade:"#6c3483", title:"Piante carnivore", desc:"Mangiano insetti, bevono solo acqua piovana e ti giudicano. Per ora sono il gran finale." },
+  { id:"z5", color:"#8e44ad", shade:"#6c3483", title:"Piante carnivore", desc:"Mangiano insetti, bevono solo acqua piovana e ti giudicano. Come coinquiline, c’è di peggio." },
   { id:"z6", color:"#3f51b5", shade:"#2c3a8c", title:"Le dive di casa", desc:"Domande difficili sulle piante di casa che conosci, e nuove dive capricciose. Da qui si fa sul serio." },
   { id:"z7", color:"#9c6b2f", shade:"#744f20", title:"Sassi viventi e grasse rare", desc:"Casi difficili su sole e acqua, e succulente che muoiono d’affetto: tieni le mani lontane dall’annaffiatoio." },
   { id:"z8", color:"#00796b", shade:"#00564c", title:"Collezione rara", desc:"Il misto finale: diagnosi su tutto e piante rare per chi ormai sa il fatto suo." }
