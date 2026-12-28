@@ -1017,7 +1017,7 @@ html:has(.modal){overflow:hidden}
 .bfaces span,.bface{flex:none;width:36px;height:36px}
 .bfaces svg,.bface svg{display:block;width:100%;height:100%;overflow:visible}
 @media (max-height:700px){ .bpic svg{width:60px;height:66px}.bwrow{padding-block:var(--s-1)} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
-.bworst svg{flex:none}
+.bworst .bface,.bworst svg{flex:none}   /* la faccina non si allarga come il testo (.sflist li span) */
 .bworst small{color:var(--ink-2)}
 
 /* ===================== Lezione: nuova impaginazione (dic 2026) =====================
