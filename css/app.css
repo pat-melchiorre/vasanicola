@@ -1008,15 +1008,20 @@ html:has(.modal){overflow:hidden}
 /* prima di giocare: chi va mandato via e come. Una riga per gesto */
 .bpic svg{position:relative;z-index:1;display:block}
 .bwho{display:flex;flex-direction:column;margin:var(--s-3) 0 var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
-.bwrow{display:grid;grid-template-columns:104px 1fr;gap:var(--s-2);align-items:center;padding:var(--s-2) var(--s-3)}
+.bwrow{display:grid;grid-template-columns:104px 1fr;gap:var(--s-2);align-items:center;padding:var(--s-1) var(--s-3)}
 .bwrow + .bwrow{border-top:2px solid var(--line)}
 .bwrow b{display:block;font-size:var(--fs-m);line-height:var(--lh-snug)}
 .bwrow small{display:block;font-size:var(--fs-xs);line-height:var(--lh-snug);color:var(--ink-2)}
 .bwrow.good b{color:var(--leaf-dark)}
-.bfaces{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.bfaces span,.bface{flex:none;width:36px;height:36px}
-.bfaces svg,.bface svg{display:block;width:100%;height:100%;overflow:visible}
-@media (max-height:700px){ .bpic svg{width:60px;height:66px}.bwrow{padding-block:var(--s-1)} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
+.bfaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}   /* stesse colonne in ogni riga; anche in cinque stanno su una riga sola */
+.bguest{position:relative}
+.bguest .pminfo{width:100%;height:44px;margin:0;border-radius:var(--r-s)}   /* il disegno è 36px, l'area da toccare è più grande: comoda per un dito */
+.bguest .pminfo[aria-expanded="true"]{background:var(--off-bg)}
+.bguest .pmtip{left:50%;right:auto;bottom:calc(100% + var(--s-1));translate:calc(-50% + var(--dx,0px));width:max-content;padding:var(--s-2) var(--s-3);color:var(--ink);font-weight:var(--fw-semi)}
+.bguest svg,.bface{flex:none;width:36px;height:36px}
+.bguest svg,.bface svg{display:block;overflow:visible}
+.bface svg{width:100%;height:100%}
+@media (max-height:700px){ .bpic svg{width:60px;height:66px}.bwrow{padding-block:0} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
 .bworst .bface,.bworst svg{flex:none}   /* la faccina non si allarga come il testo (.sflist li span) */
 .bworst small{color:var(--ink-2)}
 

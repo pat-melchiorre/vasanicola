@@ -46,11 +46,12 @@ function bugPlant(i){
   const pool = known.length ? known : all, other = pool.filter(p => p !== bugLast);
   return exPick(other.length ? other : pool);
 }
-// Il foglietto con chi va mandato via e come: una riga per gesto, solo i gesti che servono con questa pianta
+// Il foglietto con chi va mandato via e come: una riga per gesto, solo i gesti che servono con questa pianta.
+// Toccando un ospite esce il suo nome, con lo stesso fumetto della "i" (infoTip)
 function bugWho(plant){
   const { bad, good } = ospitiDi(plant);
   return `<div class="bwho">${Object.entries(COME).map(([how, C]) => { const ids = [...bad, ...good].filter(id => OSPITI[id].come === how);
-    return ids.length ? `<div class="bwrow${how === "buono" ? " good" : ""}"><div><b>${C.t}</b><small>${C.s}</small></div><div class="bfaces">${ids.map(id => `<span role="img" aria-label="${OSPITI[id].n}">${ospiteArt(id)}</span>`).join("")}</div></div>` : ""; }).join("")}</div>`;
+    return ids.length ? `<div class="bwrow${how === "buono" ? " good" : ""}"><div><b>${C.t}</b><small>${C.s}</small></div><div class="bfaces">${ids.map(id => `<span class="bguest">${infoTip(OSPITI[id].n, OSPITI[id].n, ospiteArt(id))}</span>`).join("")}</div></div>` : ""; }).join("")}</div>`;
 }
 function bugIntro(i, test){
   const st = STEPS[i], done = S.done.includes(st.id);

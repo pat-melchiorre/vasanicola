@@ -1310,12 +1310,13 @@ function ask(title, text, okLabel, onOk, cancelLabel){
 function whenClosed(m, fn){ const o = new MutationObserver(() => { if (m.isConnected) return; o.disconnect(); setTimeout(fn, 0); }); o.observe(document.body, { childList: true }); }
 const lessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;   // chi ha chiesto al telefono meno animazioni
 // La "i" con il fumetto di spiegazione: dentro un riquadro con position:relative, il fumetto si apre sopra.
-// Si chiude toccandola di nuovo o toccando altrove (lo gestisce modal()).
+// Si chiude toccandola di nuovo o toccando altrove (lo gestisce modal()). Al posto della "i" ci può stare un altro disegno (ic):
+// lo fanno gli ospiti dello Sfratto, che toccati dicono come si chiamano.
 const INFO_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
 // Il punto di domanda, gemello della "i" (stesso cerchio, stesso tratto)
 const ASK_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.4" fill="currentColor"/></svg>`;
 const TIP_MS = 4000;   // quanto resta aperto il fumetto di una "i"
-const infoTip = (text, label = "Come funziona") => `<button class="pminfo" aria-expanded="false" aria-label="${label}">${INFO_IC}</button><span class="pmtip" role="tooltip" hidden>${text}</span>`;
+const infoTip = (text, label = "Come funziona", ic = INFO_IC) => `<button class="pminfo" aria-expanded="false" aria-label="${label}">${ic}</button><span class="pmtip" role="tooltip" hidden>${text}</span>`;
 function modal(html, opt = {}){
   // Regola: mai due finestre una sopra l'altra. Quella nuova prende il posto di quella che c'era:
   // chiude le altre modali, la scheda della pianta nella stanza (che ha un suo sistema) e i fumetti dei termini.
@@ -1375,8 +1376,9 @@ function modal(html, opt = {}){
     const ib = e.target.closest(".pminfo");
     m.querySelectorAll(".pminfo").forEach(b => { const tip = b.nextElementSibling, open = b === ib && tip.hidden;
       tip.hidden = !open; b.setAttribute("aria-expanded", open);
-      // la punta del fumetto va sopra il centro della "i", ovunque sia l'icona (--ax: distanza dal bordo destro del fumetto)
-      if (open) { const t = tip.getBoundingClientRect(), r = b.getBoundingClientRect(); tip.style.setProperty("--ax", `${t.right - (r.left + r.width / 2)}px`); }
+      if (open) { const right = () => tip.getBoundingClientRect().right, r = b.getBoundingClientRect(), set = (k, v) => tip.style.setProperty(k, `${v}px`);
+        set("--dx", 0); set("--dx", Math.min(0, document.documentElement.clientWidth - 8 - right()));   // se sfora a destra dello schermo, rientra
+        set("--ax", right() - (r.left + r.width / 2)); }   // la punta va sopra il centro di quello che hai toccato (--ax: distanza dal bordo destro del fumetto)
       // aperto, si richiude da solo dopo un po'
       clearTimeout(b._t); if (open) b._t = setTimeout(() => { tip.hidden = true; b.setAttribute("aria-expanded", false); }, TIP_MS); });
     if (ib) return;
