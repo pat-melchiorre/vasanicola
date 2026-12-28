@@ -995,6 +995,7 @@ html:has(.modal){overflow:hidden}
 @keyframes bugEat{50%{transform:scale(1.1,.92)}}
 .bug.held svg,.bug.peel svg{animation:weedShake .1s linear infinite alternate}
 .bug.squash svg{transform:scale(1.35,.3);opacity:0;transition:transform var(--t-fast) var(--ease-out),opacity var(--t-base) var(--t-fast)}
+.bug.gone svg{transform:scale(.2);opacity:0;transition:transform var(--t-base) ease-in,opacity var(--t-base) ease-in}   /* un buono che ha finito: svanisce sulla pianta */
 .bug.peck svg{animation:bugPeck .4s ease-in-out}
 @keyframes bugPeck{45%{transform:translate(6px,9px) rotate(16deg)}}
 .bug.ouch svg{animation:koshake var(--t-base)}
@@ -1008,7 +1009,7 @@ html:has(.modal){overflow:hidden}
 .bshout{top:26%;width:100%;text-align:center;color:var(--zs);font-size:var(--fs-3xl);text-shadow:none}
 .bshout.show{animation-duration:1.5s}
 /* prima di giocare: chi va mandato via e come. Una riga per gesto */
-.bpic svg{position:relative;z-index:1;display:block}
+.bpic{--pot:96px}.bpic svg{position:relative;z-index:1;display:block}
 .bwho{display:flex;flex-direction:column;margin:var(--s-3) 0 var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
 .bwrow{display:grid;grid-template-columns:104px 1fr;gap:var(--s-2);align-items:center;padding:var(--s-1) var(--s-3)}
 .bwrow + .bwrow{border-top:2px solid var(--line)}
@@ -1020,12 +1021,32 @@ html:has(.modal){overflow:hidden}
 .bguest .pminfo{width:100%;height:44px;margin:0;border-radius:var(--r-s)}   /* il disegno è 36px, l'area da toccare è più grande: comoda per un dito */
 .bguest .pminfo[aria-expanded="true"]{background:var(--off-bg)}
 .bguest .pmtip{left:50%;right:auto;bottom:calc(100% + var(--s-1));translate:calc(-50% + var(--dx,0px));width:max-content;padding:var(--s-2) var(--s-3);color:var(--ink);font-weight:var(--fw-semi)}
-.bguest svg,.bface{flex:none;width:36px;height:36px}
-.bguest svg,.bface svg{display:block;overflow:visible}
-.bface svg{width:100%;height:100%}
+.bguest svg{flex:none;display:block;width:36px;height:36px;overflow:visible}
 @media (max-height:700px){ .bpic{--pot:60px}.bpic svg{width:60px;height:66px}.bwrow{padding-block:0} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
-.bworst .bface,.bworst svg{flex:none}   /* la faccina non si allarga come il testo (.sflist li span) */
-.bworst small{color:var(--ink-2)}
+/* ---- Partita persa (lossScreen in js/sfida.js): la forma è quella di fine lezione (.lres), senza il verde delle cose andate bene ---- */
+.result.loss h1{color:var(--ink)}
+.loss .kind{margin:0;color:var(--ink-2)}
+.loss .sub{text-wrap:balance}
+.lossart{margin-bottom:var(--s-1)}.lossart.bpic{margin-top:calc(var(--s-3) * -1)}   /* sopra la pianta il disegno ha già il suo spazio vuoto */
+.lossart .bdisc{top:95%}
+.lossart .bug{--x:-.7;left:calc(50% + var(--pot)*var(--x));top:auto;bottom:0;width:calc(var(--pot)*.46);aspect-ratio:1;translate:-50% 0}   /* i colpevoli, ai due lati del vaso */
+.lossart .bug:last-child{--x:.7}
+.lossart .bug svg{width:100%;height:100%}
+.lossart .bug.side:last-child{scale:-1 1}   /* chi è di profilo guarda verso la pianta */
+.lossbar{width:100%;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--off-bg);text-align:left}
+.lossbar .lvhead b{color:var(--ink)}
+.lossbar .bar{height:14px;background:var(--bg)}
+.lossbar .bar i{background:var(--leaf);box-shadow:var(--bar-depth)}
+.loss ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
+.loss li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
+.loss li b{display:block;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);line-height:var(--lh-tight);letter-spacing:.01em}
+.loss li small{display:block;margin-top:var(--s-1);font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2);text-wrap:pretty}
+.lpic{flex:none;display:grid;width:44px;height:44px}
+.lpic svg{grid-area:1/1;width:100%;height:100%;overflow:visible}
+.lpic svg:not(:only-child){width:68%;height:68%}.lpic svg + svg{place-self:end}   /* due nello stesso riquadro: uno in alto a sinistra, l'altro in basso a destra */
+.lossnote{display:flex;align-items:center;gap:var(--s-3);margin:0;text-align:left;font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2)}
+.lossnote svg{flex:none}
+.lossnote:not(:has(svg)){justify-content:center;text-align:center}   /* non è costata niente: resta solo la frase */
 
 /* ===================== Lezione: nuova impaginazione (dic 2026) =====================
    In alto Vasanicola con il fumetto della domanda; in mezzo la pianta; le risposte in basso, nella zona del pollice.
@@ -1698,8 +1719,8 @@ button.prow:active{background:var(--surface)}
 .sfmascot::after,.bplant::before,.bdisc{position:absolute;left:50%;aspect-ratio:1/.175;border-radius:50%;transform:translateX(-50%)}
 .sfmascot::after,.bplant::before{content:"";width:var(--shw);background:rgba(var(--ground),.13)}
 .sfmascot{--shw:80px}.sfmascot::after{bottom:-2px}   /* il vaso della sirena è largo */
-.bpic,.bplant{--shw:calc(var(--pot,96px)*.58)}
-.bpic.wide,.bplant.wide{--shw:calc(var(--pot,96px)*.78)}   /* chi non sta in un vaso ma su un legno (la tillandsia) */
+.bpic,.bplant{--shw:calc(var(--pot)*.58)}
+.bpic.wide,.bplant.wide{--shw:calc(var(--pot)*.78)}   /* chi non sta in un vaso ma su un legno (la tillandsia) */
 .bpic::after,.bplant::before{bottom:5%;translate:0 50%}
 .lvpm .kind{margin:0;color:var(--note-ink-3)}
 .lvpm .lvhead em{font-style:normal;font-size:var(--fs-s);font-weight:var(--fw-heavy)}

@@ -177,23 +177,27 @@ function dryRun(st, fn){
   const real = S; S = structuredClone(S); S.done = S.done.filter(x => x !== st.id); delete S.prog[st.id];
   try { fn(); } finally { S = real; save(); }
 }
-// La partita persa, uguale per Turno di notte e Sfratto: i conti e la schermata.
+// La partita persa, uguale per Turno di notte e Sfratto: i conti e la schermata, che ha la stessa forma di quella di quando vinci (.lres).
 // Perdere usa una tacca come vincere, se la casella non è gratis; se era l'ultima, invece di riprovare si ricarica. Un gioco a tempo però
 // non deve chiudere la strada a nessuno: dalla terza sconfitta di fila (tre, come le tacche) la casella si può saltare, senza gocce.
-// line riceve { lost: le sconfitte di fila, cost: cosa dire della tacca, empty: se il pollice è vuoto }
+// art: il disegno in alto · bar: [quanto hai fatto, su quanto, come si dice]
+// why: cosa mettere sotto "Cosa è andato storto" · next(lost): se c'è, una frase in più prima di riprovare (lost: le sconfitte di fila)
 const LOSS_SKIP = 3;
-function lossScreen({ i, test, title, score, line, list, cls = "", again }){
+function lossScreen({ i, test, art, title, text, bar: [now, max, say], why, next, again }){
   const st = STEPS[i], N = bugs(), replay = S.done.includes(st.id), lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, pays = !replay && !limFree(st);
   if (pays) limUse(st);
   save();
   const left = limLeft(), empty = pays && !left, skip = !test && !replay && lost >= LOSS_SKIP;
   const cost = !pays ? "" : empty ? "Era la tua ultima tacca." : `Ti è costata una tacca, te ne ${left === 1 ? "resta una" : "restano due"}.`;
-  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>${title}</h2><p class="sfscore">${score}</p><p class="sfline">${line({ lost, cost, empty })}</p><ul class="sflist${cls}">${list}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;
-  scrollTo(0, 0);
+  const note = `${cost} ${next?.(lost) || ""}`.trim();
+  app.innerHTML = `<section class="result lres loss">${art}<h1>${title}</h1><p class="sub">${text}</p>
+    <div class="lossbar"><div class="lvhead"><b>${say}</b><em>su ${max}</em></div><div class="bar"><i style="width:0%" data-to="${Math.round(now / max * 100)}"></i></div></div>
+    ${why ? `<div class="kl"><div class="kind">Cosa è andato storto</div>${why}</div>` : ""}
+    <div class="lresbtns">${note && `<p class="lossnote">${pays ? thumbSVG(left / 3, 28) : ""}<span>${note}</span></p>`}
+      <button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;
+  scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
   const back = () => { toNode(i); if (test) toast(DRY_SAY); };
-  document.getElementById("quit").onclick = document.getElementById("gmBack").onclick = back;
+  document.getElementById("gmBack").onclick = back;
   document.getElementById("gmAgain").onclick = again;   // col pollice scarico chi riapre la casella trova la finestra per ricaricarlo
   if (skip) document.getElementById("gmSkip").onclick = () => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); };
 }
@@ -369,8 +373,10 @@ function nightResult(seed, ev, night){
       replay, test, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, dLabel: "Piante salvate", drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE };
     return finishLesson();
   }
-  const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
-  lossScreen({ i, test, title: "Turno finito", score: `<b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, again: () => nightIntro(i, test),
-    line: ({ cost, empty }) => `Ne servivano ${night.goal}. ${cost} ${empty ? "" : "Il sonno non arriva comunque: tanto vale riprovare."}`,
-    list: rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>` });
+  const dead = ev.map(([, r], k) => r < 0 && q[k]).filter(Boolean);
+  lossScreen({ i, test, art: `<div class="lossart">${mascot(72, "sad")}</div>`, title: "Turno da rifare", again: () => nightIntro(i, test),
+    text: me.saved ? "Il sonno non arriva comunque: tanto vale riprovare." : "Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.",
+    bar: [me.saved, night.goal, `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`],
+    // le piante sbagliate, nelle stesse card di quando vinci
+    why: dead.length && `<div class="kcar">${dead.map(p => `<div class="kcard">${plantSVG(p.plant, 56, "appassita")}<div class="t"><b>${PLANTS[p.plant].name}</b><small>Era: ${CAUSES[p.cause].toLowerCase()}</small></div></div>`).join("")}</div>` });
 }

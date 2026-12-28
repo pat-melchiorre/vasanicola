@@ -476,7 +476,8 @@ function levelBadge(n, size = 120){
   const s = badgeSides(n), poly = (r, cy) => Array.from({ length:s }, (_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / s; return `${(60 + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
   const shape = (r, cy, fill) => s ? `<polygon points="${poly(r, cy)}" fill="${fill}" stroke="${fill}" stroke-width="10" stroke-linejoin="round"/>` : `<circle cx="60" cy="${cy}" r="${r}" fill="${fill}"/>`;
   const R = s === 3 ? 50 : 44, cy = s === 3 ? 66 : 60;   // il triangolo è più "basso": lo alzo e lo allargo un po'
-  const rays = s ? "" : `<g fill="#FFAA1D">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r => `<rect x="56" y="4" width="8" height="16" rx="4" transform="rotate(${r} 60 60)"/>`).join("")}</g>`;
+  // i raggi finiscono sotto il disco (che sta sopra, raggio 40): così spuntano tutti dal bordo, senza la punta tonda interna in vista
+  const rays = s ? "" : `<g fill="#FFAA1D">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r => `<rect x="56" y="4" width="8" height="26" rx="4" transform="rotate(${r} 60 60)"/>`).join("")}</g>`;
   return `<svg class="lvbadge" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${rays}${shape(s ? R : 40, cy + 4, "#E39A14")}${shape(s ? R : 40, cy, "#FFC83D")}${shape(s ? R - 12 : 30, cy, "#FFD96B")}
   <ellipse cx="${s ? 46 : 46}" cy="${cy - (s === 3 ? 8 : 16)}" rx="7" ry="4" transform="rotate(-35 46 ${cy - 12})" fill="#fff" opacity=".6"/>
   <text x="60" y="${cy + 11}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="${n > 9 ? 30 : 34}" fill="#9A5B00">${n}</text></svg>`;

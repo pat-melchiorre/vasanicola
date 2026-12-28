@@ -16,10 +16,11 @@ const BUG = {
   PEEL: .5,                       // secondi di pressione per staccare chi è attaccato
   SWIPE: 260, THROW: 240,         // velocità minima del dito (px al secondo) per scacciare e per lanciare
   OOPS: { hp: 8, pt: 2 },         // toccare uno che aiuta: quanto ci resta male la pianta e quanti punti si perdono
+  HELP: 4,                        // quanto fa bene uno che mangia i parassiti quando non ne trova
   EASE: .12, EASE_MAX: 3          // ogni sconfitta di fila sulla stessa casella: gli ospiti rallentano del 12% (al massimo 3 volte)
 };
 // Le tre ondate: [da che secondo, a che secondo, ogni quanti secondi arriva qualcuno, quanti tipi diversi di abusivi]
-const BUG_WAVES = [[1, 17, 2.1, 3], [20, 37, 1.5, 5], [40, 57, 1.1, 99]], BUG_BOSS = 44;
+const BUG_WAVES = [[1, 17, 2.5, 3], [20, 37, 1.9, 5], [40, 57, 1.45, 99]], BUG_BOSS = 44;
 const BUG_FACES = ["sana", "assetata", "appassita", "secca"];   // come sta la pianta, dalla migliore alla peggiore
 const BUG_SHOUT = ["Arrivano!", "Seconda ondata", "Ultima ondata"];
 // Cosa dicono uscendo
@@ -31,7 +32,7 @@ const BUG_TIPS = {
   lancia: "Questo no, a schiacciarlo fa impressione. Prendilo col dito e lancialo fuori dallo schermo.",
   scaccia: "Chi vola si scaccia: passaci sopra col dito, veloce, come d’estate quando vorresti dormire.",
   stacca: "La cocciniglia si incolla alla pianta e non molla. Tieni premuto finché si stacca.",
-  buono: "Non tutti gli ospiti sono abusivi: questo lavora per la pianta. Non toccarlo e lascialo passare."
+  buono: "Non tutti gli ospiti sono abusivi: questo aiuta la pianta. Non toccarlo: arriva, fa il suo lavoro e sparisce."
 };
 
 let B = null;            // la partita in corso
@@ -72,7 +73,7 @@ function bugIntro(i, test){
 function bugPlan(plant, k, tut){
   const { bad, good, boss } = ospitiDi(plant), kinds = tut ? bad : shuffle(bad), nice = tut ? good : shuffle(good), seen = new Set(), out = [{ t: BUG_BOSS, id: boss }];
   let last = null, n = 0;
-  BUG_WAVES.forEach(([from, to, every, types], w) => { const pool = kinds.slice(0, types), slow = tut && !w ? 1.7 : 1;   // i primi della prima volta arrivano larghi: c'è da leggere
+  BUG_WAVES.forEach(([from, to, every, types], w) => { const pool = kinds.slice(0, types), slow = tut && !w ? 1.25 : 1;   // i primi della prima volta arrivano larghi: c'è da leggere
     for (let t = from, j = 0; t <= to; t += every * slow * (.8 + Math.random() * .4) / k, j++) {
       const id = j % 4 === 2 ? nice[n++ % nice.length] : pool.find(x => !seen.has(x)) || exPick(pool.filter(x => x !== last));
       seen.add(id); last = id; out.push({ t, id });
@@ -85,11 +86,11 @@ function bugStart(i, plant, test){
   ambience(null);
   const st = STEPS[i], zi = ZONES.findIndex(z => z.id === st.zone), z = ZONES[zi], lost = bugs().lost[st.id] || 0;
   // k: quanto vanno svelti (e fitti). Un po' di più a ogni zona e nella seconda casella, un po' di meno se hai già perso o vuoi meno
-  // movimento. Provato con giocatori finti: chi è lento vince quasi sempre in zona 1, uno medio perde ogni tanto dalla 6 in poi
-  const k = (.86 + zi * .05 + (st.bugs - 1) * .04 - Math.min(BUG.EASE_MAX, lost) * BUG.EASE) * (lessMotion() ? .8 : 1);
+  // movimento. Provato con giocatori finti: uno lento vince quasi sempre, uno alle prime armi sempre in zona 1 e una volta su due in zona 4
+  const k = (.72 + zi * .05 + (st.bugs - 1) * .04) * (1 - Math.min(BUG.EASE_MAX, lost) * BUG.EASE) * (lessMotion() ? .8 : 1);
   app.innerHTML = `<section class="lesson bugs" style="--z:${z.color};--zs:${z.shade}" aria-label="Sfratto: gioco d’azione a tocchi">
     <div class="bfield"><div class="bdisc"></div><div class="bplant${bugWide(plant)}"></div></div>
-    <div class="sfhud"><button id="quit" aria-label="Metti in pausa">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b>0</b><small>fuori</small></div></div>
+    <div class="sfhud"><button id="quit" aria-label="Metti in pausa">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b>0</b><small>sfrattati</small></div></div>
     <div class="sffx bshout" role="status"></div><div class="sfcount">3</div></section>`;
   const q = s => app.querySelector(s);
   B = { i, st, plant, test, k, field: q(".bfield"), pot: q(".bplant"), disc: q(".bdisc"), bar: q(".sftime"), sc: q(".sfsc b"), shout: q(".bshout"),
@@ -133,8 +134,9 @@ function bugHurt(n, who){ B.hp -= n; B.hurt[who] = (B.hurt[who] || 0) + n; }
 function bugHeal(n){ B.hp = Math.min(BUG.HP, B.hp + n); }
 
 /* --- Gli ospiti --- */
-// st: go (arriva), on (sulla pianta, mangia), work (un buono al lavoro), held (in mano), out (volato via), flat (schiacciato), bye (se ne va)
-const bugLive = g => !(g.wait > 0) && ["go", "on", "work"].includes(g.st);
+// st: go (arriva), on (sulla pianta, mangia), held (in mano), out (volato via), flat (sparisce sul posto: schiacciato, mangiato, o un buono
+// che ha finito), bye (se ne va)
+const bugLive = g => !(g.wait > 0) && ["go", "on"].includes(g.st);
 function bugAdd(id, x, y, more){
   const o = OSPITI[id], el = document.createElement("div"), [bw, bh] = o.box || [1, 1], w = o.s * BUG.SIZE, h = w * bh / bw;
   el.className = "bug" + (o.va === "volo" || o.boss ? " fly" : ""); el.style.width = `${w}px`; el.style.height = `${h}px`;
@@ -183,6 +185,8 @@ function bugSay(x, y){
 function bugShout(text, cls = ""){ const e = B.shout; e.textContent = text; e.className = `sffx bshout ${cls}`; void e.offsetWidth; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 1500); }
 function bugScore(n){ B.score = Math.max(0, B.score + n); B.sc.textContent = B.score; }
 const bugGone = g => { g.tag?.remove(); g.el.remove(); B.list.splice(B.list.indexOf(g), 1); };
+// Sparisce dov'è: "squash" schiacciato, "gone" svanito (i buoni)
+function bugVanish(g, cls){ g.st = "flat"; g.left = .35; g.tag?.remove(); g.tag = null; g.el.classList.add(cls); }
 
 /* --- I gesti: cosa succede a chi li subisce --- */
 function bugTap(g){
@@ -193,7 +197,7 @@ function bugTap(g){
     return;
   }
   if (g.o.boss) { bugScore(3); return bugLeave(g); }
-  bugScore(1); bugSay(g.x, g.y); g.st = "flat"; g.left = .35; g.tag?.remove(); g.tag = null; g.el.classList.add("squash");
+  bugScore(1); bugSay(g.x, g.y); bugVanish(g, "squash");
 }
 // Volato via: lanciato, scacciato o staccato (fall: cade giù). free: scappa da solo a fine partita, niente punti
 function bugFling(g, vx, vy, { fall = 0, free } = {}){
@@ -204,7 +208,7 @@ function bugFling(g, vx, vy, { fall = 0, free } = {}){
 }
 // Toccato uno che aiuta: scappa offeso, la pianta ci resta male e si perdono punti
 function bugOops(g){
-  B.wrong++; bugHurt(BUG.OOPS.hp, "tu"); bugScore(-BUG.OOPS.pt); sfx("ko"); navigator.vibrate?.([20, 40, 20]);
+  B.wrong++; bugHurt(BUG.OOPS.hp, g.id); bugScore(-BUG.OOPS.pt); sfx("ko"); navigator.vibrate?.([20, 40, 20]);
   bugTag(g, `<b>Era ${g.o.un}!</b> −${BUG.OOPS.pt}`, "bad"); bugLeave(g);
 }
 // Se ne va per conto suo, dal lato più vicino
@@ -313,7 +317,6 @@ function bugWalk(g, dt){
     else bugHurt(o.m * dt, g.id);
     return;
   }
-  if (g.st === "work") return bugWork(g, dt);
   if (g.daze > 0) { g.daze -= dt; return; }
   // cammina verso la meta, ognuno a modo suo: ondeggiando, in fila, a salti, a scatti, volando di qua e di là
   const dx = g.tx - g.x, dy = g.ty - g.y, d = Math.hypot(dx, dy), fly = o.va === "volo", beat = (g.age * 1.1 + g.ph) % 1;
@@ -324,24 +327,18 @@ function bugWalk(g, dt){
   if (g.st === "bye") { if (d < 24 || g.x < -g.w || g.x > B.W + g.w || g.y < -g.w || g.y > B.H + g.w) bugGone(g); return; }
   if (d > 5 + v * dt) return;
   if (g.away) { g.away = false; Object.assign(g, { v: 120 }, bugPerch(g.x < B.x ? -1 : 1)); return; }
-  if (o.come === "buono") { g.st = "work"; g.left = o.pranzo ? .12 : o.mangia ? 4.5 : 1.7; g.next = .5; }
-  else { g.st = "on"; g.el.classList.remove("fly"); if (!o.boss) g.el.classList.add("eat"); sfx("bite"); }
+  if (o.come === "buono") return bugHelp(g);
+  g.st = "on"; g.el.classList.remove("fly"); if (!o.boss) g.el.classList.add("eat"); sfx("bite");
 }
-// I buoni sulla pianta: chi mangia i parassiti salta addosso al più vicino, gli altri fanno bene e basta. Poi se ne vanno
-function bugWork(g, dt){
-  const o = g.o, p = g.prey;
-  if (p) { const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy); if (!bugLive(p)) g.prey = null;
-    else if (d < 12) { g.prey = null; g.next = .7; bugScore(1); bugSpark(p.x, p.y); sfx("squash"); bugGone(p); }
-    else { g.a = Math.atan2(dy, dx); g.x += dx / d * Math.min(d, 380 * dt); g.y += dy / d * Math.min(d, 380 * dt); }
-    return; }
-  if (o.mangia && (g.next -= dt) <= 0) { g.next = .4;
-    let min = B.R * 1.3; for (const q of B.list) { const d = Math.hypot(q.x - g.x, q.y - g.y);
-      if (bugLive(q) && !q.o.boss && q.o.come !== "buono" && (o.mangia === "tutti" || o.mangia.includes(q.id)) && d < min) { min = d; g.prey = q; } } }
-  if ((g.left -= dt) > 0) return;
-  const good = o.cura || o.pranzo;
-  if (good) { bugHeal(good); sfx("grow"); B.pot.classList.remove("yum"); void B.pot.offsetWidth; B.pot.classList.add("yum"); }
-  if (o.pranzo || o.terra) { if (o.pranzo) bugFx("bsay", "Gnam.", 1100).style.cssText = `left:${g.x}px;top:${g.y - 20}px`; return bugGone(g); }   // mangiato, o sparito nella terra
-  bugLeave(g);
+// Un buono è arrivato alla pianta: fa il suo lavoro in un colpo e sparisce, così non resta in mezzo agli altri.
+// Chi mangia i parassiti si prende quelli che ha attorno; gli altri (e lui, se non trova niente) la fanno stare meglio
+function bugHelp(g){
+  const o = g.o, prey = !o.mangia ? [] : B.list.filter(q => bugLive(q) && !q.o.boss && q.o.come !== "buono" && (o.mangia === "tutti" || o.mangia.includes(q.id)) && Math.hypot(q.x - g.x, q.y - g.y) < B.R);
+  prey.forEach(q => { bugScore(1); bugSpark(q.x, q.y); bugVanish(q, "squash"); });
+  bugHeal(o.cura || o.pranzo || (prey.length ? 0 : BUG.HELP)); sfx("grow"); bugSpark(g.x, g.y);
+  B.pot.classList.remove("yum"); void B.pot.offsetWidth; B.pot.classList.add("yum");
+  if (o.pranzo) bugFx("bsay", "Gnam.", 1100).style.cssText = `left:${g.x}px;top:${g.y - 20}px`;
+  bugVanish(g, "gone");
 }
 // Il gatto: u è quanto è entrata la zampa (0 fuori, 1 al vaso). Avanza da solo, ogni tocco la respinge
 function bugCat(g, dt){
@@ -394,13 +391,20 @@ function bugResult(b){
     // la pianta difesa si conosce un po' meglio, ma solo se l'hai già scoperta: le presentazioni si fanno nelle lezioni
     const before = {}, gained = {}, met = S.discovered.includes(plant); if (met) { before[plant] = kOf(plant); gained[plant] = 1; S.knowledge[plant] = Math.min(RULES.knowledgeMax, kOf(plant) + 1); }
     L = { i, li: 0, step: st, items: [], idx: 0, mistakes: b.wrong, gained, before, seen: met ? [plant] : [], replay, test, drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE,
-      title: `${score} ${score === 1 ? "ospite" : "ospiti"} fuori`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
+      title: `${score} ${score === 1 ? "ospite sfrattato" : "ospiti sfrattati"}`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
     return finishLesson();
   }
-  // chi ha fatto più danni, col gesto giusto per la prossima volta
-  const list = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id === "tu" ? `<li>${mascot(38, "sad")}<span>Tu<small>Hai toccato chi lavorava per la pianta</small></span></li>`
-    : `<li><span class="bface">${ospiteArt(id)}</span><span>${OSPITI[id].n}<small>${COME[OSPITI[id].come].t}: ${OSPITI[id].l || COME[OSPITI[id].come].s}</small></span></li>`).join("");
-  const s = Math.ceil(BUG.TIME - b.t);
-  lossScreen({ i, test, title: "Si sono presi la casa", score: `<b>${score}</b> fuori`, list, cls: " bworst", again: () => bugIntro(i, test),   // js/sfida.js
-    line: ({ lost, cost }) => `Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}` });
+  // cosa è andato storto: i due guai peggiori. Gli amici della pianta toccati per sbaglio contano come uno solo
+  const hurt = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).map(([id]) => id), bad = hurt.filter(id => OSPITI[id].come !== "buono"), friends = hurt.filter(id => !bad.includes(id));
+  const row = (pic, name, text) => `<li><span class="lpic">${pic}</span><div><b>${name}</b><small>${text}</small></div></li>`;
+  const why = bad.map(id => [b.hurt[id], row(ospiteArt(id), OSPITI[id].n, OSPITI[id].h || COME[OSPITI[id].come].h)]);
+  if (b.wrong) why.push([b.wrong * BUG.OOPS.hp, row(friends.slice(0, 2).map(id => ospiteArt(id)).join(""), "Amici della pianta",
+    `${b.wrong === 1 ? "Ne hai toccato uno" : `Li hai toccati ${b.wrong} volte`}: lasciali stare.`)]);
+  const s = Math.floor(b.t), who = theName(plant), party = [...new Set([...bad.filter(id => id !== "gatto"), ...ospitiDi(plant).bad])].slice(0, 2);   // del gatto c'è solo la zampa
+  lossScreen({ i, test, title: "Si sono presi la casa", again: () => bugIntro(i, test),   // js/sfida.js
+    art: `<div class="sfmascot bpic lossart${bugWide(plant)}"><i class="bdisc"></i>${plantSVG(plant, 96, "secca")}${party.map(id => `<span class="bug party${OSPITI[id].side ? " side" : ""}">${ospiteArt(id)}</span>`).join("")}</div>`,
+    text: `${!score ? "Nessun ospite sfrattato" : `Hai sfrattato ${score === 1 ? "un ospite" : `${score} ospiti`}`}, ${score ? "ma" : "e"} ${who} non ha retto.`,
+    bar: [s, BUG.TIME, `Hai resistito ${s} ${s === 1 ? "secondo" : "secondi"}`],
+    why: `<ul>${why.sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]).join("")}</ul>`,
+    next: lost => lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano." });
 }

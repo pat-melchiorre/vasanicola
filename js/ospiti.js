@@ -138,10 +138,10 @@ const OART = {
    I buoni: mangia = chi mangiano quando arrivano; cura = quanto fanno bene alla pianta; un = il nome con l'articolo.
    vero: la curiosità mostrata a fine partita. Devono essere fatti veri, controllati. */
 const COME = {
-  tap:    { t: "Schiaccia",    s: "un tocco",             l: "schiaccia" },
-  lancia: { t: "Lancia via",   s: "prendi e trascina",    l: "lancia via" },
-  scaccia:{ t: "Scaccia",      s: "passa il dito",        l: "passa il dito" },
-  stacca: { t: "Stacca",       s: "tieni premuto",        l: "tieni premuto" },
+  tap:    { t: "Schiaccia",    s: "un tocco",             l: "schiaccia",     h: "Si schiaccia con un tocco." },
+  lancia: { t: "Lancia via",   s: "prendi e trascina",    l: "lancia via",    h: "Si prende e si trascina via." },
+  scaccia:{ t: "Scaccia",      s: "passa il dito",        l: "passa il dito", h: "Si scaccia passandoci sopra il dito." },
+  stacca: { t: "Stacca",       s: "tieni premuto",        l: "tieni premuto", h: "Si stacca tenendo premuto." },
   buono:  { t: "Lascia stare", s: "pagano l’affitto",     l: "lascia stare" }
 };
 const VOLANTI = ["moscerino", "moscabianca", "farfallina", "moscaolivo", "moscafrutta", "tignola", "minatrice"];
@@ -150,7 +150,7 @@ const OSPITI = {
   formica:     { n: "Formica", come: "tap", s: 38, t: 6.5, m: .9, many: 4, va: "fila", vero: "Le formiche proteggono gli afidi per farsi dare la melata: un allevamento, con tanto di buttafuori." },
   ragnetto:    { n: "Ragnetto rosso", come: "tap", s: 34, t: 4.6, m: 1.5, many: 2, vero: "Il ragnetto rosso non è un insetto: è un acaro, parente dei ragni, e adora l’aria secca dei termosifoni." },
   tripide:     { n: "Tripide", come: "tap", s: 38, t: 6, m: 1.5, many: 2, va: "salti", vero: "Il tripide è lungo un millimetro e gratta le foglie, che diventano argentate." },
-  sputacchina: { n: "Sputacchina", come: "tap", s: 50, t: 8, m: 1.8, hp: 2, vero: "La schiuma è la casa della sputacchina giovane: resta nascosta lì dentro finché non cresce." },
+  sputacchina: { n: "Sputacchina", come: "tap", s: 50, t: 8, m: 1.8, hp: 2, h: "Si schiaccia in due tocchi.", vero: "La schiuma è la casa della sputacchina giovane: resta nascosta lì dentro finché non cresce." },
   blatta:      { n: "Blatta", come: "tap", s: 52, t: 4.4, m: 2.6, va: "scatti", vero: "Le blatte rosicchiano davvero le orchidee, di notte: radici, boccioli e fiori." },
   cocciniglia: { n: "Cocciniglia", come: "stacca", s: 46, t: 9, m: 1.9, vero: "La cocciniglia si stacca davvero a mano: cotton fioc, alcol e pazienza." },
   carminio:    { n: "Cocciniglia del carminio", come: "stacca", s: 46, t: 9, m: 1.9, art: () => OART.cocciniglia(["#c22a4a", "#8f1a34"]), vero: "Questa cocciniglia, schiacciata, è rosso vivo: è il carminio, il colorante E120 di caramelle e rossetti." },
@@ -185,8 +185,8 @@ const OSPITI = {
   ragnopranzo: { n: "Ragno", un: "un aiutante", come: "buono", s: 54, t: 8, mangia: VOLANTI, cura: 5, art: () => OART.ragno(), vero: "Certi ragni vivono dentro gli ascidi della nepenthes e la aiutano a prendere le mosche." },
 
   // i guai grossi, uno per partita, nell'ultima ondata
-  gatto:       { n: "Gatto", come: "tap", boss: 1, hp: 5, box: [222, 118], s: 214, m: 12, l: "respingi la zampa", vero: "Per un gatto la terra del vaso è una lettiera. Qualche sasso sopra e cambia idea." },
-  piccione:    { n: "Piccione", come: "scaccia", boss: 1, hp: 3, box: [118, 100], s: 112, m: 4, l: "passa il dito", vero: "I piccioni cercano semi nella terra e rametti per il nido. Il tuo vaso è un supermercato." }
+  gatto:       { n: "Gatto", come: "tap", boss: 1, hp: 5, box: [222, 118], s: 214, m: 12, l: "respingi la zampa", h: "Si respinge toccando la zampa.", vero: "Per un gatto la terra del vaso è una lettiera. Qualche sasso sopra e cambia idea." },
+  piccione:    { n: "Piccione", come: "scaccia", boss: 1, hp: 3, box: [118, 100], s: 112, m: 4, l: "passa il dito", h: "Si scaccia col dito, più volte.", vero: "I piccioni cercano semi nella terra e rametti per il nido. Il tuo vaso è un supermercato." }
 };
 const ospiteArt = (id, art) => { const o = OSPITI[id], [w, h] = o.box || [64, 64];   // art: un altro disegno al posto del suo
   return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${(art || o.art || OART[id])()}</svg>`; };
