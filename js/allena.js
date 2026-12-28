@@ -72,7 +72,7 @@ let LM = null;
 // Solo le caselle già aperte di questa zona
 function lampoPool(zone){
   const cur = curStep(), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1).filter(s => !zone || s.zone === zone);
-  return open.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.t === "tf");
+  return open.flatMap(writtenOf).filter(it => it.t === "tf");
 }
 function startLampo(zone){
   const pool = shuffle(lampoPool(zone));

@@ -106,7 +106,6 @@ const BANK = {
     { t:"mc", plant:"orchidea", q:"Durante il rinvaso, quali radici dell’orchidea tagli?", o:["Solo quelle secche o marce","Tutte a metà, così si rinforzano","Nessuna, neanche quelle marce: porta male"], a:0, why:"Le radici sode, verdi o argentate, sono il suo motore. Quelle vuote e secche o molli e marroni si tolgono." }
   ]],
   j4:[[
-    { t:"tf", plant:"orchidea", q:"Qualche grado di differenza tra giorno e notte aiuta la phalaenopsis a fare un nuovo stelo di fiori.", a:true, why:"In autunno notti più fresche le danno il segnale. In una casa sempre a 24 gradi ci mette di più." },
     { t:"mc", plant:"felce", q:"La felce perde qualche fronda vecchia e gialla in basso. È grave?", o:["Se sono poche, è il ricambio normale","Sì, è finita: va buttata subito","Vuol dire che vuole il sole pieno"], a:0, why:"Le fronde vecchie lasciano il posto a quelle nuove. Si preoccupa se ingialliscono anche le giovani." },
     { t:"tf", plant:"calathea", q:"Le calathee che teniamo in casa fioriscono raramente.", a:true, why:"Si coltivano per le foglie. Tranne qualche specie, in appartamento i fiori sono un evento raro." }
   ],[
@@ -176,7 +175,6 @@ const BANK = {
     { t:"mc", plant:"dionea", q:"Quante prede bisogna dare a una dionea che vive all’aperto?", o:["Nessuna: le cattura da sola","Una al giorno, data a mano con la pinzetta","Una bistecca la domenica, come premio"], a:0, why:"All’aperto si arrangia benissimo. Nutrirla a mano è un passatempo, non un obbligo." }
   ],[
     { t:"tf", plant:"nepenthes", q:"La nepenthes si può appendere vicino a una finestra luminosa, con le anfore che pendono.", a:true, why:"In natura si arrampica e lascia penzolare le anfore. In un vaso appeso si vede tutta la sua stranezza." },
-    { t:"place", plant:"drosera", q:"Dove sta meglio una drosera tenuta in casa?", a:["sole"], why:"Senza tanta luce perde le goccioline e si allunga. Il termosifone le secca l’aria e la torba." },
     { t:"tf", plant:"drosera", q:"La drosera capensis è una delle carnivore più facili da tenere in casa.", a:true, why:"Non va in letargo, cresce in fretta e perdona parecchio. Basta acqua senza sali e tanta luce." }
   ]],
   c4:[[

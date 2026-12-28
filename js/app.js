@@ -52,8 +52,8 @@ const lessonCount = st => st.night || st.bugs ? 1 : authored(st).length * RULES.
 const themeOf = li => Math.floor(li / RULES.rounds);   // il tema (posto in authored) della lezione li; dopo l'ultimo c'è l'allenamento
 const lessonTitle = (st, li) => { const t = authored(st)[themeOf(li)];
   return t ? t.title + (li % RULES.rounds ? " bis" : "") : st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento"; };
-// Chiave di una domanda (il testo), per ricordare quelle viste
-const qKey = it => it.q || it.title || "";
+// Chiave di una domanda, per ricordare quelle viste: il testo, o key se il testo da solo non basta (genOdd in js/esercizi.js)
+const qKey = it => it.key || it.q || it.title || "";
 // Storico delle domande viste: sta in una chiave a parte, così "Ricomincia da zero" non lo cancella
 // e chi riparte da capo trova prima le domande che non ha mai visto.
 const SEEN_KEY = "vasanicola.seen";
@@ -61,25 +61,29 @@ let SEEN = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "n
 if (!SEEN) { SEEN = { n:0, q:{} }; (S.recent || []).slice().reverse().forEach(k => SEEN.q[k] = ++SEEN.n); }   // eredita il vecchio elenco
 const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {} };
 function markSeen(it){ const k = qKey(it); if (!k) return; SEEN.q[k] = ++SEEN.n; saveSeen(); }
+// Quante domande fa hai visto questa. Una mai vista vale più di tutte
+const agoOf = it => { const t = SEEN.q[qKey(it)]; return t ? SEEN.n - t : 1e6; };
 // Sceglie n domande dal mazzo: prima le mai viste (in ordine casuale), poi le viste da più tempo.
 // Un pizzico di caso evita che due giri con lo stesso storico escano identici. first: le domande che passano davanti a tutte.
 function pick(pool, n, first = () => false){
   const uniq = [...new Map(pool.map(it => [qKey(it), it])).values()];
-  const score = it => { const t = SEEN.q[qKey(it)]; return (first(it) ? 2e6 : 0) + (t ? SEEN.n - t : 1e6) + Math.random() * 6; };
-  return uniq.map(it => [it, score(it)]).sort((x, y) => y[1] - x[1]).slice(0, n).map(x => x[0]);
+  const best = (x, y) => y[1] - x[1];
+  const list = uniq.map(it => [it, (first(it) ? 2e6 : 0) + agoOf(it) + Math.random() * 6]).sort(best);
+  // dal terzo in poi i vero/falso vanno in coda a tutto, sennò la lezione è un interrogatorio
+  let tf = 0; list.forEach(x => { if (x[0].t === "tf" && ++tf > 2) x[1] -= 4e6; });
+  return list.sort(best).slice(0, n).map(x => x[0]);
 }
-// Il mazzo di una lezione: le domande scritte per lei più quelle della banca (js/domande.js) dello stesso livello.
-// Il ripasso di zona (stella) pesca da tutte le lezioni delle caselle della sua zona.
+// Il mazzo di una lezione: le domande scritte per il suo tema più quelle della banca (js/domande.js) dello stesso livello.
+// Il ripasso di zona (stella) pesca da tutti i temi delle caselle della sua zona.
 const bankOf = (st, li) => ((typeof BANK !== "undefined" && BANK[st.id]) || [])[li] || [];
-function lessonPool(st, k){
-  if (st.icon === "star") return [...st.items, ...STEPS.filter(x => x.zone === st.zone && x !== st).flatMap(x => authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]))];
-  return [...authored(st)[k].items, ...bankOf(st, k)];
-}
+const poolOf = (st, k) => [...authored(st)[k].items, ...bankOf(st, k)];
+const writtenOf = st => authored(st).flatMap((l, k) => poolOf(st, k));   // tutte le domande scritte di una casella
+const nodesOf = st => st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];   // le caselle da cui pesca
+const lessonPool = (st, k) => st.icon === "star" ? nodesOf(st).flatMap(writtenOf) : poolOf(st, k);
 // Nel ripasso di zona passano davanti le piante che non conosci ancora davvero: così a fine zona di solito le hai scoperte tutte
 const weakFirst = st => st.icon === "star" ? it => it.plant && kOf(it.plant) < RULES.knowledgeMax : undefined;
 function practiceItems(st){
-  const nodes = st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];
-  const pool = nodes.flatMap(x => [...authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
+  const pool = nodesOf(st).flatMap(x => [...writtenOf(x), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
   return mixLesson(st, pick(pool, 6, weakFirst(st)));   // mescola con le domande nuove (js/esercizi.js)
 }
 // Ogni lezione scritta ora pesca dal suo mazzo lo stesso numero di domande che aveva prima

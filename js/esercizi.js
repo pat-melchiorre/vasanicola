@@ -11,8 +11,6 @@
 // --- Completa la frase: scritte a mano, per le prime due zone (le vedono tutti). o[a] è la risposta giusta. ---
 const CLOZE = {
   s1: [
-    { plant:"basilico", q:"Per avere un basilico più folto, togli le punte sopra una ___ di foglie.", o:["coppia", "radice", "fila di fiori"], a:0, why:"Cimando sopra una coppia di foglie, da lì partono due rametti nuovi: la pianta si infittisce." },
-    { plant:"basilico", q:"Il basilico vuole almeno ___ ore di luce al giorno.", o:["6", "2", "1"], a:0, why:"Almeno 6 ore, meglio se di sole. Con meno luce si allunga e fa foglie piccole." },
     { plant:"basilico", q:"Quando il basilico fiorisce, le foglie diventano più ___.", o:["dure e amare", "dolci", "grandi"], a:0, why:"Fiorire gli toglie energia: le foglie peggiorano. Togli i fiori appena spuntano." },
     { plant:"basilico", q:"Nel vaso del supermercato ci sono ___ piantine strette insieme.", o:["decine di", "una sola", "due"], a:0, why:"Sono decine di piantine che si rubano spazio: dividile in gruppetti e rinvasale." }
   ],
@@ -61,11 +59,7 @@ const ruleOf = id => (PLANTS[id].care.rule || "").replace(/\.$/, "");
 // Piante che non hanno senso qui: niente terra (tillandsia, vanda) o sempre nell'acqua (carnivore da torbiera)
 const exSoil = id => PLANTS[id] && id !== "tillandsia" && !PLANTS[id].noPot && !PLANTS[id].bog;
 // Le piante di cui parla una casella (le prende dalle sue domande)
-function stepPlants(st){
-  const nodes = st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];
-  const all = nodes.flatMap(x => [...x.items, ...(((typeof BANK !== "undefined" && BANK[x.id]) || []).flat())]);
-  return [...new Set(all.map(it => it.plant).filter(p => p && PLANTS[p]))];
-}
+const stepPlants = st => [...new Set(nodesOf(st).flatMap(writtenOf).map(it => it.plant).filter(p => p && PLANTS[p]))];
 // Le piante già incontrate fino a questa casella (per "trova l'intrusa" servono più piante)
 const knownPlants = st => [...new Set(STEPS.slice(0, STEPS.indexOf(st) + 1).flatMap(stepPlants))];
 
@@ -108,7 +102,7 @@ function genOdd(st){
     return { o:[...shuffleArr(rare).slice(0, 3), odd], a:odd, q:"Tre reggono settimane senz’acqua. Quale beve spesso?", why:`${PLANTS[odd].name} ha sete ogni ${PLANTS[odd].care.thirsty} giorni circa. Le altre reggono anche due settimane.` }; });
   if (!variants.length) return null;
   const v = exPick(variants)();
-  return { t:"odd", ...v, o: shuffleArr(v.o), gen:true };
+  return { t:"odd", ...v, key: v.q + v.a, o: shuffleArr(v.o), gen:true };   // stesso testo ma un'altra intrusa: è un'altra domanda
 }
 
 // --- Dove la metto? Quattro posti della casa; per ogni pianta quelli dove sta bene (anche più d'uno) ---
@@ -134,22 +128,24 @@ const PLACE = {
   calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno"], nepenthes:["bagno"], tillandsia:["bagno"]
 };
 function genPlace(st){
-  const pool = stepPlants(st).filter(p => PLACE[p]); if (!pool.length) return null;
+  // chi ha già una domanda scritta sul suo posto in casa resta fuori: sarebbe la stessa due volte
+  const has = nodesOf(st).flatMap(writtenOf).filter(it => it.t === "place" && !it.area).map(it => it.plant);
+  const pool = stepPlants(st).filter(p => PLACE[p] && !has.includes(p)); if (!pool.length) return null;
   const id = exPick(pool), ok = PLACE[id], n = PLANTS[id].name;
   const where = ok.map(k => ({ sole:"al sole", luce:"vicino a una finestra, senza sole diretto", bagno:"in un bagno luminoso e umido", ombra:"anche in un angolo in penombra" })[k]).join(", oppure ");
   return { t:"place", plant:id, a:ok, q:`${n}: dove la metti?`, why:`${n} sta bene ${where}.`, gen:true };
 }
 
-// Mescola una lezione: al massimo un vero/falso, e 1-2 domande generate al posto delle altre in eccesso
+// Mescola una lezione: 1-2 domande generate, di tipi diversi, al posto dei vero/falso di troppo e poi delle scelte multiple.
+// I generatori tirano a caso: di ogni tipo si prende la più fresca tra 8 prove (pick), e se l'hai già vista non toglie
+// il posto a una domanda più fresca di lei. Così la stessa non torna a ogni lezione della casella
 function mixLesson(st, items){
-  const out = items.slice(), gens = [];
-  const want = items.length >= 4 ? 2 : 1;
-  const makers = [genWater, genSlider, genOdd, genPlace].sort(() => Math.random() - .5);
-  for (const mk of makers) { if (gens.length >= want) break; const g = mk(st); if (g) gens.push(g); }
+  const out = items.slice(), fresh1 = mk => pick(Array.from({ length: 8 }, () => mk(st)).filter(Boolean), 1);
+  const gens = pick([genWater, genSlider, genOdd, genPlace].flatMap(fresh1), items.length >= 4 ? 2 : 1);
   // posti da liberare: prima i vero/falso oltre il primo, poi altri vero/falso, poi scelte multiple
   const tf = out.map((it, k) => it.t === "tf" ? k : -1).filter(k => k >= 0), mc = out.map((it, k) => it.t === "mc" ? k : -1).filter(k => k >= 0);
   const slots = [...tf.slice(1), ...tf.slice(0, 1), ...mc.reverse()];
-  gens.forEach((g, k) => { if (slots[k] !== undefined) out[slots[k]] = g; });
+  gens.forEach((g, k) => { const s = slots[k]; if (s !== undefined && agoOf(g) >= agoOf(out[s])) out[s] = g; });
   return out.sort(() => Math.random() - .5);
 }
 
