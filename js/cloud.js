@@ -53,11 +53,11 @@ const userDoc = uid => CLOUD.fb.fs.doc(CLOUD.fb.db, "users", uid);
 // All'avvio: se c'è una sessione aperta, scarica l'account e decide chi vince
 function cloudStart(){
   if (!CLOUD.on) return;
-  cloudLib().then(fb => fb.auth.onAuthStateChanged(fb.au, async u => {
+  cloudLib().then(async fb => { await googleBack(fb); fb.auth.onAuthStateChanged(fb.au, async u => {
     // la sessione anonima (ospite che gioca dal vivo, js/live.js) non è un account: per il Profilo sei ancora ospite
     const user = u && !u.isAnonymous ? u : null;
     CLOUD.user = user; CLOUD.ready = true;
-    if (user && !CLOUD.booted) {
+    if (user && !CLOUD.booted && !CLOUD.busy) {   // busy: sta entrando adesso, decide enterAccount
       try {
         const snap = await fb.fs.getDoc(userDoc(user.uid));
         if (snap.exists()) {
@@ -69,7 +69,7 @@ function cloudStart(){
       CLOUD.booted = true; cloudPush();
     }
     if (tab === "profilo") render();
-  })).catch(() => { CLOUD.ready = true; });
+  }); }).catch(() => { CLOUD.ready = true; });
 }
 
 // Prende i dati dell'account e li mette sul telefono
@@ -117,11 +117,13 @@ const AUTH_ERR = {
   "auth/user-not-found": "Non c’è nessun account con questa email.",
   "auth/too-many-requests": "Troppi tentativi di fila. Aspetta qualche minuto e riprova.",
   "auth/network-request-failed": "Sembra che manchi la connessione.",
+  "auth/user-mismatch": "Hai scelto un altro account Google. Riprova con quello di prima.",
   "auth/requires-recent-login": "Per sicurezza serve di nuovo la password."
 };
 const authMsg = e => AUTH_ERR[e?.code] || "Qualcosa è andato storto. Riprova tra poco.";
 
 async function accSignUp(name, email, pw){
+  CLOUD.busy = true;
   try {
     const fb = await cloudLib(), cred = await fb.auth.createUserWithEmailAndPassword(fb.au, email.trim(), pw);
     if (name) await fb.auth.updateProfile(cred.user, { displayName: name });
@@ -130,24 +132,57 @@ async function accSignUp(name, email, pw){
     S.profile = { ...(S.profile || {}), name: name || S.profile?.name || "" };
     S._t = Date.now(); S._sync = 0; await cloudPush();   // i progressi da ospite diventano dell'account
     return null;
-  } catch (e) { return authMsg(e); }
+  } catch (e) { return authMsg(e); } finally { CLOUD.busy = false; }
 }
-// Accesso. keep(local, cloud) viene chiamata se il telefono ha progressi suoi diversi da quelli dell'account:
+// Entra nell'account, comunque ci si sia arrivati (password o Google). keep(cloud) viene chiamata se il telefono ha progressi suoi diversi da quelli dell'account:
 // deve restituire una Promise con "cloud" o "local".
-async function accSignIn(email, pw, keep){
+async function enterAccount(user, keep){
+  const fb = CLOUD.fb;
   try {
-    const fb = await cloudLib(), cred = await fb.auth.signInWithEmailAndPassword(fb.au, email.trim(), pw);
-    CLOUD.user = cred.user;
-    const snap = await fb.fs.getDoc(userDoc(cred.user.uid));
+    const snap = await fb.fs.getDoc(userDoc(user.uid));
+    CLOUD.user = user;
     const localHas = S.done.length > 0 || S.garden.length > 1;
     if (snap.exists()) {
       const c = snap.data();
-      const choice = localHas && S.uid !== cred.user.uid ? await keep(c) : "cloud";
+      const choice = localHas && S.uid !== user.uid ? await keep(c) : "cloud";
       if (choice === "cloud") adoptCloud(c); else { S._t = Date.now(); S._sync = 0; }
     }
     CLOUD.booted = true; await cloudPush();
+  } catch (e) { CLOUD.user = null; await fb.auth.signOut(fb.au).catch(() => {}); throw e; }   // a metà non si resta: rischierebbe di coprire i progressi online
+}
+async function accSignIn(email, pw, keep){
+  CLOUD.busy = true;
+  try {
+    const fb = await cloudLib(), cred = await fb.auth.signInWithEmailAndPassword(fb.au, email.trim(), pw);
+    await enterAccount(cred.user, keep);
     return null;
-  } catch (e) { return authMsg(e); }
+  } catch (e) { return authMsg(e); } finally { CLOUD.busy = false; }
+}
+
+/* ----- Google: si esce dall'app, si sceglie l'account sulla pagina di Google e si torna qui con l'app che riparte.
+   GO_KEY ricorda perché eravamo usciti ("in" per entrare, "delete" per confermare l'eliminazione); googleBack riprende da lì. ----- */
+const GO_KEY = "vasanicola.google";
+const viaGoogle = () => !!CLOUD.user && !CLOUD.user.providerData.some(p => p.providerId === "password");   // senza password nostra
+async function accGoogle(why = "in"){
+  try {
+    const fb = await cloudLib(), g = new fb.auth.GoogleAuthProvider();
+    sessionStorage.setItem(GO_KEY, why);
+    if (why === "delete") await fb.auth.reauthenticateWithRedirect(CLOUD.user, g);
+    else { g.setCustomParameters({ prompt: "select_account" }); await fb.auth.signInWithRedirect(fb.au, g); }
+    return null;
+  } catch (e) { sessionStorage.removeItem(GO_KEY); return authMsg(e); }
+}
+async function googleBack(fb){
+  let why = null; try { why = sessionStorage.getItem(GO_KEY); sessionStorage.removeItem(GO_KEY); } catch (e) {}
+  if (!why) return;
+  CLOUD.busy = true;
+  try {
+    const cred = await fb.auth.getRedirectResult(fb.au);
+    if (!cred) return;   // ci ha ripensato
+    if (why === "delete") { CLOUD.user = cred.user; await eraseAccount(); toast(ACC_GONE); return; }
+    if (!profName()) S.profile = { ...(S.profile || {}), name: (cred.user.displayName || "").split(" ")[0] };
+    await enterAccount(cred.user, keepChoice); render(); toast("Sei dentro. Le piante si ricordano di te, più o meno.");
+  } catch (e) { toast(authMsg(e)); } finally { CLOUD.busy = false; }
 }
 async function accReset(email){
   try { const fb = await cloudLib(); await fb.auth.sendPasswordResetEmail(fb.au, email.trim()); return null; }
@@ -168,15 +203,12 @@ async function accSignOut(){
   try { await CLOUD.fb.auth.signOut(CLOUD.fb.au); } catch (e) {}
   CLOUD.user = null; CLOUD.booted = false; wipeLocal();
 }
-async function accDelete(pw){
-  try {
-    await reauth(pw);
-    await CLOUD.fb.fs.deleteDoc(userDoc(CLOUD.user.uid));
-    await CLOUD.fb.auth.deleteUser(CLOUD.user);
-    CLOUD.user = null; CLOUD.booted = false; wipeLocal();
-    return null;
-  } catch (e) { return authMsg(e); }
+async function eraseAccount(){   // vuole una conferma d'identità appena fatta
+  await CLOUD.fb.fs.deleteDoc(userDoc(CLOUD.user.uid));
+  await CLOUD.fb.auth.deleteUser(CLOUD.user);
+  CLOUD.user = null; CLOUD.booted = false; wipeLocal();
 }
+async function accDelete(pw){ try { await reauth(pw); await eraseAccount(); return null; } catch (e) { return authMsg(e); } }
 function wipeLocal(){
   S = fresh(); Object.keys(SEEN).forEach(k => delete SEEN[k]); Object.assign(SEEN, { n:0, q:{} });
   try { localStorage.removeItem(SEEN_KEY); } catch (e) {}

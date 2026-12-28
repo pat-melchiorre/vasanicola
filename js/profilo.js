@@ -43,7 +43,7 @@ function renderSettings(){
   const info = (title, sub) => `<div class="prow static"><span><b>${title}</b><small>${sub}</small></span></div>`;
   const name = profName();
   const account = logged()
-    ? row("rename", "Nome", name ? esc(name) : "Aggiungi il tuo nome") + info("Email", esc(CLOUD.user.email) + (CLOUD.user.emailVerified ? "" : " · da confermare")) + row("password", "Password", "Cambia password")
+    ? row("rename", "Nome", name ? esc(name) : "Aggiungi il tuo nome") + info("Email", esc(CLOUD.user.email) + (CLOUD.user.emailVerified ? "" : " · da confermare")) + (viaGoogle() ? info("Accesso", "Con Google") : row("password", "Password", "Cambia password"))
     : row("rename", "Nome", name ? esc(name) : "Aggiungi il tuo nome") + row("signup", "Crea un profilo", "Salva i progressi online") + row("signin", "Accedi", "Hai già un account");
   const out = logged() ? `<button class="btn outline" data-prof="signout">Esci</button><button class="plink bad" data-prof="delete">Elimina account</button>` : "";
   return `<section class="sec prof"><div class="sechead pback"><button class="picon" data-prof="back" aria-label="Torna al profilo">${BACK}</button><h1>Impostazioni</h1></div>
@@ -62,15 +62,20 @@ function formUp(m, go){
   const run = async () => { if (ok.disabled) return; ok.disabled = true; err.textContent = ""; const msg = await go(); if (msg) { err.textContent = msg; ok.disabled = false; } };
   ok.onclick = run;
   m.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") run(); }));
-  setTimeout(() => m.querySelector("input")?.focus(), 250);
+  const g = m.querySelector("[data-google]");
+  if (g) g.onclick = async () => { g.disabled = true; err.textContent = ""; const msg = await accGoogle(); if (msg) { err.textContent = msg; g.disabled = false; } };
+  else setTimeout(() => m.querySelector("input")?.focus(), 250);   // con Google in cima la tastiera lo coprirebbe
 }
+// "Continua con Google" sopra i campi dell'email (GOOGLE_ON in js/firebase-config.js)
+const googleBtn = () => GOOGLE_ON ? `<button type="button" class="btn outline" data-google>Continua con Google</button><p class="por">oppure con l’email</p>` : "";
+const ACC_GONE = "Account eliminato. Le piante non te lo perdoneranno, ma rispettano la scelta.";
 const notYet = () => toast("Gli account arrivano a breve: manca solo il collegamento al server. Intanto i progressi restano su questo telefono.");
 const val = (m, id) => m.querySelector("#" + id).value;
 
 function openSignUp(){
   if (!CLOUD.on) return notYet();
   const m = modal(`<h2>Crea un profilo</h2><p class="pnote">I progressi di adesso passano sul profilo, non perdi niente.</p>
-    ${fld("suName", "Nome", "text", "nickname", profName(), 'maxlength="20"')}${fld("suMail", "Email", "email", "email", "", 'inputmode="email"')}${fld("suPw", "Password", "password", "new-password")}
+    ${googleBtn()}${fld("suName", "Nome", "text", "nickname", profName(), 'maxlength="20"')}${fld("suMail", "Email", "email", "email", "", 'inputmode="email"')}${fld("suPw", "Password", "password", "new-password")}
     <p class="phint">Almeno 6 caratteri.</p><p class="perr" role="alert"></p><button class="btn" id="pOk">Crea profilo</button>`);
   formUp(m, async () => {
     const msg = await accSignUp(val(m, "suName").trim(), val(m, "suMail"), val(m, "suPw")); if (msg) return msg;
@@ -78,7 +83,7 @@ function openSignUp(){
 }
 function openSignIn(){
   if (!CLOUD.on) return notYet();
-  const m = modal(`<h2>Accedi</h2>${fld("siMail", "Email", "email", "email", "", 'inputmode="email"')}${fld("siPw", "Password", "password", "current-password")}
+  const m = modal(`<h2>Accedi</h2>${googleBtn()}${fld("siMail", "Email", "email", "email", "", 'inputmode="email"')}${fld("siPw", "Password", "password", "current-password")}
     <button type="button" class="plink" id="pForgot">Password dimenticata?</button><p class="perr" role="alert"></p><button class="btn" id="pOk">Accedi</button>`);
   m.querySelector("#pForgot").onclick = () => openReset(val(m, "siMail"));
   formUp(m, async () => {
@@ -113,14 +118,15 @@ function openChangePw(){
   formUp(m, async () => { const msg = await accChangePw(val(m, "cpOld"), val(m, "cpNew")); if (msg) return msg; m.remove(); toast("Password cambiata."); });
 }
 function openDelete(){
+  const google = viaGoogle();
   const m = modal(`<h2>Eliminare l’account?</h2><p class="pnote">Spariscono per sempre il profilo e tutti i progressi salvati online: piante, gocce, livello. Non si torna indietro.</p>
-    ${fld("dlPw", "Scrivi la password per confermare", "password", "current-password")}<p class="perr" role="alert"></p><button class="btn bad" id="pOk">Elimina per sempre</button><button class="btn outline" data-close="1">Annulla</button>`);
-  formUp(m, async () => { const msg = await accDelete(val(m, "dlPw")); if (msg) return msg; m.remove(); profView = "main"; toast("Account eliminato. Le piante non te lo perdoneranno, ma rispettano la scelta."); });
+    ${google ? `<p class="pnote">Per sicurezza ti chiediamo di confermare con Google. Appena torni qui, l’account viene eliminato.</p>` : fld("dlPw", "Scrivi la password per confermare", "password", "current-password")}<p class="perr" role="alert"></p><button class="btn bad" id="pOk">Elimina per sempre</button><button class="btn outline" data-close="1">Annulla</button>`);
+  formUp(m, async () => { const msg = google ? await accGoogle("delete") : await accDelete(val(m, "dlPw")); if (msg || google) return msg; m.remove(); profView = "main"; toast(ACC_GONE); });
 }
 function openPrivacy(){
   modal(`<h2>Cosa salviamo</h2><div class="pprivacy">
     <p><b>Da ospite</b> non esce niente dal telefono: progressi e serra stanno nella memoria del browser.</p>
-    <p><b>Con il profilo</b> salviamo online, sui server di Google Firebase: l’email, il nome che scegli e i tuoi progressi nel gioco (piante, gocce, livello, domande viste). La password la gestisce Firebase: noi non la vediamo mai.</p>
+    <p><b>Con il profilo</b> salviamo online, sui server di Google Firebase: l’email, il nome che scegli e i tuoi progressi nel gioco (piante, gocce, livello, domande viste). La password la gestisce Firebase: noi non la vediamo mai.${GOOGLE_ON ? " Se entri con Google, da lì ci arrivano nome, email e foto: la foto non la usiamo." : ""}</p>
     <p>Non usiamo questi dati per pubblicità e non li diamo a nessuno. Puoi cancellare tutto quando vuoi da Impostazioni, Elimina account.</p></div>
     <button class="btn" data-close="1">Ho capito</button>`);
 }

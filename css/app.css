@@ -1530,6 +1530,8 @@ button.prow:active{background:var(--surface)}
 .pout{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-6);padding-bottom:130px}
 .plink{font-weight:var(--fw-heavy);font-size:var(--fs-m);color:var(--water-dark,#1c7ed6);padding:var(--s-3) 0;align-self:center}
 .plink.bad{color:var(--bad)}
+[data-google]{margin-top:var(--s-3)}
+.por{margin:var(--s-3) 0 0;text-align:center;font-size:var(--fs-s);color:var(--ink-2)}
 #pForgot{align-self:flex-start;padding:var(--s-3) 0 0}
 .plabel{display:block;font-weight:var(--fw-heavy);font-size:var(--fs-s);margin:var(--s-3) 0 var(--s-1)}
 .pfield{position:relative}

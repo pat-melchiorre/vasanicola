@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/__/:path*",
+      "destination": "https://vasanicola-8518b.firebaseapp.com/__/:path*"
+    }
+  ]
+}
