@@ -3,7 +3,7 @@
    (js/ospiti.js). Per 60 secondi si mandano via gli abusivi, ognuno col suo gesto, e si lasciano lavorare quelli che aiutano.
    La barra della vita non c'è: è la pianta che si affloscia, con gli stessi disegni che ha in serra quando sta male.
    Superato, dà le stesse gocce del Turno di notte. Una partita finita usa una tacca di pollice verde, vinta o persa che sia:
-   sono gratis solo la zona 1, le partite rigiocate e quelle lasciate a metà.
+   sono gratis solo la zona 1, le partite rigiocate (che rendono molto meno, RULES.freeK) e quelle lasciate a metà.
 
    Com'è fatto: bugStep(dt) fa passare un attimo e decide cosa succede, bugDraw() lo mette sullo schermo. Il tempo è quello
    del gioco (la somma dei dt), non quello dell'orologio: in pausa, o con l'app in secondo piano, si ferma tutto da solo.
@@ -36,11 +36,13 @@ const BUG_TIPS = {
 };
 
 let B = null;            // la partita in corso
+const BUG_TEST = "Era una prova: gocce, esperienza e tacche sono rimaste com’erano.";   // tornando al percorso dopo una partita coi bottoni di test
 let bugLast = null;      // l'ultima pianta difesa: la prossima è un'altra, se c'è scelta
 // Quello che si ricorda tra una partita e l'altra: quante volte hai visto ogni ospite, le sconfitte per casella, le curiosità lette
 const bugs = () => (S.bugs = S.bugs || { met: {}, lost: {}, facts: [] });
 
 /* --- Prima della partita --- */
+const bugWide = plant => FLORA[plant].support ? " wide" : "";   // chi sta su un legno invece che in un vaso ha l'ombra più larga
 // Una pianta a caso della zona, tra quelle già disegnate (FLORA) che hai già incontrato
 function bugPlant(i){
   const zone = STEPS.filter(s => s.zone === STEPS[i].zone), met = STEPS.slice(0, i).flatMap(stepPlants);
@@ -61,7 +63,7 @@ function bugIntro(i, test){
   const plant = bugPlant(i), who = theName(plant), Who = who[0].toUpperCase() + who.slice(1);
   const text = done ? `Li avevi già mandati via, ma quelli hanno le chiavi. ${Who} ti aspetta.`
     : `${Who} ha ospiti, e quasi nessuno paga l’affitto. Mandali via per <b>${BUG.TIME} secondi</b>.`;
-  const m = modal(`<div class="sfintro"><div class="sfmascot bpic">${plantSVG(plant, 96)}</div>
+  const m = modal(`<div class="sfintro"><div class="sfmascot bpic${bugWide(plant)}">${plantSVG(plant, 96)}</div>
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Sfratto</h2><p class="pnote">${text}</p></div>
     ${bugWho(plant)}<button class="btn" id="bgGo">Inizia lo sfratto</button><button class="btn outline" data-close="1">Non ora</button>`);
   m.querySelector("#bgGo").onclick = () => { m.remove(); bugStart(i, plant, test); };
@@ -87,7 +89,7 @@ function bugStart(i, plant, test){
   // movimento. Provato con giocatori finti: chi è lento vince quasi sempre in zona 1, uno medio perde ogni tanto dalla 6 in poi
   const k = (.86 + zi * .05 + (st.bugs - 1) * .04 - Math.min(BUG.EASE_MAX, lost) * BUG.EASE) * (lessMotion() ? .8 : 1);
   app.innerHTML = `<section class="lesson bugs" style="--z:${z.color};--zs:${z.shade}" aria-label="Sfratto: gioco d’azione a tocchi">
-    <div class="bfield"><div class="bdisc"></div><div class="bplant"></div></div>
+    <div class="bfield"><div class="bdisc"></div><div class="bplant${bugWide(plant)}"></div></div>
     <div class="sfhud"><button id="quit" aria-label="Metti in pausa">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b>0</b><small>fuori</small></div></div>
     <div class="sffx bshout" role="status"></div><div class="sfcount">3</div></section>`;
   const q = s => app.querySelector(s);
@@ -283,7 +285,7 @@ function bugShoo(g, vx){
 
 /* --- Un attimo di gioco --- */
 function bugStep(dt){
-  if (B.over) { B.tail -= dt; B.list.slice().forEach(g => bugWalk(g, dt)); if (B.tail <= 0) { const b = B; B = null; bugResult(b); } return; }
+  if (B.over) { B.tail -= dt; B.list.slice().forEach(g => bugWalk(g, dt)); if (B.tail <= 0) { const b = B; B = null; b.test ? bugDry(() => bugResult(b)) : bugResult(b); } return; }
   B.t += dt;
   while (B.plan.length && B.plan[0].t <= B.t) bugSpawn(B.plan.shift().id);
   if (B.wave < BUG_WAVES.length && B.t >= BUG_WAVES[B.wave][0] - 1) bugShout(BUG_SHOUT[B.wave++]);
@@ -372,7 +374,7 @@ function bugDraw(){
 function bugPause(){
   if (!B || B.over || document.querySelector(".modal, .coach")) return;
   const me = B; bugHands(); B.paused = true;
-  const m = ask("Sfratto in pausa", "Gli ospiti aspettano sul pianerottolo. Se esci adesso, il lavoro fatto finora non conta.", "Esci", () => { const i = B.i; B = null; save(); tab = "path"; render(); centerCurrent(false, i); }, "Continuo");
+  const m = ask("Sfratto in pausa", "Gli ospiti aspettano sul pianerottolo. Se esci adesso, il lavoro fatto finora non conta.", "Esci", () => { const i = B.i; B = null; save(); toNode(i); }, "Continuo");
   whenClosed(m, () => { if (B === me) B.paused = false; });
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) bugPause(); });
@@ -384,34 +386,27 @@ function bugEnd(ok){
   if (ok) B.list.slice().forEach(g => { if (!bugLive(g)) return; g.o.come === "buono" || g.o.boss ? bugLeave(g) : bugFling(g, g.x - B.x || 1, g.y - B.y, { free: true }); });
   else B.list.forEach(g => { if (bugLive(g)) { g.st = "flat"; g.left = 9; g.el.classList.add("party"); } });
 }
+// Una partita di prova finisce con le stesse schermate di una vera, ma i conti si fanno su una copia: alla fine tutto torna com'era
+function bugDry(fn){ const real = S; S = structuredClone(S); try { fn(); } finally { S = real; save(); } }
 function bugResult(b){
-  const { i, st, plant, score } = b, N = bugs(), ok = b.over === "ok", replay = S.done.includes(st.id), back = () => { tab = "path"; render(); centerCurrent(false, i); };
-  if (b.test) { back(); return toast(ok ? `Prova superata: ${score} fuori, ${b.wrong} sbagliati, pianta al ${Math.round(b.hp)}%.` : `Prova persa a ${Math.ceil(BUG.TIME - b.t)} secondi dalla fine: ${score} fuori.`); }
-  if (ok) {
+  const { i, st, plant, score, test } = b, N = bugs(), replay = S.done.includes(st.id);
+  if (b.over === "ok") {
     delete N.lost[st.id];
     // la curiosità: su uno degli ospiti di oggi, di preferenza una mai letta
     const seen = [...b.seen], id = exPick(seen.filter(x => !N.facts.includes(x))) || exPick(seen); if (!N.facts.includes(id)) N.facts.push(id);
     // la pianta difesa si conosce un po' meglio, ma solo se l'hai già scoperta: le presentazioni si fanno nelle lezioni
     const before = {}, gained = {}, met = S.discovered.includes(plant); if (met) { before[plant] = kOf(plant); gained[plant] = 1; S.knowledge[plant] = Math.min(RULES.knowledgeMax, kOf(plant) + 1); }
-    L = { i, li: 0, step: st, items: [], idx: 0, mistakes: b.wrong, gained, before, seen: met ? [plant] : [], replay, drops: replay ? 0 : NIGHT_GOCCE, dPlus: replay ? 0 : NIGHT_GOCCE,
+    L = { i, li: 0, step: st, items: [], idx: 0, mistakes: b.wrong, gained, before, seen: met ? [plant] : [], replay, test, drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE,
       title: `${score} ${score === 1 ? "ospite" : "ospiti"} fuori`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
     return finishLesson();
   }
-  const lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, pays = !replay && !limFree(st); if (pays) limUse(st);   // anche perdere usa la tacca
-  save();
+  const lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, { cost, empty } = payLoss(st, replay); save();
   // chi ha fatto più danni, col gesto giusto per la prossima volta
-  const worst = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id === "tu" ? `<li>${mascot(38, "sad")}<span>Tu<small>Hai toccato chi lavorava per la pianta</small></span></li>`
+  const list = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id === "tu" ? `<li>${mascot(38, "sad")}<span>Tu<small>Hai toccato chi lavorava per la pianta</small></span></li>`
     : `<li><span class="bface">${ospiteArt(id)}</span><span>${OSPITI[id].n}<small>${COME[OSPITI[id].come].t}: ${OSPITI[id].l || COME[OSPITI[id].come].s}</small></span></li>`).join("");
-  const s = Math.ceil(BUG.TIME - b.t), left = limLeft(), skip = !replay && lost >= BUG.SKIP;
-  const cost = !pays ? "" : left ? `Ti è costata una tacca, te ne ${left === 1 ? "resta una" : "restano due"}.` : "Era la tua ultima tacca.";
-  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>Si sono presi la casa</h2><p class="sfscore"><b>${score}</b> fuori</p>
-    <p class="sfline">Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}</p>
-    <ul class="sflist bworst">${worst}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="bgAgain">${pays && !left ? limEmpty : "Riprova"}</button><button class="btn outline" id="bgBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="bgSkip">Salta, senza gocce</button>` : ""}</div></section>`;
-  scrollTo(0, 0);
-  document.getElementById("quit").onclick = document.getElementById("bgBack").onclick = back;
-  document.getElementById("bgAgain").onclick = () => bugIntro(i);   // col pollice scarico apre la finestra per ricaricarlo
-  // un gioco di riflessi non deve chiudere la strada a nessuno: dopo qualche sconfitta la casella si può saltare (niente gocce; le tacche le hai già pagate)
-  if (skip) document.getElementById("bgSkip").onclick = () => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); };
+  const s = Math.ceil(BUG.TIME - b.t), back = () => { toNode(i); if (test) toast(BUG_TEST); };
+  lossScreen({ title: "Si sono presi la casa", score: `<b>${score}</b> fuori`, list, cls: " bworst", empty, back, again: () => bugIntro(i, test),
+    line: `Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}`,
+    // un gioco di riflessi non deve chiudere la strada a nessuno: dopo qualche sconfitta la casella si può saltare (niente gocce; le tacche le hai già pagate)
+    skip: !test && !replay && lost >= BUG.SKIP && (() => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); }) });
 }

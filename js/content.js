@@ -4,10 +4,11 @@
    ========================================================= */
 const DAY = 86400000;
 // slotCosts: prezzi dei posti di quando l’esperienza si spendeva; servono solo a restituirla ai salvataggi vecchi
+// freeK: quanto rende quello che non costa tacche (la zona 1 e le caselle rigiocate) rispetto al normale
 // Annaffiare costa 10 gocce; chi si annaffia con un bagno lungo (la tillandsia, 20-30 minuti a mollo) costa di più
 const WATER_COST = { tillandsia: 20 };
 const waterCostOf = g => WATER_COST[g.plant] || RULES.waterCost;
-const RULES = { waterCost:10, replantCost:20, stepGocce:10, stepXp:20, perfectBonusGocce:4, perfectBonusXp:5, replayGocce:6, replayXp:8, knowledgeMax:3, slotCosts:{ casa:[0,30,50,80,150,220], balcone:[60,60,90,90,170,240] } };
+const RULES = { waterCost:10, replantCost:20, stepXp:20, perfectBonusXp:5, replayXp:8, freeK:1/3, knowledgeMax:3, slotCosts:{ casa:[0,30,50,80,150,220], balcone:[60,60,90,90,170,240] } };
 const PLANTS = {
   basilico:{ name:"Basilico", g:"m", indoor:true, sci:"Ocimum basilicum, in abruzzese Vasanicola", cost:0,
     care:{ soak:1, thirsty:2, wilt:4, dead:7, rot:3, rule:"Ogni 1-2 giorni: in vaso beve tanto",

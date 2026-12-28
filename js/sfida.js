@@ -139,6 +139,23 @@ function countIn(el, on, go){
   let n = 3; const tick = () => { if (!on()) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else go(); };
   el.classList.add("pop"); setTimeout(tick, lessMotion() ? 300 : 650);
 }
+// Una partita persa (Turno di notte, Sfratto) usa una tacca come una vinta, se la casella non è gratis. Restituisce cosa dirne
+// e se era l'ultima tacca: in quel caso invece di riprovare si ricarica
+function payLoss(st, replay){
+  if (replay || limFree(st)) return { cost: "", empty: false };
+  limUse(st); const n = limLeft();
+  return { cost: n ? `Ti è costata una tacca, te ne ${n === 1 ? "resta una" : "restano due"}.` : "Era la tua ultima tacca.", empty: !n };
+}
+// La schermata della partita persa: punteggio, cosa è successo, chi c'era. skip, se c'è, aggiunge il bottone per saltare la casella
+function lossScreen({ title, score, line, list, cls = "", empty, again, back, skip }){
+  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
+    <h2>${title}</h2><p class="sfscore">${score}</p><p class="sfline">${line}</p><ul class="sflist${cls}">${list}</ul>
+    <div class="lfoot sfacts"><button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;
+  scrollTo(0, 0);
+  document.getElementById("quit").onclick = document.getElementById("gmBack").onclick = back;
+  document.getElementById("gmAgain").onclick = again;   // col pollice scarico chi riapre la casella trova la finestra per ricaricarlo
+  if (skip) document.getElementById("gmSkip").onclick = skip;
+}
 const elapsed = () => (performance.now() - G.t0) / 1000 + G.penalty;   // secondi "consumati", penalità comprese
 const tenths = () => Math.round(elapsed() * 10);
 
@@ -170,7 +187,7 @@ function drawPatient(){
     <div class="sffx" aria-live="polite"></div></section>`;
   // Uscire mette in pausa il turno solo finché decidi: se resti, il tempo riparte da dove era
   document.getElementById("quit").onclick = () => { const pausedAt = performance.now(); G.over = true;
-    const m = ask("Abbandoni il turno?", G.live ? "La partita finisce qui per te: all’altro resta il punteggio che hai fatto finora." : "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { if (G?.live) { liveEnd(G.ev); liveStop(); } G = null; render(); }, "Continuo");
+    const m = ask("Abbandoni il turno?", G.live ? "La partita finisce qui per te: all’altro resta il punteggio che hai fatto finora." : "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { if (G?.live) { liveEnd(G.ev); liveStop(); } const nt = G?.night; G = null; nt ? toNode(nt.i) : render(); }, "Continuo");
     // "Esci" azzera G prima che l'osservatore se ne accorga, quindi riprende solo se hai scelto di restare
     whenClosed(m, () => { if (!G || !G.over) return; G.t0 += performance.now() - pausedAt; G.over = false; loop(); }); };
   document.getElementById("sfMore")?.addEventListener("click", () => { if (G.busy) return; G.shown++; drawPatient(); });
@@ -259,7 +276,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-sfida]")) 
 /* ===================== CASELLE DEL TURNO DI NOTTE NEL PERCORSO =====================
    In ogni zona una o due caselle sono un turno di notte invece di una lezione: stessa partita della Sfida,
    ma escono solo le cause già studiate (step.night.causes) e per superarla bisogna salvare almeno step.night.goal piante.
-   Superata conta come una lezione finita: usa una tacca del pollice (fuori dalla zona 1), dà gocce ed esperienza. */
+   Superata conta come una lezione finita: dà gocce ed esperienza. La tacca del pollice (fuori dalla zona 1) la usa anche se va male. */
 const NIGHT_GOCCE = 12;
 // le piante delle caselle fino a questa: i pazienti sono piante che hai già incontrato
 const nightPlants = i => [...new Set(STEPS.slice(0, i + 1).flatMap(s => typeof stepPlants === "function" ? stepPlants(s) : []))];
@@ -306,17 +323,13 @@ function nightResult(seed, ev, night){
   missEv("sfida"); save();
   if (ok) {
     L = { i: night.i, li: 0, step: st, items: [], idx: 0, mistakes: ev.filter(([, r]) => r < 0).length, gained, before, seen: saved,
-      replay, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, drops: replay ? 0 : NIGHT_GOCCE, dPlus: replay ? 0 : NIGHT_GOCCE };
+      replay, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, dLabel: "Piante salvate", drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE };
     return finishLesson();
   }
   const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
-  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>Turno finito</h2><p class="sfscore"><b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}</p>
-    <p class="sfline">Ne servivano ${night.goal}. Il sonno non arriva comunque: tanto vale riprovare.</p>
-    <ul class="sflist">${rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>`}</ul>
-    <div class="lfoot sfacts"><button class="btn" id="ntAgain">Riprova</button><button class="btn outline" id="ntBack">Torna al percorso</button></div></section>`;
-  scrollTo(0, 0);
-  const back = () => { tab = "path"; render(); };
-  document.getElementById("quit").onclick = back; document.getElementById("ntBack").onclick = back;
-  document.getElementById("ntAgain").addEventListener("click", () => nightIntro(night.i));
+  const { cost, empty } = payLoss(st, replay); save();
+  lossScreen({ title: "Turno finito", score: `<b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, empty,
+    line: `Ne servivano ${night.goal}. ${cost} ${empty ? "" : "Il sonno non arriva comunque: tanto vale riprovare."}`,
+    list: rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>`,
+    again: () => nightIntro(night.i), back: () => toNode(night.i) });
 }

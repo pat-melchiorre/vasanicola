@@ -1,5 +1,6 @@
 /* --- Il pollice verde: cosa serve per andare avanti nel percorso ---
-   Tre tacche; ogni lezione nuova finita ne usa una, e anche uno Sfratto perso (la zona 1 è libera). Si ricarica in due modi:
+   Tre tacche; ogni lezione nuova finita ne usa una, e anche una partita persa (Sfratto, Turno di notte). La zona 1 e le caselle
+   rigiocate sono gratis, ma rendono molto meno (RULES.freeK). Si ricarica in due modi:
    - da solo, piano: una tacca ogni 6 ore, più in fretta se in serra hai piante sane (fotosintesi: -10% del tempo
      per ogni pianta sana, fino a -40%);
    - con la cura giusta in serra: prova del dito +10% (una volta al giorno per pianta), annaffiare una pianta che ha

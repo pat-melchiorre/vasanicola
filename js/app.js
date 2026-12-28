@@ -766,7 +766,7 @@ function showItem(){
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
-  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; tab = "path"; render(); centerCurrent(false, from); }, "Resto, dai");
+  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; toNode(from); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
   tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
@@ -1132,10 +1132,12 @@ function finishLesson(){
   const practice = !L.replay && !L.step.night && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
   // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
   // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
-  const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, GOCCE_MIN - (L.drops || 0)), g = (L.drops || 0) + floorB + zoneB;
-  const x = L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0);
+  // Quello che non costa tacche (la zona 1 e le caselle rigiocate) rende molto meno. Il Ripasso degli errori no: torna solo su quello che hai sbagliato
+  const free = !L.rev && (L.replay || limFree(L.step)), cut = n => free ? Math.round(n * RULES.freeK) : n;
+  const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, GOCCE_MIN - (L.drops || 0)), g = cut((L.drops || 0) + floorB + zoneB);
+  const x = cut(L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0));
   S.gocce += g; S.xp += x;
-  const xpBefore = S.xp - x, day = bumpStreak(), ups = settleLevel();
+  const xpBefore = S.xp - x, day = L.test ? null : bumpStreak(), ups = settleLevel();   // L.test: partita di prova (js/sfratto.js), i giorni di fila e le missioni non si muovono
   sfx("done");   // il suono del livello nuovo arriva con la sua festa
   // Esperienza: niente numeri, solo la barra del livello che avanza (i punti sono nella finestra del livello)
   const lb = levelInfo(xpBefore), la = levelInfo(S.xp), frac = (v, l) => Math.round((v - l.from) / (l.to - l.from) * 100);
@@ -1151,9 +1153,9 @@ function finishLesson(){
   if (stepDone(L.step) && !S.done.includes(L.step.id)) S.done.push(L.step.id);
   const unblocked = S.garden.filter(x => x.em && x.em.retryAt > now() && EMERG[x.em.id].step === L.step.id);
   unblocked.forEach(x => x.em.retryAt = 0);
-  if (!L.replay && !practice) missEv("lesson");
-  if (perfect && !L.replay && !practice) missEv("perfect");
-  if (L.replay || practice) missEv("review");
+  if (!L.test) {
+    if (L.replay || practice) missEv("review"); else { missEv("lesson"); if (perfect) missEv("perfect"); }
+  }
   save();
   // Card delle piante incontrate: stesso sistema dell'erbario, cioè nome del livello e barra di quel livello
   const rows = Object.keys(L.gained).map(p => {
@@ -1161,8 +1163,8 @@ function finishLesson(){
     return levelCard(p, levelOf(p, before[p], (L.beforeX || {})[p]), tag).html; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
-  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
-    ${dropBox(g, [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
+  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? (L.dLabel ? "Partita vinta!" : "Ripasso fatto!") : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
+    ${dropBox(g, free ? [[L.dLabel || "Risposte giuste", g]] : [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div class="lresbtns">
@@ -1181,7 +1183,7 @@ function finishLesson(){
   const back = L.from || "path";
   // Prima di tornare: se è il primo quiz di oggi, la schermata della goccia
   // tornando al percorso si riparte dalla casella da cui era partita la lezione (come quando esci a metà)
-  const from = L.i, land = dest => { tab = dest; render(); if (dest === "path") centerCurrent(false, from); else window.scrollTo(0, 0); };
+  const from = L.i, test = L.test, land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(BUG_TEST); };
   const go = dest => { L = null; if (day) showStreak(day, () => land(dest)); else land(dest); };
   document.getElementById("toPath").onclick = () => go(back);
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => go("serra");
@@ -1552,7 +1554,7 @@ app.addEventListener("pointermove", e => { if (hold && Math.hypot(e.clientX - ho
 app.addEventListener("contextmenu", e => { if (e.target.closest(".btn.water")) e.preventDefault(); });
 
 function tryWater(i){
-  const g = S.garden[i]; if (S.gocce < waterCostOf(g)) return toast("Sei a zero gocce: fai una lezione e torna, la pianta ti aspetta ma non per molto.");
+  const g = S.garden[i]; if (S.gocce < waterCostOf(g)) return toast("Le gocce non bastano: fai qualche lezione e torna, la pianta ti aspetta ma non per molto.");
   // Annaffiare con la terra ancora umida alza il livello di "zuppo"; con la terra asciutta lo azzera
   const level = !care(g).bog && daysSince(g.wateredAt) < care(g).soak ? wetLevel(g) + 1 : 0;   // le piante di palude non si "inzuppano"
   if (level >= care(g).rot) return ask("Ancora acqua?", `${esc(nameOf(g))} ha la terra ancora bagnata: con un altro sorso le radici marciscono${g.nick ? " e il soprannome se ne va con lei" : ""}. ${care(g).wetTip}`, "Annaffia lo stesso", () => water(g, level), "Aspetto");
@@ -1718,6 +1720,8 @@ function centerCurrent(smooth, step){
   scrollTo({ top, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
 }
 requestAnimationFrame(() => requestAnimationFrame(centerCurrent));
+// Torna al percorso, sulla casella da cui eri partito
+function toNode(i){ tab = "path"; render(); centerCurrent(false, i); }
 /* --- Aggiornamenti: quando l'app torna in primo piano, controlla se online c'è una versione nuova ---
    L'app installata sulla Home a volte resta "congelata" in memoria e non ricarica la pagina:
    così se ne accorge da sola e propone di aggiornare (senza interrompere una lezione a metà). */
