@@ -6,7 +6,7 @@ const DAY = 86400000;
 // slotCosts: prezzi dei posti di quando l’esperienza si spendeva; servono solo a restituirla ai salvataggi vecchi
 // freeK: quanto rende quello che non costa tacche (la zona 1 e le caselle rigiocate) rispetto al normale
 // rounds: quante lezioni per ogni tema di una casella. knowledgeMax: le risposte giuste per conoscere davvero una pianta (e poterla
-// piantare), divise in fasi da phase risposte l'una (PHASES in app.js)
+// piantare), divise in fasi da phase risposte l'una (PHASES in app.js). Fa eccezione il basilico, tuo dopo la prima lezione (L.first)
 // Annaffiare costa 10 gocce; chi si annaffia con un bagno lungo (la tillandsia, 20-30 minuti a mollo) costa di più
 const WATER_COST = { tillandsia: 20 };
 const waterCostOf = g => WATER_COST[g.plant] || RULES.waterCost;

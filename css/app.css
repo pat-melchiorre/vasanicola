@@ -115,7 +115,8 @@ main{flex:1;padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))}
 .zone small{display:block;font-size:var(--fs-xs);opacity:.9;font-weight:var(--fw-heavy);text-transform:uppercase;letter-spacing:.06em}
 .zone h2{font-size:var(--fs-xl)}
 .zone p{margin:var(--s-1) 0 0;font-size:var(--fs-s);opacity:.95}
-.path{display:flex;flex-direction:column;align-items:center;padding:var(--s-12) 0 var(--s-3)}
+/* clip: i quadratini ai lati possono uscire dai telefoni stretti, ma non devono allargare la pagina */
+.path{display:flex;flex-direction:column;align-items:center;padding:var(--s-12) 0 var(--s-3);overflow-x:clip}
 .node{position:relative;width:var(--nw);height:var(--nh);border-radius:var(--r-l);display:grid;place-items:center;background:var(--leaf);box-shadow:0 var(--depth-l) 0 var(--leaf-shadow);color:#fff;transition:transform var(--t-tap),box-shadow var(--t-tap)}
 /* premuta: scende dello spessore e resta solo il bordino sotto, come i bottoni */
 .node:active{transform:translateY(var(--press));box-shadow:0 var(--depth-xs) 0 var(--leaf-shadow)}
@@ -425,7 +426,8 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 .bweek .today i{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--line)}
 .thirsty svg{filter:saturate(.4)}
 .lvres{width:100%;padding:var(--s-3) var(--s-4);border:2px solid var(--sun);border-radius:var(--r-m);background:var(--sun-bg);text-align:left}
-.lvhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-2)}.lvhead b{color:var(--sun-dark)}.lvhead span{font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy)}
+/* sui telefoni stretti va a capo solo il nome del livello, mai "Livello 12" */
+.lvhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-2);margin-bottom:var(--s-2)}.lvhead b{color:var(--sun-dark);white-space:nowrap}.lvhead span{font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy)}
 .lvres .bar i{background:var(--sun)}
 /* fine lezione: card piatte (non sono cliccabili), gocce tutte nei blu, livello nei gialli come i post-it */
 .lres .dropbox{border:0;box-shadow:none}.lres .dbparts{color:var(--water)}.lres .dbparts li.neg b{color:var(--water-dark)}
@@ -485,7 +487,7 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 i.lvsun{font-style:normal;color:inherit}
 .dbicon{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--water)}
 .corner{border-color:transparent;background:var(--bad-bg)}
-.lvhead em{font-style:normal;font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy)}
+.lvhead em{font-style:normal;font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy);text-align:right;text-wrap:balance}
 .result.lres{padding:var(--s-5) var(--s-4) var(--s-5);gap:var(--s-3)}
 .result.lres h1{font-size:var(--fs-2xl)}
 .result.lres .sub{margin:calc(var(--s-1) * -1) 0 0}

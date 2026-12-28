@@ -696,8 +696,10 @@ function startLesson(i, li){
   const review = li === "review";
   if (review || li === undefined) li = Math.min(progOf(step), lessonCount(step) - 1);   // di default: la prossima da fare
   if (!review && li >= progOf(step) && !limFree(step) && !limLeft()) return limStop(i);   // da qualunque ingresso: niente lezioni nuove oltre il tempo libero
+  const replay = review || li < progOf(step);
+  // first: la prima lezione in assoluto, quella che ti regala il basilico (feedback e finishLesson)
   L = { i, li, step, items: review ? practiceItems(step) : withNewPlants(lessonItems(step, li)), idx: 0, mistakes: 0, gained:{}, before:{}, seen:[],
-    replay: review || li < progOf(step), title: review ? "Ripasso a sorpresa" : lessonTitle(step, li) };
+    replay, first: !replay && !i && !li, title: review ? "Ripasso a sorpresa" : lessonTitle(step, li) };
   showItem();
 }
 // Opzioni in ordine casuale: la risposta giusta non sta sempre nello stesso posto (data-k resta l'indice vero)
@@ -899,7 +901,7 @@ function feedback(ok, why, plant, lvl = 1){
     const k0 = kOf(plant);
     if (!(plant in L.before)) { L.before[plant] = k0; (L.beforeX = L.beforeX || {})[plant] = { ...(S.expert[plant] || {}) }; }   // com'era prima della lezione
     L.gained[plant] = (L.gained[plant] || 0) + 1;
-    S.knowledge[plant] = Math.min(RULES.knowledgeMax, k0 + 1); save();
+    S.knowledge[plant] = Math.min(RULES.knowledgeMax, k0 + (L.first ? RULES.phase : 1)); save();   // nella prima lezione una risposta vale una fase intera
     const max = RULES.knowledgeMax, e0 = { ...(S.expert[plant] || {}) };   // il titolo com'era prima di questa risposta
     // Titolo di esperto: pianta già conosciuta del tutto e domanda media o difficile. Ogni risposta giusta
     // riempie la barra del titolo; a TITLE_NEED si sale di grado e la barra riparte da zero
@@ -954,7 +956,11 @@ const LEVELS = [
   { xp:1400, name:"Domatura di carnivore", line:"La dionea ti saluta, con prudenza.",           balcone:1 },
   { xp:1650, name:"Serra da rivista",      line:"I vicini fotografano il tuo balcone.",         balcone:1 },
   { xp:1950, name:"Giungla domestica",     line:"Il divano ormai è un supporto per il pothos.", gocce:60 },
-  { xp:2300, name:"Mito del davanzale",    line:"Ne parleranno i basilici del futuro.",         gocce:100 }
+  { xp:2300, name:"Mito del davanzale",    line:"Ne parleranno i basilici del futuro.",         gocce:100 },
+  { xp:2700, name:"Pronto soccorso foglie", line:"Ti scrivono a mezzanotte per una foglia gialla.", gocce:100 },
+  { xp:3100, name:"Chiavi del palazzo",    line:"Ad agosto annaffi le piante di sei piani.",    gocce:100 },
+  { xp:3500, name:"Orto botanico in affitto", line:"Il padrone di casa vuole mettere il biglietto.", gocce:100 },
+  { xp:3900, name:"Linfa nelle vene",      line:"Al prelievo è uscita verde, e nessuno si è stupito.", gocce:200 }
 ];
 const LEVEL_STEP = 400;   // dopo l'ultimo, un livello ogni 400 XP, con 60 gocce di premio
 function levelInfo(xp){
@@ -1170,6 +1176,8 @@ function finishLesson(){
   const lvUp = ups.length > 0, lv0 = lvUp ? lb : la;
   const lvBar = `<div class="lvres"><div class="lvbadgebox">${levelBadge(lv0.n, 58)}</div><div class="lvmain"><div class="lvhead"><b>${lvTxt(lv0.n)}</b><em>${esc(lv0.L.name)}</em></div><div class="bar"><i data-to="${lvUp ? 100 : frac(S.xp, la)}" style="width:${frac(xpBefore, lb)}%"></i></div></div></div>`;
   const before = L.before;
+  // Finita la prima lezione il basilico lo conosci comunque, anche con qualche errore: così lo pianti subito
+  if (L.first) { const p = L.step.items[0].plant; if (!(p in before)) before[p] = kOf(p); L.gained[p] = L.gained[p] || 0; S.knowledge[p] = RULES.knowledgeMax; }
   L.seen.forEach(p => { if (!S.discovered.includes(p)) { S.discovered.push(p); (S.discAt = S.discAt || {})[p] = now(); } });   // discAt: il timbro sulla pagina dell'erbario
   if (!L.replay) { S.prog[L.step.id] = L.li + 1; limUse(L.step); }   // una lezione nuova finita usa una tacca del pollice verde (js/pollice.js; la giornata in js/giornata.js è spenta)
   const nodeDone = stepDone(L.step) && !S.done.includes(L.step.id);
