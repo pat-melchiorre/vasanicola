@@ -57,7 +57,7 @@ function flowerPick(i, k){
 // I fiori accanto alla casella i (off = suo spostamento nello zig-zag)
 function flowersAt(i, off){
   const side = flowerSide(i); if (side === null) return "";
-  if ((S.weeds || []).some(w => w.step === i && w.row === 1 && sideOf(w, off) === side)) return "";
+  if ((S.weeds || []).some(w => w.step === STEPS[i].id && w.row === 1 && sideOf(w, off) === side)) return "";
   const pool = FLOWERS[STEPS[i].zone] || FLOWERS.z1;
   const n = fseed(i + .3) < .65 ? 1 : 2;   // quasi sempre uno solo, ogni tanto una coppia di fiori diversi
   const first = flowerPick(i, 0), cx = slotX(off, side, 7) + (fseed(i + .9) - .5) * 16;
@@ -189,7 +189,7 @@ function tilesAt(i, off, first){
   const fside = flowerSide(i), out = [];
   // lato libero: opposto ai fiori di questa casella se ci sono, sennò opposto allo zig-zag; la prima della zona va a destra (a sinistra c'è la Sfida)
   const main = first ? 1 : fside !== null ? -fside : off > 8 ? -1 : off < -8 ? 1 : (fseed(i + .7) < .5 ? -1 : 1);
-  const blocked = side => (S.weeds || []).some(w => w.step === i + 1 && w.row === 0 && sideOf(w, offOf(i + 1)) === side);
+  const blocked = side => (S.weeds || []).some(w => w.step === STEPS[i + 1]?.id && w.row === 0 && sideOf(w, offOf(i + 1)) === side);
   const cluster = (side, k, far) => {
     if (blocked(side)) return;
     const shape = TILE_SHAPES[Math.floor(fseed(i + k * .37 + .41) * TILE_SHAPES.length)];

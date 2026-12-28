@@ -957,6 +957,69 @@ html:has(.modal){overflow:hidden}
 @keyframes sfPop{from{transform:scale(1.6);opacity:0}}
 .sflist small{display:block;font-weight:var(--fw-bold);color:var(--challenge-dark);font-size:var(--fs-xs)}
 
+/* ---- Sfratto (js/sfratto.js) ----
+   Il campo copre tutto lo schermo, fasce di sistema comprese: gli ospiti entrano dai bordi veri. La barra in alto è quella
+   del Turno di notte (.sfhud), che qui galleggia sul campo e lascia passare i tocchi, tranne la X. */
+.bugs{position:fixed;inset:0;z-index:var(--z-bar);min-height:0;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + var(--s-3)) var(--s-4) 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bugs .sfhud{position:relative;width:100%;max-width:calc(460px - 2 * var(--s-4));margin:0 auto;pointer-events:none}
+.bugs #quit{pointer-events:auto}
+.bugs .sftime{background:var(--veil-4)}
+.bugs .sfcount{position:relative;margin:var(--s-12) auto auto;color:var(--zs);pointer-events:none}
+.bfield{position:absolute;inset:0;touch-action:none}
+/* il cerchio chiaro dietro alla pianta: è la zona da difendere, arrossisce quando qualcuno sta mangiando */
+.bdisc{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:var(--veil-4);transition:background var(--t-base)}
+.bdisc.warn{background:color-mix(in srgb,var(--bad) 24%,var(--bg));animation:bugWarn .9s ease-in-out infinite}
+@keyframes bugWarn{50%{transform:translate(-50%,-50%) scale(1.04)}}
+.bplant{position:absolute;translate:-50% -50%;pointer-events:none}
+.bplant svg{display:block}
+.bplant.hit{animation:koshake var(--t-slow)}
+.bplant.yum{animation:okpop var(--t-slow)}
+/* Un ospite: la posizione la mette il gioco (bugDraw). Zampe e ali vanno a due fotogrammi, come nei cartoni fatti a mano */
+.bug{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.bug.fly{z-index:1}.bug.held{z-index:2}
+.bug svg{display:block;width:100%;height:100%;overflow:visible}
+.bug .lg{animation:bugLeg .26s step-end infinite}
+.bug .lg.b{animation-delay:-.13s}
+@keyframes bugLeg{0%{transform:translateY(-1.6px)}50%{transform:translateY(1.6px)}}
+.bug .wg{transform-origin:32px 32px}
+.bug.fly .wg{animation:bugWing .11s step-end infinite}
+.bug.fly .wg2{transform-origin:52px 54px;animation:bugFlap .24s step-end infinite}
+@keyframes bugWing{50%{transform:scaleX(.62)}}
+@keyframes bugFlap{0%{transform:scaleY(1)}50%{transform:scaleY(-.9)}}
+.bug .wm{transform-origin:32px 32px;animation:bugWorm .8s ease-in-out infinite}
+@keyframes bugWorm{50%{transform:scaleY(.84)}}
+.bug.eat .lg{animation:none}
+.bug.eat svg{animation:bugEat .46s ease-in-out infinite}
+@keyframes bugEat{50%{transform:scale(1.1,.92)}}
+.bug.held svg,.bug.peel svg{animation:weedShake .1s linear infinite alternate}
+.bug.squash svg{transform:scale(1.35,.3);opacity:0;transition:transform var(--t-fast) var(--ease-out),opacity var(--t-base) var(--t-fast)}
+.bug.peck svg{animation:bugPeck .4s ease-in-out}
+@keyframes bugPeck{45%{transform:translate(6px,9px) rotate(16deg)}}
+.bug.ouch svg{animation:koshake var(--t-base)}
+.bug.party svg{animation:bugParty .5s ease-in-out infinite}
+@keyframes bugParty{25%{transform:translateY(-9px) rotate(-10deg)}75%{transform:translateY(-9px) rotate(10deg)}}
+/* etichetta di un ospite (chi è, cosa farne) e battuta di chi se ne va */
+.btag,.bsay{position:absolute;left:0;top:0;z-index:3;padding:var(--s-1) var(--s-3);border-radius:var(--r-s);background:var(--ink);color:#fff;font-size:var(--fs-s);line-height:var(--lh-snug);white-space:nowrap;pointer-events:none}
+.btag.good{background:var(--leaf-dark)}.btag.bad{background:var(--bad-dark)}
+.bsay{translate:-50% -50%;background:var(--bg);color:var(--ink);font-weight:var(--fw-semi);box-shadow:var(--shadow-float);animation:pop var(--t-base) var(--ease-pop),fade var(--t-base) 1.2s reverse forwards}
+.bspark{position:absolute;width:0;height:0;scale:.36;pointer-events:none}
+.bshout{top:26%;width:100%;text-align:center;color:var(--zs);font-size:var(--fs-3xl);text-shadow:none}
+.bshout.show{animation-duration:1.5s}
+/* prima di giocare: chi va mandato via e come. Una riga per gesto */
+.bpic svg{position:relative;z-index:1;display:block}
+.bwho{display:flex;flex-direction:column;margin:var(--s-3) 0 var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
+.bwrow{display:grid;grid-template-columns:104px 1fr;gap:var(--s-2);align-items:center;padding:var(--s-2) var(--s-3)}
+.bwrow + .bwrow{border-top:2px solid var(--line)}
+.bwrow b{display:block;font-size:var(--fs-m);line-height:var(--lh-snug)}
+.bwrow small{display:block;font-size:var(--fs-xs);line-height:var(--lh-snug);color:var(--ink-2)}
+.bwrow.good b{color:var(--leaf-dark)}
+.bfaces{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.bfaces span,.bface{flex:none;width:36px;height:36px}
+.bfaces svg,.bface svg{display:block;width:100%;height:100%;overflow:visible}
+@media (max-height:700px){ .bpic svg{width:60px;height:66px}.bwrow{padding-block:var(--s-1)} }   /* schermi bassi: tutte le righe si vedono senza scorrere */
+.bworst svg{flex:none}
+.bworst small{color:var(--ink-2)}
+
 /* ===================== Lezione: nuova impaginazione (dic 2026) =====================
    In alto Vasanicola con il fumetto della domanda; in mezzo la pianta; le risposte in basso, nella zona del pollice.
    I colori seguono la zona (--z, --zs impostati su .lesson). */
@@ -972,8 +1035,8 @@ html:has(.modal){overflow:hidden}
 .cbin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;animation:cbPop 1.2s var(--ease-pop) forwards}
 .cbin b{font-family:var(--display);font-size:96px;line-height:.9;color:var(--z);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 6px 0 var(--zs)}
 .cbin span{margin-top:2px;padding:var(--s-1) var(--s-4);border-radius:var(--r-pill);background:var(--z);color:#fff;font-weight:var(--fw-heavy);font-size:var(--fs-xl);white-space:nowrap;box-shadow:0 var(--depth-s) 0 var(--zs)}
-.combo i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--z);opacity:0;transform:rotate(var(--a)) translateY(0);animation:cbSpark var(--t-xlong) .08s ease-out forwards}
-.combo i:nth-child(odd){background:#FFD45C;width:9px;height:9px}
+.combo i,.bspark i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--z);opacity:0;transform:rotate(var(--a)) translateY(0);animation:cbSpark var(--t-xlong) .08s ease-out forwards}
+.combo i:nth-child(odd),.bspark i:nth-child(odd){background:#FFD45C;width:9px;height:9px}
 @keyframes cbPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-55%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.9)}}
 @keyframes cbSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(-40px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-130px) scale(.4)}}
 .dbparts li.neg b{color:var(--bad,var(--challenge))}
@@ -1195,7 +1258,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 
 /* Distanza tra casella ed etichetta */
 .nodelabel{margin-top:var(--s-3)}
-.node.done + .nodelabel{margin-top:var(--s-5)}
+.node.done + .nodelabel,.node.open + .nodelabel{margin-top:var(--s-5)}
 .node.ringed + .nodelabel{margin-top:calc(var(--s-5) + var(--ringw))}
 
 /* "Dove la metto": box più larghi (sfruttano anche il margine della lezione) e la scritta sparisce mentre trascini */

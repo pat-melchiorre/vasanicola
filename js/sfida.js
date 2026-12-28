@@ -132,9 +132,12 @@ function openSfida(from){
 function startGame(seed, from, live, night){
   G = { seed, from, live, night, q: makeQueue(seed, night?.causes, night?.plants), i: 0, shown: 1, ev: [], penalty: 0, t0: 0, busy: false, over: false };
   app.innerHTML = `<section class="lesson sfgame"><div class="sfcount" aria-live="assertive">3</div></section>`;
-  const el = app.querySelector(".sfcount"), quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let n = 3; const tick = () => { if (!G || G.seed !== seed) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else { G.t0 = performance.now(); drawPatient(); loop(); } };
-  el.classList.add("pop"); setTimeout(tick, quick ? 300 : 650);
+  countIn(app.querySelector(".sfcount"), () => G && G.seed === seed, () => { G.t0 = performance.now(); drawPatient(); loop(); });
+}
+// 3, 2, 1 prima di una partita (Turno di notte, Sfratto). on(): se intanto la partita è stata chiusa, il conto si ferma
+function countIn(el, on, go){
+  let n = 3; const tick = () => { if (!on()) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else go(); };
+  el.classList.add("pop"); setTimeout(tick, lessMotion() ? 300 : 650);
 }
 const elapsed = () => (performance.now() - G.t0) / 1000 + G.penalty;   // secondi "consumati", penalità comprese
 const tenths = () => Math.round(elapsed() * 10);
@@ -167,10 +170,9 @@ function drawPatient(){
     <div class="sffx" aria-live="polite"></div></section>`;
   // Uscire mette in pausa il turno solo finché decidi: se resti, il tempo riparte da dove era
   document.getElementById("quit").onclick = () => { const pausedAt = performance.now(); G.over = true;
-    ask("Abbandoni il turno?", G.live ? "La partita finisce qui per te: all’altro resta il punteggio che hai fatto finora." : "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { if (G?.live) { liveEnd(G.ev); liveStop(); } G = null; render(); }, "Continuo");
+    const m = ask("Abbandoni il turno?", G.live ? "La partita finisce qui per te: all’altro resta il punteggio che hai fatto finora." : "Le piante restano in sala d’attesa e il punteggio non conta.", "Esci", () => { if (G?.live) { liveEnd(G.ev); liveStop(); } G = null; render(); }, "Continuo");
     // "Esci" azzera G prima che l'osservatore se ne accorga, quindi riprende solo se hai scelto di restare
-    const m = document.querySelector(".modal"), resume = () => { if (!G || !G.over) return; G.t0 += performance.now() - pausedAt; G.over = false; loop(); };
-    const obs = new MutationObserver(() => { if (!m.isConnected) { obs.disconnect(); setTimeout(resume, 0); } }); obs.observe(document.body, { childList: true }); };
+    whenClosed(m, () => { if (!G || !G.over) return; G.t0 += performance.now() - pausedAt; G.over = false; loop(); }); };
   document.getElementById("sfMore")?.addEventListener("click", () => { if (G.busy) return; G.shown++; drawPatient(); });
   app.querySelectorAll(".sfopts .opt").forEach(b => b.onclick = () => answer(b));
   if (G.tut && G.i === 0 && G.shown === 1 && !G.tutIntro) { G.tutIntro = true; nightTutFirst(); }

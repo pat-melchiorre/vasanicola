@@ -44,7 +44,7 @@ const allenaBox = () => { const n = typeof S === "object" && S.wrong ? dueWrongs
   // come le Missioni: illustrazione, pillola bianca col numero di errori da ripassare, nome
   return `<button class="sfbox albox" data-allena="all" aria-label="Ripasso: ${n} ${n === 1 ? "errore" : "errori"} da ripassare"><span class="sfill">${RIP_ART}</span><span class="mscount">${n}</span><span>Ripasso</span></button>`; };
 
-const curZone = () => { const cur = STEPS.findIndex(s => !S.done.includes(s.id)); return (STEPS[cur === -1 ? STEPS.length - 1 : cur] || STEPS[0]).zone; };
+const curZone = () => { const cur = curStep(); return (STEPS[cur === -1 ? STEPS.length - 1 : cur] || STEPS[0]).zone; };
 
 function openAllena(){
   // tutti gli errori insieme, di qualunque zona; Mito o verità pesca da tutte le lezioni già aperte
@@ -71,7 +71,7 @@ const LAMPO_S = 60;
 let LM = null;
 // Solo le caselle già aperte di questa zona
 function lampoPool(zone){
-  const cur = STEPS.findIndex(s => !S.done.includes(s.id)), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1).filter(s => !zone || s.zone === zone);
+  const cur = curStep(), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1).filter(s => !zone || s.zone === zone);
   return open.flatMap(st => authored(st).flatMap((l, k) => [...l.items, ...bankOf(st, k)])).filter(it => it.t === "tf");
 }
 function startLampo(zone){
@@ -141,7 +141,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-alle
    Allenati (gli errori di quella zona). Sotto il banner c'è sempre la stessa pila Sfida + Allenati: non sparisce
    e non viene mai tagliata, perché non appartiene a nessuna zona della mappa. */
 function zoneBannerInner(zi){
-  const z = ZONES[zi], first = STEPS.findIndex(s => s.zone === z.id), cur = STEPS.findIndex(s => !S.done.includes(s.id));
+  const z = ZONES[zi], first = STEPS.findIndex(s => s.zone === z.id), cur = curStep();
   const open = cur === -1 || first <= cur;
   return { open, z, html: `<div class="zone ${open ? "" : "locked"}" data-ztop="${zi}" role="button" tabindex="0" aria-label="Torna all’inizio di ${esc(z.title)}"><div><small>Zona ${zi + 1}</small><h2>${z.title}</h2><p>${open ? z.desc : `Si apre finendo ${ZONES[zi - 1].title}.`}</p></div></div>` };
 }

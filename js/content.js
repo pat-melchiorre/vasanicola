@@ -36,6 +36,8 @@ const PLANTS = {
     "Le sue radici corrono sotto terra e invadono tutto: va in un vaso tutto suo.",
     "Come il basilico, se la cimi diventa più folta."] }
 };
+// Casella dello Sfratto (js/sfratto.js): niente domande, si gioca. L'id dice zona e numero: b21 = zona 2, prima delle due.
+const sfratto = id => ({ id, zone: "z" + id[1], title: "Sfratto", icon: "bug", bugs: +id[2], items: [] });
 const STEPS = [
   { id:"s1", zone:"z1", title:"Il basilico", icon:"leaf", items:[
     { t:"mc", plant:"basilico", q:"Quante ore di luce al giorno vuole il basilico, almeno?", o:["Un paio, è timido","Almeno 6","Tre o quattro, non di più"], a:1, why:"Almeno 6 ore, meglio se di sole diretto. Sul davanzale buio fa la fine che sai." },
@@ -43,6 +45,7 @@ const STEPS = [
     { t:"mc", plant:"basilico", q:"Cosa conviene fare appena porti a casa il vasetto del supermercato?", o:["Annaffiarlo bene e lasciarlo nel suo vasetto","Dividere le piantine e rinvasarle","Tenerlo nel cellophane finché si abitua"], a:1, why:"Separando le piantine dai a ognuna lo spazio per crescere. Il cellophane lo usiamo per il panino." },
     { t:"tf", plant:"basilico", q:"Se il basilico muore dopo un anno, hai sbagliato tutto.", a:false, why:"È una pianta annuale: chiude il suo ciclo comunque. Stavolta non è colpa tua. Stavolta." }
   ]},
+  sfratto("b11"),
   { id:"s2", zone:"z1", title:"Luce", icon:"sun", items:[
     { t:"id", plant:"pothos", q:"Quale di queste è il pothos?", o:["sansevieria","pothos","menta","basilico"], a:"pothos", why:"Il pothos ha foglie a cuore e rami che ricadono. È la pianta che hai in ufficio e che nessuno annaffia." },
     { t:"tf", plant:"pothos", q:"Il pothos sopporta anche poca luce, ma le sue foglie diventano tutte verdi.", a:true, why:"Con poca luce perde le striature chiare: ha bisogno di più clorofilla per arrangiarsi." },
@@ -57,6 +60,7 @@ const STEPS = [
     { t:"id", plant:"menta", q:"Riconosci la menta?", o:["menta","pothos","basilico","sansevieria"], a:"menta", why:"Foglie seghettate sul bordo e fusti dritti. E se la sfreghi, profuma di mojito." },
     { t:"tf", plant:"sansevieria", q:"Troppa acqua può far marcire la base delle foglie della sansevieria.", a:true, why:"È il modo più comune di uccidere una pianta indistruttibile." }
   ]},
+  sfratto("b12"),
   { id:"s4", zone:"z1", title:"Terriccio e vaso", icon:"pot", items:[
     { t:"tf", q:"Uno strato di ghiaia sul fondo del vaso migliora il drenaggio.", a:false, why:"È un mito: la ghiaia fa salire la zona di terra fradicia verso le radici. Serve il foro, non la ghiaia." },
     { t:"mc", plant:"menta", q:"Perché la menta va in un vaso tutto suo?", o:["Profuma così tanto che le altre si offendono","Le radici corrono e invadono tutto il vaso","Beve per tre e lascia le altre a secco"], a:1, why:"Si allarga con radici striscianti. Se la metti con altre piante, in un mese il vaso è suo." },
@@ -120,6 +124,7 @@ STEPS.push(
     { t:"id", plant:"rosmarino", q:"Riconosci il rosmarino?", o:["lavanda","rosmarino","ficodindia","olivo"], a:"rosmarino", why:"Rametti dritti pieni di foglioline ad ago. Sa di arrosto della domenica." },
     { t:"tf", plant:"rosmarino", q:"Il rosmarino muore più spesso di sete che di troppa acqua.", a:false, why:"Al contrario: con i piedi bagnati le radici marciscono. Di sete è difficile, è un osso duro." }
   ]},
+  sfratto("b21"),
   { id:"m3", zone:"z2", title:"Potare e moltiplicare", icon:"leaf", items:[
     { t:"mc", plant:"lavanda", q:"Quando si pota la lavanda?", o:["Subito dopo la fioritura","In pieno inverno, a fondo, senza pietà","Mai, altrimenti si offende"], a:0, why:"Dopo la fioritura, togliendo gli steli secchi e un po’ di verde. Così resta compatta e l’anno dopo rifiorisce." },
     { t:"tf", plant:"lavanda", q:"Per ringiovanire una lavanda vecchia basta tagliarla fino al legno spoglio alla base.", a:false, why:"Dal legno vecchio la lavanda raramente ributta. Si taglia sempre lasciando un po’ di verde." },
@@ -134,6 +139,7 @@ STEPS.push(
     { t:"id", plant:"ficodindia", q:"Quale è il fico d’India?", o:["olivo","ficodindia","rosmarino","lavanda"], a:"ficodindia", why:"Pale ovali e spine: lo riconosci anche al buio, purtroppo con le mani." },
     { t:"tf", plant:"lavanda", q:"D’inverno la lavanda va annaffiata come d’estate.", a:false, why:"D’inverno beve pochissimo: terra fredda e bagnata le fa marcire le radici." }
   ]},
+  sfratto("b22"),
   { id:"m5", zone:"z2", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"olivo", q:"Quale è l’olivo?", o:["lavanda","ficodindia","olivo","rosmarino"], a:"olivo", why:"Foglie strette, verdi sopra e argentate sotto, tronco nodoso. Pace, longevità e olio." },
     { t:"mc", plant:"lavanda", q:"Come si tiene compatta la lavanda?", o:["Potandola dopo la fioritura","Tagliandola a raso ogni inverno","Con l’acqua tutti i giorni, così si stringe"], a:0, why:"Dopo i fiori, e lasciando sempre un po’ di verde." },
@@ -190,6 +196,7 @@ STEPS.push(
     { t:"id", plant:"felce", q:"Riconosci la felce?", o:["orchidea","felce","calathea","monstera"], a:"felce", why:"Fronde lunghe e arcuate, piene di fogliette. È più antica dei dinosauri, e si vede." },
     { t:"tf", plant:"felce", q:"Se la terra della felce si secca, perde fogliette a pioggia.", a:true, why:"Ama la terra sempre un po’ umida. Se si secca, te lo dice spargendo foglioline sul pavimento." }
   ]},
+  sfratto("b31"),
   { id:"j3", zone:"z3", title:"Radici strane", icon:"leaf", items:[
     { t:"tf", plant:"orchidea", q:"L’orchidea si pianta nel terriccio normale, come il basilico.", a:false, why:"Nel terriccio le radici soffocano e marciscono. Vuole corteccia, che lascia passare l’aria." },
     { t:"mc", plant:"orchidea", q:"Perché l’orchidea sta spesso in un vaso trasparente?", o:["Le radici fanno anche la fotosintesi","Per controllare che non ci siano pesci","Perché costa meno di un vaso vero"], a:0, why:"Le radici verdi-argentate fanno la fotosintesi. E il vaso trasparente aiuta anche te: vedi quando hanno sete." },
@@ -204,6 +211,7 @@ STEPS.push(
     { t:"mc", plant:"felce", q:"Puntini marroni in file ordinate sotto le fronde della felce...", o:["Le spore: è tutto normale","Parassiti in fila indiana, da eliminare","Bruciature del sole, in file ordinate"], a:0, why:"Sono gruppi di spore. Non confonderli con le cocciniglie, che invece sono sparse e si staccano con l’unghia." },
     { t:"tf", plant:"calathea", q:"La calathea è tossica per cani e gatti, come il pothos.", a:false, why:"Buona notizia: la calathea non è tossica. Il gatto può fissarla in pace. La monstera invece sì." }
   ]},
+  sfratto("b32"),
   { id:"j5", zone:"z3", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"orchidea", q:"Quale è l’orchidea?", o:["calathea","monstera","felce","orchidea"], a:"orchidea", why:"Foglie larghe e spesse alla base, uno stelo con fiori a farfalla, radici argentate che escono dal vaso." },
     { t:"mc", plant:"monstera", q:"La monstera fa foglie nuove piccole e senza buchi. Cosa le manca?", o:["Più luce indiretta","Più acqua, ha sete di buchi","Un tutore più alto e più grosso"], a:0, why:"Con poca luce risparmia energie e fa foglie piccole e intere." },
@@ -386,6 +394,7 @@ STEPS.push(
     { t:"mc", q:"Che concime aiuta le piante da fiore?", o:["Uno ricco di potassio","Solo azoto, per fare tante foglie","Il fondo della moka, a cucchiaiate"], a:0, why:"Il potassio aiuta i fiori, l’azoto spinge le foglie. Per i balconi fioriti c’è il concime per piante da fiore." },
     { t:"tf", plant:"petunia", q:"Le foglie della petunia sono un po’ appiccicose al tatto.", a:true, why:"Sono coperte di peli ghiandolari: quello che sembra sporco è lei." }
   ]},
+  sfratto("b41"),
   { id:"f3", zone:"z4", title:"Colori che cambiano", icon:"drop", items:[
     { t:"mc", plant:"ortensia", q:"In che terra un’ortensia tende a diventare blu?", o:["Acida","Calcarea","Sabbia di mare"], a:0, why:"Nella terra acida l’alluminio si scioglie e la pianta lo assorbe: i fiori diventano blu." },
     { t:"tf", plant:"ortensia", q:"Tutte le ortensie cambiano colore con la terra.", a:false, why:"Solo alcune, soprattutto quelle colorate. Le ortensie bianche restano bianche, coerenti." },
@@ -398,6 +407,7 @@ STEPS.push(
     { t:"mc", plant:"ortensia", q:"Se poti l’ortensia nel momento sbagliato, rischi...", o:["Di tagliare i boccioli dell’anno dopo","Che si offenda e diventi un cactus","Niente, si può tagliare quando vuoi"], a:0, why:"Molte ortensie fioriscono sui rami dell’anno prima: tagliandoli in autunno togli i fiori futuri." },
     { t:"tf", plant:"bouganville", q:"La bouganville sopporta bene il gelo.", a:false, why:"Teme il freddo: sotto lo zero si rovina. Al Nord, d’inverno, va al riparo." }
   ]},
+  sfratto("b42"),
   { id:"f5", zone:"z4", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"bouganville", q:"Quale è la bouganville?", o:["geranio","ortensia","petunia","bouganville"], a:"bouganville", why:"Rami lunghi e legnosi coperti di brattee fucsia, come carta velina." },
     { t:"mc", plant:"ortensia", q:"Ortensia blu, terra...", o:["Acida","Calcarea","Di Marte"], a:0, why:"Acida. Su Marte non abbiamo dati." },
@@ -482,6 +492,7 @@ STEPS.push(
     { t:"tf", plant:"sarracenia", q:"La sarracenia sopporta bene l’acqua calcarea del rubinetto.", a:false, why:"Come la dionea: niente calcare. Acqua piovana o demineralizzata, sempre." },
     { t:"mc", plant:"drosera", q:"La torba della drosera si sta asciugando. Cosa fai?", o:["Riempi il sottovaso con acqua piovana","Aspetti che si secchi del tutto, come per una grassa","Le dai acqua del rubinetto con un po’ di concime"], a:0, why:"Piante di palude: la torba deve restare bagnata. La sansevieria qui non fa testo." }
   ]},
+  sfratto("b51"),
   { id:"c3", zone:"z5", title:"Sole e trappole", icon:"sun", items:[
     { t:"place", plant:"sarracenia", area:"balcone", q:"Dove sta bene la sarracenia sul balcone?", a:["pieno"], why:"Pieno sole, anche tutto il giorno. Per una carnivora di palude non è mai troppo." },
     { t:"tf", plant:"dionea", q:"Più sole prende, più l’interno delle trappole della dionea diventa rosso.", a:true, why:"Con poca luce le trappole restano verdi e deboli. Il rosso è il segno che sta bene." },
@@ -494,6 +505,7 @@ STEPS.push(
     { t:"mc", plant:"dionea", q:"Durante il riposo invernale, la torba della dionea...", o:["Resta umida, con meno acqua nel sottovaso","Si lascia seccare del tutto, tanto dorme","Va allagata con acqua calda, per scaldarla"], a:0, why:"Riposa, ma non deve seccarsi: torba umida, sottovaso più basso." },
     { t:"tf", plant:"drosera", q:"Le piante carnivore vanno concimate come le altre.", a:false, why:"Il concime nella terra brucia le loro radici: i nutrienti li prendono dagli insetti. Niente concime, mai." }
   ]},
+  sfratto("b52"),
   { id:"c5", zone:"z5", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"drosera", q:"Quale è la drosera?", o:["dionea","nepenthes","sarracenia","drosera"], a:"drosera", why:"Foglie lunghe coperte di tentacoli con goccioline lucide. Sembrano rugiada, sono colla." },
     { t:"mc", plant:"dionea", q:"Acqua per la dionea:", o:["Piovana o demineralizzata","Del rubinetto, lasciata riposare","Minerale gassata, in bottiglia"], a:0, why:"Piovana o demineralizzata, perché non hanno sali né calcare." },
@@ -642,6 +654,7 @@ STEPS.push(
     { t:"tf", plant:"zamioculcas", q:"Se la zamioculcas ha gli steli molli alla base, va annaffiata di più per farla riprendere.", a:false, why:"Steli molli alla base sono marciume da troppa acqua: si controllano i rizomi, si tolgono le parti marce e si lascia asciugare." },
     { t:"mc", plant:"basilico", q:"Basilico con foglie basse gialle, terra sempre bagnata e sottovaso pieno. Cosa fai?", o:["Svuoti il sottovaso e lasci asciugare","Concimi di più, le foglie gialle sono fame","Lo sposti all’ombra, è stanco del sole"], a:0, why:"Radici a mollo: il basilico vuole terra fresca, non palude." }
   ])},
+  sfratto("b61"),
   { id:"d3", zone:"z6", title:"Luce: casi difficili", icon:"sun", items:lv(3, [
     { t:"mc", plant:"monstera", q:"Monstera vicino a una finestra a nord: foglie grandi ma senza buchi, piccioli lunghissimi. Cosa le manca?", o:["Luce: la finestra a nord non basta","Acqua, i buchi si fanno bevendo","Un vaso più piccolo, così si concentra"], a:0, why:"Piccioli lunghi e foglie intere: cerca luce. Serve una finestra più luminosa, senza sole diretto." },
     { t:"tf", plant:"calathea", q:"Una calathea davanti a una finestra a sud, senza tenda, sta benissimo perché ha tanta luce.", a:false, why:"Il sole diretto da sud brucia e sbiadisce le foglie: tenda o qualche metro di distanza." },
@@ -656,6 +669,7 @@ STEPS.push(
     { t:"tf", plant:"basilico", q:"Gli afidi sul basilico si tolgono bene con un getto d’acqua e un po’ di sapone molle.", a:true, why:"Sapone molle e acqua, ripetuti per qualche giorno. Poi si lava bene prima di mangiarlo." },
     { t:"mc", plant:"felce", q:"Squame marroni sotto le fronde della felce, sparse e NON in file: si staccano con l’unghia. Cosa sono?", o:["Cocciniglie","Spore, ma messe in disordine","Sporco, basta un panno"], a:0, why:"Le spore stanno in file ordinate. Sparse e staccabili con l’unghia: cocciniglie." }
   ])},
+  sfratto("b62"),
   { id:"d5", zone:"z6", title:"Ripasso", icon:"star", items:lv(3, [
     { t:"mc", plant:"alocasia", q:"Alocasia con gocce sulle punte, foglie basse gialle e terra sempre bagnata. Diagnosi?", o:["Troppa acqua","Troppa luce, la fa sudare","Troppo freddo secco, la fa piangere"], a:0, why:"Gocce sulle punte e terra fradicia: le sta arrivando più acqua di quanta ne usi." },
     { t:"mc", plant:"fittonia", q:"Fittonia e spatifillo hanno in comune che...", o:["Crollano con la sete e si rialzano bevendo","Vogliono il sole pieno tutto il giorno","Sono carnivore, ma molto timide"], a:0, why:"Due drammatici dello stesso livello. Si riprendono, ma ogni crollo li stressa." },
@@ -677,6 +691,7 @@ STEPS.push(
     { t:"mc", plant:"limone", q:"Limone in vaso che perde foglie verdi all’improvviso: terra bagnata da giorni e sottovaso pieno. Cosa fai?", o:["Svuoti il sottovaso e aspetti","Concimi con il ferro, gli manca","Lo sposti al buio per farlo riposare"], a:0, why:"Le radici soffocano nell’acqua ferma: il limone risponde lasciando cadere le foglie." },
     { t:"mc", plant:"zamioculcas", q:"Zamioculcas con foglioline gialle una dopo l’altra, ma i rizomi sono sodi e la terra è asciutta da più di un mese. Cosa le manca?", o:["Acqua: anche lei ha un limite","Meno acqua, sta ancora smaltendo","Un vaso senza foro, così trattiene"], a:0, why:"Rizomi sodi: niente marciume. Più di un mese di secco è tanto anche per lei: una bella annaffiatura, poi di nuovo asciutto." }
   ])},
+  sfratto("b71"),
   { id:"g3", zone:"z7", title:"Spine e funghi", icon:"leaf", items:lv(3, [
     { t:"mc", plant:"ficodindia", q:"Hai toccato il fico d’India e hai le dita piene di spine invisibili. Cosa usi?", o:["Nastro adesivo, attacca e stacca","Strofini forte con le mani, così escono","Acqua calda e sapone, e pazienza"], a:0, why:"I glochidi si incastrano nella pelle: il nastro adesivo li porta via. Strofinare li spinge dentro." },
     { t:"tf", plant:"lavanda", q:"D’inverno la lavanda in vaso soffre più per l’umidità che per il freddo.", a:true, why:"Il freddo lo regge. Terra fredda e bagnata per settimane, no." },
@@ -691,6 +706,7 @@ STEPS.push(
     { t:"mc", plant:"sansevieria", q:"Sansevieria con foglie che si piegano e si afflosciano a metà. Le due cause più probabili?", o:["Poca luce, o radici marce","Troppo sole e troppo concime insieme","Freddo e vento, si è spezzata"], a:0, why:"Al buio le foglie crescono deboli; con le radici marce non stanno più su. Si controllano luce e radici." },
     { t:"mc", plant:"lavanda", q:"Lavanda rinvasata in terriccio universale ricco: dopo un mese ingiallisce. Perché?", o:["Terra troppo ricca e che trattiene acqua","Le manca il concime, quel terriccio è povero","Vuole terriccio acido, come le ortensie"], a:0, why:"La lavanda vive in terre povere e sassose: il terriccio ricco e umido la fa soffrire." }
   ])},
+  sfratto("b72"),
   { id:"g5", zone:"z7", title:"Ripasso", icon:"star", items:lv(3, [
     { t:"mc", plant:"echeveria", q:"Echeveria: foglie basse molli e traslucide, terra bagnata. Cosa fai?", o:["Togli le foglie molli e annaffi molto meno","Annaffi di più, si stanno svuotando","La concimi per rinforzarla"], a:0, why:"Foglie traslucide e molli sono il primo segno di marciume da acqua." },
     { t:"tf", plant:"haworthia", q:"Haworthia ed echeveria si trattano esattamente allo stesso modo.", a:false, why:"L’acqua sì, la luce no: l’haworthia preferisce luce indiretta, l’echeveria vuole sole." },
@@ -712,6 +728,7 @@ STEPS.push(
     { t:"mc", plant:"petunia", q:"Petunie a fine estate: fiori sempre più piccoli e fusti lunghi. Cosa fai?", o:["Spunti i fusti e concimi per fioriture","Le sposti all’ombra, sono stanche","Aspetti l’anno prossimo, ormai è andata"], a:0, why:"Una spuntatina e un po’ di potassio: ripartono per il finale di stagione." },
     { t:"mc", plant:"rosmarino", q:"Rosmarino in un vaso piccolo che deve passare l’inverno al Nord. Cosa fai?", o:["Lo avvicini al muro, terra più asciutta","Lo porti in salotto, al caldo vicino al termosifone","Lo annaffi ogni giorno, così non gela"], a:0, why:"Il muro ripara dal gelo; terra asciutta d’inverno perché il freddo umido è il vero nemico." }
   ])},
+  sfratto("b81"),
   { id:"h3", zone:"z8", title:"Carnivore per esperti", icon:"leaf", items:lv(3, [
     { t:"mc", plant:"dionea", q:"Dionea tenuta in salotto tutto l’anno e annaffiata con acqua del rubinetto. Quali sono gli errori?", o:["Poca luce, niente riposo e acqua con sali","Nessuno: è una pianta da salotto","Solo l’acqua, il resto va bene"], a:0, why:"Tre errori in uno: le serve sole pieno, un inverno fresco e acqua senza sali." },
     { t:"mc", plant:"sarracenia", q:"In primavera la sarracenia fa trombe nuove piatte e storte. Cosa le manca?", o:["Sole pieno","Acqua del rubinetto, più ricca","Concime, per raddrizzarle"], a:0, why:"Senza sole pieno le trombe crescono deboli e non si colorano." },
@@ -726,6 +743,7 @@ STEPS.push(
     { t:"mc", plant:"tillandsia", q:"Tillandsia con le punte delle foglie secche e marroni, il resto bene. Cosa le serve?", o:["Bagni più frequenti o aria meno secca","Terriccio, ne ha bisogno anche lei","Il buio: le punte sono scottature"], a:0, why:"Punte secche: sta bevendo troppo poco." },
     { t:"mc", plant:"monstera", q:"Monstera con radici aeree lunghissime che vagano per il salotto. Puoi...", o:["Guidarle nel vaso o su un tutore, o accorciarle","Non toccarle mai, o muore","Annaffiarle ogni giorno, sono assetate"], a:0, why:"Non sono indispensabili: si guidano o si accorciano senza drammi." }
   ])},
+  sfratto("b82"),
   { id:"h5", zone:"z8", title:"Ripasso finale", icon:"star", items:lv(3, [
     { t:"mc", plant:"gardenia", q:"Gardenia con i boccioli che cadono dopo essere stata spostata dal balcone al salotto. Cosa è successo?", o:["Lo sbalzo di posto e di temperatura","Troppi complimenti, si è montata la testa","Le manca il ferro, all’improvviso"], a:0, why:"Odia i cambiamenti: un posto fisso, senza sbalzi." },
     { t:"tf", plant:"kumquat", q:"Il kumquat va potato a fondo ogni anno per fare frutti.", a:false, why:"Come il limone: potatura leggera. Troppi tagli, meno fiori e meno frutti." },

@@ -34,7 +34,7 @@ let tab = "path";
    Caselle a più lezioni: come si scelgono le domande
    ========================================================= */
 const authored = st => [{ title:"Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
-const lessonCount = st => st.night ? 1 : authored(st).length + 1;   // il Turno di notte è una partita sola
+const lessonCount = st => st.night || st.bugs ? 1 : authored(st).length + 1;   // Turno di notte e Sfratto sono una partita sola
 const lessonTitle = (st, li) => li < authored(st).length ? authored(st)[li].title : (st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento");
 // Chiave di una domanda (il testo), per ricordare quelle viste
 const qKey = it => it.q || it.title || "";
@@ -68,6 +68,10 @@ function practiceItems(st){
 const lessonItems = (st, li) => li < authored(st).length ? mixLesson(st, pick(lessonPool(st, li), authored(st)[li].items.length)) : practiceItems(st);
 const progOf = st => S.prog[st.id] || (S.done.includes(st.id) ? lessonCount(st) : 0);
 const stepDone = st => progOf(st) >= lessonCount(st);
+// La casella in corso (indice in STEPS, -1 se il percorso è finito): la prima da fare dopo l'ultima toccata. Così, quando si
+// aggiunge una casella in mezzo al percorso, chi l'ha già superata non torna indietro: la trova aperta, da giocare se vuole.
+const curStep = () => { const reach = STEPS.reduce((r, s, i) => S.done.includes(s.id) || S.prog[s.id] > 0 ? i : r, 0);
+  return STEPS.findIndex((s, i) => i >= reach && !S.done.includes(s.id)); };
 
 /* =========================================================
    Logica del giardino
@@ -323,7 +327,7 @@ const inArea = a => { const n = S.garden.filter(g => g.area === a).length; if (a
   const R = ROOMS.balcone, held = new Set(S.garden.filter(g => g.area === "balcone" && Number.isInteger(g.spot) && R.spots[g.spot]?.box !== undefined).map(g => g.spot));
   return n - R.spots.filter((sp, k) => { const h = halvesOf(R, k); return h.length && h.every(j => held.has(j)); }).length; };
 const freeSlots = a => slotsOf(a) - inArea(a);
-const balconyOpen = () => STEPS.filter(s => s.zone === "z1").every(s => S.done.includes(s.id));
+const balconyOpen = () => STEPS[curStep()]?.zone !== "z1";
 const fitsIn = (id, a) => a === "balcone" || PLANTS[id].indoor;
 const thirstyCount = () => S.garden.filter(g => g.em || ["assetata","appassita","secca","marcita"].includes(plantState(g))).length;
 
@@ -612,7 +616,7 @@ addEventListener("resize", () => { const sec = document.querySelector(".onb"); i
 /* --- Percorso --- */
 function renderPath(){
   tickWeeds();   // erbacce spuntate dall'ultima visita (js/weeds.js)
-  const cur = STEPS.findIndex(s => !S.done.includes(s.id));
+  const cur = curStep();
   const offsets = PATH_OFFSETS;   // zig-zag delle caselle (definito in js/weeds.js, serve anche alle erbacce)
   return `<div class="zspacer" aria-hidden="true"></div>` + ZONES.map((z, zi) => {
     const steps = STEPS.map((s, i) => [s, i]).filter(([s]) => s.zone === z.id);
@@ -620,7 +624,7 @@ function renderPath(){
     const nodes = steps.map(([s, i], k) => {
       const done = S.done.includes(s.id), current = i === cur, locked = cur !== -1 && i > cur;
       const pr = progOf(s), n = lessonCount(s), partial = !done && pr > 0;
-      const cls = (done ? "done" : current ? "current" : locked ? "locked" : "") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
+      const cls = (done ? "done" : current ? "current" : locked ? "locked" : "open") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
       const ico = done ? NODE_IC("check") : locked ? NODE_IC("lock") : NODE_IC(s.icon);
       // Lo stepper è una barra ad anello attaccata al bordo della casella in corso: si riempie di una sezione per lezione fatta
       const ring = (current || partial) ? ringSVG(pr / n) : "";
@@ -650,6 +654,7 @@ function ringSVG(frac){
 // Si va avanti in ordine; a casella finita, ripasso a sorpresa.
 function openNode(i){
   if (STEPS[i].night) return nightIntro(i);   // casella del Turno di notte (js/sfida.js)
+  if (STEPS[i].bugs) return bugIntro(i);      // casella dello Sfratto (js/sfratto.js)
   const st = STEPS[i], pr = progOf(st), n = lessonCount(st), done = pr >= n;
   if (!done && !limFree(st) && !limLeft()) return limStop(i);   // tempo libero finito: al posto della casella, la fine della giornata
   const z = ZONES.find(z => z.id === st.zone);
@@ -1156,8 +1161,8 @@ function finishLesson(){
     return levelCard(p, levelOf(p, before[p], (L.beforeX || {})[p]), tag).html; }).join("");
   const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
-  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${lines[Math.floor(Math.random() * 2)]}</p>
-    ${dropBox(g, [["Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && ["Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
+  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? "Ripasso fatto!" : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
+    ${dropBox(g, [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div class="lresbtns">
@@ -1230,6 +1235,7 @@ function testTools(){
     <div class="row" style="margin-top:var(--s-2)">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
     <div class="row" style="margin-top:var(--s-2)">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${ZONES.map((z, k) => b(`data-trybugs="${z.id}"`, `Sfratto zona ${k + 1}`)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
     <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${[["casa|sereno|d", "casa, giorno"], ["balcone|sereno|d", "balcone, giorno"], ["casa|sereno|n", "casa, notte"], ["balcone|sereno|n", "balcone, notte"], ["balcone|pioggia|d", "pioggia"], ["balcone|temporale|n", "temporale"], ["", "■ stop"]].map(([k, l]) => b(`data-amb="${k}"`, "♪ " + l)).join("")}</div></div>`;
@@ -1297,7 +1303,12 @@ function openPicker(a, fromRoom = false){
 function ask(title, text, okLabel, onOk, cancelLabel){
   const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:var(--s-2) 0 var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn outline" data-close="1">${cancelLabel}</button></div>`, { back: true });
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
+  return m;
 }
+// Avvisa quando una finestra non c'è più, comunque sia stata chiusa (bottone, tocco fuori, trascinata giù).
+// Il bottone di conferma fa prima la sua azione, quindi chi ascolta trova già le cose cambiate.
+function whenClosed(m, fn){ const o = new MutationObserver(() => { if (m.isConnected) return; o.disconnect(); setTimeout(fn, 0); }); o.observe(document.body, { childList: true }); }
+const lessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;   // chi ha chiesto al telefono meno animazioni
 // La "i" con il fumetto di spiegazione: dentro un riquadro con position:relative, il fumetto si apre sopra.
 // Si chiude toccandola di nuovo o toccando altrove (lo gestisce modal()).
 const INFO_IC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 10.8v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></svg>`;
@@ -1468,6 +1479,7 @@ app.addEventListener("click", e => {
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
   if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
+  if (t.dataset.trybugs) return bugIntro(STEPS.findIndex(s => s.bugs && s.zone === t.dataset.trybugs), true);   // prova: non tocca progressi, gocce e pollice
   if (t.dataset.amb !== undefined) { const [area, weather, n] = t.dataset.amb.split("|"); ambience(area ? { area, weather, night: n === "n" } : null); return; }
   if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }

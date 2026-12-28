@@ -2,7 +2,7 @@
    Col passare del tempo spuntano erbacce accanto alle caselle vicine a quella in corso.
    Crescono in tre stadi (germoglio, ciuffo, cespuglio). Tenendo premuto su un'erbaccia la estirpi
    e a volte ricevi una goccia (raramente due). Nessuna punizione: solo il premio e il piacere di tenere pulito.
-   Stato salvato: S.weeds = [{ at, step, sp, dy, dx }], S.weedNext = quando spunta la prossima. */
+   Stato salvato: S.weeds = [{ at, step, sp, dy, dx }] (step = id della casella), S.weedNext = quando spunta la prossima. */
 
 const WEED = { MAX: 12, MIN_H: 8, MAX_H: 12, STAGE_H: [12, 36], HOLD: 550 };
 // Premio per erbaccia, uguale per ogni stadio: 0 gocce nel 45% dei casi, 1 nel 45%, 2 nel 10% (in media 0,65)
@@ -43,6 +43,8 @@ function tickWeeds(){
   if (!S.onboarded) return;
   const rnd = () => (WEED.MIN_H + Math.random() * (WEED.MAX_H - WEED.MIN_H)) * HOUR;
   if (!Array.isArray(S.weeds)) S.weeds = [];
+  // prima si salvava il numero della casella, che cambia quando se ne aggiungono: si traduce contando le caselle di allora (senza Sfratto)
+  if (S.weeds.some(w => typeof w.step === "number")) { const old = STEPS.filter(s => !s.bugs); S.weeds.forEach(w => { if (typeof w.step === "number") w.step = (old[w.step] || old[0]).id; }); }
   if (!S.weedNext) { S.weedNext = now() + rnd(); save(); return; }
   let changed = false;
   while (S.weedNext <= now()) {
@@ -62,27 +64,27 @@ function slotX(off, side, dx){
 const sideOf = (w, off) => w.side || (off > 0 ? -1 : off < 0 ? 1 : (w.sp % 2 ? 1 : -1));
 // Dove: in un posto libero accanto alle caselle vicine a quella in corso (le 4 prima e quella dopo)
 function spawnWeed(at){
-  const cur = STEPS.findIndex(s => !S.done.includes(s.id)), last = cur === -1 ? STEPS.length - 1 : cur;
+  const cur = curStep(), last = cur === -1 ? STEPS.length - 1 : cur;
   const free = [], dx = Math.round(Math.random() * 14);
   for (let i = Math.max(0, last - 4); i <= Math.min(STEPS.length - 1, last + 1); i++) {
     const off = offOf(i);
     [-1, 1].forEach(side => [0, 1].forEach(row => {
       if (slotX(off, side, dx) === null) return;
-      if (S.weeds.some(w => w.step === i && sideOf(w, off) === side && (w.row || 0) === row)) return;
+      if (S.weeds.some(w => w.step === STEPS[i].id && sideOf(w, off) === side && (w.row || 0) === row)) return;
       if (row === 1 && typeof flowerSide === "function" && flowerSide(i) === side) return;   // lì ci sono i fiori (js/flowers.js)
       free.push({ step: i, side, row });
     }));
   }
   if (!free.length) return null;
   const f = free[Math.floor(Math.random() * free.length)], pool = ZONE_WEEDS[STEPS[f.step].zone] || WEEDS.map((_, k) => k);
-  return { at, ...f, sp: pool[Math.floor(Math.random() * pool.length)], dx, dy: 0 };
+  return { at, ...f, step: STEPS[f.step].id, sp: pool[Math.floor(Math.random() * pool.length)], dx, dy: 0 };
 }
 
 // Le erbacce accanto alla casella i. off = spostamento orizzontale della casella nello zig-zag:
 // l'erbaccia va dal lato opposto, così non copre mai la casella né la sua etichetta.
 function weedsAt(i, off){
   if (!Array.isArray(S.weeds)) return "";
-  return S.weeds.map((w, k) => [w, k]).filter(([w]) => w.step === i).map(([w, k]) => {
+  return S.weeds.map((w, k) => [w, k]).filter(([w]) => w.step === STEPS[i].id).map(([w, k]) => {
     const st = weedStage(w), sp = WEEDS[w.sp] || WEEDS[0];
     const x = slotX(off, sideOf(w, off), w.dx) ?? sideOf(w, off) * WSLOT.MIN, y = 35 + (w.row === undefined ? w.dy : WSLOT.ROWS[w.row] + (w.dy || 0));
     return `<button class="weed st${st}" data-weed="${k}" style="left:calc(50% + ${x}px);top:${y}px" aria-label="Erbaccia: ${sp.name.toLowerCase()}. Tieni premuto per estirparla">${weedSVG(sp, st)}</button>`;

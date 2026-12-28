@@ -143,6 +143,10 @@ const SND = (() => {
     pull: t => { noise(t, { dur: .14, f: 1400, f2: 4200, q: 1.4, gain: .05, a: .01, rev: .15 });
       for (let i = 0; i < 7; i++) noise(t + i * .016 + R(0, .006), { dur: .012, f: R(2200, 5200), q: 3, gain: R(.02, .04), rev: .05 });
       noise(t + .1, { dur: .08, type: "lowpass", f: 600, gain: .03 }); },
+    // Sfratto. Schiacciato: un "ciac" morbido e corto. Volato via: soffio d'aria che sale. Morso alla pianta: due scricchiolii secchi
+    squash: t => { thump(t, { f0: R(230, 280), f1: 90, dur: .09, gain: .26, click: .05, clickF: 2400, lp: 900, rev: .1 }); noise(t + .01, { dur: .06, f: R(1500, 2100), q: 1.2, gain: .05, rev: .1 }); },
+    fling: t => { noise(t, { dur: .24, f: 600, f2: 2800, q: 1.1, gain: .07, a: .03, rev: .2 }); kal(pn(7), t + .03, { gain: .035, dur: .3 }); },
+    bite: t => [0, .07].forEach(d => noise(t + d, { dur: .035, f: R(1300, 2300), q: 3, gain: .045, rev: .08 })),
     // Pagina sfogliata (taccuino della serra, scheda dell'erbario): fruscio di carta che sale e un "flap" morbido finale
     page: t => { noise(t, { dur: .22, f: 900, f2: 3200, q: .9, gain: .045, a: .05, rev: .25 });
       for (let i = 0; i < 4; i++) noise(t + .04 + i * .035, { dur: .02, f: R(2500, 4500), q: 2, gain: .012, rev: .1 });

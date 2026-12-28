@@ -117,7 +117,7 @@ function limStop(i){
     if (!can) return;
     S.gocce -= cost; P.bought++; P.v = Math.min(POL_MAX, P.v + 100); save(); m.remove(); bump("#pGocce");
     toast("Pollice ricaricato. Non lo diciamo alle piante.");
-    startLesson(i);
+    openNode(i);
   };
 }
 // Toccando il pollice in alto: cos'è e come si ricarica

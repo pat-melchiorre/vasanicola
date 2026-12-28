@@ -90,7 +90,7 @@ function tipForTab(){
 function firstTimeSide(head){
   if (document.querySelector(".coach")) return;
   // il pollice verde prima di tutto, ma solo quando il limite è davvero partito (zona 1 finita)
-  const cur = STEPS.find(s => !S.done.includes(s.id));
+  const cur = STEPS[curStep()];
   if (cur && typeof limFree === "function" && !limFree(cur) && coach("pollice", document.getElementById("pPol"))) return;
   // la Sfida appena comparsa: il fumetto aspetta la fine del saltello, così lo spot la inquadra ferma
   const sf = head.querySelector(".sfart.appear");
