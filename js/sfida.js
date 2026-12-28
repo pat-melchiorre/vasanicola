@@ -150,8 +150,8 @@ function openSfida(from){
     <li>Leggi il sintomo e <b>scegli la causa</b>. Se non sei sicuro, chiedi un altro sintomo.</li>
     <li>Prima rispondi, più punti: <b>3, 2 o 1</b>. Salvane 3 di fila e valgono <b>doppio</b>, 6 di fila <b>triplo</b>.</li>
     <li>Risposta sbagliata: <b>−${SF.WRONG_S} secondi</b> e la serie riparte da zero.</li></ol>`;
-  const text = from ? "" : `<p class="pnote">Ancora sveglio? Anche le piante, e hanno sempre qualcosa che non va.</p><p class="pnote">Fai un turno quando vuoi e manda il link a un amico: avrà gli stessi pazienti e vince chi ne salva di più.</p>`;
-  const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div><h2>Sfida</h2>${intro}${text}${rules}</div>
+  const text = from ? "" : `<p class="pnote">Anche le piante, e hanno sempre qualcosa che non va.</p><p class="pnote">Fai un turno quando vuoi e manda il link a un amico: avrà gli stessi pazienti e vince chi ne salva di più.</p>`;
+  const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div><h2>${from ? "Sfida" : "Ancora sveglio?"}</h2>${intro}${text}${rules}</div>
     <button class="btn" id="sfGo">${from ? "Accetta la sfida" : "Inizia il turno"}</button>${!from && typeof CLOUD !== "undefined" && CLOUD.on ? `<button class="btn outline" id="sfLive">Sfida dal vivo</button>` : ""}`);
   m.querySelector("#sfGo").onclick = () => { m.remove(); startGame(seed, from); };
   m.querySelector("#sfLive")?.addEventListener("click", () => openLive());   // due giocatori nello stesso momento (js/live.js)
