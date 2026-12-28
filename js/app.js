@@ -6,8 +6,20 @@ const KEY = "vasanicola.v1";
 // Strumenti per il test (salto dei giorni, emergenza forzata): nascosti sul sito pubblico,
 // visibili aggiungendo ?test all'indirizzo, e sempre visibili fuori da vercel.app (artifact, file locale)
 const DEV = new URLSearchParams(location.search).has("test") || !/vercel\.app$/.test(location.hostname);
-const fresh = () => ({ onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], knowledge:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
-let S = (() => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) { return fresh(); } })();
+const fresh = () => ({ ver:2, onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], knowledge:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
+let S = hydrate((() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })());
+// Un salvataggio (del telefono o dell'account online) con tutto quello che serve, portato alla versione di adesso.
+// Fino alla 1 una pianta si conosceva in 3 risposte e una casella aveva una lezione per tema: nessuno perde niente, chi conosceva
+// una pianta la conosce ancora, e fasi e temi già fatti contano come finiti.
+function hydrate(raw){
+  const s = { ...fresh(), ver: 1, ...raw };
+  if (s.ver < 2) {
+    for (const p in s.knowledge) s.knowledge[p] = s.knowledge[p] >= 3 ? RULES.knowledgeMax : s.knowledge[p] * RULES.phase;
+    for (const id in s.prog) if (!s.done.includes(id)) s.prog[id] *= RULES.rounds;
+    s.ver = 2;
+  }
+  return s;
+}
 S.garden.forEach(g => { if (!g.area) g.area = "casa"; if (!g.bornAt) g.bornAt = Date.now() + S.offset; });
 // Prima dei livelli l'esperienza si spendeva: la restituiamo (posti comprati, vasi, piante in serra)
 if (!S.lv) { const cost = (arr, n) => arr.slice(0, n).reduce((a, b) => a + b, 0);
@@ -34,8 +46,12 @@ let tab = "path";
    Caselle a più lezioni: come si scelgono le domande
    ========================================================= */
 const authored = st => [{ title:"Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
-const lessonCount = st => st.night || st.bugs ? 1 : authored(st).length + 1;   // Turno di notte e Sfratto sono una partita sola
-const lessonTitle = (st, li) => li < authored(st).length ? authored(st)[li].title : (st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento");
+// Ogni tema scritto si fa in RULES.rounds lezioni, con domande diverse (pick prende prima le mai viste); alla fine c'è l'allenamento, che mescola
+// tutta la casella. Con due temi sono 5 lezioni, nel ripasso di zona 3; Turno di notte e Sfratto sono una partita sola
+const lessonCount = st => st.night || st.bugs ? 1 : authored(st).length * RULES.rounds + 1;
+const themeOf = li => Math.floor(li / RULES.rounds);   // il tema (posto in authored) della lezione li; dopo l'ultimo c'è l'allenamento
+const lessonTitle = (st, li) => { const t = authored(st)[themeOf(li)];
+  return t ? t.title + (li % RULES.rounds ? " bis" : "") : st.icon === "star" ? "Ripasso a sorpresa" : "Allenamento"; };
 // Chiave di una domanda (il testo), per ricordare quelle viste
 const qKey = it => it.q || it.title || "";
 // Storico delle domande viste: sta in una chiave a parte, così "Ricomincia da zero" non lo cancella
@@ -46,27 +62,30 @@ if (!SEEN) { SEEN = { n:0, q:{} }; (S.recent || []).slice().reverse().forEach(k 
 const saveSeen = () => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {} };
 function markSeen(it){ const k = qKey(it); if (!k) return; SEEN.q[k] = ++SEEN.n; saveSeen(); }
 // Sceglie n domande dal mazzo: prima le mai viste (in ordine casuale), poi le viste da più tempo.
-// Un pizzico di caso evita che due giri con lo stesso storico escano identici.
-function pick(pool, n){
+// Un pizzico di caso evita che due giri con lo stesso storico escano identici. first: le domande che passano davanti a tutte.
+function pick(pool, n, first = () => false){
   const uniq = [...new Map(pool.map(it => [qKey(it), it])).values()];
-  const score = it => { const t = SEEN.q[qKey(it)]; return (t ? SEEN.n - t : 1e6) + Math.random() * 6; };
+  const score = it => { const t = SEEN.q[qKey(it)]; return (first(it) ? 2e6 : 0) + (t ? SEEN.n - t : 1e6) + Math.random() * 6; };
   return uniq.map(it => [it, score(it)]).sort((x, y) => y[1] - x[1]).slice(0, n).map(x => x[0]);
 }
 // Il mazzo di una lezione: le domande scritte per lei più quelle della banca (js/domande.js) dello stesso livello.
 // Il ripasso di zona (stella) pesca da tutte le lezioni delle caselle della sua zona.
 const bankOf = (st, li) => ((typeof BANK !== "undefined" && BANK[st.id]) || [])[li] || [];
-function lessonPool(st, li){
+function lessonPool(st, k){
   if (st.icon === "star") return [...st.items, ...STEPS.filter(x => x.zone === st.zone && x !== st).flatMap(x => authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]))];
-  return [...authored(st)[li].items, ...bankOf(st, li)];
+  return [...authored(st)[k].items, ...bankOf(st, k)];
 }
+// Nel ripasso di zona passano davanti le piante che non conosci ancora davvero: così a fine zona di solito le hai scoperte tutte
+const weakFirst = st => st.icon === "star" ? it => it.plant && kOf(it.plant) < RULES.knowledgeMax : undefined;
 function practiceItems(st){
   const nodes = st.icon === "star" ? STEPS.filter(x => x.zone === st.zone) : [st];
   const pool = nodes.flatMap(x => [...authored(x).flatMap((l, k) => [...l.items, ...bankOf(x, k)]), ...(PRACTICE[x.id] || [])]).filter(it => it.t !== "card");
-  return mixLesson(st, pick(pool, 6));   // mescola con le domande nuove (js/esercizi.js)
+  return mixLesson(st, pick(pool, 6, weakFirst(st)));   // mescola con le domande nuove (js/esercizi.js)
 }
 // Ogni lezione scritta ora pesca dal suo mazzo lo stesso numero di domande che aveva prima
-const lessonItems = (st, li) => li < authored(st).length ? mixLesson(st, pick(lessonPool(st, li), authored(st)[li].items.length)) : practiceItems(st);
-const progOf = st => S.prog[st.id] || (S.done.includes(st.id) ? lessonCount(st) : 0);
+const lessonItems = (st, li) => { const k = themeOf(li), t = authored(st)[k]; return t ? mixLesson(st, pick(lessonPool(st, k), t.items.length, weakFirst(st))) : practiceItems(st); };
+// Una casella finita resta finita anche se poi le lezioni aumentano
+const progOf = st => S.done.includes(st.id) ? lessonCount(st) : S.prog[st.id] || 0;
 const stepDone = st => progOf(st) >= lessonCount(st);
 // La casella in corso (indice in STEPS, -1 se il percorso è finito): la prima da fare dopo l'ultima toccata. Così, quando si
 // aggiunge una casella in mezzo al percorso, chi l'ha già superata non torna indietro: la trova aperta, da giocare se vuole.
@@ -821,11 +840,11 @@ function setupMatch(it, check){
   });
   check.onclick = () => feedback(errors === 0, errors === 0 ? "Tutte giuste al primo colpo." : `Fatte, con ${errors} ${errors === 1 ? "errore" : "errori"} per strada: l’importante è arrivarci.`, null);
 }
-// Livelli di scoperta di una pianta: si sale di uno a ogni risposta giusta su quella pianta
-const DISCOVERY = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "La conosci davvero: puoi piantarla"];
-const kLabel = k => DISCOVERY[k].split(":")[0];   // l'etichetta del grado di conoscenza, senza la coda sulla serra
-// Titoli di esperto: dopo "La conosci davvero" (3/3) si sale di grado rispondendo giusto a domande di livello 2-3
-// su quella pianta: TITLE_NEED risposte per ogni titolo.
+// Conoscere una pianta: le fasi in mezzo si riempiono con RULES.phase risposte giuste l'una. Finite tutte (RULES.knowledgeMax
+// risposte) la conosci davvero: si può piantare e la sua pagina dell'erbario si apre.
+const PHASES = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "Sai cosa beve", "Sai dove vuole stare", "La conosci davvero"];
+// Titoli di esperto: dopo "La conosci davvero" si sale di grado rispondendo giusto a domande di livello 2-3 su quella pianta:
+// TITLE_NEED risposte per ogni titolo.
 const EXPERT = ["", "Custode", "Guru", "Leggenda"];
 const TITLE_NEED = [4, 6, 8];   // risposte giuste medie o difficili per diventare Custode, Guru, Leggenda
 const expertOf = id => (S.expert[id] || {}).g || 0;
@@ -1129,7 +1148,7 @@ function celebrate(leaves){
 function finishLesson(){
   const perfect = L.mistakes === 0;
   // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
-  const practice = !L.replay && !L.step.night && L.step.items && L.li >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
+  const practice = !L.replay && themeOf(L.li) >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
   // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
   // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
   // Quello che non costa tacche (la zona 1 e le caselle rigiocate) rende molto meno. Il Ripasso degli errori no: torna solo su quello che hai sbagliato
@@ -1402,33 +1421,34 @@ new MutationObserver(() => document.documentElement.classList.toggle("locked", !
 
 /* --- Erbario --- */
 // renderErbario e openCard (il quaderno) stanno in js/erbario.js
-// Riquadro del titolo nella scheda dell'erbario. Un livello alla volta: prima le tre fasi della conoscenza
-// (Ti ricordi la faccia, Sai come si chiama, La conosci davvero), poi i titoli (Custode, Guru, Leggenda).
+// Riquadro del titolo nella scheda dell'erbario. Un livello alla volta: prima le fasi della conoscenza (PHASES),
+// poi i titoli (Custode, Guru, Leggenda).
 // Le fasi sono grigie, i titoli prendono il colore del loro badge. La spiegazione sta nel fumetto della "i".
-// Barra del livello attuale: si riempie con le risposte giuste che servono per il prossimo e poi riparte da zero.
-// Fasi: ne basta una. Titoli: TITLE_NEED. Rare: un seme in più. Al massimo resta piena.
-// levelOf: a che livello sei con una pianta (lv: 0-2 le fasi, 3-6 i titoli), quanto è piena la sua barra (part, 0-1)
-// e il grado di titolo (g, per il colore). k ed e servono per sapere com'era prima (a fine lezione).
+// Barra del livello attuale: si riempie con le risposte giuste che servono per finirlo e poi riparte da zero.
+// Fasi: RULES.phase risposte. Titoli: TITLE_NEED. Rare: un seme in più. Al massimo resta piena.
+// levelOf: a che livello sei con una pianta (lv: il posto in PHASES della fase in corso, oltre ci sono i titoli), quanto è piena la
+// sua barra (part, 0-1) e il grado di titolo (g, per il colore). k ed e servono per sapere com'era prima (a fine lezione).
 function levelOf(id, k = kOf(id), e = S.expert[id] || {}){
-  const max = RULES.knowledgeMax, g = k < max ? 0 : e.g || 0;
   if (isRare(id)) return { lv: 0, g: 0, part: (S.rare[id] || 1) >= RARE_MAX ? 1 : 0 };
-  return { lv: k < max ? k : max + g, g, part: k < max ? 0 : g >= 3 ? 1 : (e.n || 0) / TITLE_NEED[g] };
+  if (k < RULES.knowledgeMax) { const lv = Math.ceil(k / RULES.phase); return { lv, g: 0, part: k ? k / RULES.phase - (lv - 1) : 0 }; }
+  const g = e.g || 0; return { lv: PHASES.length - 1 + g, g, part: g >= 3 ? 1 : (e.n || 0) / TITLE_NEED[g] };
 }
 // Nome del livello: fase della conoscenza, titolo o rarità
 // lv: un livello di levelOf, di default quello di adesso (la card dopo un livello completato mostra ancora quello di prima)
-const levelName = (id, lv = levelOf(id)) => isRare(id) ? RAR[PLANTS[id].rar] || "Misteriosa" : lv.g ? titleOf(id, lv.g) : kLabel(lv.lv);
+const levelName = (id, lv = levelOf(id)) => isRare(id) ? RAR[PLANTS[id].rar] || "Misteriosa" : lv.g ? titleOf(id, lv.g) : PHASES[lv.lv];
 // La barra del livello. from: da quanto parte (fillBars la riempie animata fino a to, di default il valore vero)
 function levelBar(id, from, to = levelOf(id).part){
   const pc = v => Math.round(v * 100);
   return `<div class="bar" role="img" aria-label="Avanzamento del livello: ${pc(to)}%"><i style="width:${pc(from ?? to)}%" data-to="${pc(to)}"></i></div>`;
 }
 // Card di una pianta col suo livello: nome, nome del livello e barra, che si vede solo se il livello è cresciuto
-// rispetto ad a (com'era prima). Livello completato: se la barra del livello nuovo partirebbe vuota, la card resta
-// sul livello appena finito con la barra piena (il nuovo si vedrà la prossima volta); altrimenti mostra il livello
-// nuovo con la barra che parte da zero. La usano la fine lezione e il riquadro dopo una risposta giusta.
+// rispetto ad a (com'era prima). Se hai appena finito un livello e la barra di quello nuovo sarebbe vuota (done), la card
+// mostra il livello finito con la barra piena: il nuovo si vedrà la prossima volta. Un livello iniziato adesso parte da zero.
+// La usano la fine lezione e il riquadro dopo una risposta giusta.
 function levelCard(p, a, extra = ""){
-  const b = levelOf(p), up = b.lv > a.lv, grew = up || b.part > a.part, keep = up && !b.part, lv = keep ? a : b;
-  const bar = grew ? levelBar(p, up && !keep ? 0 : a.part, keep ? 1 : b.part) : "";
+  const b = levelOf(p), up = b.lv > a.lv, grew = up || b.part > a.part, done = up && !b.part;
+  const lv = done ? { lv: b.lv - 1, g: Math.max(0, b.g - 1) } : b;
+  const bar = grew ? levelBar(p, lv.lv > a.lv ? 0 : a.part, done ? 1 : b.part) : "";
   return { grew, html: `<div class="kcard${lv.g ? " t" + lv.g : ""}">${plantSVG(p, 56)}<div class="t"><b>${PLANTS[p].name}</b><small>${esc(levelName(p, lv))}</small>${bar}</div>${extra}</div>` };
 }
 // Riempie, animate, le barre preparate da levelBar/levelCard. Una barra che arriva in fondo fa una piccola festa
@@ -1577,6 +1597,8 @@ function water(g, level){
     : level >= c.rot - 1 ? `${n} ha la terra fradicia: un altro sorso e le radici marciscono. ${c.wetTip}`
     : `${n} ha la terra zuppa: era ancora umida. ${c.wetTip}`);
 }
+// La lezione dove si impara la cura: la prima del tema giusto (e.lesson) nella sua casella
+const cureLesson = e => (e.lesson || 0) * RULES.rounds;
 function openEmergency(g){
   const e = EMERG[g.em.id], stepIdx = STEPS.findIndex(s => s.id === e.step), step = STEPS[stepIdx];
   const left = Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
@@ -1585,7 +1607,7 @@ function openEmergency(g){
   if (g.em.retryAt > now()) {
     const m = modal(`${head}<p class="lead" style="font-size:16px;line-height:1.45;margin:var(--s-3) 0">Hai già provato una cura, e non era quella giusta. Riprova domani, oppure ripassa lo step “${esc(step.title)}”: la risposta è lì, e dopo puoi riprovare subito.</p>
       <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" id="goStep">Ripassa “${esc(step.title)}”</button><button class="btn outline" data-close="1">Chiudi</button></div>`);
-    m.querySelector("#goStep").onclick = () => { m.remove(); startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1)); };
+    m.querySelector("#goStep").onclick = () => { m.remove(); startLesson(stepIdx, cureLesson(e)); };
     return;
   }
   // Scegli una risposta (si può cambiare idea), poi "Scegli": la scheda lascia il posto al risultato, a tutto schermo
@@ -1621,7 +1643,7 @@ function emResult(g, ok, e, step, stepIdx){
   document.body.appendChild(c);
   const close = then => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => { c.remove(); (then || render)(); }, 250); };
   c.querySelector("#emOk").onclick = () => close();
-  c.querySelector("#emStep")?.addEventListener("click", () => close(() => startLesson(stepIdx, Math.min(e.lesson || 0, progOf(step) - 1))));
+  c.querySelector("#emStep")?.addEventListener("click", () => close(() => startLesson(stepIdx, cureLesson(e))));
   setTimeout(() => c.querySelector(".lvfxin").focus({ preventScroll:true }), 600);
 }
 // Anteprima del vaso nella scelta: il vaso appeso è disegnato più piccolo (in serra pende dal gancio, scala .7),

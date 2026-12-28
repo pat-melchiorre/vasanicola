@@ -8,7 +8,7 @@ const TIPS = {
   termini: "Le parole sottolineate puoi toccarle. Si apre una breve spiegazione e poi tornerai alla domanda.",
   gocce:   "Le gocce servono ad annaffiare e a comprare semi e vasi.",
   esperienza: "L’esperienza ti fa salire di livello, e ogni livello apre un posto nuovo in serra.",
-  serra:   "Questa è la tua serra. Quando conosci una pianta fino alla terza barretta la puoi seminare qui, e il primo basilico te lo regalo io.",
+  serra:   "Questa è la tua serra. Quando conosci davvero una pianta la puoi seminare qui, e il primo basilico te lo regalo io.",
   // la prova del trascinamento: non si chiude con Ok, finisce quando sposti davvero un vaso
   sposta:  "Prova a spostarlo: tieni premuto il vaso finché non si solleva, poi trascinalo su un altro posto.",
   spostato:"Ecco fatto. Se lo lasci su un posto già occupato, le due piante si scambiano.",

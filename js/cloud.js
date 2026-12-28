@@ -74,7 +74,7 @@ function cloudStart(){
 
 // Prende i dati dell'account e li mette sul telefono
 function adoptCloud(c){
-  try { S = { ...fresh(), ...JSON.parse(c.d) }; } catch (e) { return; }
+  try { S = hydrate(JSON.parse(c.d)); } catch (e) { return; }
   try { if (c.seen) { const s = JSON.parse(c.seen); Object.keys(SEEN).forEach(k => delete SEEN[k]); Object.assign(SEEN, s); localStorage.setItem(SEEN_KEY, c.seen); } } catch (e) {}
   S._sync = c.t || 0; S._t = c.t || 0; S.uid = CLOUD.user?.uid;
   writeLocal();
