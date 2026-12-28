@@ -1183,7 +1183,7 @@ function finishLesson(){
   const back = L.from || "path";
   // Prima di tornare: se è il primo quiz di oggi, la schermata della goccia
   // tornando al percorso si riparte dalla casella da cui era partita la lezione (come quando esci a metà)
-  const from = L.i, test = L.test, land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(BUG_TEST); };
+  const from = L.i, test = L.test, land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(DRY_SAY); };
   const go = dest => { L = null; if (day) showStreak(day, () => land(dest)); else land(dest); };
   document.getElementById("toPath").onclick = () => go(back);
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => go("serra");
@@ -1238,6 +1238,7 @@ function testTools(){
     <div class="row" style="margin-top:var(--s-2)">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.map((z, k) => b(`data-trybugs="${z.id}"`, `Sfratto zona ${k + 1}`)).join("")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${ZONES.map((z, k) => b(`data-trynight="${z.id}"`, `Turno di notte zona ${k + 1}`)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
     <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${SND.names.map(n => b(`data-try="${n}"`, "♪ " + n)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2);flex-wrap:wrap">${[["casa|sereno|d", "casa, giorno"], ["balcone|sereno|d", "balcone, giorno"], ["casa|sereno|n", "casa, notte"], ["balcone|sereno|n", "balcone, notte"], ["balcone|pioggia|d", "pioggia"], ["balcone|temporale|n", "temporale"], ["", "■ stop"]].map(([k, l]) => b(`data-amb="${k}"`, "♪ " + l)).join("")}</div></div>`;
@@ -1483,6 +1484,7 @@ app.addEventListener("click", e => {
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
   if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
   if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
+  if (t.dataset.trynight) return nightIntro(STEPS.findIndex(s => s.night && s.zone === t.dataset.trynight), true);
   if (t.dataset.trybugs) return bugIntro(STEPS.findIndex(s => s.bugs && s.zone === t.dataset.trybugs), true);   // prova: non tocca progressi, gocce e pollice
   if (t.dataset.amb !== undefined) { const [area, weather, n] = t.dataset.amb.split("|"); ambience(area ? { area, weather, night: n === "n" } : null); return; }
   if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }

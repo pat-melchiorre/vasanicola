@@ -44,7 +44,7 @@ function tickWeeds(){
   const rnd = () => (WEED.MIN_H + Math.random() * (WEED.MAX_H - WEED.MIN_H)) * HOUR;
   if (!Array.isArray(S.weeds)) S.weeds = [];
   // prima si salvava il numero della casella, che cambia quando se ne aggiungono: si traduce contando le caselle di allora (senza Sfratto)
-  if (S.weeds.some(w => typeof w.step === "number")) { const old = STEPS.filter(s => !s.bugs); S.weeds.forEach(w => { if (typeof w.step === "number") w.step = (old[w.step] || old[0]).id; }); }
+  if (S.weeds.some(w => typeof w.step === "number")) { const old = STEPS.filter(s => !s.bugs && (!s.night || s.id === "n1")); S.weeds.forEach(w => { if (typeof w.step === "number") w.step = (old[w.step] || old[0]).id; }); }
   if (!S.weedNext) { S.weedNext = now() + rnd(); save(); return; }
   let changed = false;
   while (S.weedNext <= now()) {

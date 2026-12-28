@@ -18,15 +18,41 @@ const CAUSES = {
   acqua: "Troppa acqua", sete: "Ha sete", luce: "Poca luce",
   scotto: "Scottatura", secca: "Aria secca", ragno: "Ragnetto rosso"
 };
+const BASE = Object.keys(CAUSES);   // i sei della Sfida con gli amici, che usa sempre e solo questi (così i link vecchi restano validi)
+// I guai che si studiano dalla zona 2 in poi: escono nei turni di notte delle zone che li insegnano (night.causes in content.js).
+// t: il nome sul bottone; chi: le piante che possono averli davvero; mid e dec: gli indizi, come MID e DECISIVE qui sotto.
+// Un indizio vero solo per alcune piante si scrive [testo, piante]
+const GUAI = {
+  gelo: { t: "Colpo di freddo", chi: ["limone","kumquat","olivo","geranio","petunia","bouganville","echeveria","haworthia"],
+    mid: ["Si è rovinata tutta insieme, da un giorno all’altro.", "Le foglie più esposte sono annerite."],
+    dec: ["Ha passato fuori la notte della prima gelata.", "Stamattina l’acqua nel sottovaso era ghiaccio."] },
+  calcare: { t: "Acqua calcarea", chi: ["dionea","sarracenia","drosera","nepenthes","cephalotus","calathea","maranta","limone","kumquat","petunia","ortensia","gardenia"],
+    mid: ["Sulla terra c’è una crosticina bianca.", ["Le foglie sono gialle, ma le venature restano verdi.", ["limone","kumquat","petunia","ortensia","gardenia"]]],
+    dec: ["La annaffi con l’acqua del rubinetto, che a casa tua è durissima.", "L’acqua che usi è la stessa che ha riempito di calcare il bollitore."] },
+  concime: { t: "Troppo concime", chi: ["geranio","petunia","bouganville","ortensia","limone","kumquat","dionea","sarracenia","drosera","nepenthes","cephalotus"],
+    mid: ["I bordi delle foglie sono bruciati, a partire da quelle in basso.", "È peggiorata proprio quando volevi farla crescere in fretta."],
+    dec: ["Le hai dato doppia dose di concime, per sicurezza.", "Il flacone del concime era nuovo lunedì, e oggi è già vuoto."] },
+  letargo: { t: "Niente letargo", chi: ["dionea","sarracenia"],
+    mid: ["Ogni primavera riparte più debole dell’anno prima.", "A gennaio cresceva ancora, come se fosse estate."],
+    dec: ["Ha passato l’inverno in salotto: per lei è sempre stata estate.", "Sono due inverni che non sente un po’ di freddo."] },
+  cocciniglia: { t: "Cocciniglia", chi: ["pothos","monstera","ficus","calathea","felce","orchidea","sansevieria","gardenia","vanda","limone","kumquat","olivo","echeveria","haworthia"],
+    mid: ["Le foglie sono appiccicose, e anche il pavimento lì sotto.", ["Le formiche vanno su e giù per il fusto.", ["limone","kumquat","olivo","gardenia"]]],
+    dec: ["All’attaccatura delle foglie ci sono batuffoli bianchi, come cotone.", "Con l’unghia si staccano dei piccoli scudetti marroni."] },
+  oidio: { t: "Oidio", chi: ["rosmarino","salvia","begonia","ortensia","petunia"],
+    mid: ["Sulle foglie ci sono macchie chiare che si allargano.", "Sta stretta tra gli altri vasi, senza un filo d’aria."],
+    dec: ["Sulle foglie c’è una polvere bianca, come farina.", "La polvere bianca sulle foglie si toglie col dito, ma poi ritorna."] }
+};
+for (const k in GUAI) CAUSES[k] = GUAI[k].t;
 // Sintomi vaghi: ognuno va bene per più cause. Il primo sintomo di ogni paziente è sempre uno di questi,
 // così da solo non basta e rispondere subito è un rischio vero.
 const VAGUE = [
-  ["Alcune foglie stanno ingiallendo.", ["acqua", "sete", "luce"]],
-  ["Le foglie pendono, sembrano stanche.", ["acqua", "sete"]],
-  ["Le foglie hanno delle parti marroni.", ["sete", "secca", "scotto"]],
-  ["Le foglie hanno perso colore, sembrano sbiadite.", ["luce", "ragno", "scotto"]],
-  ["Da settimane non fa foglie nuove.", ["luce", "acqua", "ragno"]],
-  ["Ha perso qualche foglia.", ["acqua", "sete", "luce", "secca"]]
+  ["Alcune foglie stanno ingiallendo.", ["acqua", "sete", "luce", "calcare", "concime", "cocciniglia"]],
+  ["Le foglie pendono, sembrano stanche.", ["acqua", "sete", "gelo", "concime"]],
+  ["Le foglie hanno delle parti marroni.", ["sete", "secca", "scotto", "gelo", "concime", "calcare"]],
+  ["Le foglie hanno perso colore, sembrano sbiadite.", ["luce", "ragno", "scotto", "calcare", "oidio"]],
+  ["Da settimane non fa foglie nuove.", ["luce", "acqua", "ragno", "letargo", "calcare", "cocciniglia"]],
+  ["Ha perso qualche foglia.", ["acqua", "sete", "luce", "secca", "gelo", "cocciniglia", "oidio"]],
+  ["È sempre più debole, e non capisci perché.", ["letargo", "calcare", "concime", "cocciniglia"]]
 ];
 // Sintomi medi (restringono) e decisivi (non lasciano dubbi), due per tipo: si pesca a caso
 const MID = {
@@ -45,6 +71,7 @@ const DECISIVE = {
   secca: ["Sta sopra il termosifone acceso.", "È inverno e in casa l’aria è caldissima e secca."],
   ragno: ["Tra foglie e fusti ci sono ragnatele sottilissime.", "Scuotendo la pianta su un foglio bianco, cadono puntini che camminano."]
 };
+for (const k in GUAI) { MID[k] = GUAI[k].mid; DECISIVE[k] = GUAI[k].dec; }
 // Chi può avere cosa: solo combinazioni vere. Fuori dal gioco: tillandsia (non ha terra), fico d'India,
 // mammillaria e lithops (i sintomi "da foglia" per loro non hanno senso).
 const GROUPS = [
@@ -55,29 +82,33 @@ const GROUPS = [
   [["dionea","sarracenia","drosera","cephalotus"], ["sete","luce"]],
   [["nepenthes"], ["sete","luce","secca"]]
 ];
-// Una riga per pianta, così ogni pianta esce con la stessa probabilità (non conta quanto è grande il suo gruppo)
-const PATIENTS = GROUPS.flatMap(([plants, causes]) => plants.map(p => [p, causes]));
+// Una riga per pianta, con tutto quello che può avere
+const PATIENTS = GROUPS.flatMap(([plants, causes]) => plants.map(p => [p, [...causes, ...Object.keys(GUAI).filter(k => GUAI[k].chi.includes(p))]]));
 const SF = { TIME: 90, WRONG_S: 5, QUEUE: 60 };
 
 // Numeri "casuali" che dipendono solo dal seme (mulberry32): stesso seme, stessa sequenza su qualunque telefono
 function seededRng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const rPick = (a, rnd) => a[Math.floor(rnd() * a.length)];
+const rClue = (list, plant, rnd) => [rPick(list.filter(c => typeof c === "string" || c[1].includes(plant)), rnd)].flat()[0];   // un indizio vero per quella pianta
 function rShuffle(a, rnd){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
 // Un paziente: pianta, causa, 3 sintomi (vago → medio → decisivo), 4 risposte in ordine
-// allow: le cause che possono uscire (nelle caselle del Turno di notte solo quelle già studiate in quella zona)
-// plants: le piante che possono uscire (nelle caselle del Percorso solo quelle già incontrate)
+// Nella Sfida (allow assente) prima si sceglie la pianta e poi cosa ha. Nelle caselle del Turno di notte il contrario, così escono
+// tutti i guai studiati e non solo i più comuni. allow: i guai che possono uscire; plants: le piante della zona
 function makePatient(rnd, prev, allow, plants){
   let plant, cause, tries = 0;
-  let pool = allow ? PATIENTS.map(([p, cs]) => [p, cs.filter(c => allow.includes(c))]).filter(([, cs]) => cs.length) : PATIENTS;
+  const all = allow || BASE;
+  let pool = PATIENTS.map(([p, cs]) => [p, cs.filter(c => all.includes(c))]).filter(([, cs]) => cs.length);
   if (plants) { const few = pool.filter(([p]) => plants.includes(p)); if (few.length >= 3) pool = few; }   // troppo poche: si pesca da tutte
-  do { const [p, causes] = rPick(pool, rnd); plant = p; cause = rPick(causes, rnd); }
-  while (prev && (plant === prev.plant || cause === prev.cause) && ++tries < 50);   // mai due di fila uguali (se si può)
+  const ills = allow && [...new Set(pool.flatMap(([, cs]) => cs))];
+  do {
+    if (ills) { cause = rPick(ills, rnd); plant = rPick(pool.filter(([, cs]) => cs.includes(cause)), rnd)[0]; }
+    else { const [p, causes] = rPick(pool, rnd); plant = p; cause = rPick(causes, rnd); }
+  } while (prev && (plant === prev.plant || cause === prev.cause) && ++tries < 50);   // mai due di fila uguali (se si può)
   const vague = rPick(VAGUE.filter(([, cs]) => cs.includes(cause)), rnd);
   // Risposte sbagliate: prima le cause che il primo sintomo NON esclude (le più insidiose), poi le altre
-  const all = allow || Object.keys(CAUSES);
   const tricky = rShuffle(vague[1].filter(c => c !== cause && all.includes(c)), rnd), rest = rShuffle(all.filter(c => c !== cause && !tricky.includes(c)), rnd);
-  return { plant, cause, clues: [vague[0], rPick(MID[cause], rnd), rPick(DECISIVE[cause], rnd)], opts: rShuffle([cause, ...tricky.concat(rest).slice(0, 3)], rnd) };
+  return { plant, cause, clues: [vague[0], rClue(MID[cause], plant, rnd), rClue(DECISIVE[cause], plant, rnd)], opts: rShuffle([cause, ...tricky.concat(rest).slice(0, 3)], rnd) };
 }
 function makeQueue(seed, allow, plants){ const rnd = seededRng(seed), q = []; for (let i = 0; i < SF.QUEUE; i++) q.push(makePatient(rnd, q[i - 1], allow, plants)); return q; }
 
@@ -139,22 +170,32 @@ function countIn(el, on, go){
   let n = 3; const tick = () => { if (!on()) return; if (--n > 0) { el.textContent = n; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(tick, 650); } else go(); };
   el.classList.add("pop"); setTimeout(tick, lessMotion() ? 300 : 650);
 }
-// Una partita persa (Turno di notte, Sfratto) usa una tacca come una vinta, se la casella non è gratis. Restituisce cosa dirne
-// e se era l'ultima tacca: in quel caso invece di riprovare si ricarica
-function payLoss(st, replay){
-  if (replay || limFree(st)) return { cost: "", empty: false };
-  limUse(st); const n = limLeft();
-  return { cost: n ? `Ti è costata una tacca, te ne ${n === 1 ? "resta una" : "restano due"}.` : "Era la tua ultima tacca.", empty: !n };
+// Una partita di prova (bottoni di test) finisce con le stesse schermate di una vera, come se la casella fosse ancora da fare, ma i conti
+// si fanno su una copia: alla fine tutto torna com'era
+const DRY_SAY = "Era una prova: gocce, esperienza e tacche sono rimaste com’erano.";
+function dryRun(st, fn){
+  const real = S; S = structuredClone(S); S.done = S.done.filter(x => x !== st.id); delete S.prog[st.id];
+  try { fn(); } finally { S = real; save(); }
 }
-// La schermata della partita persa: punteggio, cosa è successo, chi c'era. skip, se c'è, aggiunge il bottone per saltare la casella
-function lossScreen({ title, score, line, list, cls = "", empty, again, back, skip }){
+// La partita persa, uguale per Turno di notte e Sfratto: i conti e la schermata.
+// Perdere usa una tacca come vincere, se la casella non è gratis; se era l'ultima, invece di riprovare si ricarica. Un gioco a tempo però
+// non deve chiudere la strada a nessuno: dalla terza sconfitta di fila (tre, come le tacche) la casella si può saltare, senza gocce.
+// line riceve { lost: le sconfitte di fila, cost: cosa dire della tacca, empty: se il pollice è vuoto }
+const LOSS_SKIP = 3;
+function lossScreen({ i, test, title, score, line, list, cls = "", again }){
+  const st = STEPS[i], N = bugs(), replay = S.done.includes(st.id), lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, pays = !replay && !limFree(st);
+  if (pays) limUse(st);
+  save();
+  const left = limLeft(), empty = pays && !left, skip = !test && !replay && lost >= LOSS_SKIP;
+  const cost = !pays ? "" : empty ? "Era la tua ultima tacca." : `Ti è costata una tacca, te ne ${left === 1 ? "resta una" : "restano due"}.`;
   app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>${title}</h2><p class="sfscore">${score}</p><p class="sfline">${line}</p><ul class="sflist${cls}">${list}</ul>
+    <h2>${title}</h2><p class="sfscore">${score}</p><p class="sfline">${line({ lost, cost, empty })}</p><ul class="sflist${cls}">${list}</ul>
     <div class="lfoot sfacts"><button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;
   scrollTo(0, 0);
+  const back = () => { toNode(i); if (test) toast(DRY_SAY); };
   document.getElementById("quit").onclick = document.getElementById("gmBack").onclick = back;
   document.getElementById("gmAgain").onclick = again;   // col pollice scarico chi riapre la casella trova la finestra per ricaricarlo
-  if (skip) document.getElementById("gmSkip").onclick = skip;
+  if (skip) document.getElementById("gmSkip").onclick = () => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); };
 }
 const elapsed = () => (performance.now() - G.t0) / 1000 + G.penalty;   // secondi "consumati", penalità comprese
 const tenths = () => Math.round(elapsed() * 10);
@@ -219,7 +260,7 @@ function answer(b){
 function endGame(){
   if (!G) return; G.over = true;
   const { seed, ev, from, live, night } = G;
-  if (night) { G = null; return nightResult(seed, ev, night); }
+  if (night) { G = null; const end = () => nightResult(seed, ev, night); return night.test ? dryRun(STEPS[night.i], end) : end(); }
   chState().played[seed] = ev; save();
   if (live) liveEnd(ev);
   missEv("sfida");
@@ -274,26 +315,26 @@ document.addEventListener("click", e => { if (e.target.closest("[data-sfida]")) 
 })();
 
 /* ===================== CASELLE DEL TURNO DI NOTTE NEL PERCORSO =====================
-   In ogni zona una o due caselle sono un turno di notte invece di una lezione: stessa partita della Sfida,
-   ma escono solo le cause già studiate (step.night.causes) e per superarla bisogna salvare almeno step.night.goal piante.
+   In ogni zona una casella, prima del ripasso, è un turno di notte invece di una lezione: stessa partita della Sfida, ma i pazienti
+   sono le piante di quella zona, con i guai già studiati (night.causes), e per superarla bisogna salvarne almeno night.goal.
    Superata conta come una lezione finita: dà gocce ed esperienza. La tacca del pollice (fuori dalla zona 1) la usa anche se va male. */
 const NIGHT_GOCCE = 12;
-// le piante delle caselle fino a questa: i pazienti sono piante che hai già incontrato
-const nightPlants = i => [...new Set(STEPS.slice(0, i + 1).flatMap(s => typeof stepPlants === "function" ? stepPlants(s) : []))];
+// i pazienti: le piante della zona incontrate fino a questa casella
+const nightPlants = i => [...new Set(STEPS.slice(0, i + 1).filter(s => s.zone === STEPS[i].zone).flatMap(stepPlants))];
 // La prima volta (casella con tut) il tutorial: Vasanicola spiega a tempo fermo, un fumetto alla volta
 const nightTutOn = st => st.night.tut && !(S.tips || {}).notte;
-function nightIntro(i){
-  const st = STEPS[i], nt = st.night, done = S.done.includes(st.id), tut = nightTutOn(st);
-  if (!done && !limFree(st) && !limLeft()) return limStop(i);
+function nightIntro(i, test){
+  const st = STEPS[i], nt = st.night, done = !test && S.done.includes(st.id), tut = nightTutOn(st);
+  if (!done && !test && !limFree(st) && !limLeft()) return limStop(i);
   const text = done ? "Turno già superato. Se ti manca l’odore di terriccio bagnato alle tre di notte, puoi rifarlo."
-    : `Purtroppo per i tuoi poveri occhi non riesci a prendere sonno.</p><p class="pnote">Al posto di contare le pecore aiuta le tue piantine, esigenti come te.<br>Aiutane almeno <b>${nt.goal === 5 ? "cinque" : nt.goal}</b>.`;
+    : `${[nt.say].flat().join('</p><p class="pnote">')}<br>Aiutane almeno <b>${{ 5: "cinque", 6: "sei", 7: "sette" }[nt.goal]}</b>.`;
   const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div>
     <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
     <p class="pnote">${text}</p>
 </div>
     <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn outline" data-close="1">Non ora</button>`);
   m.querySelector("#ntGo").onclick = () => { m.remove();
-    startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) });
+    startGame(1 + Math.floor(Math.random() * 999999), null, null, { i, test, goal: nt.goal, causes: nt.causes, plants: nightPlants(i) });
     if (tut && G) G.tut = true; };
 }
 // Fumetto di Vasanicola durante il turno: ferma il tempo, illumina l'elemento, al tocco riparte e chiama then
@@ -315,21 +356,21 @@ function nightTutFirst(){
 // Fine del turno. Superato: la stessa schermata di fine casella delle lezioni (gocce, livello, conoscenza).
 // Le piante salvate fanno crescere la conoscenza nell'erbario (una tacca per pianta a turno), anche se il turno va male.
 function nightResult(seed, ev, night){
-  const st = STEPS[night.i], me = scoreOf(ev), ok = me.saved >= night.goal, replay = S.done.includes(st.id);
+  const { i, test } = night, st = STEPS[i], me = scoreOf(ev), ok = me.saved >= night.goal, replay = S.done.includes(st.id);
   const q = makeQueue(seed, night.causes, night.plants), saved = [...new Set(ev.map(([, r], k) => r > 0 ? q[k].plant : null).filter(Boolean))];
   const before = {}, gained = {};
   // la conoscenza arriva solo se il turno è superato
   if (ok) saved.forEach(p => { const k0 = kOf(p); before[p] = k0; gained[p] = 1; S.knowledge[p] = Math.min(RULES.knowledgeMax, k0 + 1); });
-  missEv("sfida"); save();
+  if (!test) missEv("sfida");
+  save();
   if (ok) {
-    L = { i: night.i, li: 0, step: st, items: [], idx: 0, mistakes: ev.filter(([, r]) => r < 0).length, gained, before, seen: saved,
-      replay, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, dLabel: "Piante salvate", drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE };
+    delete bugs().lost[st.id];
+    L = { i, li: 0, step: st, items: [], idx: 0, mistakes: ev.filter(([, r]) => r < 0).length, gained, before, seen: saved,
+      replay, test, title: `${me.saved} ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, dLabel: "Piante salvate", drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE };
     return finishLesson();
   }
   const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
-  const { cost, empty } = payLoss(st, replay); save();
-  lossScreen({ title: "Turno finito", score: `<b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, empty,
-    line: `Ne servivano ${night.goal}. ${cost} ${empty ? "" : "Il sonno non arriva comunque: tanto vale riprovare."}`,
-    list: rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>`,
-    again: () => nightIntro(night.i), back: () => toNode(night.i) });
+  lossScreen({ i, test, title: "Turno finito", score: `<b>${me.saved}</b> ${me.saved === 1 ? "pianta salvata" : "piante salvate"}`, again: () => nightIntro(i, test),
+    line: ({ cost, empty }) => `Ne servivano ${night.goal}. ${cost} ${empty ? "" : "Il sonno non arriva comunque: tanto vale riprovare."}`,
+    list: rows || `<li><span>Nessuna pianta aiutata. Loro sono sveglie e se lo ricorderanno.</span></li>` });
 }

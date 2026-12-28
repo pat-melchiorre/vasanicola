@@ -16,8 +16,7 @@ const BUG = {
   PEEL: .5,                       // secondi di pressione per staccare chi è attaccato
   SWIPE: 260, THROW: 240,         // velocità minima del dito (px al secondo) per scacciare e per lanciare
   OOPS: { hp: 8, pt: 2 },         // toccare uno che aiuta: quanto ci resta male la pianta e quanti punti si perdono
-  EASE: .12, EASE_MAX: 3,         // ogni sconfitta di fila sulla stessa casella: gli ospiti rallentano del 12% (al massimo 3 volte)
-  SKIP: 3                         // da quale sconfitta di fila si può saltare la casella (tre, come le tacche: a quel punto il pollice è vuoto)
+  EASE: .12, EASE_MAX: 3          // ogni sconfitta di fila sulla stessa casella: gli ospiti rallentano del 12% (al massimo 3 volte)
 };
 // Le tre ondate: [da che secondo, a che secondo, ogni quanti secondi arriva qualcuno, quanti tipi diversi di abusivi]
 const BUG_WAVES = [[1, 17, 2.1, 3], [20, 37, 1.5, 5], [40, 57, 1.1, 99]], BUG_BOSS = 44;
@@ -36,9 +35,9 @@ const BUG_TIPS = {
 };
 
 let B = null;            // la partita in corso
-const BUG_TEST = "Era una prova: gocce, esperienza e tacche sono rimaste com’erano.";   // tornando al percorso dopo una partita coi bottoni di test
 let bugLast = null;      // l'ultima pianta difesa: la prossima è un'altra, se c'è scelta
-// Quello che si ricorda tra una partita e l'altra: quante volte hai visto ogni ospite, le sconfitte per casella, le curiosità lette
+// Quello che si ricorda tra una partita e l'altra: quante volte hai visto ogni ospite, le sconfitte di fila per casella (anche del
+// Turno di notte), le curiosità lette
 const bugs = () => (S.bugs = S.bugs || { met: {}, lost: {}, facts: [] });
 
 /* --- Prima della partita --- */
@@ -58,7 +57,7 @@ function bugWho(plant){
     return ids.length ? `<div class="bwrow${how === "buono" ? " good" : ""}"><div><b>${C.t}</b><small>${C.s}</small></div><div class="bfaces">${ids.map(id => `<span class="bguest">${infoTip(OSPITI[id].n, OSPITI[id].n, ospiteArt(id))}</span>`).join("")}</div></div>` : ""; }).join("")}</div>`;
 }
 function bugIntro(i, test){
-  const st = STEPS[i], done = S.done.includes(st.id);
+  const st = STEPS[i], done = !test && S.done.includes(st.id);
   if (!done && !test && !limFree(st) && !limLeft()) return limStop(i);
   const plant = bugPlant(i), who = theName(plant), Who = who[0].toUpperCase() + who.slice(1);
   const text = done ? `Li avevi già mandati via, ma quelli hanno le chiavi. ${Who} ti aspetta.`
@@ -285,7 +284,7 @@ function bugShoo(g, vx){
 
 /* --- Un attimo di gioco --- */
 function bugStep(dt){
-  if (B.over) { B.tail -= dt; B.list.slice().forEach(g => bugWalk(g, dt)); if (B.tail <= 0) { const b = B; B = null; b.test ? bugDry(() => bugResult(b)) : bugResult(b); } return; }
+  if (B.over) { B.tail -= dt; B.list.slice().forEach(g => bugWalk(g, dt)); if (B.tail <= 0) { const b = B; B = null; b.test ? dryRun(b.st, () => bugResult(b)) : bugResult(b); } return; }
   B.t += dt;
   while (B.plan.length && B.plan[0].t <= B.t) bugSpawn(B.plan.shift().id);
   if (B.wave < BUG_WAVES.length && B.t >= BUG_WAVES[B.wave][0] - 1) bugShout(BUG_SHOUT[B.wave++]);
@@ -386,8 +385,6 @@ function bugEnd(ok){
   if (ok) B.list.slice().forEach(g => { if (!bugLive(g)) return; g.o.come === "buono" || g.o.boss ? bugLeave(g) : bugFling(g, g.x - B.x || 1, g.y - B.y, { free: true }); });
   else B.list.forEach(g => { if (bugLive(g)) { g.st = "flat"; g.left = 9; g.el.classList.add("party"); } });
 }
-// Una partita di prova finisce con le stesse schermate di una vera, ma i conti si fanno su una copia: alla fine tutto torna com'era
-function bugDry(fn){ const real = S; S = structuredClone(S); try { fn(); } finally { S = real; save(); } }
 function bugResult(b){
   const { i, st, plant, score, test } = b, N = bugs(), replay = S.done.includes(st.id);
   if (b.over === "ok") {
@@ -400,13 +397,10 @@ function bugResult(b){
       title: `${score} ${score === 1 ? "ospite" : "ospiti"} fuori`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
     return finishLesson();
   }
-  const lost = N.lost[st.id] = (N.lost[st.id] || 0) + 1, { cost, empty } = payLoss(st, replay); save();
   // chi ha fatto più danni, col gesto giusto per la prossima volta
   const list = Object.entries(b.hurt).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id === "tu" ? `<li>${mascot(38, "sad")}<span>Tu<small>Hai toccato chi lavorava per la pianta</small></span></li>`
     : `<li><span class="bface">${ospiteArt(id)}</span><span>${OSPITI[id].n}<small>${COME[OSPITI[id].come].t}: ${OSPITI[id].l || COME[OSPITI[id].come].s}</small></span></li>`).join("");
-  const s = Math.ceil(BUG.TIME - b.t), back = () => { toNode(i); if (test) toast(BUG_TEST); };
-  lossScreen({ title: "Si sono presi la casa", score: `<b>${score}</b> fuori`, list, cls: " bworst", empty, back, again: () => bugIntro(i, test),
-    line: `Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}`,
-    // un gioco di riflessi non deve chiudere la strada a nessuno: dopo qualche sconfitta la casella si può saltare (niente gocce; le tacche le hai già pagate)
-    skip: !test && !replay && lost >= BUG.SKIP && (() => { S.prog[st.id] = 1; S.done.push(st.id); delete N.lost[st.id]; save(); back(); }) });
+  const s = Math.ceil(BUG.TIME - b.t);
+  lossScreen({ i, test, title: "Si sono presi la casa", score: `<b>${score}</b> fuori`, list, cls: " bworst", again: () => bugIntro(i, test),   // js/sfida.js
+    line: ({ lost, cost }) => `Mancavano ${s} ${s === 1 ? "secondo" : "secondi"}. ${cost} ${lost > BUG.EASE_MAX ? "Più piano di così non sanno andare." : "La prossima volta arrivano più piano."}` });
 }
