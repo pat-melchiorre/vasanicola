@@ -280,13 +280,13 @@ function showResult(seed, ev, from, live){
   if (from) { const him = scoreOf(from.e).sc;
     vs = `<div class="sfvs"><div><small>Tu</small><b>${me.sc}</b></div><span>${me.sc > him ? "Hai vinto" : me.sc < him ? "Ha vinto " + esc(from.n) : "Pareggio"}</span><div><small>${esc(from.n)}</small><b>${him}</b></div></div>`; }
   if (live) vs = `<div class="sfvs live" data-me="${me.sc}"></div>`;   // lo riempie liveResultUpdate, anche quando l'altro finisce dopo di te
-  // Riepilogo: le piante viste; per quelle perse solo il nome della causa giusta (niente spiegazioni)
-  const rows = ev.map(([, r], k) => { const p = q[k]; return `<li class="${r > 0 ? "ok" : "ko"}">${plantSVG(p.plant, 30)}<span>${PLANTS[p.plant].name}${r < 0 ? `<small>Era: ${CAUSES[p.cause].toLowerCase()}</small>` : ""}</span><b>${r > 0 ? "✅" : "💀"}</b></li>`; }).join("");
-  app.innerHTML = `<section class="lesson sfres"><div class="lhead"><button id="quit" aria-label="Chiudi">${ICON.x}</button></div>
-    <h2>Fine turno</h2><p class="sfscore"><b>${me.sc}</b> punti</p>
-    <p class="sfline">${me.saved} ${me.saved === 1 ? "salvata" : "salvate"} · ${lost} ${lost === 1 ? "persa" : "perse"} · serie migliore ${me.best}</p>
-    ${vs}<ul class="sflist">${rows || `<li><span>Nessun paziente visitato, e il primario non è contento.</span></li>`}</ul>
-    <div class="lfoot sfacts">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn outline" id="sfNew">Nuovo turno</button></div></section>`;
+  // Riepilogo: le piante viste, nelle card delle altre schermate di chiusura; per quelle perse il nome della causa giusta (niente spiegazioni)
+  const cards = ev.map(([, r], k) => { const p = q[k]; return `<div class="kcard">${plantSVG(p.plant, 56, r > 0 ? "sana" : "appassita")}<div class="t"><b>${PLANTS[p.plant].name}</b><small>${r > 0 ? "Salvata" : `Era: ${CAUSES[p.cause].toLowerCase()}`}</small></div></div>`; }).join("");
+  const ko = !me.saved || (from && me.sc < scoreOf(from.e).sc);   // senza un avversario già finito basta aver salvato qualcuno
+  app.innerHTML = `<section class="result lres${ko ? " loss" : ""}">${mascot(72, ko ? "sad" : "happy")}<div class="kind" style="margin:0">Fine turno</div><h1>${me.sc} ${me.sc === 1 ? "punto" : "punti"}</h1>
+    <p class="sub">${ev.length ? `${me.saved} ${me.saved === 1 ? "salvata" : "salvate"}, ${lost} ${lost === 1 ? "persa" : "perse"}. Serie migliore: ${me.best}.` : "Nessun paziente visitato, e il primario non è contento."}</p>
+    ${vs}${cards && `<div class="kl"><div class="kind" style="margin:0">I tuoi pazienti</div><div class="kcar">${cards}</div></div>`}
+    <div class="lresbtns">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn outline" id="sfNew">Nuovo turno</button><button class="btn ghost" id="quit">Torna al percorso</button></div></section>`;
   scrollTo(0, 0);
   if (live) liveResultUpdate();
   document.getElementById("sfLiveAgain")?.addEventListener("click", () => { liveStop(); openLive(); });

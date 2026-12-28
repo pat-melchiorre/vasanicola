@@ -488,10 +488,12 @@ i.lvsun{font-style:normal;color:inherit}
 .dbicon{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--water)}
 .corner{border-color:transparent;background:var(--bad-bg)}
 .lvhead em{font-style:normal;font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy);text-align:right;text-wrap:balance}
-.result.lres{padding:var(--s-5) var(--s-4) var(--s-5);gap:var(--s-3)}
+/* --air: lo spazio fra i blocchi, uguale in tutte le schermate di chiusura. Cresce con lo schermo: da 12 sui telefoni bassi, dove
+   altrimenti i blocchi finirebbero sotto i bottoni, a 24. Le righe di testo in cima restano un gruppo più stretto. */
+.result.lres{--air:clamp(var(--s-3),calc((var(--screen) - 650px) / 6),var(--s-6));padding:calc(var(--air) + var(--s-2)) var(--s-4) var(--s-5);gap:var(--air)}
 .result.lres h1{font-size:var(--fs-2xl)}
-.result.lres .sub{margin:calc(var(--s-1) * -1) 0 0}
-.result.lres .kl{gap:var(--s-2)}
+.result.lres > .kind + h1,.result.lres > h1 + .sub{margin:calc(var(--s-2) - var(--air)) 0 0}
+.result.lres .kl{gap:var(--s-3)}
 .kcar{display:flex;gap:var(--s-2);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--s-4) * -1);padding:2px var(--s-4) var(--s-2);scroll-padding:0 16px;scrollbar-width:none}
 .kcar::-webkit-scrollbar{display:none}
 /* come le pagine dell'erbario (bianche, nome nel font dei titoli), ma piatte: qui non si toccano */
@@ -508,7 +510,7 @@ i.lvsun{font-style:normal;color:inherit}
 .lresbtns{position:sticky;bottom:env(safe-area-inset-bottom,0px);width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3);
   padding:var(--s-3) 0 var(--s-4);background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
 /* l'alone bianco sopra i bottoni (--s-4) non deve coprire il fondo delle card: chi sta subito sopra lascia quello spazio */
-.lres :has(+ .lresbtns){margin-bottom:var(--s-4)}
+.lres :has(+ .lresbtns){margin-bottom:max(0px,var(--s-4) - var(--air))}   /* se --air è già più grande dell'alone, basta quello */
 .kcard .tag{font-size:var(--fs-xs)}
 .kcar:has(.kcard:only-child) .kcard,.sheet .kcard{flex-basis:100%;flex-direction:row;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-align:left}   /* card da sola: in riga, pianta a sinistra */
 .sheet .kcard{border:0}
@@ -757,7 +759,8 @@ button.brand{padding:0;border:0;background:none;cursor:pointer}
 /* scheda dal basso */
 .rsheet-bg{position:fixed;inset:0;background:rgba(10,20,12,.35);z-index:var(--z-sheet)}
 .rsheet{position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-sheet) + 1);max-height:86vh;overflow:auto;background:var(--bg);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--s-2) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
-.rsheet .slot{border:0;box-shadow:none;padding:var(--s-2) var(--s-1) 0}
+.rsheet .slot{box-shadow:none;padding:var(--s-2) var(--s-1) 0}
+.rsheet .slot:not(.empty,.locked){border:0}   /* i posti liberi e bloccati tengono il loro: senza, il tratteggio (js/art.js) prendeva il colore scuro del testo */
 .rsheet .grab{margin:0 0 var(--s-1)}   /* la barretta è solo il ::before di .grab: il bottone in sé non si vede */
 @media (prefers-reduced-motion: no-preference){
   .rsheet.fresh{animation:rsheetIn var(--t-base) ease-out}
@@ -903,20 +906,10 @@ html:has(.modal){overflow:hidden}
 .sfwho{background:var(--sun-bg);border-radius:var(--r-m);padding:var(--s-3) var(--s-3);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-m)}
 .sfrules{text-align:left;margin:var(--s-3) 0 var(--s-2);padding-left:var(--s-6);font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink-2)}
 .sfrules li{margin-bottom:var(--s-1)}
-.sfres{text-align:center}
-.sfres h2{margin:var(--s-2) 0 0}
-.sfscore{font-family:var(--display);font-size:var(--fs-xl);margin:var(--s-1) 0;letter-spacing:.01em}
-.sfscore b{font-size:var(--fs-5xl);color:var(--leaf)}
-.sfline{color:var(--ink-2);margin:0 0 var(--s-4);text-wrap:balance}
-.sfvs{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-3) var(--s-5);border-radius:var(--r-m);background:var(--sun-bg);margin-bottom:var(--s-3)}
+.sfvs{width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-3) var(--s-5);border-radius:var(--r-m);background:var(--sun-bg)}
 .sfvs small{display:block;color:var(--ink-2);font-weight:var(--fw-heavy)}
 .sfvs b{font-family:var(--display);font-size:var(--fs-3xl);letter-spacing:.01em}
 .sfvs span{font-weight:var(--fw-heavy)}
-.sflist{list-style:none;padding:0;margin:0 0 var(--s-4);display:flex;flex-direction:column;gap:var(--s-2);text-align:left}
-.sflist li{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-3);border-radius:var(--r-s);background:var(--card,var(--paper))}
-.sflist li span{flex:1;font-weight:var(--fw-heavy)}
-.sflist li.ko{opacity:.75}
-.sfacts{flex-direction:column;gap:var(--s-3);display:flex;margin-top:auto}
 .sfname{width:100%;box-sizing:border-box;font:inherit;font-size:var(--fs-l);padding:var(--s-3) var(--s-4);border-radius:var(--r-m);border:2px solid var(--line,var(--paper-line));margin-bottom:var(--s-3)}
 
 /* Turno di notte: barra del tempo, punteggio, serie, fantasma, risposte 2×2 */
@@ -957,7 +950,6 @@ html:has(.modal){overflow:hidden}
 .sfcount{margin:auto;font-family:var(--display);font-size:120px;color:var(--challenge);letter-spacing:.01em}
 .sfcount.pop{animation:sfPop var(--t-long) ease-out}
 @keyframes sfPop{from{transform:scale(1.6);opacity:0}}
-.sflist small{display:block;font-weight:var(--fw-bold);color:var(--challenge-dark);font-size:var(--fs-xs)}
 
 /* ---- Sfratto (js/sfratto.js) ----
    Il campo copre tutto lo schermo, fasce di sistema comprese: gli ospiti entrano dai bordi veri. La barra in alto è quella
@@ -1033,12 +1025,12 @@ html:has(.modal){overflow:hidden}
 .lossart .bug:last-child{--x:.7}
 .lossart .bug svg{width:100%;height:100%}
 .lossart .bug.side:last-child{scale:-1 1}   /* chi è di profilo guarda verso la pianta */
-.lossbar{width:100%;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--off-bg);text-align:left}
+.lossbar{width:100%;padding:var(--s-4);border-radius:var(--r-m);background:var(--off-bg);text-align:left}
 .lossbar .lvhead b{color:var(--ink)}
 .lossbar .bar{height:14px;background:var(--bg)}
 .lossbar .bar i{background:var(--leaf);box-shadow:var(--bar-depth)}
-.losslist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
-.losslist li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
+.losslist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-3)}
+.losslist li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border:2px solid var(--line);border-radius:var(--r-m)}
 .losslist li b{display:block;font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);line-height:var(--lh-tight);letter-spacing:.01em}
 .losslist li small{display:block;margin-top:var(--s-1);font-size:var(--fs-s);line-height:var(--lh-snug);color:var(--ink-2);text-wrap:pretty}
 .lpic{flex:none;display:grid;width:44px;height:44px}
@@ -1156,12 +1148,14 @@ html:has(.modal){overflow:hidden}
 .lmcard.drag{transition:none;cursor:grabbing}
 .lmcard p{font-family:var(--body);font-weight:var(--fw-bold);font-size:var(--fs-xl);line-height:var(--lh-snug);margin:0;text-align:center}
 .lmcard.ok{border-color:var(--leaf);opacity:0}
-.lmcard.ko{border-color:var(--bad);background:var(--bad-bg);opacity:0;transition-delay:.45s}
+.lmcard.ko{border-color:var(--bad);background:var(--bad-bg);opacity:0}
 .lmstamp{position:absolute;top:16px;padding:var(--s-1) var(--s-3);border-radius:var(--r-xs);border:3px solid;font-weight:var(--fw-heavy);font-size:var(--fs-l);text-transform:uppercase;transform:rotate(-12deg)}
 .lmstamp.yes{left:16px;color:var(--leaf);opacity:var(--yes)}
 .lmstamp.no{right:16px;color:var(--bad);opacity:var(--no);transform:rotate(12deg)}
-.lmcard.ok .lmstamp.yes{opacity:1}
-.lmwas{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-weight:var(--fw-heavy);color:var(--bad);white-space:nowrap}
+/* la correzione sta sopra le carte, non sulla carta sbagliata: così quella vola via subito e la leggi mentre arriva la prossima */
+.lmwas{margin:var(--s-3) 0 0;min-height:1.3em;text-align:center;font-size:var(--fs-l);font-weight:var(--fw-heavy);line-height:var(--lh-normal);color:var(--bad);opacity:0}
+.lmwas.show{animation:lmWas calc(var(--t-xlong) * 2)}
+@keyframes lmWas{10%,75%{opacity:1}}
 .lmbtns .opt{display:flex;align-items:center;justify-content:center;gap:var(--s-2);font-weight:var(--fw-heavy)}   /* griglia e altezza sono quelle di .tf, come nelle lezioni */
 .lmno{color:var(--bad)}.lmyes{color:var(--leaf-dark)}
 .lmhint{text-align:center;font-size:var(--fs-xs);color:var(--ink-2);margin:var(--s-2) 0 0}

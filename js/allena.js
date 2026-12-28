@@ -80,7 +80,7 @@ function startLampo(zone){
   LM = { pool, zone, i: 0, score: 0, miss: [], t0: performance.now(), busy: false, over: false };
   const z = ZONES.find(x => x.id === (zone || curZone())) || ZONES[0];
   app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
-    <div class="lmdeck"></div>
+    <p class="lmwas" aria-live="polite"></p><div class="lmdeck"></div>
     <div class="tf lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>
     <p class="lmhint">Scorri a destra se è vero, a sinistra se è falso</p></section>`;
   document.getElementById("quit").onclick = () => { LM.over = true; LM = null; render(); };
@@ -115,9 +115,10 @@ function lampoAnswer(v){
   document.getElementById("lmSc").textContent = LM.score;
   card.classList.add(ok ? "ok" : "ko");
   card.style.transform = `translateX(${v ? 420 : -420}px) rotate(${v ? 24 : -24}deg)`;
-  if (!ok) card.insertAdjacentHTML("beforeend", `<span class="lmwas">Era ${it.a ? "vero" : "falso"}</span>`);
+  const was = app.querySelector(".lmwas"); was.classList.remove("show");
+  if (!ok) { was.textContent = `Sbagliato, era ${it.a ? "vero" : "falso"}`; void was.offsetWidth; was.classList.add("show"); }
   navigator.vibrate?.(ok ? 8 : [20, 40, 20]);
-  setTimeout(() => { if (!LM || LM.over) return; LM.busy = false; LM.i++; lampoCard(); }, ok ? 260 : 750);
+  setTimeout(() => { if (!LM || LM.over) return; LM.busy = false; LM.i++; lampoCard(); }, 260);
 }
 // La fine ha la stessa forma delle altre partite (.lres, js/sfida.js). È andata bene se le giuste sono più delle sbagliate:
 // Vasanicola contento, titolo verde e coriandoli se è un record; altrimenti triste, come nel Turno da rifare.
@@ -134,8 +135,7 @@ function lampoEnd(){
   app.innerHTML = `<section class="result lres${won ? "" : " loss"}">${mascot(72, won ? "happy" : "sad")}<div class="kind" style="margin:0">Mito o verità: tempo scaduto</div><h1>${title}</h1><p class="sub">${text}</p>
     ${scoreBar(sc, Math.max(sc, best), `${sc} ${sc === 1 ? "giusta" : "giuste"}, ${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}`, rec ? "il tuo record" : best ? `record ${best}` : "")}
     ${list && `<div class="kl"><div class="kind" style="margin:0">Cosa è andato storto</div><ul class="losslist">${list}</ul></div>`}
-    <div class="lresbtns">${wr ? `<p class="lossnote"><span>Da domani ${wr === 1 ? "lo ritrovi" : "li ritrovi"} nel Ripasso, con il perché.</span></p>` : ""}
-      <button class="btn" id="lmAgain">${won ? "Ancora" : "Riprova"}</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
+    <div class="lresbtns"><button class="btn" id="lmAgain">${won ? "Ancora" : "Riprova"}</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
   scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
   if (won) sfx("done");
   celebrate(won && rec);
