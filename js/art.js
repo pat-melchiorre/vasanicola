@@ -470,16 +470,24 @@ const DUO = {
 };
 const IC = name => DUO[name] || ICON[name];
 const NODE_IC = name => DUO[name] || ICON[name];
-// Distintivo di livello: triangolo, rombo, pentagono... un lato in più ogni due livelli, finché diventa un cerchio con i raggi: il sole
-function badgeSides(n){ return n >= 15 ? 0 : 3 + Math.floor((n - 1) / 2); }   // 1-2: 3 lati, 3-4: 4 (rombo), ... 13-14: 9, dal 15: cerchio
+// Distintivo di livello: fino all'8 un lato in più ogni due livelli (triangolo, rombo, pentagono, esagono), poi una forma nuova ogni tre:
+// fiore, stella, sole con 8 raggi, sole con 12. Dopo l'esagono i lati in più non si distinguevano più.
+function badgeShape(n){ return n <= 8 ? { sides: 3 + Math.floor((n - 1) / 2) } : n <= 11 ? { petals: 5 } : n <= 14 ? { points: 8 } : { rays: n <= 17 ? 8 : 12 }; }
 function levelBadge(n, size = 120){
-  const s = badgeSides(n), poly = (r, cy) => Array.from({ length:s }, (_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / s; return `${(60 + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
-  const shape = (r, cy, fill) => s ? `<polygon points="${poly(r, cy)}" fill="${fill}" stroke="${fill}" stroke-width="10" stroke-linejoin="round"/>` : `<circle cx="60" cy="${cy}" r="${r}" fill="${fill}"/>`;
-  const R = s === 3 ? 50 : 44, cy = s === 3 ? 66 : 60;   // il triangolo è più "basso": lo alzo e lo allargo un po'
+  const { sides, petals, points, rays } = badgeShape(n), tri = sides === 3;
+  const at = (k, tot, r, cy) => { const a = -Math.PI / 2 + k * 2 * Math.PI / tot; return [(60 + r * Math.cos(a)).toFixed(1), (cy + r * Math.sin(a)).toFixed(1)]; };
+  const ring = (tot, r, cy) => Array.from({ length: tot }, (_, k) => at(k, tot, typeof r === "function" ? r(k) : r, cy));
+  const poly = (pts, fill) => `<polygon points="${pts.map(p => p.join()).join(" ")}" fill="${fill}" stroke="${fill}" stroke-width="10" stroke-linejoin="round"/>`;
+  // la stessa forma tre volte: bordo scuro sotto, bordo chiaro, centro. cut: quanto rientra il centro
+  const shape = (cy, fill, cut = 0) => sides ? poly(ring(sides, (tri ? 50 : 44) - cut, cy), fill)
+    : points ? poly(ring(points * 2, k => (k % 2 ? 37 : 48) - cut, cy), fill)
+    : petals ? `<g fill="${fill}">${ring(petals, 30, cy).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${23 - cut * .75}"/>`).join("")}<circle cx="60" cy="${cy}" r="30"/></g>`
+    : `<circle cx="60" cy="${cy}" r="${40 - cut}" fill="${fill}"/>`;
+  const cy = tri ? 66 : petals ? 62 : 60, cut = rays ? 10 : 12;   // il triangolo è più "basso": lo alzo e lo allargo un po'
   // i raggi finiscono sotto il disco (che sta sopra, raggio 40): così spuntano tutti dal bordo, senza la punta tonda interna in vista
-  const rays = s ? "" : `<g fill="#FFAA1D">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r => `<rect x="56" y="4" width="8" height="26" rx="4" transform="rotate(${r} 60 60)"/>`).join("")}</g>`;
-  return `<svg class="lvbadge" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${rays}${shape(s ? R : 40, cy + 4, "#E39A14")}${shape(s ? R : 40, cy, "#FFC83D")}${shape(s ? R - 12 : 30, cy, "#FFD96B")}
-  <ellipse cx="${s ? 46 : 46}" cy="${cy - (s === 3 ? 8 : 16)}" rx="7" ry="4" transform="rotate(-35 46 ${cy - 12})" fill="#fff" opacity=".6"/>
+  const sun = rays ? `<g fill="#FFAA1D">${Array.from({ length: rays }, (_, k) => `<rect x="56" y="4" width="8" height="26" rx="4" transform="rotate(${k * 360 / rays} 60 60)"/>`).join("")}</g>` : "";
+  return `<svg class="lvbadge" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${sun}${shape(cy + 4, "#E39A14")}${shape(cy, "#FFC83D")}${shape(cy, "#FFD96B", cut)}
+  <ellipse cx="46" cy="${cy - (tri ? 8 : 16)}" rx="7" ry="4" transform="rotate(-35 46 ${cy - 12})" fill="#fff" opacity=".6"/>
   <text x="60" y="${cy + 11}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="${n > 9 ? 30 : 34}" fill="#9A5B00">${n}</text></svg>`;
 }
 
