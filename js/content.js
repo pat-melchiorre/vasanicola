@@ -33,7 +33,7 @@ const PLANTS = {
     "Troppa acqua le fa marcire la base delle foglie.",
     "Tollera la poca luce, ma cresce meglio con luce indiretta e intensa."] },
   menta:{ name:"Menta", g:"f", indoor:true, sci:"Mentha, la menta", cost:25,
-    care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida", feelDamp:"Ancora umida sotto: alla felce piace così, ripassa domani.", feelReady:"Asciutta in superficie: per la felce è già tardi, annaffia adesso.",
+    care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida", feelDamp:"Ancora umida sotto: alla menta piace così, ripassa domani.", feelReady:"Asciutta in superficie: per la menta è già tardi, annaffia adesso.",
       dryTip:"La menta vuole la terra sempre un po’ umida: senz’acqua si affloscia in fretta.", wetTip:"Anche la menta soffre se l’acqua ristagna: serve il foro di drenaggio." }, facts:[
     "Ama la terra sempre leggermente umida.",
     "Le sue radici corrono sotto terra e invadono tutto: va in un vaso tutto suo.",
@@ -180,7 +180,7 @@ Object.assign(PLANTS, {
     "Si annaffia per immersione: 10-15 minuti in acqua, poi si scola bene.",
     "Dopo i fiori non è morta: riposa, e con qualche notte più fresca può rifiorire."] },
   felce:{ name:"Felce", g:"f", indoor:true, sci:"Nephrolepis exaltata, la felce di Boston", cost:25,
-    care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida",
+    care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida", feelDamp:"Ancora umida sotto: alla felce piace così, ripassa domani.", feelReady:"Asciutta in superficie: per la felce è già tardi, annaffia adesso.",
       dryTip:"Con la terra secca la felce perde le fogliette a pioggia, poi si arrende.", wetTip:"Anche la felce, che ama l’umido, soffre se l’acqua ristagna nel vaso." }, facts:[
     "Ama l’aria umida: un bagno luminoso è il suo paradiso, il termosifone il suo inferno.",
     "Se la terra si secca, perde fogliette a pioggia.",

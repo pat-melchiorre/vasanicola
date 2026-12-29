@@ -249,7 +249,6 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 .slot{border:2px solid var(--line);border-radius:var(--r-l);padding:var(--s-3);display:flex;flex-direction:column;align-items:center;gap:var(--s-1);text-align:center;background:var(--bg);box-shadow:0 var(--depth) 0 var(--line);min-height:230px}
 .slot h3{font-size:var(--fs-l)}
 .slot .state{font-size:var(--fs-xs);font-weight:var(--fw-heavy);padding:3px var(--s-2);border-radius:var(--r-pill)}
-.st-sana{background:var(--surface-2);color:var(--leaf-dark)}
 .st-assetata{background:var(--water-bg);color:var(--water)}
 .st-appassita{background:var(--dry-bg);color:var(--dry)}
 .st-secca,.st-marcita{background:var(--bad-bg);color:var(--bad)}

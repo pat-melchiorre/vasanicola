@@ -1243,6 +1243,8 @@ function slotCard(g, i){
     : `<div class="acts"><button class="btn small outline" data-feel="${i}">${NOSOIL.has(g.plant) ? "Scuotila" : "Dito nella terra"}</button><button class="btn small water" data-water="${i}" ${S.gocce < waterCostOf(g) ? "disabled" : ""}>Annaffia ${waterCostOf(g)}${ICON.drop.replace("<svg", '<svg width="16" height="16"')}</button></div>`;
   const growing = !g.dead && g.growAt;
   const grow = growing ? `<span class="tag study">${stageLabel(g)}</span>` : "";
+  // lo stato si scrive solo quando c'è qualcosa da fare: una pianta sana lo dice già la frase
+  const badges = (st === "sana" ? "" : `<span class="state st-${st}">${st[0].toUpperCase() + st.slice(1)}</span>`) + grow;
   // Layout: in alto a destra l'icona per regalare/liberare; a sinistra disegno + vaso; a destra nome, stato, frase;
   // sotto, a tutta larghezza: emergenza, regola d'acqua, azioni
   return `<div class="slot plant${em ? " alarm" : ""}">
@@ -1252,7 +1254,7 @@ function slotCard(g, i){
     <div class="sinfo">
       <div class="namerow"><h3>${esc(nameOf(g))}</h3>${g.dead ? "" : `<button class="nick" data-nick="${i}" aria-label="Dai un soprannome a ${esc(nameOf(g))}">${IC("pencil")}</button>`}</div>
       ${g.nick ? `<span class="species">${p.name}</span>` : ""}
-      <div class="badges"><span class="state st-${st}">${st[0].toUpperCase() + st.slice(1)}</span>${grow}</div>
+      ${badges && `<div class="badges">${badges}</div>`}
       ${g.dead ? "" : `<span class="age">${ageText(g)}</span>`}
       <div class="line" id="line-${i}">${line}</div>
     </div>
