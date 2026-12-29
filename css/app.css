@@ -1580,8 +1580,40 @@ button.prow:active{background:var(--surface)}
 .rcard.lock{border-style:dashed;background:color-mix(in srgb,var(--line) 35%,var(--bg))}
 .rcard b{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-xl);color:var(--ink)}
 .rcard p{margin:0;font-size:var(--fs-m);line-height:var(--lh-normal);color:var(--ink-2)}
-.rcard .mbar{width:100%;flex:none;margin-top:var(--s-1)}
 .rkind{display:flex;align-items:center;gap:var(--s-1);font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-m);color:var(--ink-2)}
+/* La ricerca in chat: la riga nella finestra delle missioni, i messaggi, la foto (js/ricerche.js) */
+.rchat{position:relative;display:flex;align-items:center;gap:var(--s-3);width:100%;margin:0 0 var(--s-5);padding:var(--s-3) var(--s-4);border:2px solid var(--line);border-radius:var(--r-l);box-shadow:0 var(--depth) 0 var(--line);text-align:left}
+.rav{flex:none;width:48px;height:48px}.rav svg{display:block;width:100%;height:100%}
+.rlast{flex:1;min-width:0;display:flex;flex-direction:column}
+.rlast small,.rtop span{font-size:var(--fs-xs);color:var(--ink-2)}
+.rlast b{font-family:var(--display);font-weight:var(--fw-semi);font-size:var(--fs-l)}
+.rlast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-s);color:var(--ink-2)}
+.rchat .dot,.msbox .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--bad)}
+.msbox .dot{position:absolute;top:calc(var(--s-1) * -1);right:calc(var(--s-1) * -1);width:16px;height:16px;border:2px solid var(--bg)}
+.rtop{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:var(--s-3);margin:0 0 var(--s-4);padding-bottom:var(--s-3);border-bottom:2px solid var(--line)}
+.rlog,.rcur{display:flex;flex-direction:column;gap:var(--s-2)}
+.rlog{margin-bottom:var(--s-5)}
+.rstep{align-self:center;margin:var(--s-2) 0;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--off-bg);font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink-2)}
+.bub{align-self:flex-start;max-width:85%;margin:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-l) var(--r-l) var(--r-l) var(--s-1);background:var(--off-bg);font-size:var(--fs-m);line-height:var(--lh-normal);text-align:left}
+.bub.me{align-self:flex-end;border-radius:var(--r-l) var(--r-l) var(--s-1) var(--r-l);background:var(--surface-2)}
+.bub.pic{width:220px;padding:var(--s-1);font-size:var(--fs-xs);color:var(--ink-2)}
+.bub.pic > span:last-child:not(.rmini){display:block;padding:var(--s-1) var(--s-2)}
+.rmini,.stones{background:#e6dac2;border-radius:var(--r-m)}
+.rmini{display:grid;grid-template-columns:repeat(4,1fr);padding:var(--s-2)}
+.rwait{margin:var(--s-2) 0 0;text-align:center;font-size:var(--fs-s);color:var(--ink-2)}
+.stsay{margin:var(--s-1) 0 var(--s-3);min-height:1.3em;color:var(--ink-2);line-height:var(--lh-normal)}
+.stones{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:2px;padding:var(--s-3);margin-bottom:var(--s-4)}
+.stones button{border-radius:50%}.stones svg,.rmini svg{display:block;width:100%}
+.stones .found{box-shadow:0 0 0 3px var(--leaf);background:var(--veil-3)}
+@media (prefers-reduced-motion:no-preference){
+  /* i messaggi nuovi arrivano uno dopo l'altro */
+  .rlog.fresh .rcur > *{animation:bubIn var(--t-slow) var(--ease-pop) both}
+  .rlog.fresh .rcur > :nth-child(n+2){animation-delay:.3s}.rlog.fresh .rcur > :nth-child(n+3){animation-delay:var(--t-xlong)}
+  .rlog.fresh .rcur > :nth-child(n+4){animation-delay:1.5s}.rlog.fresh .rcur > :nth-child(n+5){animation-delay:2.1s}
+  .stones .nope svg{animation:stNope var(--t-slow)}
+}
+@keyframes bubIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes stNope{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 .rfind{display:flex;justify-content:center;margin:var(--s-1) 0 0}
 .tag.rar{display:inline-block}
 .tag.rar.r0{background:var(--line);color:#5d6a5f}

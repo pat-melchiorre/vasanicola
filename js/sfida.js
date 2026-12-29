@@ -263,13 +263,16 @@ function answer(b){
   setTimeout(() => say ? nightCoach(say[1], app.querySelector(say[0]), next) : next(), ok ? 450 : 900);
 }
 
+// Quante piante con troppa acqua hai riconosciuto nel turno: serve alla ricerca dei sassi (js/ricerche.js)
+const soakedEv = (ev, q) => ev.forEach(([, r], k) => { if (r > 0 && q[k].cause === "acqua") ricEv("soaked"); });
+
 function endGame(){
   if (!G) return; G.over = true;
   const { seed, ev, from, live, night } = G;
   if (night) { G = null; const end = () => nightResult(seed, ev, night); return night.test ? dryRun(STEPS[night.i], end) : end(); }
   chState().played[seed] = ev; save();
   if (live) liveEnd(ev);
-  missEv("sfida");
+  missEv("sfida"); soakedEv(ev, makeQueue(seed));
   G = null; showResult(seed, ev, from, live);
 }
 
@@ -367,7 +370,7 @@ function nightResult(seed, ev, night){
   const before = {}, gained = {};
   // la conoscenza arriva solo se il turno è superato
   if (ok) saved.forEach(p => { const k0 = kOf(p); before[p] = k0; gained[p] = 1; S.knowledge[p] = Math.min(RULES.knowledgeMax, k0 + 1); });
-  if (!test) missEv("sfida");
+  if (!test) { missEv("sfida"); soakedEv(ev, q); }
   save();
   if (ok) {
     delete bugs().lost[st.id];

@@ -26,6 +26,7 @@ const dueWrongs = zone => wrongs().filter(w => w.due <= now() && (!zone || wZone
 // Chiamata da feedback() a ogni risposta. rev = siamo nel ripasso degli errori.
 function noteAnswer(ok, it, rev){
   if (!it || it.isNew || it.t === "card") return;
+  if (ok) ricEv("right", it.plant);   // le ricerche chiedono risposte giuste su certe piante
   const k = qKey(it), list = wrongs(), w = list.find(x => x.k === k);
   if (rev && w) {
     if (ok) { w.box++; if (w.box >= 2) list.splice(list.indexOf(w), 1); else w.due = now() + 3 * DAYMS; }

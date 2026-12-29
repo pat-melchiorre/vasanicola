@@ -54,7 +54,7 @@ function missEv(ev, key){
   };
   const wonM = [];   // le missioni finite adesso (servono per sapere se pagano in gocce o in esperienza)
   M.list.forEach(m => { const before = won.length; step(m, MISS[m.id]); if (won.length > before) wonM.push(m); });
-  ricEv(ev, key); won.forEach(() => ricEv("daily"));   // le ricerche ascoltano gli stessi eventi, più le missioni finite
+  ricEv(ev, key);   // le ricerche ascoltano gli stessi eventi
   if (!won.length) { save(); return; }
   // esperienza: stesso numero delle gocce che avrebbe dato (20 XP sono circa una lezione)
   let g = 0, x = 0;
@@ -63,7 +63,7 @@ function missEv(ev, key){
   const ups = x ? settleLevel() : [];
   save();
   setTimeout(() => {
-    const p = document.getElementById("missBox"); if (p) p.outerHTML = missBox();
+    refreshMissBox();
     bump("#missBox"); if (g) bump("#pGocce"); if (x) bump("#pXp");
     missQ.push({ list: wonM.map(m => MISS[m.id].t), g, x, ups }); missSplash();
   }, 400);
@@ -78,9 +78,11 @@ const MS_ALLDONE = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden=
 function missBox(){
   if (!missOn()) return "";
   const M = missState(), D = M.list.filter(m => m.n >= MISS[m.id].n).length, all = D === M.list.length;
-  return `<button class="sfbox msbox${all ? " all" : ""}" id="missBox" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte">
-    <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? MS_ALLDONE : `${D} / ${M.list.length}`}</span><span>Missioni</span></button>`;
+  return `<button class="sfbox msbox${all ? " all" : ""}" id="missBox" data-miss="1" aria-label="Missioni di oggi: ${D} su ${M.list.length} fatte${ricNews() ? ", c’è un messaggio nuovo" : ""}">
+    <span class="sfill">${MISS_ART}</span><span class="mscount">${all ? MS_ALLDONE : `${D} / ${M.list.length}`}</span><span>Missioni</span>${ricNews() ? `<i class="dot"></i>` : ""}</button>`;
 }
+
+const refreshMissBox = () => { const p = document.getElementById("missBox"); if (p) p.outerHTML = missBox(); };
 
 // Icone disegnate per i post-it, nello stile delle altre illustrate dell'app (pieni, ombra in basso, un riflesso bianco)
 // e nei toni del giallo/ambra del post-it: orologio = in corso, coccarda con la spunta = fatta, goccia ambra per il premio.
@@ -98,6 +100,7 @@ function postIt(m, D, i){
     <div class="pbody"><p>${esc(D.t)}</p><div class="pfoot">${mbar(m.n, D.n)}<span class="pico" aria-label="${done ? "Fatta" : "In corso"}">${done ? MI_DONE : MI_CLOCK}</span></div></div></div>`;
 }
 function openMissions(){
+  ricTick();
   const M = missState(), h = 23 - new Date().getHours();
   modal(`<div class="mhead"><h2>Missioni</h2><span>${h ? `Scadono tra ${h} ${h === 1 ? "ora" : "ore"}` : "Scadono tra poco"}${MI_CLOCK}</span></div>
     <div class="pits">${M.list.map((x, i) => postIt(x, MISS[x.id], i)).join("")}</div>
