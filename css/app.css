@@ -508,9 +508,14 @@ i.lvsun{font-style:normal;color:inherit}
 /* bottom = margine di sicurezza in fondo: la pagina ha già quel margine sotto, quindi non va ripetuto nel padding
    (con l'app salvata in home, dove il margine non è zero, i bottoni salivano del doppio) */
 .lresbtns{position:sticky;bottom:env(safe-area-inset-bottom,0px);width:100%;margin-top:auto;display:flex;flex-direction:column;gap:var(--s-3);
-  padding:var(--s-3) 0 var(--s-4);background:var(--bg);box-shadow:0 calc(var(--s-4) * -1) var(--s-4) var(--bg)}
-/* l'alone bianco sopra i bottoni (--s-4) non deve coprire il fondo delle card: chi sta subito sopra lascia quello spazio */
+  padding:var(--s-3) 0 var(--s-4);background:var(--bg);box-shadow:0 calc(var(--s-2) * -1) var(--s-2) var(--bg)}
+/* l'alone bianco sopra i bottoni arriva a 16px (8 di spostamento + 8 di sfumatura) e non deve coprire il fondo delle card:
+   chi sta subito sopra lascia quello spazio */
 .lres :has(+ .lresbtns){margin-bottom:max(0px,var(--s-4) - var(--air))}   /* se --air è già più grande dell'alone, basta quello */
+/* quando non ci sta tutto (fitResult in js/app.js): mascotte più piccola, meno vuoto in cima alle card e nome del livello su una riga. Poi, se serve, si stringe --air */
+.lres.snug > svg:first-child{width:52px;height:auto}
+.lres.snug .kcard{padding-top:var(--s-2)}
+.lres.snug .lvres .lvhead em{font-size:var(--fs-xs);white-space:nowrap}
 .kcard .tag{font-size:var(--fs-xs)}
 .kcar:has(.kcard:only-child) .kcard,.sheet .kcard{flex-basis:100%;flex-direction:row;gap:var(--s-3);padding:var(--s-3) var(--s-4);text-align:left}   /* card da sola: in riga, pianta a sinistra */
 .sheet .kcard{border:0}

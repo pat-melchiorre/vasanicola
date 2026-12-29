@@ -1155,6 +1155,13 @@ function celebrate(leaves){
   box.innerHTML = Array.from({ length:22 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${Math.random() * .6}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--x:${Math.round(Math.random() * 80 - 40)}px">${ICON.leaf}</i>`).join("");
   app.appendChild(box); setTimeout(() => box.remove(), 3600);
 }
+// Le schermate di chiusura (.lres) devono stare tutte nello schermo, se no il fondo delle card finisce sotto i bottoni.
+// Se avanza qualcosa prima si rimpiccioliscono i dettagli (.snug), poi si stringe lo spazio fra i blocchi, un pixel alla volta fino a 8
+function fitResult(){
+  const el = app.querySelector(".lres"), over = () => document.documentElement.scrollHeight > innerHeight; if (!el || !over()) return;
+  el.classList.add("snug");
+  for (let a = Math.floor(parseFloat(getComputedStyle(el).rowGap)); a >= 8 && over(); a--) el.style.setProperty("--air", a + "px");
+}
 function finishLesson(){
   const perfect = L.mistakes === 0;
   // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
@@ -1202,6 +1209,7 @@ function finishLesson(){
     <div class="lresbtns">
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : roomFor ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
       <button class="btn ${roomFor || unblocked.length ? "outline" : ""}" id="toPath">Continua</button></div></section>`;
+  fitResult();
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
   setTimeout(() => fillBars(app), 250);
   if (lvUp) setTimeout(() => levelUpFx(la.n, up, () => {

@@ -197,7 +197,7 @@ function lossScreen({ i, test, art, title, text, bar: [now, max, say], why, next
     ${why ? `<div class="kl"><div class="kind">Cosa è andato storto</div>${why}</div>` : ""}
     <div class="lresbtns">${note && `<p class="lossnote">${pays ? thumbSVG(left / 3, 28) : ""}<span>${note}</span></p>`}
       <button class="btn" id="gmAgain">${empty ? limEmpty : "Riprova"}</button><button class="btn outline" id="gmBack">Torna al percorso</button>${skip ? `<button class="btn ghost" id="gmSkip">Salta, senza gocce</button>` : ""}</div></section>`;
-  scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
+  fitResult(); scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
   const back = () => { toNode(i); if (test) toast(DRY_SAY); };
   document.getElementById("gmBack").onclick = back;
   document.getElementById("gmAgain").onclick = again;   // col pollice scarico chi riapre la casella trova la finestra per ricaricarlo
@@ -290,7 +290,7 @@ function showResult(seed, ev, from, live){
     <p class="sub">${ev.length ? `${me.saved} ${me.saved === 1 ? "salvata" : "salvate"}, ${lost} ${lost === 1 ? "persa" : "perse"}. Serie migliore: ${me.best}.` : "Nessun paziente visitato, e il primario non è contento."}</p>
     ${vs}${cards && `<div class="kl"><div class="kind" style="margin:0">I tuoi pazienti</div><div class="kcar">${cards}</div></div>`}
     <div class="lresbtns">${live ? `<button class="btn" id="sfLiveAgain">Un’altra dal vivo</button>` : `<button class="btn" id="sfShare">${from ? "Rimanda il risultato a " + esc(from.n) : "Sfida un amico"}</button>`}<button class="btn outline" id="sfNew">Nuovo turno</button><button class="btn ghost" id="quit">Torna al percorso</button></div></section>`;
-  scrollTo(0, 0);
+  fitResult(); scrollTo(0, 0);
   if (live) liveResultUpdate();
   document.getElementById("sfLiveAgain")?.addEventListener("click", () => { liveStop(); openLive(); });
   document.getElementById("quit").onclick = () => { if (live) liveStop(); render(); };

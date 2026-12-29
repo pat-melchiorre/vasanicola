@@ -137,7 +137,7 @@ function lampoEnd(){
     ${scoreBar(sc, Math.max(sc, best), `${sc} ${sc === 1 ? "giusta" : "giuste"}, ${wr} ${wr === 1 ? "sbagliata" : "sbagliate"}`, rec ? "il tuo record" : best ? `record ${best}` : "")}
     ${list && `<div class="kl"><div class="kind" style="margin:0">Cosa è andato storto</div><ul class="losslist">${list}</ul></div>`}
     <div class="lresbtns"><button class="btn" id="lmAgain">${won ? "Ancora" : "Riprova"}</button><button class="btn outline" id="lmBack">Torna al percorso</button></div></section>`;
-  scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
+  fitResult(); scrollTo(0, 0); setTimeout(() => fillBars(app), 250);
   if (won) sfx("done");
   celebrate(won && rec);
   document.getElementById("lmBack").onclick = () => render();
