@@ -53,7 +53,7 @@ const FAMS = { sassi: { name:"Sassi viventi", mystery:"lithopsrossa" } };
 const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 4;
 
 // --- I compiti ---
-// ev: l'evento che li fa avanzare (gli stessi delle missioni, più "right" = risposta giusta, "soaked" = riconosciuta troppa acqua, "stone" = la foto).
+// ev: l'evento che li fa avanzare (gli stessi delle missioni, più "right" = risposta giusta, "soaked" = riconosciuta troppa acqua, "stone" = la foto, "sfratto" = uno Sfratto vinto).
 // only: per quali piante vale. days: conta un giorno diverso alla volta, sulla stessa pianta.
 // live(r): al posto degli eventi, guarda com'è la serra adesso. Un compito finito resta finito.
 const GRASSE = ["sansevieria", "zamioculcas", "ficodindia", "echeveria", "haworthia", "mammillaria", "lithops"];
@@ -68,8 +68,7 @@ const RIC_TASKS = {
   dito2:   { t:"Senti la terra della stessa pianta grassa in 2 giorni diversi", n:2, ev:"feel", only:isGrassa, days:1 },
   foto:    { t:"Trova i 3 sassi vivi nella foto", n:3, ev:"stone" },
   acqua3:  { t:"Nel Turno di notte riconosci 3 piante con troppa acqua", n:3, ev:"soaked" },
-  ordine:  { t:"Fai in modo che in serra nessuna pianta abbia sete o sia malata", n:1,
-    live: () => { const g = aliveNow(); return g.length && g.every(x => !x.em && ["sana", "zuppa"].includes(plantState(x))) ? 1 : 0; } },
+  sfratto: { t:"Vinci uno Sfratto, anche uno che hai già fatto", n:1, ev:"sfratto" },
   lithops5:{ t:"Rispondi bene a 5 domande sui lithops", n:5, ev:"right", only: id => id === "lithops" },
   asciutta:{ t:"Annaffia 2 volte solo con la terra asciutta", n:2, ev:"waterOk" },
   grasse3: { t:"Rispondi bene a 3 domande sulle piante grasse", n:3, ev:"right", only:isGrassa },
@@ -93,13 +92,13 @@ const RICERCHE = {
         say:["Problema. Mi si è rovesciata la cassetta nella ghiaia del cortile e non trovo più la merce.",
           "Ti mando una foto, tu che hai gli occhi buoni. L’amministratore mi sta guardando dalla finestra."],
         photo:true, me:"Ma sei nel MIO cortile?", end:"Trovati tutti, sei un fenomeno. Domani ti devo dire una cosa." },
-      { t:"Il sacchetto", tasks:["ordine", "lithops5"], btn:"Vado a vedere",
-        say:["Domenica non ci sono, il banchetto si sposta. È una storia lunga e c’entra l’amministratore.",
-          "Ti lascio un sacchetto nella buca delle lettere. Cosa c’è dentro non lo so neanch’io, le etichette erano nell’acquario."],
-        me:"Prima fammi sistemare la serra", end:"È nella buca. Se qualcuno chiede, noi due non ci conosciamo." },
+      { t:"Il sacchetto", tasks:["sfratto", "lithops5"], btn:"Li caccio io",
+        say:["Domenica non ci sono. L’amministratore mi ha sfrattato il banchetto, dice che gli ho riempito il cortile di afidi.",
+          "Tu fai sparire gli afidi e io ti lascio un sacchetto nella buca delle lettere. Cosa c’è dentro non lo so neanch’io, le etichette erano nell’acquario."],
+        me:"Quindi gli afidi sono tuoi?", end:"È nella buca. Se qualcuno chiede, noi due non ci conosciamo." },
     ],
     // dopo la storia: ogni pause giorni un messaggio nuovo e two compiti presi a caso
-    back: { pause:2, two:2, tasks:["grasse3", "asciutta", "ordine", "foto", "acqua3"], btn:"Ci sto", end:"Il sacchetto è nella buca, come l’altra volta.",
+    back: { pause:2, two:2, tasks:["grasse3", "asciutta", "sfratto", "foto", "acqua3"], btn:"Ci sto", end:"Il sacchetto è nella buca, come l’altra volta.",
       say:["Ho trovato un altro sacchetto nel cappotto. Ti interessa?",
         "Un cliente mi ha riportato dei semi, dice che non gli facevano compagnia. Li vuoi tu?",
         "Ho fatto pace con l’amministratore. Per festeggiare ti metto da parte un sacchetto.",
@@ -116,6 +115,7 @@ function ricTick(){
   Object.entries(RICERCHE).forEach(([rid, R]) => {
     if (!R.open()) return;
     const r = ricOf(rid);
+    if (r.m && r.m.some(m => !RIC_TASKS[m.id])) r.m = null;   // un compito che non esiste più: la tappa riparte coi compiti nuovi
     if (!r.m && (r.day || 0) <= localDay(now())) {
       const ids = r.runs ? [...R.back.tasks].sort(() => Math.random() - .5).slice(0, R.back.two) : R.steps[r.s].tasks;
       r.m = ids.map(id => ({ id, n: 0 })); r.from = now(); r.news = true; delete r.found;

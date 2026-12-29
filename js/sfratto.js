@@ -386,6 +386,7 @@ function bugResult(b){
   const { i, st, plant, score, test } = b, N = bugs(), replay = S.done.includes(st.id);
   if (b.over === "ok") {
     delete N.lost[st.id];
+    if (!test) ricEv("sfratto");   // lo chiede il Tizio dei sassi (js/ricerche.js)
     // la curiosità: su uno degli ospiti di oggi, di preferenza una mai letta
     const seen = [...b.seen], id = exPick(seen.filter(x => !N.facts.includes(x))) || exPick(seen); if (!N.facts.includes(id)) N.facts.push(id);
     // la pianta difesa si conosce un po' meglio, ma solo se l'hai già scoperta: le presentazioni si fanno nelle lezioni
