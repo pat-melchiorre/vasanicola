@@ -1192,15 +1192,16 @@ function finishLesson(){
   const rows = Object.keys(L.gained).map(p => {
     const tag = canPlant(p) ? (inGarden(p) ? '<span class="tag planted">In serra</span>' : '<span class="tag ready">Pronta!</span>') : "";
     return levelCard(p, levelOf(p, before[p], (L.beforeX || {})[p]), tag).html; }).join("");
-  const readyNow = Object.keys(L.gained).some(p => canPlant(p) && !inGarden(p));
+  // "Vai a piantarla" solo se una delle piante pronte ha dove stare: roomFor è la zona col posto libero (prima la casa), e il bottone porta lì
+  const roomFor = Object.keys(L.gained).filter(p => canPlant(p) && !inGarden(p)).map(p => Object.keys(AREAS).find(a => fitsIn(p, a) && placeSpots(a, p).length)).find(Boolean);
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? (L.dLabel ? "Partita vinta!" : "Ripasso fatto!") : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
     ${dropBox(g, free ? [[L.dLabel || "Risposte giuste", g]] : [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div class="lresbtns">
-      ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : readyNow ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
-      <button class="btn ${readyNow || unblocked.length ? "outline" : ""}" id="toPath">Continua</button></div></section>`;
+      ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : roomFor ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
+      <button class="btn ${roomFor || unblocked.length ? "outline" : ""}" id="toPath">Continua</button></div></section>`;
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
   setTimeout(() => fillBars(app), 250);
   if (lvUp) setTimeout(() => levelUpFx(la.n, up, () => {
@@ -1217,7 +1218,7 @@ function finishLesson(){
   const from = L.i, test = L.test, land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(DRY_SAY); };
   const go = dest => { L = null; if (day) showStreak(day, () => land(dest)); else land(dest); };
   document.getElementById("toPath").onclick = () => go(back);
-  const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => go("serra");
+  const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => { if (!unblocked.length) roomArea = roomFor; go("serra"); };
 }
 
 /* --- Serra --- */
