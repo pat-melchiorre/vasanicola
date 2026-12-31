@@ -374,6 +374,11 @@ class Ricalco:
             if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
         w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
 
+    def ovale(s, gruppo, colore, testo):
+        """un ovale perfetto (una bolla di luce, un riflesso) dai punti presi a occhio lungo il suo giro: quattro punti e nessuno spigolo"""
+        P = np.array([t.split(",") for t in testo.split()], np.float32); (x, y), (w, h), g = cv2.fitEllipse(P); a = np.radians(g); M = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) @ np.diag([w / 2, h / 2])
+        C = [tuple(M @ p + (x, y) for p in k) for k in s.cerchio(0, 0, 1)]; s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); return C
+
     @staticmethod
     def allarga(testo, centro, q=8):
         """allarga i tratti coperti di un petalo, via dal suo asse (dal centro del fiore alla punta): così il petalo continua sotto ai vicini e tra uno e l'altro non resta un filo vuoto. Gli spigoli alla base restano fermi"""

@@ -37,7 +37,7 @@ Object.assign(PLANTS, {
     "D’estate dorme avvolto in una buccia secca: quella è la foglia vecchia, che lo protegge dal sole.",
     "Ne esistono più di cento specie, tra Sudafrica e Namibia.",
     "Alcuni fanno fiori che si aprono solo di notte, e profumano."] },
-  lithopsrossa:{ name:"Lithops rosso", g:"m", indoor:true, sci:"Lithops optica ‘Rubra’, il sasso rosso", cost:0, fam:"sassi", mystery:true, like:"lithops", tones:["#c9776e", "#b5645c"],
+  lithopsrossa:{ name:"Lithops rosso", g:"m", indoor:true, sci:"Lithops optica ‘Rubra’, il sasso rosso", cost:0, fam:"sassi", mystery:true,
     care:{ soak:14, thirsty:25, wilt:45, dead:70, rot:2, rule:"Come il lithops: pochissima, e mai mentre fa le foglie nuove",
       feelReady:"Asciutto da tanto. Solo se non sta facendo foglie nuove, un po’ d’acqua.",
       dryTip:"Dopo mesi di secco totale anche il lithops rosso si accartoccia.", wetTip:"Troppa acqua: si gonfia, si spacca e marcisce." }, facts:[
