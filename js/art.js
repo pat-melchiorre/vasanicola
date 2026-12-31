@@ -171,8 +171,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   // spostiamo tutta la pianta perché nasca al centro della terra, senza uscire sopra o sotto.
   // La base è 86 per i disegni dettagliati, 84 per quelli vecchi (già alzati di 2 da lift).
   // Il vaso appeso è piccolo: lì la pianta è anche rimpicciolita (scale), sempre attorno alla sua base.
-  // foot: dove finiscono davvero i fusti nel disegno, quando non è 86 (pothos) o 84 (i disegni vecchi)
-  const base = fl ? (fl.foot || 86) : 84, k = pd.scale || 1, P = s => !pd.soil ? s : k === 1 ? `<g transform="translate(0 ${+(pd.soil - base).toFixed(2)})">${s}</g>` : `<g transform="translate(60 ${pd.soil}) scale(${k}) translate(-60 -${base})">${s}</g>`;
+  // dove nascono i fusti nel disegno: 86, oppure 84 nei disegni vecchi
+  const base = fl ? 86 : 84, k = pd.scale || 1, P = s => !pd.soil ? s : k === 1 ? `<g transform="translate(0 ${+(pd.soil - base).toFixed(2)})">${s}</g>` : `<g transform="translate(60 ${pd.soil}) scale(${k}) translate(-60 -${base})">${s}</g>`;
   const potBack = bare ? "" : pd.back + radici() + pd.front;
   // Chi sa piegarsi da solo (draw) non usa la rotazione CSS: si affloscia sia con la sete sia con troppa acqua
   // (le radici fradice non respirano e la pianta cede come se avesse sete)
@@ -196,10 +196,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const pairs = [[60,40,0],[47,52,-28],[73,52,28],[44,66,-35],[76,66,35],[60,26,0]];
     leaves = `<path d="M60 86V30M60 70l-14-10M60 70l14-10M60 56l-12-8M60 56l12-8" stroke="#2c7d3f" stroke-width="3" stroke-linecap="round" fill="none"/>` +
       pairs.map(([x,y,r]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="15" transform="rotate(${r} ${x} ${y})" fill="#43b05c"/><path d="M${x} ${y - 11}v22" stroke="#2c8a45" stroke-width="1.4" transform="rotate(${r} ${x} ${y})"/>`).join("");
-  } else if (id === "pothos") {
-    const heart = (x, y, r, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 12C-14 2-12-12 0-6 12-12 14 2 0 12z" fill="#2f8f4e"/><path d="M-6-4c3 1 4 6 3 10M3-6c2 3 1 7-1 11" stroke="#e8e27a" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
-    leaves = `<path d="M50 86c-8 10-18 22-22 38M70 86c8 8 16 20 18 36M60 86c0-14 2-30 0-44" stroke="#2c7d3f" stroke-width="3" fill="none" stroke-linecap="round"/>` +
-      [heart(60,40,0,1.1),heart(46,56,-30),heart(74,56,30),heart(36,104,-50,.9),heart(30,122,-20,.8),heart(84,100,40,.9),heart(88,118,15,.8)].join("");
   } else if (id === "sansevieria") {
     const blade = (x, h, r, w = 11) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - w / 2} 86C${x - w / 2 - 2} ${86 - h * .6} ${x - 2} ${86 - h} ${x} ${86 - h}C${x + 2} ${86 - h} ${x + w / 2 + 2} ${86 - h * .6} ${x + w / 2} 86z" fill="#2e6b3a" stroke="#e1c84a" stroke-width="2.4"/><path d="M${x - 2} 80l4-6M${x - 2} 66l4-6M${x - 2} 52l4-6" stroke="#4f9a5c" stroke-width="2"/></g>`;
     leaves = blade(60,70,0,13) + blade(46,56,-12) + blade(74,60,12) + blade(38,42,-22,10) + blade(82,46,22,10);
