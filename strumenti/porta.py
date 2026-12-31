@@ -36,7 +36,7 @@ PETALI = {  # fiori colorati (rosa, rossi, viola): si spengono verso il bruno
     "assetata": ("#D99AA8", .4, 1), "appassita": ("#B98A86", .72, .97), "zuppa": ("#D98FA6", .3, .97), "fradicia": ("#A9807A", .66, .94), "secca": ("#B79880", .88, 1), "marcita": ("#6B5650", .92, .6) }
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]; lum = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]
 def tinta(h, t):
-    c, b = rgb(h), rgb(t[0]); k = lum(c) * t[2] / lum(b); return "#%02X%02X%02X" % tuple(max(0, min(255, round(c[i] * (1 - t[1]) * t[2] ** .5 + b[i] * k * t[1]))) for i in range(3))
+    c, b = rgb(h), rgb(t[0]); k = min(lum(c) * t[2] / lum(b), 255 / max(b)); return "#%02X%02X%02X" % tuple(max(0, min(255, round(c[i] * (1 - t[1]) * t[2] ** .5 + b[i] * k * t[1]))) for i in range(3))
 TETTO = {"secca": 190, "marcita": 120}   # quanto può essere chiaro al massimo il colore di foglie e steli (non dei fiori): un verde lime, seccando, non deve diventare giallo acceso
 PAVIMENTO = {"appassita": 82, "secca": 112}   # e quanto può essere scuro al minimo: una foglia verde bottiglia, seccando, diventa marrone chiaro e non quasi nera
 def spento(h, stato):

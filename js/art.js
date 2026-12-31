@@ -280,10 +280,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const pair = (x, y, c) => `<path d="M${x - 11} ${y + 8}c0-12 5-16 10-16v16z" fill="${c}"/><path d="M${x + 11} ${y + 8}c0-12-5-16-10-16v16z" fill="${c}"/><path d="M${x - 8} ${y - 3}c2-2 4-3 6-3M${x + 3} ${y - 4}c2 0 4 1 6 3" stroke="#7a6a4f" stroke-width="1.6" fill="none"/>`;
     const tn = PLANTS[id].tones;   // le rare provvisorie: stesso sasso, altri colori
     leaves = pair(48, 78, tn[0]) + pair(73, 77, tn[1]) + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
-  } else if (id === "cephalotus") {
-    // piccole anfore tozze e pelose a terra, con il coperchio
-    const pit = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6-8c-4 6-4 14 6 16 10-2 10-10 6-16z" fill="#7f9c3f"/><path d="M-5 0c2 3 8 3 10 0" stroke="#8b1e3f" stroke-width="2" fill="none"/><ellipse cx="0" cy="-8" rx="6.5" ry="2.4" fill="#8b1e3f"/><ellipse cx="2" cy="-12" rx="6" ry="2.6" fill="#6b8f2e"/><path d="M-6-6l-2-2M6-6l2-2M-7 0l-2 0M7 0l2 0" stroke="#e9f5db" stroke-width=".9"/></g>`;
-    leaves = `<ellipse cx="60" cy="80" rx="9" ry="4" fill="#4f7a32"/>` + pit(42, 74, .95) + pit(58, 70, 1.1) + pit(76, 74, .95) + pit(50, 80, .8) + pit(68, 81, .8);
   } else if (id === "vanda") {
     // foglie a ventaglio, stelo con fiori viola; le radici pendono sotto il cestino
     const lf = (r, l) => `<ellipse cx="60" cy="${80 - l}" rx="3.6" ry="${l}" transform="rotate(${r} 60 80)" fill="#4f7a32"/>`;

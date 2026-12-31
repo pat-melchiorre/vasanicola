@@ -50,7 +50,7 @@ class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         s.originale = s.img; s._leggi()
-        s.forme = []; s.nodi = 0; s.cerchi = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
+        s.forme = []; s.nodi = 0; s.cerchi = {}; s.sfumature = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _leggi(s): s.lab = cv2.GaussianBlur(cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB), (0, 0), .8)
@@ -465,12 +465,21 @@ class Ricalco:
             for n in nomi[k:]: righe.append("  " * len(aperti) + f'<g id="{n}">'); aperti.append(n)
             if C and id(C) in s.cerchi: x, y, r, w = map(s._num, s.cerchi[id(C)]); righe.append("  " * len(aperti) + f'<circle fill="none" stroke="{col}" stroke-width="{w}" cx="{x}" cy="{y}" r="{r}"/>')
             elif C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}"/>')
-        t = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.W} {s.H}">\n' + "\n".join(righe) + "\n</svg>\n"; open(percorso, "w").write(t)
+        defs = "".join(f'<radialGradient id="{n}" cx=".5" cy="0" r="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in toni) + "</radialGradient>\n" for n, toni in s.sfumature.items())
+        t = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.W} {s.H}">\n' + (f"<defs>{defs}</defs>\n" if defs else "") + "\n".join(righe) + "\n</svg>\n"; open(percorso, "w").write(t)
         print(f"{len(t)} byte, {len(s.forme)} forme, {s.nodi} punti, {len({c for _, c, _ in s.forme})} colori")
+    def sfumatura(s, nome, toni):
+        """un colore che cambia piano: dà il colore da passare a forma() o strati(). Parte dal centro del lato alto del pezzo e si allarga con lui, seguendo le sue proporzioni.
+        toni: [(quanto lontano, da 0 a 1, colore), ...]. Una sola forma al posto di tante strisce"""
+        s.sfumature[nome] = toni; return f"url(#{nome})"
+    def _sfuma(s, C, toni, rgb):
+        P = np.vstack([np.array(c, float) for c in C]); a, b = P.min(0), P.max(0); Y, X = np.mgrid[:s.H, :s.W]; r = np.hypot((X - (a[0] + b[0]) / 2) / (b[0] - a[0]), (Y - a[1]) / (b[1] - a[1]))
+        return np.stack([np.interp(r, [t[0] for t in toni], [rgb(t[1])[k] for t in toni]) for k in range(3)], -1)
     def confronto(s, percorso, sfondo):
         """originale, ricalco e differenze uno accanto all'altro"""
         s.rimetti()
         o = np.full_like(s.img, sfondo[::-1]).astype(np.float32)
-        for _, col, C in s.forme: o += (np.array([int(col[i:i + 2], 16) for i in (5, 3, 1)]) - o) * (s._maschera(C)[..., None] / 255)
+        rgb = lambda c: [int(c[i:i + 2], 16) for i in (5, 3, 1)]
+        for _, col, C in s.forme: o += ((s._sfuma(C, s.sfumature[col[5:-1]], rgb) if col[0] == "u" else np.array(rgb(col))) - o) * (s._maschera(C)[..., None] / 255)
         D = np.abs(o - s.img).max(2); piena = np.abs(s.img.astype(int) - np.array(sfondo[::-1])).max(2) > 18; piena &= ~s.fondo; D[s.fondo & (D > 90)] = 0; print("coincide il %.1f%% della pianta" % (100 - 100 * (D > 28).sum() / piena.sum()))
         cv2.imwrite(percorso, np.hstack([s.img, o, cv2.merge([np.clip(255 - D * 3, 0, 255)] * 3)]).astype(np.uint8))
