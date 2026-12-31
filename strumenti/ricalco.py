@@ -49,9 +49,22 @@ def _normali(C):
 class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
-        lab = cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); s.lab = cv2.GaussianBlur(lab, (0, 0), .8)
+        s.originale = s.img; s._leggi()
         s.forme = []; s.nodi = 0; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
+
+    def _leggi(s): s.lab = cv2.GaussianBlur(cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB), (0, 0), .8)
+
+    def togli(s, maschera, margine=2):
+        """cancella un disegno sovrapposto (venature, macchie) e ricostruisce quello che c'è sotto: così le forme sotto si ricalcano intere. rimetti() torna all'originale"""
+        s.img = cv2.inpaint(s.img, cv2.dilate(maschera.astype(np.uint8), np.ones((2 * margine + 1,) * 2, np.uint8)), 4, cv2.INPAINT_TELEA); s._leggi()
+    def rimetti(s): s.img = s.originale; s._leggi()
+
+    def disegni(s, gruppo, colore, maschera, dentro, minimo=40, tol=.6, liscio=2):
+        """tutti i segni di un colore dentro una zona (venature, righe, macchie), ognuno una forma sola col suo contorno"""
+        n, l, st, _ = cv2.connectedComponentsWithStats((maschera & (dentro > 0)).astype(np.uint8))
+        for q in range(1, n):
+            if st[q, 4] >= minimo: s.fissi.add(id(s.macchia(gruppo, colore, (l == q).astype(np.uint8), tol, liscio)))
 
     def _aggancia(s, C, visibile, finestra):
         """sposta ogni campione visibile sul bordo più netto vicino; poi liscia gli spostamenti, così un errore isolato non fa bitorzoli"""
@@ -144,6 +157,10 @@ class Ricalco:
         s.forme.append([gruppo, colore, C]); s.nodi += len(C)
         if colore: s.fissi.add(id(s.forme[-1][2]))
         return C
+
+    def _prova(s, testo):
+        """le curve di una forma senza aggiungerla al disegno: serve a sapere prima chi copre chi"""
+        n = s.nodi; C = s.forma("", "", testo); s.forme.pop(); s.nodi = n; return C
 
     def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3):
         """contorno preso direttamente da una maschera: per i bordi fitti di gobbe o di denti (uno spadice, una foglia seghettata)"""
@@ -311,6 +328,7 @@ class Ricalco:
         print(f"{len(t)} byte, {len(s.forme)} forme, {s.nodi} punti, {len({c for _, c, _ in s.forme})} colori")
     def confronto(s, percorso, sfondo):
         """originale, ricalco e differenze uno accanto all'altro"""
+        s.rimetti()
         o = np.full_like(s.img, sfondo[::-1]).astype(np.float32)
         for _, col, C in s.forme: o += (np.array([int(col[i:i + 2], 16) for i in (5, 3, 1)]) - o) * (s._maschera(C)[..., None] / 255)
         D = np.abs(o - s.img).max(2); piena = np.abs(s.img.astype(int) - np.array(sfondo[::-1])).max(2) > 18; piena &= ~s.fondo; D[s.fondo & (D > 90)] = 0; print("coincide il %.1f%% della pianta" % (100 - 100 * (D > 28).sum() / piena.sum()))

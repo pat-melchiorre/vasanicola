@@ -251,7 +251,7 @@ const FINGER_AT = { basilico: { x: 98 }, menta: { x: 132, cut: 73 }, spatifillo:
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
   rosmarino: { x: 125 }, salvia: { x: 124 }, limone: { x: 122 }, ficodindia: { x: 127 }, orchidea: { x: 121 },
   zamioculcas: { x: 132 }, calathea: { x: 132 }, felce: { x: 132 }, ficus: { x: 128 }, geranio: { x: 125 }, petunia: { x: 124 }, dionea: { x: 120 }, nepenthes: { x: 122 },
-  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 }, sarracenia: { x: 128 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";

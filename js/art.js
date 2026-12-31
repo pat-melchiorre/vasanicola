@@ -269,11 +269,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
     leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
       [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "sarracenia") {
-    // trombe dritte con il cappuccio, venate di rosso
-    const tube = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - 2} 86L${x - 7} ${86 - h}Q${x} ${82 - h} ${x + 7} ${86 - h}L${x + 2} 86z" fill="#c2d04f"/>` +
-      `<ellipse cx="${x + 3}" cy="${80 - h}" rx="8.5" ry="4.5" transform="rotate(-20 ${x + 3} ${80 - h})" fill="#a3b83c"/><path d="M${x - 4} ${92 - h}l2 12M${x} ${90 - h}l0.5 16M${x + 3} ${92 - h}l-1 12" stroke="#c0392b" stroke-width="1.3"/></g>`;
-    leaves = tube(60, 60, 0) + tube(47, 48, -10) + tube(73, 52, 10) + tube(38, 34, -20) + tube(82, 36, 20);
   } else if (id === "drosera") {
     // foglie lunghe coperte di tentacoli con la goccia di colla
     const leaf = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#8fc25a" stroke-width="5" stroke-linecap="round"/>` +
