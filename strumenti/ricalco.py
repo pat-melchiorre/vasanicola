@@ -122,6 +122,13 @@ class Ricalco:
         return out
 
     @staticmethod
+    def _cresci(lati, q):
+        """sposta tutto il giro verso l'esterno di q pixel; negli spigoli lo spostamento segue la punta, senza allungarla troppo"""
+        T = np.vstack(lati); verso = np.sign(np.sum(T[:, 0] * np.roll(T[:, 1], -1) - np.roll(T[:, 0], -1) * T[:, 1])); N = [-_normali(L) * verso for L in lati]; n = len(lati); out = [L + M * q for L, M in zip(lati, N)]
+        for i in range(n): u, v = N[i - 1][-1], N[i][0]; p = lati[i][0] + (u + v) * q / max(1 + u @ v, .5); out[i - 1][-1] = p; out[i][0] = p
+        return out
+
+    @staticmethod
     def _bezier(P, ta, tb):
         u = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); L = max(u[-1], 1e-6); u = u / L; a, b = P[0], P[-1]; uu = np.linspace(0, 1, 120)[:, None]
         for _ in range(7):
@@ -179,9 +186,10 @@ class Ricalco:
         """fa continuare una zona sotto quello che la copre, per `quanto` pixel: così spostando il pezzo di sopra non resta il vuoto"""
         m = m.astype(np.uint8); return m | (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * quanto + 1,) * 2)) & coperto.astype(np.uint8))
 
-    def forma(s, gruppo, colore, testo, tol=None, finestra=None):
-        """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
-        lati, liscia = s.traccia(testo, finestra); C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
+    def forma(s, gruppo, colore, testo, tol=None, finestra=None, cresci=0):
+        """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede.
+        cresci: allarga la forma di qualche decimo di pixel; serve ai toni affiancati, che così si sovrappongono appena e non lasciano un filo di sfondo in mezzo"""
+        lati, liscia = s.traccia(testo, finestra); lati = s._cresci(lati, cresci) if cresci else lati; C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
         s.forme.append([gruppo, colore, C]); s.nodi += len(C)
         if colore: s.fissi.add(id(s.forme[-1][2]))
         return C

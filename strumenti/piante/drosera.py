@@ -64,8 +64,8 @@ def foglia(n):
     usati[:]|=resto|m
     F(f'foglia-{n}/lama-{n}','',corpo(n))
     if n==4: F('foglia-4/ombra-4','',LA[4][2]+" "+BA[4][0])
-    else: F(f'foglia-{n}/ombra-{n}','',ombra(LA[n][2],LA[n][1],n in COP))
-    if n==5: F('foglia-5/ricciolo-5','',z('d',"*838,278 880,290 915,325 925,365 905,410 865,438 852,425 850,400 860,350 862,310"))
+    else: F(f'foglia-{n}/ombra-{n}','',cresci=.6,testo=ombra(LA[n][2],LA[n][1],n in COP))
+    if n==5: F('foglia-5/ricciolo-5','',cresci=.6,testo=z('d',"*838,278 880,290 915,325 925,365 905,410 865,438 852,425 850,400 860,350 862,310"))
     print(n,len(grandi),'grandi',k,'piccoli')
 # le gocce di destra della foglia 4 stanno dietro allo stelo, e lo stelo dietro alla foglia 5
 for n in(1,2,3,4): foglia(n)

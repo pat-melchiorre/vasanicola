@@ -1,7 +1,7 @@
 import sys,time;sys.path.insert(0,'strumenti')
 import numpy as np,cv2
 from ricalco import Ricalco
-t0=time.time();R=Ricalco('/mnt/user-data/uploads/53aa34b9-image.png');F=R.forma
+t0=time.time();R=Ricalco('/mnt/user-data/uploads/53aa34b9-image.png');F=lambda g,c,t,tol=None,fin=None:R.forma(g,c,t,tol,fin,.6)   # i toni affiancati si sovrappongono appena
 T=R.tinte(fondo='#FEFEFE',verde='#2D5A33',pois='#D3E0CC',canna='#728B30',rosso='#982730',nodo='#CF5B41',rosa='#FBC3C9',cupo='#234427',medio='#336335')
 CANNA,GAMBO,ROSSICCIO,NODO,NODO2,POIS='#738C30','#99AB3A','#AE6B45','#CF5B41','#A33F31','#D3E0CC'
 nascosto=lambda t:' '.join('*~'+v[1:] if v[0]=='*' else '~'+v.lstrip('~') for v in t.split())+' ~'
