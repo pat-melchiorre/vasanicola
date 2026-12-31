@@ -21,7 +21,7 @@ Object.assign(PLANTS, {
     "In natura sta quasi tutta sotto la sabbia: dalla finestrella la luce entra e scende dentro la foglia.",
     "In inglese la chiamano baby toes, dita di bambino.",
     "Fa fiori a margherita, bianchi o gialli, più grandi delle foglie."] },
-  pleiospilos:{ name:"Pleiospilos", g:"m", indoor:true, sci:"Pleiospilos nelii, il sasso spaccato", cost:0, fam:"sassi", rar:1, like:"lithops", tones:["#98a291", "#86907f"],
+  pleiospilos:{ name:"Pleiospilos", g:"m", indoor:true, sci:"Pleiospilos nelii, il sasso spaccato", cost:0, fam:"sassi", rar:1,
     care:{ soak:14, thirsty:25, wilt:45, dead:70, rot:2, rule:"Pochissima: mai mentre fa le foglie nuove, che si nutrono delle vecchie",
       feelReady:"Asciutto da tanto. Se le foglie vecchie non si stanno svuotando, un po’ d’acqua.",
       dryTip:"Il pleiospilos si svuota e si raggrinzisce: è rimasto a secco troppo a lungo.", wetTip:"Troppa acqua: si gonfia, si spacca e marcisce come il lithops." }, facts:[

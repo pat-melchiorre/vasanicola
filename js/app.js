@@ -131,7 +131,7 @@ const POT_SHOP = {
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
-    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops"].includes(id),
+    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops","fenestraria","pleiospilos","conophytum","lithopsrossa"].includes(id),
     why:"Asciuga in fretta: per una pianta che vuole la terra sempre umida è un piccolo deserto." },
   autoirrigante:{ name:"Vaso Oblò", cost:180, show:"basilico", effect:"È un autoirrigante: riserva d’acqua sul fondo, la pianta resta senza sete molto più a lungo.", tag:"Riserva a vista",
     desc:"Dall’oblò vedi quanta acqua gli resta. Lui beve da solo, tu controlli ogni tanto. Si spera.",
@@ -251,7 +251,7 @@ const FINGER_AT = { basilico: { x: 98 }, menta: { x: 132, cut: 73 }, spatifillo:
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
   rosmarino: { x: 125 }, salvia: { x: 124 }, limone: { x: 122 }, ficodindia: { x: 127 }, orchidea: { x: 121 },
   zamioculcas: { x: 132 }, calathea: { x: 132 }, felce: { x: 132 }, ficus: { x: 128 }, geranio: { x: 125 }, petunia: { x: 124 }, dionea: { x: 120 }, nepenthes: { x: 122 },
-  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 }, sarracenia: { x: 128 }, drosera: { x: 128 }, fittonia: { x: 100 }, maranta: { x: 100 }, begonia: { x: 128 }, echeveria: { x: 128 }, mammillaria: { x: 128 }, lithops: { x: 128 }, gardenia: { x: 108 }, kumquat: { x: 128 }, cephalotus: { x: 104 }, vanda: { x: 121, y: 106, gradi: -63 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 }, sarracenia: { x: 128 }, drosera: { x: 128 }, fittonia: { x: 100 }, maranta: { x: 100 }, begonia: { x: 128 }, echeveria: { x: 128 }, mammillaria: { x: 128 }, lithops: { x: 128 }, gardenia: { x: 108 }, kumquat: { x: 128 }, cephalotus: { x: 104 }, vanda: { x: 121, y: 106, gradi: -63 }, pleiospilos: { x: 128 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
