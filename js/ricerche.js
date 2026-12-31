@@ -11,9 +11,8 @@
    S.rare[pianta] = livello (1-4), S.pity[famiglia], S.fams[famiglia] = quando l'hai completata.
    Si carica dopo content.js (aggiunge le piante a PLANTS) e prima di app.js: le funzioni girano solo quando servono. */
 
-// like/tones: disegno provvisorio (il sasso del lithops ricolorato) finché non arrivano quelli veri
 Object.assign(PLANTS, {
-  fenestraria:{ name:"Fenestraria", g:"f", indoor:true, sci:"Fenestraria rhopalophylla, le dita di bambino", cost:0, fam:"sassi", rar:0, like:"lithops", tones:["#a9c48f", "#94b37c"],
+  fenestraria:{ name:"Fenestraria", g:"f", indoor:true, sci:"Fenestraria rhopalophylla, le dita di bambino", cost:0, fam:"sassi", rar:0,
     care:{ soak:10, thirsty:18, wilt:35, dead:60, rot:2, rule:"Poca e di rado: la terra si asciuga del tutto tra un’annaffiatura e l’altra",
       feelReady:"Asciutta in fondo: ora un po’ d’acqua le fa bene.",
       dryTip:"Le dita si raggrinziscono: ha aspettato troppo anche per lei.", wetTip:"Troppa acqua: le foglie si gonfiano, si spaccano e marciscono." }, facts:[

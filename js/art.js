@@ -277,11 +277,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
     leaves = lf(38, 50, -30, .9) + lf(82, 48, 30, .9) + lf(60, 32, 0, 1.05);
-  } else if (PLANTS[id] && PLANTS[id].like === "lithops") {
-    // due coppie di "sassi": due mezze cupole unite, con una fessura in mezzo
-    const pair = (x, y, c) => `<path d="M${x - 11} ${y + 8}c0-12 5-16 10-16v16z" fill="${c}"/><path d="M${x + 11} ${y + 8}c0-12-5-16-10-16v16z" fill="${c}"/><path d="M${x - 8} ${y - 3}c2-2 4-3 6-3M${x + 3} ${y - 4}c2 0 4 1 6 3" stroke="#7a6a4f" stroke-width="1.6" fill="none"/>`;
-    const tn = PLANTS[id].tones;   // le rare provvisorie: stesso sasso, altri colori
-    leaves = pair(48, 78, tn[0]) + pair(73, 77, tn[1]) + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
   }
   return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}</svg>`;
 }
