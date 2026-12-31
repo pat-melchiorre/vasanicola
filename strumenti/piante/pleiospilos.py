@@ -22,10 +22,6 @@ for g,giro,cima in (('sasso-sx',"*~794,905 ~785,897 772,896 766,870 764,840 764,
   "*1228,585 1226,605 1217,625 1200,645 1170,672 1130,703 1090,731 1050,757 1010,779 970,797 930,813 890,828 855,843 825,862 803,883 *~788,898 ~760,880 ~760,440 ~1240,420 ~")):
     m=R.strati(g,mira(giro,11),(mira(cima),'#9CB790'),colore='#638467');z=m&(R._maschera(R.forme[-1][2])>128);R.ovali(g,'#4C6950',T['macchia']&z,250)
 # --- fiore: 17 petali interi, sotto al bottone. Quelli dietro portano con sé l'ombra del vicino (la fascia segna solo il confine libero dell'ombra)
-def sotto(giro,q=8):
-    """allarga i tratti coperti di un petalo, via dal suo asse: così il petalo continua sotto ai vicini e tra uno e l'altro non resta un filo vuoto"""
-    T=giro.split();P=[tuple(map(float,t.strip('*~').split(','))) for t in T];cx,cy=816,278;V=[p for t,p in zip(T,P) if '~' not in t];tx,ty=(sum(v[k] for v in V)/len(V)-(cx,cy)[k] for k in (0,1));l=(tx*tx+ty*ty)**.5;nx,ny=-ty/l,tx/l
-    return ' '.join(t if not t.startswith('~') else '~%.1f,%.1f'%(p[0]+nx*q*(1 if (p[0]-cx)*nx+(p[1]-cy)*ny>0 else -1),p[1]+ny*q*(1 if (p[0]-cx)*nx+(p[1]-cy)*ny>0 else -1)) for t,p in zip(T,P))
 SO,LU,RI='#FEB62B','#FEC02F','#F6A425'
 for n,c,giro,*ombre in [
 (2,SO,"*~822,262 ~835,200 ~841,160 845,140 853,120 863,102 873,92 886,88 897,90 905,98 908,110 906,125 900,145 890,170 880,190 ~868,215 ~855,240 *~830,266","*849,132 851,150 848,175 843,200 *837,229 ~834,250 ~815,250 ~815,130 ~","*879,189 869,208 860,221 *853,235 ~850,250 ~880,250 ~900,200 ~"),
@@ -45,7 +41,7 @@ for n,c,giro,*ombre in [
 (10,LU,"*~822,294 829,328 835,350 840,385 840,405 836,423 830,435 820,443 810,444 800,441 792,433 787,420 786,405 788,380 792,355 801,329 *~808,294"),
 (14,LU,"*~795,280 744,293 720,297 690,303 660,308 640,310 612,312 590,309 573,301 563,291 561,285 565,275 576,266 595,260 620,257 650,257 675,259 700,262 725,268 742,273 *~790,277"),
 (16,LU,"*~790,268 749,256 725,240 705,228 680,214 661,203 648,191 635,176 626,161 625,150 631,142 643,138.5 657,140 675,146 700,160 722,176 741,195 752,209 763,221 773,237 *~802,266")]:
-    if ombre: giro=sotto(giro)
+    if ombre: giro=R.allarga(giro,(816,278))
     R.strati(f'petalo-{n}',giro,*[(o,RI,3) for o in ombre],colore=c,finestra=None if ombre else 3)
 R.forma('bottone','#FFF5D1',"816,227 842,230 866,240 883,256 890,278 884,299 866,316 842,326 816,329 790,326 766,316 748,299 742,278 748,256 766,240 790,230")
 R.ovali('bottone','#FEDA5F',T['polline']&(R._maschera(R.forme[-1][2])>200)&(R.area("816,240 850,245 872,278 850,312 816,315 780,312 760,278 780,245")>0),80)

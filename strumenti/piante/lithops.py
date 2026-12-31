@@ -5,7 +5,7 @@ t0=time.time();R=Ricalco('/mnt/user-data/uploads/816c25ca-image.png')
 F=lambda g,c,t,f=None:R.forma(g,c,t,.6,f)
 # --- gambo e fiore
 R.ramo('stelo',"~771,620,24 772,515,25 773.5,480,26.5 774,440,28 771,410,32 ~766,382,40 ~764,320,36",'#8AA52D',4)
-R.forme.append(['stelo','#8AA52D',R.cerchio(764,322,21)]);R.nodi+=4;R.fissi.add(id(R.forme[-1][2]))   # la testa del gambo: si vede solo quando il fiore cade
+R.forme.append(['stelo','#8AA52D',R.cerchio(764,320,18)]);R.nodi+=4;R.fissi.add(id(R.forme[-1][2]))   # la testa del gambo: si vede solo quando il fiore cade
 S_,L_='#FEC522','#FED335'
 R.forme.append(['fiore',L_,R.cerchio(764,309,34)]);R.nodi+=4;R.fissi.add(id(R.forme[-1][2]))
 for n,c,t in [(12,L_,"*~750,304 ~738,304 ~720,284 702,265 688,245 678,228 674,213 677,204 684,200 696,201 710,210 724,226 735,246 ~743,270 ~752,292"),

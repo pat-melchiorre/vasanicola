@@ -249,6 +249,7 @@ class Ricalco:
         """un tono che attraversa un pezzo da parte a parte (un bordo chiaro, una cima, un'ombra): si segna solo il confine, che si aggancia all'immagine; il resto del giro si fa largo
         con punti nascosti e lo taglia la maschera m del pezzo. A differenza di ombra() il confine è preciso. Dà la maschera della fascia"""
         dentro = s._maschera(s._prova(testo, finestra)) > 128; z = (dentro & (m > 0)).astype(np.uint8)
+        assert z.any(), f'{gruppo}: questa fascia cade tutta fuori dal pezzo: {testo}'
         C = s.macchia(gruppo, colore, dentro & (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0), tol, 2)   # un pixel oltre il bordo del pezzo: così lungo il contorno non spunta il colore di sotto
         if colore: s.fissi.add(id(C))
         return z
@@ -372,6 +373,12 @@ class Ricalco:
             w = o[j] - o[i]
             if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
         w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
+
+    @staticmethod
+    def allarga(testo, centro, q=8):
+        """allarga i tratti coperti di un petalo, via dal suo asse (dal centro del fiore alla punta): così il petalo continua sotto ai vicini e tra uno e l'altro non resta un filo vuoto. Gli spigoli alla base restano fermi"""
+        T = testo.split(); P = [np.array(t.strip("*~").split(","), float) - centro for t in T]; v = np.mean([p for t, p in zip(T, P) if "~" not in t], 0); n = np.array([-v[1], v[0]]) / np.hypot(*v)
+        return " ".join("~%.1f,%.1f" % tuple(p + centro + n * q * (1 if p @ n > 0 else -1)) if t[0] == "~" else t for t, p in zip(T, P))
 
     def ovali(s, gruppo, colore, maschera, minimo=60):
         """macchie tonde (pois, lenticelle): ognuna diventa un ovale perfetto di quattro punti, che copre da solo eventuali sbavature dell'immagine"""

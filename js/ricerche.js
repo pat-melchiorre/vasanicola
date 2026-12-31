@@ -29,7 +29,7 @@ Object.assign(PLANTS, {
     "Come il lithops, la coppia di foglie nuova cresce svuotando quella vecchia.",
     "Il fiore, giallo o arancio, può essere più largo di tutta la pianta.",
     "Viene dal Karoo, in Sudafrica, tra sassi che gli somigliano parecchio."] },
-  conophytum:{ name:"Conophytum", g:"m", indoor:true, sci:"Conophytum, il bottone vivente", cost:0, fam:"sassi", rar:2, like:"lithops", tones:["#8dbb72", "#79a85f"],
+  conophytum:{ name:"Conophytum", g:"m", indoor:true, sci:"Conophytum, il bottone vivente", cost:0, fam:"sassi", rar:2,
     care:{ soak:12, thirsty:22, wilt:40, dead:65, rot:2, rule:"D’estate riposa e non beve. In autunno e inverno cresce: un po’ d’acqua quando la terra è asciutta",
       feelReady:"Asciutto. Se non è estate e non è chiuso nella sua buccia secca, un po’ d’acqua.",
       dryTip:"Il conophytum si affloscia: anche un sasso ha bisogno di bere, ogni tanto.", wetTip:"Acqua d’estate, mentre dorme: le radici marciscono." }, facts:[
