@@ -67,7 +67,7 @@ function formUp(m, go){
   else setTimeout(() => m.querySelector("input")?.focus(), 250);   // con Google in cima la tastiera lo coprirebbe
 }
 // "Continua con Google" sopra i campi dell'email (GOOGLE_ON in js/firebase-config.js)
-const googleBtn = () => GOOGLE_ON ? `<button type="button" class="btn outline" data-google>Continua con Google</button><p class="por">oppure con l’email</p>` : "";
+const googleBtn = () => GOOGLE_ON ? `<button type="button" class="btn outline" data-google><img src="/icons/google.svg" alt="" width="20" height="20">Continua con Google</button><p class="por">oppure con l’email</p>` : "";
 const ACC_GONE = "Account eliminato. Le piante non te lo perdoneranno, ma rispettano la scelta.";
 const notYet = () => toast("Gli account arrivano a breve: manca solo il collegamento al server. Intanto i progressi restano su questo telefono.");
 const val = (m, id) => m.querySelector("#" + id).value;
