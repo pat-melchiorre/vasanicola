@@ -280,12 +280,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const pair = (x, y, c) => `<path d="M${x - 11} ${y + 8}c0-12 5-16 10-16v16z" fill="${c}"/><path d="M${x + 11} ${y + 8}c0-12-5-16-10-16v16z" fill="${c}"/><path d="M${x - 8} ${y - 3}c2-2 4-3 6-3M${x + 3} ${y - 4}c2 0 4 1 6 3" stroke="#7a6a4f" stroke-width="1.6" fill="none"/>`;
     const tn = PLANTS[id].tones;   // le rare provvisorie: stesso sasso, altri colori
     leaves = pair(48, 78, tn[0]) + pair(73, 77, tn[1]) + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
-  } else if (id === "gardenia") {
-    // cespuglio di foglie lucide scure e fiori bianchi a rosa
-    const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="9" transform="rotate(${r} ${x} ${y})" fill="#1b4332"/>`;
-    const fl = (x, y) => [0,72,144,216,288].map(r => `<ellipse cx="${x}" cy="${y - 5}" rx="5" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="#fffdf7" stroke="#d9d2bf" stroke-width=".8"/>`).join("") + `<circle cx="${x}" cy="${y}" r="3.4" fill="#ffe9a8"/>`;
-    leaves = `<path d="M60 86V54M60 70l-12-10M60 66l12-10" stroke="#5a4630" stroke-width="2.6"/>` +
-      [[44,62,-40],[52,52,-15],[68,52,15],[76,62,40],[40,74,-70],[80,74,70],[56,66,-5],[64,64,10],[60,44,0]].map(a => lf(...a)).join("") + fl(48, 50) + fl(72, 46) + fl(60, 34);
   } else if (id === "kumquat") {
     // alberello come il limone, con tanti piccoli frutti arancioni ovali
     const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="7.5" transform="rotate(${r} ${x} ${y})" fill="#2f8a4a"/>`;

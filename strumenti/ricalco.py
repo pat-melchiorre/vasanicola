@@ -194,9 +194,9 @@ class Ricalco:
         if colore: s.fissi.add(id(s.forme[-1][2]))
         return C
 
-    def _prova(s, testo):
+    def _prova(s, testo, finestra=None):
         """le curve di una forma senza aggiungerla al disegno: serve a sapere prima chi copre chi"""
-        n = s.nodi; C = s.forma("", "", testo); s.forme.pop(); s.nodi = n; return C
+        n = s.nodi; C = s.forma("", "", testo, None, finestra); s.forme.pop(); s.nodi = n; return C
 
     def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3, punte=True):
         """contorno preso direttamente da una maschera: per i bordi fitti di gobbe o di denti (uno spadice, una foglia seghettata)"""
@@ -245,13 +245,20 @@ class Ricalco:
         """una zona d'ombra tonda dentro una foglia m: si segna solo il confine, il resto del giro si fa largo, fuori dalla foglia, e lo taglia il bordo della foglia"""
         s.macchia(gruppo, colore, s.area(testo) & m, tol, 4)
 
-    def fascia(s, gruppo, m, testo, colore="", tol=.6):
+    def fascia(s, gruppo, m, testo, colore="", tol=.6, finestra=None):
         """un tono che attraversa un pezzo da parte a parte (un bordo chiaro, una cima, un'ombra): si segna solo il confine, che si aggancia all'immagine; il resto del giro si fa largo
         con punti nascosti e lo taglia la maschera m del pezzo. A differenza di ombra() il confine è preciso. Dà la maschera della fascia"""
-        dentro = s._maschera(s._prova(testo)) > 128; z = (dentro & (m > 0)).astype(np.uint8)
+        dentro = s._maschera(s._prova(testo, finestra)) > 128; z = (dentro & (m > 0)).astype(np.uint8)
         C = s.macchia(gruppo, colore, dentro & (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0), tol, 2)   # un pixel oltre il bordo del pezzo: così lungo il contorno non spunta il colore di sotto
         if colore: s.fissi.add(id(C))
         return z
+
+    def strati(s, gruppo, contorno, *toni, colore="", finestra=None, tol=.6):
+        """un pezzo intero con i suoi toni: prima il contorno, poi una fascia() per ogni tono, dal fondo verso davanti. Basta per una foglia o un petalo.
+        ogni tono: il testo del suo confine, oppure (testo, colore), oppure (testo, colore, finestra): una nervatura è sottile, e con una finestra di 2-3 pixel non si aggancia al suo lato sbagliato. Dà la maschera del pezzo"""
+        s.forma(gruppo, colore, contorno, tol, finestra); m = s._maschera(s.forme[-1][2]) > 128
+        for t in toni: testo, tinta, f = ((t,) if isinstance(t, str) else t) + ("", None)[len(t) - 1 if not isinstance(t, str) else 0:]; s.fascia(gruppo, m, testo, tinta, tol, f)
+        return m
 
     @staticmethod
     def _fino_al_bordo(z, m):

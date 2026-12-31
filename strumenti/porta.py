@@ -4,7 +4,11 @@ J = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False)
 tag = lambda p: f'<path fill="{p.get("fill")}" d="{p.get("d")}"/>'
 def gruppi(svg):
     """{nome: [path, ...]} per ogni gruppo che contiene disegni"""
-    return {g.get("id"): [p for p in g if p.tag.endswith("path")] for g in ET.parse(svg).getroot().iter() if g.get("id") and any(p.tag.endswith("path") for p in g)}
+    out = {}
+    for g in ET.parse(svg).getroot().iter():
+        P = [p for p in g if p.tag.endswith("path")]
+        if g.get("id") and P: assert g.get("id") not in out, f'gruppo doppio: {g.get("id")}'; out[g.get("id")] = P   # due gruppi con lo stesso nome: il secondo cancellerebbe il primo
+    return out
 def punti(d):
     n = re.findall(r"[Mclz]|-?(?:\d+\.?\d*|\.\d+)", d); i = 0; cur = np.zeros(2); P = []; c = None; t = np.linspace(0, 1, 12)[:, None]
     while i < len(n):
@@ -34,8 +38,9 @@ rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]; lum = lambda c: .3 * c
 def tinta(h, t):
     c, b = rgb(h), rgb(t[0]); k = lum(c) * t[2] / lum(b); return "#%02X%02X%02X" % tuple(max(0, min(255, round(c[i] * (1 - t[1]) * t[2] ** .5 + b[i] * k * t[1]))) for i in range(3))
 TETTO = {"secca": 190, "marcita": 120}   # quanto può essere chiaro al massimo il colore di foglie e steli (non dei fiori): un verde lime, seccando, non deve diventare giallo acceso
+PAVIMENTO = {"appassita": 82, "secca": 112}   # e quanto può essere scuro al minimo: una foglia verde bottiglia, seccando, diventa marrone chiaro e non quasi nera
 def spento(h, stato):
-    c = rgb(h); l = lum(c); m = TETTO.get(stato, 999); k = (m - 30 + 30 * (l - m + 30) / (285 - m)) / l if l > m - 30 else 1; return "#%02X%02X%02X" % tuple(round(v * k) for v in c)
+    c = rgb(h); l = lum(c); m = TETTO.get(stato, 999); p = PAVIMENTO.get(stato, 0); k = (m - 30 + 30 * (l - m + 30) / (285 - m)) / l if l > m - 30 else (p - (p - l) * .45) / l if l < p else 1; return "#%02X%02X%02X" % tuple(min(255, round(v * k)) for v in c)
 def chiaro(h): r, g, b = rgb(h); return min(r, g, b) > 180 or (r > 220 and g > 190)   # petali bianchi e spadici, non foglie
 def petalo(h): r, g, b = rgb(h); return r > g + 25 and (b > .85 * g or r > 235)   # anche il rosso corallo delle venature e i fiori arancioni
 def tabella(nome, svg, altri=()):
