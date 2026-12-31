@@ -360,6 +360,28 @@ class Ricalco:
             C = [tuple(M @ p + (x, y) for p in k) for k in s.cerchio(0, 0, 1)]; s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); fatti += 1
         return fatti
 
+    def petali(s, gruppo, colore, ombra, fiore, scuro, centro, punte):
+        """un fiore a petali ovali: bastano il centro e la punta di ogni petalo, in ordine dal più nascosto a quello davanti. Ogni petalo diventa un ovale intero di quattro punti,
+        misurato sul pezzo di bordo che si vede, quindi continua da solo sotto ai vicini. fiore, scuro: maschere di tutto il fiore e delle sue ombre"""
+        c = np.array(centro, float); P = np.array([p[:2] for p in punte], float) - c; ang = np.arctan2(P[:, 1], P[:, 0]); lung = np.hypot(*P.T); K = []
+        bordo = np.argwhere((fiore > 0) & (cv2.erode(fiore, np.ones((3, 3), np.uint8)) == 0))[:, ::-1].astype(float); d = bordo - c; r = np.hypot(*d.T); a = np.arctan2(d[:, 1], d[:, 0]); D = np.abs((a[:, None] - ang[None] + np.pi) % (2 * np.pi) - np.pi); chi = D.argmin(1)
+        for i in range(len(P)):
+            if len(punte[i]) > 2:   # terzo numero: mezza larghezza. Serve quando il petalo tocca un altro fiore e il suo bordo non si può misurare
+                u = P[i] / lung[i]; M = np.stack([u, [-u[1], u[0]]], 1); K.append([tuple(M @ (np.array(p) * (.45 * lung[i], punte[i][2])) + c + P[i] * .55 for p in k) for k in s.cerchio(0, 0, 1)]); continue
+            Q = bordo[(chi == i) & (r > .58 * lung[i]) & (r < 1.12 * lung[i]) & (D[:, i] < .62)]; best = None
+            for giro in range(3):   # si rifà la misura senza i punti che non stanno sull'ovale (un vicino, uno stelo)
+                (x, y), (w, h), g = cv2.fitEllipse(Q.astype(np.float32)); t = np.radians(g); M = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]]); e = np.abs(np.hypot(*(((Q - (x, y)) @ M) / (w / 2, h / 2)).T) - 1); best = (x, y, w, h, M)
+                if (e < .06).sum() < 12: break
+                Q = Q[e < .06]
+            x, y, w, h, M = best; C = [tuple(M @ (np.array(p) * ((w + 1) / 2, (h + 1) / 2)) + (x, y) for p in k) for k in s.cerchio(0, 0, 1)]; K.append(C)
+        masc = [s._maschera(C) > 128 for C in K]; tondo = s.cerchio(*c, float(lung.min()) * (.34 if len(P) < 6 else .46)); s.forme.append([gruppo, colore, tondo]); s.nodi += 4; s.fissi.add(id(tondo))
+        for i, C in enumerate(K):
+            s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); davanti = np.any(masc[i + 1:], 0) if i + 1 < len(K) else np.zeros_like(masc[0])
+            z = s.sotto(cv2.morphologyEx((masc[i] & ~davanti & scuro).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), davanti & masc[i], 4); z = s._fino_al_bordo(z, masc[i]); n, l, st, _ = cv2.connectedComponentsWithStats(z)
+            for q in range(1, n):
+                if st[q, 4] > 90: s.fissi.add(id(s.macchia(gruppo, ombra, (l == q).astype(np.uint8), .8, 4)))
+        return K
+
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
         a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
