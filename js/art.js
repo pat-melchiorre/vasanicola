@@ -246,12 +246,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
       Array.from({ length: Math.floor(h / 10) }, (_, k) => { const y = 82 - k * 10; return `<ellipse cx="${x - 5}" cy="${y}" rx="3.4" ry="6.5" transform="rotate(-40 ${x - 5} ${y})" fill="#2b8048"/><ellipse cx="${x + 5}" cy="${y}" rx="3.4" ry="6.5" transform="rotate(40 ${x + 5} ${y})" fill="#2b8048"/>`; }).join("") +
       `<ellipse cx="${x}" cy="${83 - h}" rx="3.2" ry="6" fill="#33925a"/></g>`;
     leaves = stem(60, 60, 0) + stem(48, 48, -14) + stem(72, 50, 14) + stem(40, 36, -28) + stem(80, 38, 28);
-  } else if (id === "spatifillo") {
-    // foglie lunghe e lucide, una vela bianca con la spiga
-    const leaf = (x, y, r, l) => `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="${l}" transform="rotate(${r} ${x} ${y})" fill="#2c6e49"/>`;
-    leaves = `<path d="M60 86C58 70 46 62 40 56M60 86C62 70 74 62 80 56M60 86V40M60 86C56 66 52 52 50 42M60 86C64 68 70 54 72 46" stroke="#3e7a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
-      leaf(38, 52, -38, 15) + leaf(82, 52, 38, 15) + leaf(49, 40, -14, 16) + leaf(73, 44, 18, 15) +
-      `<path d="M60 42c10-8 10-26 0-34c-10 8-10 26 0 34z" fill="#fbfbf5"/><ellipse cx="60" cy="30" rx="2.2" ry="7" fill="#f0dc82"/>`;
   } else if (id === "limone") {
     // alberello: tronco, chioma di foglie, limoni gialli e un fiore
     const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="8.5" transform="rotate(${r} ${x} ${y})" fill="#2f8a4a"/>`;
