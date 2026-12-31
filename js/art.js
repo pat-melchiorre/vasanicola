@@ -171,11 +171,13 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   // Chi sa piegarsi da solo (draw) non usa la rotazione CSS: si affloscia sia con la sete sia con troppa acqua
   // (le radici fradice non respirano e la pianta cede come se avesse sete)
   const droop = { assetata: .45, appassita: 1, zuppa: .25, fradicia: .6 }[state] || 0, own = (fl && fl.draw ? " own" : "") + (fl && fl.tint ? " tint" : "");
-  // chi ha un disegno secco suo (dry) lo usa al posto del moncherino generico
+  // da morta: chi ha un disegno suo (dry da secca, rot da marcita) usa quello; il moncherino generico resta per i disegni vecchi e per le piantine
   // chi ha un disegno suo anche da giovane (young: la tillandsia) lo usa al posto di seme, germoglio e piantina generici
   if (fl && fl.young && stage !== "adulta") return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${fl.young(stage, droop, state)}</g>`)}${potSvg}</svg>`;
-  if (state === "secca" && fl && fl.dry && stage === "adulta") return `${open(`p-secca`)}${potBack}${P(`<g class="leaves">${fl.draw(1, "secca")}</g>`)}${potSvg}</svg>`;
-  if (state === "marcita" && fl && fl.rot && stage === "adulta") return `${open(`p-marcita`)}${potBack}${P(`<g class="leaves">${fl.draw(1, "marcita")}</g>`)}${potSvg}</svg>`;
+  if ((state === "secca" || state === "marcita") && fl && stage === "adulta") {
+    const suo = state === "secca" ? fl.dry : fl.rot;   // disegno suo, oppure la pianta di sempre crollata e spenta
+    return `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${suo ? fl.draw(1, state) : spenta(fl, state)}</g>`)}${potSvg}</svg>`;
+  }
   if (state === "secca") return `${open()}${potBack}${potSvg}${P(`<ellipse cx="60" cy="80" rx="7" ry="5" fill="#8a5a2b"/><path d="M60 76c0-6 4-9 8-9-1 5-4 8-8 9z" fill="#9db86a" opacity=".85"/>`)}</svg>`;
   if (state === "marcita") return `${open()}${potBack}${potSvg}${P(`<path d="M60 84c-1-6-6-9-14-9" stroke="#5e5130" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="80" rx="11" ry="4" transform="rotate(-12 44 80)" fill="#6f6a35"/><ellipse cx="74" cy="81" rx="10" ry="3.5" transform="rotate(10 74 81)" fill="#5f5a2e"/><ellipse cx="60" cy="80" rx="6" ry="4" fill="#8a5a2b"/>`)}</svg>`;
   // Seme e germoglio sono uguali per tutte le piante; la piantina è la pianta adulta in piccolo
@@ -273,10 +275,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
     leaves = lf(38, 50, -30, .9) + lf(82, 48, 30, .9) + lf(60, 32, 0, 1.05);
-  } else if (id === "begonia") {
-    // foglie ad ala d'angelo con i pois argentati e il bordo rosso, fusti a canna
-    const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x + 1}" cy="${y + 1.5}" rx="6" ry="14" fill="#a4161a"/><ellipse cx="${x}" cy="${y}" rx="6" ry="14" fill="#2f4f3a"/>` + [[-2,-8],[2,-3],[-2,2],[2,7],[0,-12]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.3" fill="#e9ecef"/>`).join("") + `</g>`;
-    leaves = `<path d="M54 86V40M66 86V48" stroke="#6b4f3a" stroke-width="3"/><path d="M52 66h4M52 52h4M64 70h4M64 58h4" stroke="#4a3527" stroke-width="2"/>` + lf(42, 56, -60) + lf(42, 40, -45) + lf(78, 62, 60) + lf(78, 48, 45) + lf(58, 30, -10);
   } else if (id === "echeveria") {
     // rosetta di foglie carnose azzurrine con la punta rosa
     const ring = (n, r, rx, ry, c) => Array.from({ length: n }, (_, k) => { const a = k * 360 / n + (n % 2 ? 0 : 15); return `<g transform="rotate(${a} 60 76)"><ellipse cx="60" cy="${76 - r}" rx="${rx}" ry="${ry}" fill="${c}"/><circle cx="60" cy="${76 - r - ry + 2}" r="1.6" fill="#e5989b"/></g>`; }).join("");

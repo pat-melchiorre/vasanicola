@@ -343,6 +343,15 @@ class Ricalco:
             if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
         w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
 
+    def ovali(s, gruppo, colore, maschera, minimo=60):
+        """macchie tonde (pois, lenticelle): ognuna diventa un ovale perfetto di quattro punti, che copre da solo eventuali sbavature dell'immagine"""
+        n, l, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(maschera.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))); fatti = 0
+        for q in range(1, n):
+            if st[q, 4] < minimo: continue
+            c = max(cv2.findContours((l == q).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); (x, y), (w, h), g = cv2.fitEllipse(c); a = np.radians(g); M = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) @ np.diag([(w + 1) / 2, (h + 1) / 2])
+            C = [tuple(M @ p + (x, y) for p in k) for k in s.cerchio(0, 0, 1)]; s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); fatti += 1
+        return fatti
+
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
         a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
