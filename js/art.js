@@ -325,10 +325,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     // rosetta di foglie carnose azzurrine con la punta rosa
     const ring = (n, r, rx, ry, c) => Array.from({ length: n }, (_, k) => { const a = k * 360 / n + (n % 2 ? 0 : 15); return `<g transform="rotate(${a} 60 76)"><ellipse cx="60" cy="${76 - r}" rx="${rx}" ry="${ry}" fill="${c}"/><circle cx="60" cy="${76 - r - ry + 2}" r="1.6" fill="#e5989b"/></g>`; }).join("");
     leaves = ring(9, 13, 6, 9, "#9cc5b8") + ring(7, 7, 5, 7, "#b5d6cb") + `<ellipse cx="60" cy="76" rx="4" ry="4" fill="#cfe6dd"/>`;
-  } else if (id === "haworthia") {
-    // rosetta di foglie a punta, scure, con strisce bianche in rilievo
-    const lf = (r, h) => `<g transform="rotate(${r} 60 86)"><path d="M53 86Q54 ${86 - h * .6} 60 ${86 - h}Q66 ${86 - h * .6} 67 86z" fill="#2d6a4f"/>` + Array.from({ length: Math.floor(h / 6) - 1 }, (_, k) => `<path d="M56 ${81 - k * 6}h8" stroke="#f1f7ee" stroke-width="1.8" stroke-linecap="round"/>`).join("") + `</g>`;
-    leaves = [-62,62,-44,44,-24,24,-8,8].map(r => lf(r, 46 - Math.abs(r) / 3)).join("") + lf(0, 50);
   } else if (id === "mammillaria") {
     // cactus a palla con le spine bianche e la corona di fiori rosa
     leaves = `<circle cx="60" cy="68" r="19" fill="#5c8a4a"/><ellipse cx="54" cy="62" rx="6" ry="9" fill="#6f9e5b"/>` +
