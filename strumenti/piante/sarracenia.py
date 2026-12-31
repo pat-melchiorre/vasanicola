@@ -48,10 +48,10 @@ def tromba(n):
     for k in MF:
         if n in(1,3,5): q|=MF[k]
     F(f'tromba-{n}/tubo-{n}','',tubo);F(f'tromba-{n}/ombra-{n}','',OMBRE[n]);F(f'tromba-{n}/crema-{n}','',CREMA[n])
-    R.disegni(f'tromba-{n}/vene-{n}',VENA,vena,M[n][0]&(1-M[n][1])&(1-M[n][2])&(1-q))
+    R.disegni(f'tromba-{n}/vene-{n}',VENA,vena,M[n][0]&(1-M[n][1])&(1-M[n][2])&(1-q),40,.5,3,False)
     F(f'tromba-{n}/orlo-{n}','',orlo)
     F(f'tromba-{n}/cappuccio-{n}','',cap);toni(f'tromba-{n}/cappuccio-{n}',4,.012,9,1,q)
-    R.disegni(f'tromba-{n}/vene-alte-{n}',VENA,vena,M[n][2]&(1-q))
+    R.disegni(f'tromba-{n}/vene-alte-{n}',VENA,vena,M[n][2]&(1-q),40,.5,3,False)
 for n in(3,1,5): tromba(n)
 for n in(2,4,1,3): F(f'fogliolina-{n}','',FOG[n])
 for n in(2,4): tromba(n)

@@ -273,11 +273,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
     leaves = lf(38, 50, -30, .9) + lf(82, 48, 30, .9) + lf(60, 32, 0, 1.05);
-  } else if (id === "maranta") {
-    // foglie ovali con macchie scure a spina di pesce e venature rosse
-    const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="6.5" ry="12" fill="#7fae5e"/>` + [-6,0,6].map(k => `<ellipse cx="${x - 3}" cy="${y + k}" rx="1.8" ry="2.4" fill="#2f3e1f"/><ellipse cx="${x + 3}" cy="${y + k}" rx="1.8" ry="2.4" fill="#2f3e1f"/>`).join("") +
-      `<path d="M${x} ${y - 11}v22M${x} ${y - 4}l-5 -3M${x} ${y - 4}l5 -3M${x} ${y + 3}l-5 -3M${x} ${y + 3}l5 -3" stroke="#c1121f" stroke-width="1"/></g>`;
-    leaves = `<path d="M60 86C56 74 46 66 40 62M60 86C64 74 74 66 80 62M60 86V50" stroke="#6b8f4e" stroke-width="2" fill="none"/>` + lf(38, 58, -55) + lf(82, 58, 55) + lf(48, 46, -25) + lf(72, 46, 25) + lf(60, 38, 0);
   } else if (id === "begonia") {
     // foglie ad ala d'angelo con i pois argentati e il bordo rosso, fusti a canna
     const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x + 1}" cy="${y + 1.5}" rx="6" ry="14" fill="#a4161a"/><ellipse cx="${x}" cy="${y}" rx="6" ry="14" fill="#2f4f3a"/>` + [[-2,-8],[2,-3],[-2,2],[2,7],[0,-12]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.3" fill="#e9ecef"/>`).join("") + `</g>`;

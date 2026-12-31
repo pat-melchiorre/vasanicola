@@ -163,10 +163,21 @@ class Ricalco:
             out.append(t)
         return " ".join(out + T[len(P):])
 
-    def isole(s, apri=27, minimo=1500, soglia=205, anche=None):
-        """trova da sola le foglie staccate: toglie tutto ciò che è più stretto di `apri` pixel (gli steli) e dà una maschera per foglia, dall'alto in basso. anche: altri pixel che sono foglia pur essendo chiari (le venature)"""
-        m = ((s.originale.min(2) < soglia) | (False if anche is None else anche)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3))); k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (apri, apri)); q = cv2.morphologyEx(m, cv2.MORPH_OPEN, k); n, l, st, ce = cv2.connectedComponentsWithStats(q)
+    def isole(s, apri=27, minimo=1500, soglia=205, anche=None, via=None):
+        """trova da sola le foglie staccate: toglie tutto ciò che è più stretto di `apri` pixel (gli steli) e dà una maschera per foglia, dall'alto in basso. anche: altri pixel che sono foglia pur essendo chiari (le venature).
+        via: gli steli, se hanno un colore loro; così basta un `apri` piccolo e le punte delle foglie restano intere"""
+        m = ((s.originale.min(2) < soglia) | (False if anche is None else anche)).astype(np.uint8) & (1 if via is None else (~via).astype(np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3))); k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (apri, apri)); q = cv2.morphologyEx(m, cv2.MORPH_OPEN, k); n, l, st, ce = cv2.connectedComponentsWithStats(q)
         return [(l == i).astype(np.uint8) for i in sorted(range(1, n), key=lambda i: ce[i][1]) if st[i, 4] >= minimo]
+
+    def tinte(s, **campioni):
+        """divide l'immagine per colore: ogni pixel va al campione più simile. Dà {nome: maschera}"""
+        lab = cv2.cvtColor(cv2.bilateralFilter(s.originale, 5, 25, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); nomi = list(campioni); C = np.array([[[int(campioni[n][i:i + 2], 16) for i in (5, 3, 1)] for n in nomi]], np.float32) / 255; C = cv2.cvtColor(C, cv2.COLOR_BGR2LAB)[0]
+        k = np.linalg.norm(lab[:, :, None] - C[None, None], axis=3).argmin(2); return {n: k == i for i, n in enumerate(nomi)}
+
+    @staticmethod
+    def sotto(m, coperto, quanto):
+        """fa continuare una zona sotto quello che la copre, per `quanto` pixel: così spostando il pezzo di sopra non resta il vuoto"""
+        m = m.astype(np.uint8); return m | (cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * quanto + 1,) * 2)) & coperto.astype(np.uint8))
 
     def forma(s, gruppo, colore, testo, tol=None, finestra=None):
         """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
