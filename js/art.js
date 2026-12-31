@@ -209,13 +209,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
       Array.from({ length: Math.floor(h / 5) }, (_, k) => { const y = 84 - k * 5; return `<path d="M${x} ${y}l-6-4M${x} ${y - 2}l6-4" stroke="#3f7a52" stroke-width="2.2" stroke-linecap="round"/>`; }).join("") + `</g>`;
     leaves = stem(60,62,0) + stem(50,52,-10) + stem(70,54,10) + stem(42,40,-22) + stem(78,42,22) +
       `<circle cx="47" cy="40" r="2.4" fill="#8fb0ff"/><circle cx="72" cy="38" r="2.4" fill="#8fb0ff"/><circle cx="60" cy="27" r="2.4" fill="#8fb0ff"/>`;
-  } else if (id === "lavanda") {
-    // ciuffo grigio-verde e spighe viola
-    const spike = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#8aa184" stroke-width="2"/>` +
-      [0,1,2,3,4].map(k => `<ellipse cx="${x}" cy="${86 - h + k * 4}" rx="3.2" ry="3" fill="${k % 2 ? "#8b6fd6" : "#7458c4"}"/>`).join("") + `</g>`;
-    const blade = (x, r) => `<path d="M${x} 86q${r / 4} -14 ${r} -22" stroke="#a3b89c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    leaves = [-30,-20,-10,0,10,20,30].map((r, k) => blade(60 + r / 3, r)).join("") +
-      spike(60,66,0) + spike(52,58,-12) + spike(68,58,12) + spike(46,50,-24) + spike(74,50,24);
   } else if (id === "ficodindia") {
     // pale ovali una sull’altra, puntini di spine, frutti in cima
     const pad = (x, y, rx, ry, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#5aa35a"/><ellipse cx="${x - rx / 3}" cy="${y - ry / 3}" rx="${rx / 3}" ry="${ry / 2.4}" fill="#6fb86b"/>` +
