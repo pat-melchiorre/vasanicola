@@ -280,12 +280,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const pair = (x, y, c) => `<path d="M${x - 11} ${y + 8}c0-12 5-16 10-16v16z" fill="${c}"/><path d="M${x + 11} ${y + 8}c0-12-5-16-10-16v16z" fill="${c}"/><path d="M${x - 8} ${y - 3}c2-2 4-3 6-3M${x + 3} ${y - 4}c2 0 4 1 6 3" stroke="#7a6a4f" stroke-width="1.6" fill="none"/>`;
     const tn = PLANTS[id].tones;   // le rare provvisorie: stesso sasso, altri colori
     leaves = pair(48, 78, tn[0]) + pair(73, 77, tn[1]) + `<circle cx="34" cy="85" r="2" fill="#9a8f80"/><circle cx="88" cy="85" r="2.4" fill="#a89c8c"/>`;
-  } else if (id === "kumquat") {
-    // alberello come il limone, con tanti piccoli frutti arancioni ovali
-    const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="7.5" transform="rotate(${r} ${x} ${y})" fill="#2f8a4a"/>`;
-    leaves = `<path d="M60 86V56M60 66l-10-8M60 62l10-8" stroke="#7a5a3a" stroke-width="3.6" fill="none" stroke-linecap="round"/>` +
-      [[44,46,-40],[52,36,-20],[60,30,0],[68,36,20],[76,46,40],[40,58,-70],[80,58,70],[52,50,-10],[68,50,10],[60,44,0]].map(a => lf(...a)).join("") +
-      [[46,54],[72,48],[58,26],[66,58],[40,44],[80,40]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.2" ry="4.2" fill="#f4a261"/>`).join("");
   } else if (id === "cephalotus") {
     // piccole anfore tozze e pelose a terra, con il coperchio
     const pit = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6-8c-4 6-4 14 6 16 10-2 10-10 6-16z" fill="#7f9c3f"/><path d="M-5 0c2 3 8 3 10 0" stroke="#8b1e3f" stroke-width="2" fill="none"/><ellipse cx="0" cy="-8" rx="6.5" ry="2.4" fill="#8b1e3f"/><ellipse cx="2" cy="-12" rx="6" ry="2.6" fill="#6b8f2e"/><path d="M-6-6l-2-2M6-6l2-2M-7 0l-2 0M7 0l2 0" stroke="#e9f5db" stroke-width=".9"/></g>`;

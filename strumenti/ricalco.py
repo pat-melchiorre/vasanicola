@@ -398,6 +398,14 @@ class Ricalco:
                 if st[q, 4] > 90: s.fissi.add(id(s.macchia(gruppo, ombra, (l == q).astype(np.uint8), .8, 4)))
         return K
 
+    def frutto(s, gruppo, x, y, pelle, luce, riflesso, raggio=70):
+        """un frutto liscio: basta il centro. Il contorno è un ovale di quattro punti misurato sull'immagine, la parte in luce una macchia sola, il riflesso un altro ovale. Colori: ombra, luce e riflesso"""
+        vero = s._hex(np.median(s.originale[y - 4:y + 5, x - 4:x + 5].reshape(-1, 3), 0)); T = s.tinte(ombra=pelle, luce=vero, riflesso=riflesso, foglia="#357B29", chiara="#67A22D", bianco="#FEFEFE", bottone="#FEBD10"); Y, X = np.mgrid[:s.H, :s.W]; vicino = np.hypot(X - x, Y - y) < raggio
+        def pezzo(m): n, l, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx((m & vicino).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))); return (l == 1 + st[1:, 4].argmax()).astype(np.uint8)
+        tutto = cv2.morphologyEx(pezzo(T["ombra"] | T["luce"] | T["riflesso"]), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); s.ovali(gruppo, pelle, tutto); m = s._maschera(s.forme[-1][2]) > 128
+        chiaro = cv2.morphologyEx(pezzo(T["luce"] | T["riflesso"]), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+        s.fissi.add(id(s.macchia(gruppo, luce, s._fino_al_bordo(chiaro, m), .8, 6))); s.ovali(gruppo, riflesso, pezzo(T["riflesso"] & (chiaro > 0)))
+
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
         a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
