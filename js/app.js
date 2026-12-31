@@ -649,7 +649,8 @@ function renderPath(){
       const done = S.done.includes(s.id), current = i === cur, locked = cur !== -1 && i > cur;
       const pr = progOf(s), n = lessonCount(s), partial = !done && pr > 0;
       const cls = (done ? "done" : current ? "current" : locked ? "locked" : "open") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
-      const ico = done ? NODE_IC("check") : locked ? NODE_IC("lock") : NODE_IC(s.icon);
+      // Turno di notte e Sfratto tengono la loro icona anche da completati, così si distinguono dalle lezioni; il colore lo dà la casella
+      const ico = locked ? NODE_IC("lock") : done && !s.night && !s.bugs ? NODE_IC("check") : NODE_IC(s.icon);
       // Lo stepper è una barra ad anello attaccata al bordo della casella in corso: si riempie di una sezione per lezione fatta
       const ring = (current || partial) ? ringSVG(pr / n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
