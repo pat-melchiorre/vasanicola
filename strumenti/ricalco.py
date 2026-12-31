@@ -50,7 +50,7 @@ class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         s.originale = s.img; s._leggi()
-        s.forme = []; s.nodi = 0; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
+        s.forme = []; s.nodi = 0; s.cerchi = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _leggi(s): s.lab = cv2.GaussianBlur(cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB), (0, 0), .8)
@@ -150,6 +150,16 @@ class Ricalco:
         out, b = [], n - 1
         while b: a, c = da[b]; out.append(c); b = a
         return out[::-1]
+
+    def mira(s, testo, lontano=16):
+        """corregge i punti scritti a occhio prima di tracciare: ognuno scivola di lato fino al bordo più netto entro `lontano` pixel. Coperti e spigoli restano fermi"""
+        P, _ = _punti(testo); T = testo.split(); Q = np.array([p[:2] for p in P]); d = np.roll(Q, -1, 0) - np.roll(Q, 1, 0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); N = np.stack([-d[:, 1], d[:, 0]], 1); o = np.arange(-lontano - 1, lontano + 1.1, .5); out = []
+        for t, p, q, n in zip(T, P, Q, N):
+            if not (p[2] or p[3]):
+                X = (q + n * o[:, None]).astype(np.float32); V = cv2.remap(s.lab, X[None, :, 0], X[None, :, 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[0]; G = np.minimum(np.linalg.norm(V[4:] - V[:-4], axis=1), 14); om = (o[4:] + o[:-4]) / 2; G *= np.exp(-(om / lontano) ** 2); k = G.argmax()
+                if G[k] > 4: t = "%.1f,%.1f" % tuple(q + n * om[k])
+            out.append(t)
+        return " ".join(out + T[len(P):])
 
     def forma(s, gruppo, colore, testo, tol=None, finestra=None):
         """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
@@ -266,6 +276,36 @@ class Ricalco:
         for i in range(k - 1, -1, -1): t.append(("*" if i in (0, k - 1) else "") + ("~" if i == k - 1 or c[i] or c[i + 1] else "") + "%.1f,%.1f" % tuple(A[i] - n[i]))
         return s.forma(gruppo, colore, " ".join(t) + " ~", None, finestra)
 
+    @staticmethod
+    def cerchio(x, y, r):
+        a = .5523 * r; q = [(r, 0), (r, a), (a, r), (0, r), (-a, r), (-r, a), (-r, 0), (-r, -a), (-a, -r), (0, -r), (a, -r), (r, -a), (r, 0)]; q = [np.array(v, float) + (x, y) for v in q]; return [tuple(q[i:i + 4]) for i in (0, 3, 6, 9)]
+
+    def anello(s, gruppo, colore, x, y, r, spesso=2.6):
+        """un cerchio vuoto. Nell'SVG è un cerchio con il contorno (4 punti, si modifica bene in Figma); le curve servono solo per il confronto"""
+        C = s.cerchio(x, y, r + spesso / 2) + [c[::-1] for c in s.cerchio(x, y, r - spesso / 2)[::-1]]; s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); s.cerchi[id(C)] = (x, y, r, spesso); return C
+
+    def pelo(s, gruppo, colore, testa, base, maschera, largo=(10, 5.4), capo=4.3, dentro=8):
+        """un tentacolo, un pelo, una spina: bastano la testa e l'attacco. La curva la trova da sola cercando a metà strada il centro del colore (maschera);
+        l'attacco continua `dentro` pixel sotto la foglia. Una forma sola: gambo che si assottiglia più testa tonda"""
+        A, B = np.array(testa, float), np.array(base, float); u = (B - A) / np.hypot(*(B - A)); n = np.array([-u[1], u[0]]); m = (A + B) / 2; o = np.arange(-9, 9.1, .5)
+        v = np.array([maschera[tuple(np.clip(np.round(m + n * k).astype(int)[::-1], 0, s.H - 1))] for k in o]) > 0; vicini = o[v]; f = 0
+        if len(vicini) and np.hypot(*(B - A)) > 16: c = vicini[np.abs(vicini).argmin()]; f = np.median([k for k in vicini if abs(k - c) < 5]); f = float(np.clip(f, -.22 * np.hypot(*(B - A)), .22 * np.hypot(*(B - A))))
+        q = m + 2 * n * f; tb = (B - q) / np.hypot(*(B - q)); ta = (q - A) / np.hypot(*(q - A)); B = B + tb * dentro; nb, na = np.array([-tb[1], tb[0]]) * largo[0] / 2, np.array([-ta[1], ta[0]]) * largo[1] / 2; k = A + ta * capo * .8
+        lato = lambda P, Q, w: (P, P + (q + w - P) * 2 / 3, Q + (q + w - Q) * 2 / 3, Q); w = (na + nb) / 2; g = na / np.hypot(*na) * capo * 1.33; z = A - ta * capo
+        C = [lato(B + nb, k + na, w), (k + na, A + g * .75 + ta * capo * .5, A + g * .75 - ta * capo, z), (z, A - g * .75 - ta * capo, A - g * .75 + ta * capo * .5, k - na), lato(k - na, B - nb, -w), (B - nb, B - nb * .4, B + nb * .4, B + nb)]
+        s.forme.append([gruppo, colore, C]); s.nodi += 5; s.fissi.add(id(C)); return C
+
+    def goccia(s, testa, r=(8, 11.6), raggio=14):
+        """la goccia attorno a una testa: il cerchio grigio che combacia meglio, cercato lì vicino. Dà (x, y, r)"""
+        g = 255 - s.img.min(2).astype(np.float32); g[g > 70] = 0; g = cv2.GaussianBlur(g, (0, 0), .7); a = np.linspace(0, 2 * np.pi, 28, endpoint=False); best = (0, *testa, r[1])
+        for R in np.arange(r[0], r[1], .6):
+            for x in np.arange(-raggio, raggio + 1):
+                for y in np.arange(-raggio, raggio + 1):
+                    if x * x + y * y > raggio * raggio: continue
+                    v = g[np.clip(np.round(testa[1] + y + R * np.sin(a)).astype(int), 0, s.H - 1), np.clip(np.round(testa[0] + x + R * np.cos(a)).astype(int), 0, s.W - 1)].mean()
+                    if v > best[0]: best = (v, testa[0] + x, testa[1] + y, R)
+        return best[1:]
+
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
         a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
@@ -323,7 +363,8 @@ class Ricalco:
             while k < min(len(nomi), len(aperti)) and nomi[k] == aperti[k]: k += 1
             while len(aperti) > k: aperti.pop(); righe.append("  " * len(aperti) + "</g>")
             for n in nomi[k:]: righe.append("  " * len(aperti) + f'<g id="{n}">'); aperti.append(n)
-            if C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}"/>')
+            if C and id(C) in s.cerchi: x, y, r, w = map(s._num, s.cerchi[id(C)]); righe.append("  " * len(aperti) + f'<circle fill="none" stroke="{col}" stroke-width="{w}" cx="{x}" cy="{y}" r="{r}"/>')
+            elif C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}"/>')
         t = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.W} {s.H}">\n' + "\n".join(righe) + "\n</svg>\n"; open(percorso, "w").write(t)
         print(f"{len(t)} byte, {len(s.forme)} forme, {s.nodi} punti, {len({c for _, c, _ in s.forme})} colori")
     def confronto(s, percorso, sfondo):

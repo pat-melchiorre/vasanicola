@@ -18,6 +18,11 @@ def linea(path, base, cima, n=10):
     P = punti(path.get("d")); m = np.zeros((2000, 2000), np.uint8); cv2.fillPoly(m, [np.round(P).astype(np.int32)], 1); out = []
     for y in np.linspace(base, cima, n): x = np.nonzero(m[int(round(y))])[0]; out.append([round(float(x.mean()), 1), round(float(y), 1)])
     return out
+def mezzo(path, base, punta, n=9):
+    """la linea di mezzo di una foglia che va in qualunque direzione: il contorno si divide in due lati, tra base e punta, e si fa la media"""
+    P = punti(path.get("d")); a, b = [int(np.hypot(*(P - q).T).argmin()) for q in (base, punta)]; P = np.roll(P, -a, 0); b = (b - a) % len(P)
+    def passi(L): l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(L, axis=0).T))]); x = np.linspace(0, l[-1], n); return np.stack([np.interp(x, l, L[:, 0]), np.interp(x, l, L[:, 1])], 1)
+    return [[round(float(v), 1) for v in p] for p in (passi(P[:b + 1]) + passi(np.vstack([P[b:], P[:1]])[::-1])) / 2]
 # --- colori degli stati: ogni colore scivola verso una tinta, tenendo quanto è chiaro o scuro
 STATI = {   # tinta di foglie e steli, quanto ci va vicino (0-1), luce · poi lo stesso per i fiori chiari
     "assetata": (("#A3A67C", .45, 1), ("#EDE3C4", .35, 1)), "appassita": (("#A89A66", .82, 1.02), ("#D9C49A", .8, .94)),

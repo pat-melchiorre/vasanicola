@@ -269,11 +269,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
     leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
       [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "drosera") {
-    // foglie lunghe coperte di tentacoli con la goccia di colla
-    const leaf = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#8fc25a" stroke-width="5" stroke-linecap="round"/>` +
-      Array.from({ length: Math.floor(h / 6) }, (_, k) => { const y = 82 - k * 6 - (86 - h > 0 ? 0 : 0); return y < 86 - h + 6 ? "" : `<circle cx="${x - 4}" cy="${y}" r="1.6" fill="#d64545"/><circle cx="${x + 4}" cy="${y - 3}" r="1.6" fill="#d64545"/><circle cx="${x - 4.4}" cy="${y - .5}" r=".6" fill="#ffffff"/><circle cx="${x + 3.6}" cy="${y - 3.5}" r=".6" fill="#ffffff"/>`; }).join("") + `</g>`;
-    leaves = leaf(60, 58, 0) + leaf(52, 50, -14) + leaf(68, 52, 14) + leaf(44, 40, -30) + leaf(76, 42, 30) + leaf(36, 28, -48) + leaf(84, 30, 48);
   } else if (id === "alocasia") {
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
