@@ -1,7 +1,7 @@
 """Porta un ricalco nell'app: legge l'SVG diviso in gruppi e prepara i dati per js/flora.js."""
 import re, colorsys, json, cv2, numpy as np, xml.etree.ElementTree as ET
 J = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=False)
-tag = lambda p: f'<path fill="{p.get("fill")}" d="{p.get("d")}"/>'
+tag = lambda p: "<path" + "".join(f' {k}="{p.get(k)}"' for k in ("fill", "stroke", "stroke-width", "stroke-linejoin", "d") if p.get(k)) + "/>"
 def gruppi(svg):
     """{nome: [path, ...]} per ogni gruppo che contiene disegni"""
     out = {}
@@ -10,10 +10,11 @@ def gruppi(svg):
         if g.get("id") and P: assert g.get("id") not in out, f'gruppo doppio: {g.get("id")}'; out[g.get("id")] = P   # due gruppi con lo stesso nome: il secondo cancellerebbe il primo
     return out
 def punti(d):
-    n = re.findall(r"[Mclz]|-?(?:\d+\.?\d*|\.\d+)", d); i = 0; cur = np.zeros(2); P = []; c = None; t = np.linspace(0, 1, 12)[:, None]
+    n = re.findall(r"[Mmclz]|-?(?:\d+\.?\d*|\.\d+)", d); i = 0; cur = inizio = np.zeros(2); P = []; c = None; t = np.linspace(0, 1, 12)[:, None]
     while i < len(n):
-        if n[i] in "Mclz": c = n[i]; i += 1; continue
-        k = {"M": 2, "l": 2, "c": 6}[c]; q = np.array(n[i:i + k], float).reshape(-1, 2) + (0 if c == "M" else cur); i += k
+        if n[i] in "Mmclz": c = n[i]; cur = inizio if c == "z" else cur; i += 1; continue
+        k = {"M": 2, "m": 2, "l": 2, "c": 6}[c]; q = np.array(n[i:i + k], float).reshape(-1, 2) + (0 if c == "M" else cur); i += k
+        if c in "Mm": inizio = q[-1]; c = "l"   # le coppie dopo m sono righe; z torna qui (i mosaici sono tanti pezzi in un percorso solo)
         P.append(q if c != "c" else (1 - t) ** 3 * cur + 3 * t * (1 - t) ** 2 * q[0] + 3 * t * t * (1 - t) * q[1] + t ** 3 * q[2]); cur = q[-1]
     return np.vstack(P)
 def centro(*paths): P = np.vstack([punti(p.get("d")) for p in paths]); return [round(float(v)) for v in (P.min(0) + P.max(0)) / 2]
@@ -42,7 +43,7 @@ PAVIMENTO = {"appassita": 82, "secca": 112}   # e quanto può essere scuro al mi
 def spento(h, stato):
     c = rgb(h); l = lum(c); m = TETTO.get(stato, 999); p = PAVIMENTO.get(stato, 0); k = (m - 30 + 30 * (l - m + 30) / (285 - m)) / l if l > m - 30 else (p - (p - l) * .45) / l if l < p else 1; return "#%02X%02X%02X" % tuple(min(255, round(v * k)) for v in c)
 def chiaro(h): r, g, b = rgb(h); return min(r, g, b) > 180 or (r > 220 and g > 190)   # petali bianchi e spadici, non foglie
-def petalo(h): r, g, b = rgb(h); return r > g + 25 and (b > .85 * g or r > 235)   # anche il rosso corallo delle venature e i fiori arancioni
+def petalo(h): r, g, b = rgb(h); return b > g + 60 or r > g + 25 and (b > .85 * g or r > 235)   # anche i viola e i blu, il rosso corallo delle venature e i fiori arancioni
 FRUTTI = {  # frutti arancioni o gialli: si spengono restando caldi, verso il cuoio e poi il marrone
     "assetata": ("#E0A050", .3, 1), "appassita": ("#C08A48", .65, .93), "zuppa": ("#E8A840", .2, .97), "fradicia": ("#B98A3E", .6, .88), "secca": ("#A07444", .85, .8), "marcita": ("#5E4632", .92, .5) }
 def tabella(nome, svg, altri=(), frutti=()):

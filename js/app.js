@@ -141,7 +141,7 @@ const POT_SHOP = {
 // Piante che non cambiano mai vaso, con il motivo (vale per qualsiasi modello)
 function potBlock(id){
   if (id === "tillandsia") return "Vive senza terra: niente vaso, solo un pezzo di legno.";
-  if (id === "vanda") return "Vive a radice nuda, in un cestino: nella terra soffoca.";
+  if (id === "vanda") return "Vive a radice nuda nel suo vaso di vetro vuoto: nella terra soffoca.";
   if (id === "orchidea") return "Ha bisogno del vaso trasparente: le sue radici fanno la fotosintesi.";
   if (PLANTS[id].care.bog || id === "cephalotus") return "Le carnivore vogliono plastica e torba: la ceramica e la terracotta rilasciano minerali che le avvelenano.";
   return "";
@@ -251,7 +251,7 @@ const FINGER_AT = { basilico: { x: 98 }, menta: { x: 132, cut: 73 }, spatifillo:
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
   rosmarino: { x: 125 }, salvia: { x: 124 }, limone: { x: 122 }, ficodindia: { x: 127 }, orchidea: { x: 121 },
   zamioculcas: { x: 132 }, calathea: { x: 132 }, felce: { x: 132 }, ficus: { x: 128 }, geranio: { x: 125 }, petunia: { x: 124 }, dionea: { x: 120 }, nepenthes: { x: 122 },
-  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 }, sarracenia: { x: 128 }, drosera: { x: 128 }, fittonia: { x: 100 }, maranta: { x: 100 }, begonia: { x: 128 }, echeveria: { x: 128 }, mammillaria: { x: 128 }, lithops: { x: 128 }, gardenia: { x: 108 }, kumquat: { x: 128 }, cephalotus: { x: 104 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
+  haworthia: { x: 128 }, ortensia: { x: 113 }, bouganville: { x: 128 }, sarracenia: { x: 128 }, drosera: { x: 128 }, fittonia: { x: 100 }, maranta: { x: 100 }, begonia: { x: 128 }, echeveria: { x: 128 }, mammillaria: { x: 128 }, lithops: { x: 128 }, gardenia: { x: 108 }, kumquat: { x: 128 }, cephalotus: { x: 104 }, vanda: { x: 121, y: 106, gradi: -63 } }, FINGER_PLANTS = new Set(Object.keys(FINGER_AT));
 function feelKind(g){
   const c = care(g), st = plantState(g);
   if (wetLevel(g) > 0) return "fango";
@@ -260,6 +260,8 @@ function feelKind(g){
   return "asciutta";
 }
 const FEEL_HEAD = { fango:"Fango.", umida:"Umida.", asciutta:"Asciutta.", secca:"Secca." };
+// chi non ha terra nel vaso (vanda): il dito tocca le radici, e si parla di loro
+const NUDE_HEAD = { fango:"Fradicie.", umida:"Bagnate.", asciutta:"Argentate.", secca:"Secche." };
 // Prova del dito, vasi speciali: larghezza del vaso disegnato (coordinate normali) e colori della terra da ricolorare.
 // La balconiera manca apposta: resta ingrandita come il vaso di base ed esce dallo schermo.
 const FX_POTW = { terracotta:58.7, "terracotta:lucertola":58.7, autoirrigante:58, appeso:41.5, "appeso:ragno":41.5, coprivaso:60.2, coprivasoex:55.9 };
@@ -271,31 +273,32 @@ const soilTint = (svg, model, soil) => {
   return model === "balconiera" ? svg.replace(/fill="#744826"( d="M\d+ 5\d\d)/g, `fill="${shade(soil, 1.12)}"$1`) : svg;
 };
 function fingerScene(g){
-  const kind = feelKind(g), text = soilFeel(g), ex = (FINGER_AT[g.plant] || {}).x || 97, cut = (FINGER_AT[g.plant] || {}).cut || 75.5;
+  const kind = feelKind(g), text = soilFeel(g), ex = (FINGER_AT[g.plant] || {}).x || 97, nude = (FLORA[g.plant] || {}).roots, ey = nude ? FINGER_AT[g.plant].y : 75, cut = nude ? 400 : (FINGER_AT[g.plant] || {}).cut || 75.5, head = (nude ? NUDE_HEAD : FEEL_HEAD)[kind];
   // Inquadratura sul solo vaso: è il vaso vero della pianta (base, terracotta, appeso, coprivasi, balconiera...), ingrandito,
   // con tutto quello che ha nella serra: macchie, lumachina, ragnetto, lucertola. Il colore della terra anticipa già il risultato.
   const soil = { fango:"#3a2617", umida:"#5b3d26", asciutta:"#8a6a48", secca:"#a9845a" }[kind];
-  const model = potOf(g), pd = potDrawing(g.plant, model, POTS[g.plant], kind === "fango", soil);
+  const model = potOf(g), pd = potDrawing(g.plant, model, POTS[g.plant], kind === "fango", soil, nude ? plantState(g) : undefined);
   if (model === "base:lumaca") pd.over = BASE_SNAIL;
   // Il vaso è disegnato nelle coordinate normali (viewBox 120x132). Lo ingrandiamo con un'unica trasformazione T:
   // il punto dove nasce la pianta (60, terriccio del vaso) finisce in (100, 74.5), dove entra il dito, e il vaso diventa
   // largo circa 130. La balconiera è lunga: la ingrandiamo come il vaso di base e lasciamo che esca dallo schermo.
   // Pianta e pezzi davanti (over) usano la stessa T, così tutto combacia.
   const sy = pd.soil || 85, s = 130 / ((model && FX_POTW[model]) || 56.8), T = `translate(${r1(100 - 60 * s)} ${r1(74.5 - sy * s)}) scale(${s.toFixed(4)})`;
-  const pot = `<g transform="${T}">${soilTint(pd.back + pd.front, model, soil)}</g>` +
+  // a radice nuda: prima fondo e radici, poi il dito, poi il vetro
+  const pot = nude ? `<g transform="${T}">${pd.back}<g transform="translate(0 ${r1(sy - 86)})">${nude(plantState(g), stageOf(g))}</g></g>` : `<g transform="${T}">${soilTint(pd.back + pd.front, model, soil)}</g>` +
     (kind === "secca" ? `<path d="M70 72l6 2-3 2M120 71l-5 3 4 2" stroke="#7d5f3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : "");
   // i pezzi del vaso che stanno davanti a pianta e dito: le due corde davanti del vaso appeso (il dito passa dietro),
   // la lucertola, la lumachina
   const front = pd.over ? `<g transform="${T}">${pd.over}</g>` : "";
   // Il dito: entra in diagonale dall'alto a destra (asse a 40°). È ritagliato sulla superficie della terra,
   // quindi la punta "sparisce" quando affonda. Pelle rosata, unghia sul lato in vista.
-  const finger = `<g clip-path="url(#fxSoil)"><g transform="translate(${ex} 75) rotate(-40)"><g class="fx-finger">
+  const finger = `<g clip-path="url(#fxSoil)"><g transform="translate(${ex} ${ey}) rotate(${(FINGER_AT[g.plant] || {}).gradi || -40})"><g class="fx-finger">
     <path d="M0-16H230V16H0A16 16 0 0 1 0-16z" fill="#e3a18c"/><path d="M0 6H230V16H0A16 16 0 0 1-10.6 12z" fill="#c9836f"/>
     <path d="M4-13.5H22Q26-8 22-3H6Q1-3 0.5-8Q1-13 4-13.5z" fill="#f3cabd"/><path d="M22-13.5Q26-8 22-3" stroke="#d99b88" stroke-width="1.4" fill="none"/>
-    ${kind === "fango" ? `<path class="fx-dirt" d="M26-16H0A16 16 0 0 0 0 16H26Q20 8 28 2Q22-6 26-16z" fill="${soil}"/>` : kind === "umida" ? `<path class="fx-dirt" d="M9-14H0A16 16 0 0 0 0 14H9Q5 0 9-14z" fill="${soil}" opacity=".45"/>` : ""}
+    ${nude ? "" : kind === "fango" ? `<path class="fx-dirt" d="M26-16H0A16 16 0 0 0 0 16H26Q20 8 28 2Q22-6 26-16z" fill="${soil}"/>` : kind === "umida" ? `<path class="fx-dirt" d="M9-14H0A16 16 0 0 0 0 14H9Q5 0 9-14z" fill="${soil}" opacity=".45"/>` : ""}
     <path d="M62-6q4 3 0 6M66-6q4 3 0 6M112-7q4 3 0 6" stroke="#c9836f" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g></g>`;
   // gobbe di terra che si sollevano dove entra il dito
-  const bumps = [[9,6.5],[21,5],[30.5,4],[-9,4.5],[-16.5,3]].map(([x, r]) => [ex + x, r]).filter(([x, r]) => x + r < 156 && x - r > 44).map(([x, r], k) => `<path class="fx-crumb" style="--k:${k}" d="M${x - r} 75.5a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${soil}"/>`).join("");
+  const bumps = nude ? `<g transform="${T}">${pd.front}</g>` : [[9,6.5],[21,5],[30.5,4],[-9,4.5],[-16.5,3]].map(([x, r]) => [ex + x, r]).filter(([x, r]) => x + r < 156 && x - r > 44).map(([x, r], k) => `<path class="fx-crumb" style="--k:${k}" d="M${x - r} 75.5a${r} ${r} 0 0 1 ${2 * r} 0z" fill="${soil}"/>`).join("");
   const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso,
   // con la stessa T del vaso (plantSVG la mette già sul terriccio di quel vaso, rimpicciolita nel vaso appeso).
@@ -303,8 +306,8 @@ function fingerScene(g){
     .replace(new RegExp(`<svg [^>]*?viewBox="${PLANT_VB}"`), `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - sy * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${front}</svg>`;
   const fx = document.createElement("div");
-  fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Prova del dito: ${FEEL_HEAD[kind]} ${text}`);
-  fx.innerHTML = `<div class="fx-scene">${art}</div><div class="fx-result"><span>Prova del dito</span><h2>${FEEL_HEAD[kind]}</h2><p>${esc(text)}</p></div>`;
+  fx.className = `fx-feel k-${kind}`; fx.setAttribute("role", "dialog"); fx.setAttribute("aria-label", `Prova del dito: ${head} ${text}`);
+  fx.innerHTML = `<div class="fx-scene">${art}</div><div class="fx-result"><span>Prova del dito</span><h2>${head}</h2><p>${esc(text)}</p></div>`;
   document.body.append(fx); document.documentElement.classList.add("locked");
   // tempo di lettura: ~70 ms a carattere, minimo 2,4 secondi
   const read = Math.max(2400, text.length * 70), timers = [];

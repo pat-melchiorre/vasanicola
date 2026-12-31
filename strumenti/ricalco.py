@@ -50,7 +50,7 @@ class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         s.originale = s.img; s._leggi()
-        s.forme = []; s.nodi = 0; s.cerchi = {}; s.sfumature = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
+        s.forme = []; s.nodi = 0; s.cerchi = {}; s.sfumature = {}; s.mosaici = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _leggi(s): s.lab = cv2.GaussianBlur(cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB), (0, 0), .8)
@@ -330,6 +330,12 @@ class Ricalco:
         """un cerchio vuoto. Nell'SVG è un cerchio con il contorno (4 punti, si modifica bene in Figma); le curve servono solo per il confronto"""
         C = s.cerchio(x, y, r + spesso / 2) + [c[::-1] for c in s.cerchio(x, y, r - spesso / 2)[::-1]]; s.forme.append([gruppo, colore, C]); s.nodi += 4; s.fissi.add(id(C)); s.cerchi[id(C)] = (x, y, r, spesso); return C
 
+    def punta(s, gruppo, testo, colore):
+        """la fine tonda di un tubo (la punta verde di una radice): stessa linea di mezzo "x,y,larghezza ..." di ramo(), ma l'ultimo punto è il centro di un mezzo cerchio, in un contorno solo e senza gradini"""
+        A = np.array([list(map(float, t.split(","))) for t in testo.split()]); d = np.gradient(A[:, :2], axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); q = np.stack([-d[:, 1], d[:, 0]], 1); w = A[:, 2:] / 2
+        arco = [A[-1, :2] + w[-1] * (q[-1] * np.cos(t) + d[-1] * np.sin(t)) for t in np.radians([30, 60, 90, 120, 150])]; P = [*(A[:, :2] + q * w), *arco, *(A[:, :2] - q * w)[::-1]]
+        s.forma(gruppo, colore, " ".join(("*" if i in (0, len(P) - 1) else "") + "~%.1f,%.1f" % tuple(p) for i, p in enumerate(P)))
+
     def pelo(s, gruppo, colore, testa, base, maschera, largo=(10, 5.4), capo=4.3, dentro=8):
         """un tentacolo, un pelo, una spina: bastano la testa e l'attacco. La curva la trova da sola cercando a metà strada il centro del colore (maschera);
         l'attacco continua `dentro` pixel sotto la foglia. Una forma sola: gambo che si assottiglia più testa tonda"""
@@ -406,6 +412,20 @@ class Ricalco:
         chiaro = cv2.morphologyEx(pezzo(T["luce"] | T["riflesso"]), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
         s.fissi.add(id(s.macchia(gruppo, luce, s._fino_al_bordo(chiaro, m), .8, 6))); s.ovali(gruppo, riflesso, pezzo(T["riflesso"] & (chiaro > 0)))
 
+    def tessere(s, gruppo, colore, maschera, dentro, minimo=26, tol=2.4, tondo=6):
+        """tante macchioline con gli angoli tondi (il reticolo dei petali della vanda): ognuna è un poligono di pochi vertici, ristretto, più un contorno dello stesso colore che arrotonda gli angoli.
+        Tutte in un tracciato solo: pesa un quarto di altrettante forme con le curve"""
+        z = cv2.morphologyEx((maschera & (dentro > 0)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(z, connectivity=4); T = []
+        for q in range(1, n):
+            if st[q, 4] < minimo: continue
+            k = cv2.erode(cv2.resize((l == q).astype(np.uint8), None, fx=4, fy=4), np.ones((2 * tondo + 1,) * 2, np.uint8))   # tondo/2 pixel per lato, a scala 4
+            C = cv2.findContours(k, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
+            if not C: continue
+            p = cv2.approxPolyDP(max(C, key=cv2.contourArea), tol * 4, True)[:, 0] / 4 - .375
+            if len(p) > 2: T.append(np.round(p).astype(int))
+        if not T: return 0
+        C = [(p, p, p, p) for t in T for p in [tuple(map(float, t[0]))]]; s.forme.append([gruppo, colore, C]); s.mosaici[id(C)] = (T, tondo * .5); s.fissi.add(id(C)); s.nodi += sum(map(len, T)); return len(T)
+
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
         a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
@@ -428,6 +448,10 @@ class Ricalco:
     def _hex(c): return "#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1])
 
     def _maschera(s, C):
+        if id(C) in s.mosaici:
+            T, w = s.mosaici[id(C)]; m = np.zeros((s.H * 3, s.W * 3), np.uint8)
+            for t in T: q = np.round(t * 3 + 1.5).astype(np.int32); cv2.fillPoly(m, [q], 255); cv2.polylines(m, [q], True, 255, int(round(w * 3)))
+            return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
         t = np.linspace(0, 1, 30)[:, None]; P = np.vstack([(1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d for a, b, c, d in C]); m = np.zeros((s.H * 3, s.W * 3), np.uint8)
         cv2.fillPoly(m, [np.round((P * 3 + .5) * 16).astype(np.int32)], 255, cv2.LINE_8, 4); return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
 
@@ -464,6 +488,11 @@ class Ricalco:
             while len(aperti) > k: aperti.pop(); righe.append("  " * len(aperti) + "</g>")
             for n in nomi[k:]: righe.append("  " * len(aperti) + f'<g id="{n}">'); aperti.append(n)
             if C and id(C) in s.cerchi: x, y, r, w = map(s._num, s.cerchi[id(C)]); righe.append("  " * len(aperti) + f'<circle fill="none" stroke="{col}" stroke-width="{w}" cx="{x}" cy="{y}" r="{r}"/>')
+            elif C and id(C) in s.mosaici:
+                T, w = s.mosaici[id(C)]; d, cur = "", (0, 0)
+                for t in T:
+                    q = [t[0] - cur] + [b - a for a, b in zip(t, t[1:])]; d += f"m{q[0][0]},{q[0][1]}l" + " ".join(f"{x},{y}" for x, y in q[1:]) + "z"; cur = t[0]
+                righe.append("  " * len(aperti) + f'<path fill="{col}" stroke="{col}" stroke-width="{s._num(w)}" stroke-linejoin="round" d="{d.replace(" -", "-").replace(",-", "-")}"/>')
             elif C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}"/>')
         defs = "".join(f'<radialGradient id="{n}" cx=".5" cy="0" r="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in toni) + "</radialGradient>\n" for n, toni in s.sfumature.items())
         t = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.W} {s.H}">\n' + (f"<defs>{defs}</defs>\n" if defs else "") + "\n".join(righe) + "\n</svg>\n"; open(percorso, "w").write(t)
