@@ -241,6 +241,11 @@ class Ricalco:
                     suo = (l == q) & (L == i)
                     if st[q, 4] > minimo * tot and suo.sum() > .35 * minimo * tot: s.macchia(gruppo, s._hex(np.median(s.img[suo], 0)), s._fino_al_bordo((l == q).astype(np.uint8), m), tol, 6)
 
+    def toni_pieni(s, gruppo, m, k=3, minimo=.05, tol=1.2, apri=11, bordo=9):
+        """come toni(), ma per foglie coi bordi a denti: vicino al contorno l'immagine è sfumata e darebbe tante scaglie, quindi lì ogni pixel prende il colore del punto interno più vicino e i toni arrivano fino al bordo"""
+        dentro = cv2.erode(m, np.ones((bordo, bordo), np.uint8)); _, l = cv2.distanceTransformWithLabels(1 - dentro, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); y, x = np.nonzero(dentro); T = np.zeros((l.max() + 1, 2), int); T[l[y, x]] = np.stack([y, x], 1)
+        prima = s.img; vicino = cv2.dilate(m, np.ones((15, 15), np.uint8)) > 0; s.img = prima.copy(); s.img[vicino] = prima[T[l[vicino]][:, 0], T[l[vicino]][:, 1]]; s.toni(gruppo, m, m > 0, k, minimo, tol, apri); s.img = prima
+
     def ombra(s, gruppo, m, testo, colore="", tol=.6):
         """una zona d'ombra tonda dentro una foglia m: si segna solo il confine, il resto del giro si fa largo, fuori dalla foglia, e lo taglia il bordo della foglia"""
         s.macchia(gruppo, colore, s.area(testo) & m, tol, 4)

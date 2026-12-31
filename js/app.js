@@ -246,7 +246,7 @@ function soilFeel(g){
 // la bocca del vaso nuovo è più stretta, quindi i punti stanno più vicini al centro)
 // per ogni pianta: dove entra il dito (x, dove le foglie lasciano scoperta la terra) e a che altezza "sparisce" (cut):
 // per le piante con la chioma che arriva fino alla terra (menta) il taglio è più alto, così non si vede il dito sotto le foglie
-const FINGER_AT = { basilico: { x: 98 }, menta: { x: 132, cut: 73 }, spatifillo: { x: 115 }, pothos: { x: 124, cut: 74 },
+const FINGER_AT = { basilico: { x: 98 }, menta: { x: 128 }, spatifillo: { x: 115 }, pothos: { x: 124, cut: 74 },
   sansevieria: { x: 127 }, monstera: { x: 125 }, lavanda: { x: 122 }, olivo: { x: 125 }, alocasia: { x: 127 },
   // ridisegnate da Pat: il dito entra a destra dello stelo, dove la terra è libera (l'orchidea nella corteccia, la tillandsia niente: non ha terra)
   rosmarino: { x: 125 }, salvia: { x: 124 }, limone: { x: 122 }, ficodindia: { x: 127 }, orchidea: { x: 121 },
