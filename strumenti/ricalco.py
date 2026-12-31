@@ -60,11 +60,11 @@ class Ricalco:
         s.img = cv2.inpaint(s.img, cv2.dilate(maschera.astype(np.uint8), np.ones((2 * margine + 1,) * 2, np.uint8)), 4, cv2.INPAINT_TELEA); s._leggi()
     def rimetti(s): s.img = s.originale; s._leggi()
 
-    def disegni(s, gruppo, colore, maschera, dentro, minimo=40, tol=.6, liscio=2):
+    def disegni(s, gruppo, colore, maschera, dentro, minimo=40, tol=.6, liscio=2, punte=True):
         """tutti i segni di un colore dentro una zona (venature, righe, macchie), ognuno una forma sola col suo contorno"""
         n, l, st, _ = cv2.connectedComponentsWithStats((maschera & (dentro > 0)).astype(np.uint8))
         for q in range(1, n):
-            if st[q, 4] >= minimo: s.fissi.add(id(s.macchia(gruppo, colore, (l == q).astype(np.uint8), tol, liscio)))
+            if st[q, 4] >= minimo: s.fissi.add(id(s.macchia(gruppo, colore, (l == q).astype(np.uint8), tol, liscio, punte)))
 
     def _aggancia(s, C, visibile, finestra):
         """sposta ogni campione visibile sul bordo più netto vicino; poi liscia gli spostamenti, così un errore isolato non fa bitorzoli"""
@@ -138,7 +138,9 @@ class Ricalco:
             if chiusa and i in (0, n - 1): v = P[2] - P[n - 3]
             else: a, b = max(0, i - 2), min(n - 1, i + 2); v = P[b] - P[a]
             return v / max(np.hypot(*v), 1e-6)
-        passo = max(1, n // 26); T = sorted(set(range(0, n, passo)) | {n - 1}); T = [t for t in T if t in (0, n - 1) or 3 < t < n - 4]; costo, da = {0: 0}, {}
+        passo = max(1, n // 26); w = np.arange(4, n - 4); u, z = P[w] - P[w - 3], P[w + 3] - P[w]; giro = np.abs(np.arctan2(u[:, 0] * z[:, 1] - u[:, 1] * z[:, 0], (u * z).sum(1)))
+        T = sorted(set(range(0, n, passo)) | {n - 1} | set(w[giro > .5].tolist()));   # più scelta di tagli dove la linea gira stretta (le estremità tonde delle venature)
+        T = [t for t in T if t in (0, n - 1) or 3 < t < n - 4]; costo, da = {0: 0}, {}
         for j, b in enumerate(T[1:], 1):
             best = None
             for a in T[:j]:
@@ -161,6 +163,11 @@ class Ricalco:
             out.append(t)
         return " ".join(out + T[len(P):])
 
+    def isole(s, apri=27, minimo=1500, soglia=205, anche=None):
+        """trova da sola le foglie staccate: toglie tutto ciò che è più stretto di `apri` pixel (gli steli) e dà una maschera per foglia, dall'alto in basso. anche: altri pixel che sono foglia pur essendo chiari (le venature)"""
+        m = ((s.originale.min(2) < soglia) | (False if anche is None else anche)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3))); k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (apri, apri)); q = cv2.morphologyEx(m, cv2.MORPH_OPEN, k); n, l, st, ce = cv2.connectedComponentsWithStats(q)
+        return [(l == i).astype(np.uint8) for i in sorted(range(1, n), key=lambda i: ce[i][1]) if st[i, 4] >= minimo]
+
     def forma(s, gruppo, colore, testo, tol=None, finestra=None):
         """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
         lati, liscia = s.traccia(testo, finestra); C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
@@ -172,17 +179,17 @@ class Ricalco:
         """le curve di una forma senza aggiungerla al disegno: serve a sapere prima chi copre chi"""
         n = s.nodi; C = s.forma("", "", testo); s.forme.pop(); s.nodi = n; return C
 
-    def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3):
+    def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3, punte=True):
         """contorno preso direttamente da una maschera: per i bordi fitti di gobbe o di denti (uno spadice, una foglia seghettata)"""
         K = cv2.GaussianBlur(cv2.resize(maschera.astype(np.float32), None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), (0, 0), liscio); c = max(cv2.findContours((K > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0] / 4 - .375
-        c = np.vstack([c[::6], c[:1]]); C = s.curve_lunga(c, tol); s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
+        c = np.vstack([c[::6], c[:1]]); C = s.curve_lunga(c, tol, punte); s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
 
-    def curve_lunga(s, c, tol):
-        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra e nelle punte vere"""
+    def curve_lunga(s, c, tol, punte=True):
+        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra e nelle punte vere (punte=False: le estremità sono tonde, come nelle venature)"""
         n = len(c) - 1; v = lambda i: c[i % n]; a = []
         for i in range(n): p, q = v(i) - v(i - 4), v(i + 4) - v(i); a.append(np.arctan2(p[0] * q[1] - p[1] * q[0], p @ q))
         a = np.array(a); segno = np.sign(a.sum()); b = a * segno; picco = lambda i, f: b[i] == f(b[(i + k) % n] for k in range(-5, 6))
-        tagli = [i for i in range(n) if (b[i] < -.3 and picco(i, min)) or (b[i] > 1.35 and picco(i, max))]
+        tagli = [i for i in range(n) if (b[i] < -.3 and picco(i, min)) or (punte and b[i] > 1.35 and picco(i, max))]
         if len(tagli) < 2: return s.curve(c, True, tol)
         out = []
         for i, j in zip(tagli, tagli[1:] + [tagli[0] + n]): out += s.curve(np.array([v(k) for k in range(i, j + 1)]), False, tol)
@@ -213,6 +220,10 @@ class Ricalco:
                 for q in range(1, n):
                     suo = (l == q) & (L == i)
                     if st[q, 4] > minimo * tot and suo.sum() > .35 * minimo * tot: s.macchia(gruppo, s._hex(np.median(s.img[suo], 0)), s._fino_al_bordo((l == q).astype(np.uint8), m), tol, 6)
+
+    def ombra(s, gruppo, m, testo, colore="", tol=.6):
+        """una zona d'ombra tonda dentro una foglia m: si segna solo il confine, il resto del giro si fa largo, fuori dalla foglia, e lo taglia il bordo della foglia"""
+        s.macchia(gruppo, colore, s.area(testo) & m, tol, 4)
 
     @staticmethod
     def _fino_al_bordo(z, m):
@@ -305,6 +316,21 @@ class Ricalco:
                     v = g[np.clip(np.round(testa[1] + y + R * np.sin(a)).astype(int), 0, s.H - 1), np.clip(np.round(testa[0] + x + R * np.cos(a)).astype(int), 0, s.W - 1)].mean()
                     if v > best[0]: best = (v, testa[0] + x, testa[1] + y, R)
         return best[1:]
+
+    def stelo(s, gruppo, testo, colore=""):
+        """uno stelo di spessore regolare: come ramo(), ma i punti visibili si centrano da soli misurando i due bordi, e lo spessore è uno solo (la mediana).
+        Niente aggancio al bordo punto per punto: così la linea resta liscia anche dove lo stelo si interrompe o ne tocca un altro"""
+        P = [[t[0] == "~", *map(float, t.lstrip("~").split(","))] for t in testo.split()]; A = np.array([p[1:3] for p in P]); d = np.gradient(A, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); m = s.originale.min(2) < 170; o = np.arange(-24, 24.1, .5); larghi = []
+        for p, a, n in zip(P, A, np.stack([-d[:, 1], d[:, 0]], 1)):
+            if p[0]: continue
+            q = np.round(a + n * o[:, None]).astype(int); v = m[np.clip(q[:, 1], 0, s.H - 1), np.clip(q[:, 0], 0, s.W - 1)]; z = np.nonzero(v & (np.abs(o) < 7))[0]
+            if not len(z): continue
+            i = j = z[np.abs(o[z]).argmin()]
+            while i > 0 and v[i - 1]: i -= 1
+            while j < len(o) - 1 and v[j + 1]: j += 1
+            w = o[j] - o[i]
+            if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
+        w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
 
     def corolla(s, raggio=16, lobi=7, onda=.07):
         """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""

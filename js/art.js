@@ -273,10 +273,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     // foglie a freccia scure con venature chiarissime, su piccioli lunghi
     const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
     leaves = lf(38, 50, -30, .9) + lf(82, 48, 30, .9) + lf(60, 32, 0, 1.05);
-  } else if (id === "fittonia") {
-    // cuscino basso di foglioline con la rete di venature chiare
-    const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="#3a7d44"/><path d="M${x - 6} ${y}h12M${x - 2} ${y - 4}v8M${x + 2} ${y - 4}v8" stroke="#f1f7ee" stroke-width="1"/></g>`;
-    leaves = [[40,80,-20],[52,76,10],[64,77,-10],[76,80,20],[46,70,30],[58,67,-5],[70,70,15],[52,60,-25],[64,60,20],[58,54,0]].map(a => lf(...a)).join("");
   } else if (id === "maranta") {
     // foglie ovali con macchie scure a spina di pesce e venature rosse
     const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="6.5" ry="12" fill="#7fae5e"/>` + [-6,0,6].map(k => `<ellipse cx="${x - 3}" cy="${y + k}" rx="1.8" ry="2.4" fill="#2f3e1f"/><ellipse cx="${x + 3}" cy="${y + k}" rx="1.8" ry="2.4" fill="#2f3e1f"/>`).join("") +
