@@ -269,12 +269,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
     leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
       [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "ortensia") {
-    // foglie larghe e tre teste di fiori: due blu e una rosa (cambia colore con la terra)
-    const head = (x, y, r, c, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` +
-      Array.from({ length: 9 }, (_, k) => { const a = k * 2.4, d = r * .55 * ((k % 3) / 2 + .3); return `<circle class="no" cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d).toFixed(1)}" r="2.6" fill="${f}"/>`; }).join("");
-    leaves = [[40,72,-50],[80,72,50],[50,80,-70],[70,80,70]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="12.5" transform="rotate(${r} ${x} ${y})" fill="#3f7f4a"/>`).join("") +
-      head(45, 54, 15, "#5aa9e6", "#a9d2f5") + head(74, 50, 16, "#5aa9e6", "#a9d2f5") + head(60, 34, 13, "#f28bb5", "#fbc6dc");
   } else if (id === "bouganville") {
     // rami legnosi coperti di brattee fucsia a gruppi di tre
     const bract = (x, y) => [0, 120, 240].map(r => `<ellipse cx="${x}" cy="${y - 5}" rx="4.6" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="#d63384"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.6" fill="#fffbe6"/>`;

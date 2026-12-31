@@ -14,6 +14,7 @@ La forma si chiude da sola tornando al primo punto; "~" da solo in fondo vuol di
 """
 import re, cv2, numpy as np
 
+RAGGIO = 4        # arrotondamento degli spigoli sporgenti (le punte vere, più strette di 55 gradi, restano appuntite)
 TOL = .5          # quanto può scostarsi la curva dal contorno misurato, in pixel
 LISCIO = 4        # quanti campioni vicini (uno ogni 3 pixel) decidono insieme dove sta il bordo: di più = più liscio
 FINESTRA = 5      # fin dove cerca il bordo, in pixel, da ogni lato della linea disegnata a occhio
@@ -50,13 +51,14 @@ class Ricalco:
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         lab = cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); s.lab = cv2.GaussianBlur(lab, (0, 0), .8)
         s.forme = []; s.nodi = 0
+        s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _aggancia(s, C, visibile, finestra):
         """sposta ogni campione visibile sul bordo più netto vicino; poi liscia gli spostamenti, così un errore isolato non fa bitorzoli"""
-        N = _normali(C); o = np.arange(-FINESTRA - 1, FINESTRA + 1.01, .25); X = C[:, None] + N[:, None] * o[None, :, None]
+        N = _normali(C); o = np.arange(-9, 9.01, .25); X = C[:, None] + N[:, None] * o[None, :, None]
         V = cv2.remap(s.lab, X[..., 0].astype(np.float32), X[..., 1].astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         G = np.linalg.norm(V[:, 6:] - V[:, :-6], axis=2); om = (o[6:] + o[:-6]) / 2
-        G *= np.exp(-(om / 3.2) ** 2) * (np.abs(om)[None] <= finestra[:, None]); k = G.argmax(1); w = G[np.arange(len(k)), k] * visibile; w = np.where(w > 2.5, w, 0) ; d = om[k]
+        G *= np.exp(-(om / (.64 * finestra.max())) ** 2) * (np.abs(om)[None] <= finestra[:, None]); k = G.argmax(1); w = G[np.arange(len(k)), k] * visibile; w = np.where(w > 2.5, w, 0) ; d = om[k]
         if w.max() <= 0: return C, 0
         w = np.minimum(w, 12)
         for giro in range(3):   # media pesata sui vicini; chi è lontano dai vicini conta meno
@@ -65,7 +67,7 @@ class Ricalco:
         m = np.where(visibile & (np.exp(-(i / LISCIO) ** 2) @ (w > 0) > .3), m, 0)
         return C + N * m[:, None], m
 
-    def traccia(s, testo):
+    def traccia(s, testo, finestra=None):
         """dal testo ai lati della forma: un elenco di linee fitte, una per ogni tratto tra due spigoli"""
         P, chiusura = _punti(testo); k0 = next((i for i, p in enumerate(P) if p[2]), 0)
         cop = [p[3] for p in P]; cop[0] = cop[0] or chiusura; P = P[k0:] + P[:k0]; cop = cop[k0:] + cop[:k0]; P = P + [P[0]]; cop = cop + [cop[0]]
@@ -76,7 +78,7 @@ class Ricalco:
             C, idx = _morbida([p[:2] for p in P[a:b + 1]]); vis = np.array([not cop[a + 1 + i] for i in idx]); lati.append([C, vis])
         # dove la forma è stretta (una nervatura, una punta) si cerca meno lontano, se no i due bordi si aggancerebbero alla stessa riga
         T = np.vstack([L[0] for L in lati]); n = len(T); i = np.abs(np.arange(n)[:, None] - np.arange(n)[None]); D = np.hypot(*(T[:, None] - T[None]).transpose(2, 0, 1)); D[np.minimum(i, n - i) < 10] = 99
-        fin = np.clip(D.min(1) * .42, .5, FINESTRA); k = 0
+        fin = np.clip(D.min(1) * .42, .5, finestra or FINESTRA); k = 0
         for L in lati: m = len(L[0]); L[0], L[1] = s._aggancia(L[0], L[1], fin[k:k + m]); k += m
         # gli spigoli: dove si incontrano i due lati prolungati, se è vicino a quello disegnato
         for i in range(len(lati)):
@@ -89,7 +91,22 @@ class Ricalco:
                     if np.hypot(*(z - q0)) < 3: q = z
             for Z, r in ((A, slice(None, None, -1)), (B, slice(None))):
                 Z = Z[r]; e = q - Z[0]; n = min(4, len(Z)); Z[:n] += e * (1 - np.arange(n) / n)[:, None]
-        return [L[0] for L in lati], liscia
+        lati = [L[0] for L in lati]
+        return (s._arrotonda(lati) if len(lati) > 1 else lati), liscia
+
+    @staticmethod
+    def _arrotonda(lati):
+        """toglie lo spigolo vivo: accorcia i due lati e li unisce con una curvetta"""
+        T = np.vstack(lati); verso = np.sign(np.sum(T[:, 0] * np.roll(T[:, 1], -1) - np.roll(T[:, 0], -1) * T[:, 1])); lung = [np.hypot(*np.diff(L, axis=0).T).sum() for L in lati]; out = []; n = len(lati); taglio = []
+        for i in range(n):
+            A, B = lati[i - 1], lati[i]; u, v = A[-1] - A[-min(4, len(A))], B[min(3, len(B) - 1)] - B[0]; g = np.degrees(np.arctan2(u[0] * v[1] - u[1] * v[0], u @ v)) * verso; taglio.append(min(RAGGIO, .3 * min(lung[i - 1], lung[i])) if 30 < g < 125 else 0)
+        def acc(L, a, b):
+            l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(L, axis=0).T))]); x = np.unique(np.concatenate([[a], l[(l > a) & (l < l[-1] - b)], [l[-1] - b]])); return np.stack([np.interp(x, l, L[:, 0]), np.interp(x, l, L[:, 1])], 1)
+        cor = [acc(lati[i], taglio[i], taglio[(i + 1) % n]) for i in range(n)]
+        for i in range(n):
+            if taglio[i]: a, k, b = cor[i - 1][-1], lati[i][0], cor[i][0]; t = np.linspace(0, 1, 7)[:, None]; out.append((1 - t) ** 2 * a + 2 * t * (1 - t) * k + t * t * b)
+            out.append(cor[i])
+        return out
 
     @staticmethod
     def _bezier(P, ta, tb):
@@ -121,37 +138,124 @@ class Ricalco:
         while b: a, c = da[b]; out.append(c); b = a
         return out[::-1]
 
-    def forma(s, gruppo, colore, testo, tol=None):
+    def forma(s, gruppo, colore, testo, tol=None, finestra=None):
         """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
-        lati, liscia = s.traccia(testo); C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
+        lati, liscia = s.traccia(testo, finestra); C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
         s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
 
-    def macchia(s, gruppo, colore, maschera, tol=1.0):
-        """contorno preso direttamente da una maschera: per i bordi fitti di gobbe (uno spadice, un cavolfiore)"""
-        K = cv2.GaussianBlur(cv2.resize(maschera.astype(np.float32), None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), (0, 0), 3); c = max(cv2.findContours((K > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0] / 4 - .375
+    def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3):
+        """contorno preso direttamente da una maschera: per i bordi fitti di gobbe o di denti (uno spadice, una foglia seghettata)"""
+        K = cv2.GaussianBlur(cv2.resize(maschera.astype(np.float32), None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), (0, 0), liscio); c = max(cv2.findContours((K > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0] / 4 - .375
         c = np.vstack([c[::6], c[:1]]); C = s.curve_lunga(c, tol); s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
 
     def curve_lunga(s, c, tol):
-        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra"""
+        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra e nelle punte vere"""
         n = len(c) - 1; v = lambda i: c[i % n]; a = []
         for i in range(n): p, q = v(i) - v(i - 4), v(i + 4) - v(i); a.append(np.arctan2(p[0] * q[1] - p[1] * q[0], p @ q))
-        a = np.array(a); segno = np.sign(a.sum()); conche = [i for i in range(n) if a[i] * segno < -.22 and a[i] * segno == min(a[(i + k) % n] * segno for k in range(-5, 6))]
-        if len(conche) < 3: return s.curve(c, True, tol)
+        a = np.array(a); segno = np.sign(a.sum()); b = a * segno; picco = lambda i, f: b[i] == f(b[(i + k) % n] for k in range(-5, 6))
+        tagli = [i for i in range(n) if (b[i] < -.3 and picco(i, min)) or (b[i] > 1.35 and picco(i, max))]
+        if len(tagli) < 2: return s.curve(c, True, tol)
         out = []
-        for i, j in zip(conche, conche[1:] + [conche[0] + n]): out += s.curve(np.array([v(k) for k in range(i, j + 1)]), False, tol)
+        for i, j in zip(tagli, tagli[1:] + [tagli[0] + n]): out += s.curve(np.array([v(k) for k in range(i, j + 1)]), False, tol)
         return out
+
+    def area(s, testo, allarga=0):
+        """maschera del poligono morbido disegnato a occhio"""
+        P, _ = _punti(testo); C, _ = _morbida([p[:2] for p in P + P[:1]]); m = np.zeros((s.H, s.W), np.uint8); cv2.fillPoly(m, [np.round(C).astype(np.int32)], 1)
+        return cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * allarga + 1,) * 2)) if allarga else m
+
+    def pezzo(s, gruppo, tinta, testo, tol=.6, coperto=None):
+        """forma riconosciuta dal colore: dentro al disegno a occhio tiene i pixel della sua tinta (maschera `tinta`) e completa quelli coperti
+        da altri pezzi (tutto ciò che nel disegno a occhio non è né sua tinta né fondo). Il disegno può sbagliare di qualche pixel."""
+        dentro = s.area(testo); vicino = s.area(testo, 7); sotto = coperto if coperto is not None else ~s.fondo
+        m = ((vicino > 0) & tinta) | ((dentro > 0) & sotto); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5)))
+        k, l, st, _ = cv2.connectedComponentsWithStats(m); m = (l == 1 + st[1:, 4].argmax()).astype(np.uint8); s.macchia(gruppo, "", m, tol, 2); return m
+
+    def toni(s, gruppo, m, visibile, k=3, minimo=.012, tol=1.0, apri=3):
+        """le zone più chiare e più scure dentro un pezzo (luci, ombre, nervature): il pezzo prende il tono più esteso, gli altri diventano forme sopra"""
+        v = (m > 0) & visibile; lab = cv2.cvtColor(cv2.bilateralFilter(s.img, 7, 20, 5).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); X = lab[v]
+        _, lb, ce = cv2.kmeans(X, k, None, (3, 40, .2), 4, cv2.KMEANS_PP_CENTERS); L = np.full(m.shape, -1); L[v] = lb[:, 0]; tot = v.sum(); ordine = sorted(range(k), key=lambda i: -(L == i).sum())
+        s.forme[-1][1] = s._hex(np.median(s.img[L == ordine[0]], 0))
+        # i toni si impilano: quello più scuro sta sopra a quello un po' meno scuro, che continua sotto; così tra l'uno e l'altro non restano crepe
+        luce = ce[:, 0]; base = ordine[0]; scuri = sorted([i for i in range(k) if luce[i] < luce[base]], key=lambda i: -luce[i]); chiari = sorted([i for i in range(k) if luce[i] > luce[base]], key=lambda i: luce[i])
+        for fila in (scuri, chiari):
+            for n0, i in enumerate(fila):
+                z = cv2.morphologyEx(np.isin(L, fila[n0:]).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (apri, apri))); z = cv2.morphologyEx(z, cv2.MORPH_CLOSE, np.ones((5, 5))); n, l, st, _ = cv2.connectedComponentsWithStats(z)
+                for q in range(1, n):
+                    suo = (l == q) & (L == i)
+                    if st[q, 4] > minimo * tot and suo.sum() > .35 * minimo * tot: s.macchia(gruppo, s._hex(np.median(s.img[suo], 0)), s._fino_al_bordo((l == q).astype(np.uint8), m), tol, 6)
+
+    @staticmethod
+    def _fino_al_bordo(z, m):
+        """una zona di tono che arriva quasi al bordo del pezzo ci arriva del tutto: niente filo di un altro colore lungo il contorno"""
+        m = (m > 0).astype(np.uint8); return cv2.dilate(z, cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))) & m | cv2.dilate(z, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) & m & (1 - cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))))
+
+    @staticmethod
+    def _petali(c, R, gradi, forma, largo=.5):
+        """maschera di un fiorellino a quattro petali"""
+        m = np.zeros(forma, np.uint8)
+        for k in range(4): a = np.radians(gradi + 90 * k); cv2.ellipse(m, (int(round((c[0] + .61 * R * np.cos(a)) * 8)), int(round((c[1] + .61 * R * np.sin(a)) * 8))), (int(.39 * R * 8), int(largo * R * 8)), gradi + 90 * k, 0, 360, 1, -1, cv2.LINE_8, 3)
+        return m
+
+    def tappeto(s, m, misure=(42, 48, 54), fuori=1.6, basta=.003, massimo=25):
+        """riempie una sagoma di fiorellini interi, uno alla volta: ogni volta quello che copre più sagoma scoperta sporgendo meno.
+        Dà [(x, y, raggio, gradi)], dal più in alto nella pila al più in basso. I buchi nel mezzo contano il triplo: dal bordo può mancare un'unghia, dal centro no"""
+        y0, x0 = [int(v.min()) - 70 for v in np.nonzero(m)]; y1, x1 = [int(v.max()) + 70 for v in np.nonzero(m)]; M = m[y0:y1, x0:x1].astype(np.uint8); peso = M * (1 + 2 * (cv2.distanceTransform(M, cv2.DIST_L2, 5) > 12)).astype(np.float32); resta = peso.copy(); out = []; tot = peso.sum(); K = []
+        for R in misure:
+            for g in range(0, 90, 15): q = 2 * R + 9; K.append((R, g, s._petali((q // 2, q // 2), R, g, (q, q)).astype(np.float32)))
+        FK = [cv2.filter2D(1 - M.astype(np.float32), -1, k, borderType=cv2.BORDER_CONSTANT) for _, _, k in K]
+        while resta.sum() > basta * tot and len(out) < massimo:
+            best = None
+            for (R, g, k), F in zip(K, FK):
+                _, v, _, (x, y) = cv2.minMaxLoc(cv2.filter2D(resta, -1, k, borderType=cv2.BORDER_CONSTANT) - fuori * F)
+                if best is None or v > best[0]: best = (v, R, g, x, y)
+            v, R, g, x, y = best
+            if v < 30: break
+            resta *= 1 - s._petali((x, y), R, g, M.shape); out.append((x + x0, y + y0, R, g))
+        print("tappeto:", len(out), "fiori, scoperto %.1f%%" % (100 * resta.sum() / tot)); return out
+
+    def modello(s, raggio=50):
+        """il fiorellino da ripetere, centrato in 0,0: contorno e bottone. Chi lo usa lo sposta, lo gira e lo scala"""
+        m = s._petali((100, 100), raggio, 0, (200, 200)); prima = len(s.forme), s.nodi; C = s.macchia("", "#000", m, .9, 5); s.forme.pop(); s.nodi = prima[1]; a = .5523 * 6
+        return [[tuple(np.array(p) - 100 for p in c) for c in C], [tuple(np.array(p, float) for p in c) for c in (((6, 0), (6, a), (a, 6), (0, 6)), ((0, 6), (-a, 6), (-6, a), (-6, 0)), ((-6, 0), (-6, -a), (-a, -6), (0, -6)), ((0, -6), (a, -6), (6, -a), (6, 0)))]]
+
+    def copia(s, gruppo, colore, C, x, y, scala, gradi):
+        a = np.radians(gradi); M = scala * np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]); D = [tuple(M @ p + (x, y) for p in c) for c in C]; s.forme.append([gruppo, colore, D]); s.nodi += len(D)
+
+    def rametti(s, gruppo, colore, base, centri, grosso=9, fine=5, rami=5):
+        """l'ossatura di un'infiorescenza: dal ramo (base) partono pochi rami, e da ognuno un gambetto per ogni fiore"""
+        C = np.array(centri, np.float32); b = np.array(base, float); _, lb, ce = cv2.kmeans(C, rami, None, (3, 60, .1), 5, cv2.KMEANS_PP_CENTERS); m = np.zeros((s.H, s.W), np.uint8); P = lambda v: tuple(int(round(k * 8)) for k in v)
+        for i in range(rami):
+            n = b + (ce[i] - b) * .62; cv2.line(m, P(b), P(n), 1, grosso, cv2.LINE_8, 3)
+            for c in C[lb[:, 0] == i]: cv2.line(m, P(n), P(c), 1, fine, cv2.LINE_8, 3)
+        s.macchia(gruppo, colore, cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), .8)
+
+    def fiorellino(s, gruppo, centro, punte, largo=.39, bottone=7, colore=""):
+        """un fiore a petali tondi: il centro e la punta di ogni petalo; il contorno poi si aggancia all'immagine"""
+        c = np.array(centro, float); P = sorted([np.array(p, float) - c for p in punte], key=lambda p: np.arctan2(p[1], p[0])); n = len(P); t = []
+        for i, p in enumerate(P):
+            q = P[(i + 1) % n]; R = np.hypot(*p); u = p / R; w = np.array([-u[1], u[0]]) * R * largo
+            for g in range(-115, 116, 23): t.append("%.1f,%.1f" % tuple(c + p * (.61 + .39 * np.cos(np.radians(g))) + w * np.sin(np.radians(g))))   # petalo = ovale
+            a0, a1 = np.arctan2(p[1], p[0]), np.arctan2(q[1], q[0]); a1 += 2 * np.pi * (a1 <= a0); am = (a0 + a1) / 2; r = .5 * (R + np.hypot(*q)) * (.42 if a1 - a0 < 2 else .3); t.append("*%.1f,%.1f" % (c[0] + r * np.cos(am), c[1] + r * np.sin(am)))
+        s.forma(gruppo, colore, " ".join(t), .7, 8)
+        if bottone: k = 2 * np.pi / 8; s.forma(gruppo, "", " ".join("%.1f,%.1f" % (c[0] + bottone * 1.1 * np.cos(i * k), c[1] + bottone * .95 * np.sin(i * k)) for i in range(8)), .5)
+
+    @staticmethod
+    def _hex(c): return "#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1])
 
     def _maschera(s, C):
         t = np.linspace(0, 1, 30)[:, None]; P = np.vstack([(1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d for a, b, c, d in C]); m = np.zeros((s.H * 3, s.W * 3), np.uint8)
         cv2.fillPoly(m, [np.round((P * 3 + .5) * 16).astype(np.int32)], 255, cv2.LINE_8, 4); return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
 
-    def colori(s, vicini=9):
+    def colori(s, vicini=9, tutti=True):
         """misura il colore di ogni forma dove si vede, poi unisce le tinte quasi uguali (distanza < vicini): meno colori da gestire negli stati"""
         sopra = np.zeros((s.H, s.W), np.uint8); peso = {}
         for f in s.forme[::-1]:
-            m = s._maschera(f[2]); v = cv2.erode(((m > 250) & (sopra == 0)).astype(np.uint8), np.ones((3, 3))); sopra |= (m > 0).astype(np.uint8)
-            if not f[1]:
-                if v.sum() < 12: v = (m > 250).astype(np.uint8)
+            m = s._maschera(f[2]); v = cv2.erode(((m > 250) & (sopra == 0)).astype(np.uint8), np.ones((3, 3))); sopra |= (m > 0).astype(np.uint8); v[s.fondo] = 0
+            if not f[1] or tutti:
+                if v.sum() < 12:
+                    if f[1]: f[1] = tuple(int(f[1][i:i + 2], 16) for i in (1, 3, 5)); peso[id(f)] = 0; continue
+                    v = (m > 250).astype(np.uint8)
                 f[1] = tuple(np.median(s.img[v > 0], 0)[::-1]); peso[id(f)] = int(v.sum())
         F = sorted([f for f in s.forme if not isinstance(f[1], str)], key=lambda f: -peso[id(f)]); gruppi = []
         for f in F:
@@ -182,5 +286,5 @@ class Ricalco:
         """originale, ricalco e differenze uno accanto all'altro"""
         o = np.full_like(s.img, sfondo[::-1]).astype(np.float32)
         for _, col, C in s.forme: o += (np.array([int(col[i:i + 2], 16) for i in (5, 3, 1)]) - o) * (s._maschera(C)[..., None] / 255)
-        D = np.abs(o - s.img).max(2); piena = np.abs(s.img.astype(int) - np.array(sfondo[::-1])).max(2) > 18; print("coincide il %.1f%% della pianta" % (100 - 100 * (D > 28).sum() / piena.sum()))
+        D = np.abs(o - s.img).max(2); piena = np.abs(s.img.astype(int) - np.array(sfondo[::-1])).max(2) > 18; piena &= ~s.fondo; D[s.fondo & (D > 90)] = 0; print("coincide il %.1f%% della pianta" % (100 - 100 * (D > 28).sum() / piena.sum()))
         cv2.imwrite(percorso, np.hstack([s.img, o, cv2.merge([np.clip(255 - D * 3, 0, 255)] * 3)]).astype(np.uint8))

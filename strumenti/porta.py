@@ -23,10 +23,13 @@ STATI = {   # tinta di foglie e steli, quanto ci va vicino (0-1), luce · poi lo
     "assetata": (("#A3A67C", .45, 1), ("#EDE3C4", .35, 1)), "appassita": (("#A89A66", .82, 1.02), ("#D9C49A", .8, .94)),
     "zuppa": (("#8FA46A", .4, .97), ("#E6E6C8", .35, .98)), "fradicia": (("#A89F55", .75, 1), ("#CDBE8C", .75, .9)),
     "secca": (("#B39B70", .95, 1.22), ("#C2A477", .95, .8)), "marcita": (("#6F6843", .95, .66), ("#7D6A4C", .95, .5)) }
+PETALI = {  # fiori colorati (rosa, rossi, viola): si spengono verso il bruno
+    "assetata": ("#D99AA8", .4, 1), "appassita": ("#B98A86", .72, .97), "zuppa": ("#D98FA6", .3, .97), "fradicia": ("#A9807A", .66, .94), "secca": ("#B79880", .88, 1), "marcita": ("#6B5650", .92, .6) }
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]; lum = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]
 def tinta(h, t):
     c, b = rgb(h), rgb(t[0]); k = lum(c) * t[2] / lum(b); return "#%02X%02X%02X" % tuple(max(0, min(255, round(c[i] * (1 - t[1]) * t[2] ** .5 + b[i] * k * t[1]))) for i in range(3))
 def chiaro(h): r, g, b = rgb(h); return min(r, g, b) > 180 or (r > 220 and g > 200)   # petali bianchi e spadici, non foglie
+def petalo(h): r, g, b = rgb(h); return r > g + 25 and b > g
 def tabella(nome, svg, altri=()):
     cs = sorted(set(re.findall(r'fill="(#[0-9A-F]{6})"', open(svg).read())) | set(altri))
-    return f"const {nome}_C = {{\n" + ",\n".join("  %s: { %s }" % (s, ", ".join(f'"{c}":"{tinta(c, F if chiaro(c) else V)}"' for c in cs)) for s, (V, F) in STATI.items()) + " };"
+    return f"const {nome}_C = {{\n" + ",\n".join("  %s: { %s }" % (s, ", ".join(f'"{c}":"{tinta(c, F if chiaro(c) else PETALI[s] if petalo(c) else V)}"' for c in cs)) for s, (V, F) in STATI.items()) + " };"
