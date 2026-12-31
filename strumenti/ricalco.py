@@ -257,6 +257,16 @@ class Ricalco:
         for i in range(lobi): out[i][0], out[i][-1] = J[i], J[(i + 1) % lobi]
         return [c for P in out for c in s.curve(P, False, .6)]
 
+    def attacco(s, nome, figlio, padre, perno, gradi=(0,), minimo=25):
+        """controlla un innesto: quello che del figlio esce dal padre dev'essere un pezzo solo (il ramo). Un secondo pezzo è una base che spunta dall'altra parte.
+        Se il perno non sta dentro il padre, il figlio finisce per aria. figlio e padre: curve; gradi: le rotazioni che farà nell'app"""
+        f, p = [s._maschera(c) for c in (figlio, padre)]; ok = True; dentro = p[int(perno[1]), int(perno[0])] > 128 and f[int(perno[1]), int(perno[0])] > 60
+        if not dentro: print("ATTACCO", nome, "perno fuori"); ok = False
+        for g in gradi:
+            q = cv2.warpAffine(f, cv2.getRotationMatrix2D(tuple(map(float, perno)), -g, 1), (s.W, s.H)); n, _, st, _ = cv2.connectedComponentsWithStats(((q > 128) & (p < 100)).astype(np.uint8)); pezzi = sorted([int(a) for a in st[1:, 4] if a >= minimo], reverse=True)
+            if len(pezzi) > 1: print("ATTACCO", nome, "a", g, "gradi: pezzi", pezzi); ok = False
+        return ok
+
     @staticmethod
     def _hex(c): return "#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1])
 
