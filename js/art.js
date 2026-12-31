@@ -269,12 +269,6 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
     const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
     leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
       [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "bouganville") {
-    // rami legnosi coperti di brattee fucsia a gruppi di tre
-    const bract = (x, y) => [0, 120, 240].map(r => `<ellipse cx="${x}" cy="${y - 5}" rx="4.6" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="#d63384"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.6" fill="#fffbe6"/>`;
-    leaves = `<path d="M60 86C58 66 44 54 34 40M60 86C62 66 74 52 86 38M60 86V30" stroke="#6b4f3a" stroke-width="3" fill="none" stroke-linecap="round"/>` +
-      [[42,62],[78,60],[54,48],[68,44]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="5.5" fill="#4e8a3c"/>`).join("") +
-      [[34,42],[45,54],[86,40],[76,52],[60,30],[52,66],[68,64],[60,46]].map(a => bract(...a)).join("");
   } else if (id === "sarracenia") {
     // trombe dritte con il cappuccio, venate di rosso
     const tube = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - 2} 86L${x - 7} ${86 - h}Q${x} ${82 - h} ${x + 7} ${86 - h}L${x + 2} 86z" fill="#c2d04f"/>` +

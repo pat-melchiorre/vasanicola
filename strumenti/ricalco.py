@@ -50,7 +50,7 @@ class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         lab = cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); s.lab = cv2.GaussianBlur(lab, (0, 0), .8)
-        s.forme = []; s.nodi = 0
+        s.forme = []; s.nodi = 0; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _aggancia(s, C, visibile, finestra):
@@ -141,7 +141,9 @@ class Ricalco:
     def forma(s, gruppo, colore, testo, tol=None, finestra=None):
         """colore: '#RRGGBB', oppure "" = lo misura colori() sulla parte che si vede"""
         lati, liscia = s.traccia(testo, finestra); C = [c for L in lati for c in s.curve(L, liscia and len(lati) == 1, tol)]
-        s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
+        s.forme.append([gruppo, colore, C]); s.nodi += len(C)
+        if colore: s.fissi.add(id(s.forme[-1][2]))
+        return C
 
     def macchia(s, gruppo, colore, maschera, tol=1.0, liscio=3):
         """contorno preso direttamente da una maschera: per i bordi fitti di gobbe o di denti (uno spadice, una foglia seghettata)"""
@@ -220,7 +222,7 @@ class Ricalco:
         return [[tuple(np.array(p) - 100 for p in c) for c in C], [tuple(np.array(p, float) for p in c) for c in (((6, 0), (6, a), (a, 6), (0, 6)), ((0, 6), (-a, 6), (-6, a), (-6, 0)), ((-6, 0), (-6, -a), (-a, -6), (0, -6)), ((0, -6), (a, -6), (6, -a), (6, 0)))]]
 
     def copia(s, gruppo, colore, C, x, y, scala, gradi):
-        a = np.radians(gradi); M = scala * np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]); D = [tuple(M @ p + (x, y) for p in c) for c in C]; s.forme.append([gruppo, colore, D]); s.nodi += len(D)
+        a = np.radians(gradi); M = scala * np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]); D = [tuple(M @ p + (x, y) for p in c) for c in C]; s.forme.append([gruppo, colore, D]); s.nodi += len(D); s.fissi.add(id(D))
 
     def rametti(s, gruppo, colore, base, centri, grosso=9, fine=5, rami=5):
         """l'ossatura di un'infiorescenza: dal ramo (base) partono pochi rami, e da ognuno un gambetto per ogni fiore"""
@@ -240,6 +242,21 @@ class Ricalco:
         s.forma(gruppo, colore, " ".join(t), .7, 8)
         if bottone: k = 2 * np.pi / 8; s.forma(gruppo, "", " ".join("%.1f,%.1f" % (c[0] + bottone * 1.1 * np.cos(i * k), c[1] + bottone * .95 * np.sin(i * k)) for i in range(8)), .5)
 
+    def ramo(s, gruppo, testo, colore="", finestra=7):
+        """un ramo: i punti della linea di mezzo con lo spessore, "x,y,w". "~" = tratto coperto (l'attacco sul ramo padre, la cima sotto un fiore)"""
+        P = [(t[0] == "~", *map(float, t.lstrip("~").split(","))) for t in testo.split()]; A = np.array([p[1:3] for p in P]); d = np.gradient(A, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1) * np.array([p[3] for p in P])[:, None] / 2; c = [p[0] for p in P]; k = len(P); t = []
+        for i in range(k): t.append(("*" if i in (0, k - 1) else "") + ("~" if i == 0 or c[i] or c[i - 1] else "") + "%.1f,%.1f" % tuple(A[i] + n[i]))
+        for i in range(k - 1, -1, -1): t.append(("*" if i in (0, k - 1) else "") + ("~" if i == k - 1 or c[i] or c[i + 1] else "") + "%.1f,%.1f" % tuple(A[i] - n[i]))
+        return s.forma(gruppo, colore, " ".join(t) + " ~", None, finestra)
+
+    def corolla(s, raggio=16, lobi=7, onda=.07):
+        """un fiorellino smerlato visto di fronte, centrato in 0,0: il disegno da ripetere con copia()"""
+        a = np.linspace(0, 2 * np.pi, 400); r = raggio * (1 - onda + onda * np.abs(np.cos(lobi * a / 2)) * 1.6); C = np.stack([r * np.cos(a), r * np.sin(a)], 1); out = []; passo = 2 * np.pi / lobi
+        for k in range(lobi): z = (a >= (k + .5) * passo - 1e-9) & (a <= (k + 1.5) * passo + 1e-9) if k < lobi - 1 else None; P = C[z] if z is not None else np.vstack([C[a >= (k + .5) * passo], C[a <= .5 * passo][1:]]); out.append(P)
+        J = [(out[i - 1][-1] + out[i][0]) / 2 for i in range(lobi)]
+        for i in range(lobi): out[i][0], out[i][-1] = J[i], J[(i + 1) % lobi]
+        return [c for P in out for c in s.curve(P, False, .6)]
+
     @staticmethod
     def _hex(c): return "#%02X%02X%02X" % tuple(int(round(v)) for v in c[::-1])
 
@@ -252,7 +269,7 @@ class Ricalco:
         sopra = np.zeros((s.H, s.W), np.uint8); peso = {}
         for f in s.forme[::-1]:
             m = s._maschera(f[2]); v = cv2.erode(((m > 250) & (sopra == 0)).astype(np.uint8), np.ones((3, 3))); sopra |= (m > 0).astype(np.uint8); v[s.fondo] = 0
-            if not f[1] or tutti:
+            if not f[1] or tutti and id(f[2]) not in s.fissi:
                 if v.sum() < 12:
                     if f[1]: f[1] = tuple(int(f[1][i:i + 2], 16) for i in (1, 3, 5)); peso[id(f)] = 0; continue
                     v = (m > 250).astype(np.uint8)
