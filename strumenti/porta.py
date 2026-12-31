@@ -36,7 +36,7 @@ def tinta(h, t):
 TETTO = {"secca": 190, "marcita": 120}   # quanto può essere chiaro al massimo il colore di foglie e steli (non dei fiori): un verde lime, seccando, non deve diventare giallo acceso
 def spento(h, stato):
     c = rgb(h); l = lum(c); m = TETTO.get(stato, 999); k = (m - 30 + 30 * (l - m + 30) / (285 - m)) / l if l > m - 30 else 1; return "#%02X%02X%02X" % tuple(round(v * k) for v in c)
-def chiaro(h): r, g, b = rgb(h); return min(r, g, b) > 180 or (r > 220 and g > 200)   # petali bianchi e spadici, non foglie
+def chiaro(h): r, g, b = rgb(h); return min(r, g, b) > 180 or (r > 220 and g > 190)   # petali bianchi e spadici, non foglie
 def petalo(h): r, g, b = rgb(h); return r > g + 25 and (b > .85 * g or r > 235)   # anche il rosso corallo delle venature e i fiori arancioni
 def tabella(nome, svg, altri=()):
     cs = sorted(set(re.findall(r'fill="(#[0-9A-F]{6})"', open(svg).read())) | set(altri))

@@ -204,7 +204,8 @@ class Ricalco:
         c = np.vstack([c[::6], c[:1]]); C = s.curve_lunga(c, tol, punte); s.forme.append([gruppo, colore, C]); s.nodi += len(C); return C
 
     def curve_lunga(s, c, tol, punte=True):
-        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra e nelle punte vere (punte=False: le estremità sono tonde, come nelle venature)"""
+        """un contorno chiuso lungo: spezzato nelle conche tra una gobba e l'altra e nelle punte vere (punte=False: le estremità sono tonde, come nelle venature; punte=None: è tonda tutta, anche nelle conche, come le macchie dei lithops)"""
+        if punte is None: return s.curve(c, True, tol)
         n = len(c) - 1; v = lambda i: c[i % n]; a = []
         for i in range(n): p, q = v(i) - v(i - 4), v(i + 4) - v(i); a.append(np.arctan2(p[0] * q[1] - p[1] * q[0], p @ q))
         a = np.array(a); segno = np.sign(a.sum()); b = a * segno; picco = lambda i, f: b[i] == f(b[(i + k) % n] for k in range(-5, 6))
@@ -243,6 +244,14 @@ class Ricalco:
     def ombra(s, gruppo, m, testo, colore="", tol=.6):
         """una zona d'ombra tonda dentro una foglia m: si segna solo il confine, il resto del giro si fa largo, fuori dalla foglia, e lo taglia il bordo della foglia"""
         s.macchia(gruppo, colore, s.area(testo) & m, tol, 4)
+
+    def fascia(s, gruppo, m, testo, colore="", tol=.6):
+        """un tono che attraversa un pezzo da parte a parte (un bordo chiaro, una cima, un'ombra): si segna solo il confine, che si aggancia all'immagine; il resto del giro si fa largo
+        con punti nascosti e lo taglia la maschera m del pezzo. A differenza di ombra() il confine è preciso. Dà la maschera della fascia"""
+        dentro = s._maschera(s._prova(testo)) > 128; z = (dentro & (m > 0)).astype(np.uint8)
+        C = s.macchia(gruppo, colore, dentro & (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0), tol, 2)   # un pixel oltre il bordo del pezzo: così lungo il contorno non spunta il colore di sotto
+        if colore: s.fissi.add(id(C))
+        return z
 
     @staticmethod
     def _fino_al_bordo(z, m):
