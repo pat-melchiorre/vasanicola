@@ -2,40 +2,15 @@
    python3 strumenti/piante/ciclamino.py <immagine di Pat>      scrive i dati in js/flora.js, tra i segni CIC
 I punti sono letti su ritagli ingranditi dell'immagine: ogni stadio ha il suo ritaglio (origine, ingrandimento) e le coordinate
 si scrivono come si leggono lì. Ogni foglia ha lama e gambo, ogni fiore stelo e corolla, così nell'app si piegano e cadono."""
-import sys, re, json; sys.path.insert(0, 'strumenti')
+import sys; sys.path.insert(0, 'strumenti')
 import numpy as np, cv2
-from ricalco import Ricalco, _morbida
+from stadi import Stadio, ritaglio, foglia, fiore, costruisci, scrivi, punti
 
 SRC = sys.argv[1]
 K = .155                                   # la stessa scala per i tre stadi: restano in proporzione
 BASE = dict(piantina=(250, 715), adulta=(770, 690), rigogliosa=(1430, 712))   # dove partono i gambi (il terriccio)
+ARGENTO = "#869A67"
 GAMBO, STELO, CALICE, CAPPUCCIO = "#8C4A3E", "#9C5346", "#C51E5C", "#8A4A3C"
-
-def ritaglio(ox, oy, k):
-    """punti letti su un ritaglio -> punti dell'immagine (i segni * e ~ restano)"""
-    def f(testo): return " ".join(re.sub(r"(-?\d+),(-?\d+)", lambda m: "%.1f,%.1f" % (ox + int(m[1]) / k, oy + int(m[2]) / k), t) for t in testo.split())
-    return f
-def linea(testo, n=9):
-    """la linea di mezzo di un gambo: la si ripassa morbida e la si ridivide in tratti uguali (serve a piegarla)"""
-    C, _ = _morbida([tuple(map(float, t.split(","))) for t in testo.split()], 2); l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))]); x = np.linspace(0, l[-1], n)
-    return np.stack([np.interp(x, l, C[:, 0]), np.interp(x, l, C[:, 1])], 1)
-
-class Stadio:
-    def __init__(s, nome):
-        s.nome = nome; s.R = Ricalco(SRC); s.foglie = []; s.fiori = []
-        h = cv2.cvtColor(s.R.img, cv2.COLOR_BGR2HSV).astype(int); H, S, V = h[..., 0], h[..., 1], h[..., 2]
-        verde = (H > 28) & (H < 60) & (S > 40)
-        s.chiaro = cv2.morphologyEx((verde & (V > 128)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))) > 0     # il disegno argentato
-        s.scuro = cv2.morphologyEx((verde & (V < 98)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5))) > 0        # l'ombra
-        s.piega = cv2.morphologyEx((((H > 160) | (H < 4)) & (S > 190) & (V < 238)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))) > 0   # la piega scura dei petali
-    def forme(s, fa):
-        """esegue fa() e restituisce le forme aggiunte, come tracciati SVG"""
-        n = len(s.R.forme); fa(); return s.R.forme[n:]
-
-def foglia(s, contorno, gambo, dietro=False):
-    s.foglie.append(dict(contorno=contorno, gambo=linea(gambo), dietro=dietro))
-def fiore(s, stelo, petali, calice=None, cappuccio=None):
-    s.fiori.append(dict(stelo=linea(stelo, 10), petali=petali, calice=calice, cappuccio=cappuccio))
 
 def attacco(R, petalo, cuore):
     """il pezzo che porta il petalo fin dentro al calice: senza, dove il ricalco si ferma un filo prima, il petalo resta per aria.
@@ -45,91 +20,85 @@ def attacco(R, petalo, cuore):
     m = np.zeros_like(petalo); cv2.fillConvexPoly(m, cv2.convexHull(np.vstack([vicini, giro]).astype(np.int32)), 1)
     R.macchia("attacco", "#000000", m, 1.0, 2, False)
 
-def costruisci(s):
-    R = s.R
-    # prima tutti i contorni, per sapere quanto di ogni foglia resta in vista: il disegno argentato va solo lì
-    masc = [R._maschera(R._prova(f["contorno"])) > 128 for f in s.foglie]
-    for i, f in enumerate(s.foglie):
-        vista = masc[i] & ~np.any(masc[i + 1:], 0) if i + 1 < len(masc) else masc[i]
-        vista = cv2.erode(vista.astype(np.uint8), np.ones((9, 9)))
-        def lama(f=f, vista=vista):
-            R.forma("f", "", f["contorno"])
-            R.disegni("f", "", s.scuro, vista, minimo=160, tol=1.1, liscio=3, punte=False)
-            R.disegni("f", "", s.chiaro, vista, minimo=70, tol=.9)
-        f["lama"] = s.forme(lama); f["g"] = s.forme(lambda: R.tubo("g", f["gambo"], 10, GAMBO))
-    for f in s.fiori:
-        f["s"] = s.forme(lambda: R.tubo("s", f["stelo"], 11, STELO))
-        def testa(f=f):
-            for p in f["petali"]:
-                R.forma("p", "", p); tutto = (R._maschera(R.forme[-1][2]) > 128).astype(np.uint8); m = cv2.erode(tutto, np.ones((5, 5)))
-                if f["calice"]: attacco(R, tutto, np.array([t.strip("*~").split(",") for t in f["calice"].split()], float).mean(0))
-                R.disegni("p", "", s.piega, m, minimo=90, tol=1.0, punte=False)
-            if f["calice"]: R.forma("p", CALICE, f["calice"])
-            if f["cappuccio"]: R.forma("p", CAPPUCCIO, f["cappuccio"])
-        f["t"] = s.forme(testa)
-    R.colori(11, False)
-    for prima, forma in zip(R.forme, R.forme[1:]):
+def segni_foglia(s, f, vista, piena, nascosta):
+    H, S, V = s.hsv[..., 0], s.hsv[..., 1], s.hsv[..., 2]; verde = (H > 28) & (H < 60) & (S > 40)
+    pulito = lambda m, n: cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((n, n))) > 0
+    s.R.disegni("f", "", pulito(verde & (V < 98), 5), vista, minimo=160, tol=1.1, liscio=3, punte=False)   # l'ombra
+    s.R.disegni("f", "", pulito(verde & (V > 128), 3), vista, minimo=70, tol=.9)                            # il disegno argentato
+    if nascosta:   # l'anello argentato continua anche nel pezzo coperto, parallelo al bordo
+        lato = np.sqrt(piena.sum()); dentro = lambda k: cv2.erode(piena, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(lato * k) | 1,) * 2))
+        anello = dentro(.14) & (1 - dentro(.34)) & (1 - cv2.dilate(vista, np.ones((15, 15))))
+        s.R.fissi.add(id(s.R.macchia("f", ARGENTO, anello, 1.2, 3, False)))
+
+def testa(s, f):
+    R = s.R; H, S, V = s.hsv[..., 0], s.hsv[..., 1], s.hsv[..., 2]
+    piega = cv2.morphologyEx((((H > 160) | (H < 4)) & (S > 190) & (V < 238)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3))) > 0   # la piega scura dei petali
+    for p in f["petali"]:
+        R.forma("p", "", p); tutto = (R._maschera(R.forme[-1][2]) > 128).astype(np.uint8); m = cv2.erode(tutto, np.ones((5, 5)))
+        if f.get("calice"): attacco(R, tutto, punti(f["calice"]).mean(0))
+        R.disegni("p", "", piega, m, minimo=90, tol=1.0, punte=False)
+    if f.get("calice"): R.forma("p", CALICE, f["calice"])
+    if f.get("cappuccio"): R.forma("p", CAPPUCCIO, f["cappuccio"])
+
+def dopo(s):
+    for prima, forma in zip(s.R.forme, s.R.forme[1:]):
         if forma[0] == "attacco": forma[1] = prima[1]   # lo stesso colore del suo petalo, che lo precede (dopo le pieghe vengono disegnate sopra)
-    svg = lambda F: "".join(f'<path fill="{c}" d="{R.d(C)}"/>' for _, c, C in F)
-    bx, by = BASE[s.nome]; punti = lambda P: [[round(float(x), 1), round(float(y), 1)] for x, y in P]
-    dati = dict(t=f"translate({60 - bx * K:.2f} {86 - by * K:.2f}) scale({K})", base=[bx, by],
-        foglie=[dict(m=punti(f["gambo"]), g=svg(f["g"]), lama=svg(f["lama"]), **({"dietro": 1} if f["dietro"] else {})) for f in s.foglie],
-        fiori=[dict(m=punti(f["stelo"]), s=svg(f["s"]), testa=svg(f["t"]), **({"boccio": 1} if f["cappuccio"] else {})) for f in s.fiori])
-    print(s.nome, "punti", R.nodi, "forme", len(R.forme)); return dati
+
+def finisci(s): return costruisci(s, BASE[s.nome], K, segni_foglia, testa, (10, GAMBO), (11, STELO), dopo)
 
 # ---------- piantina ----------
-p = ritaglio(60, 410, 4); s = Stadio("piantina")
+p = ritaglio(60, 410, 4); s = Stadio(SRC, "piantina")
 foglia(s, p("185,870 190,850 215,800 *262,748 270,665 330,618 420,615 500,652 *560,760 640,790 695,860 700,920 670,975 600,995 520,990 360,968 240,940 195,908"), p("760,1240 700,1120 640,1040 590,980 520,880 460,810"))
 foglia(s, p("*835,875 832,800 870,730 940,692 1020,690 1100,730 1190,800 1245,890 1240,940 1190,966 1060,1005 960,1060 880,1080 810,1062 780,1000 785,945 810,900"), p("765,1240 840,1160 880,1060 930,980 990,880"))
 fiore(s, p("765,1235 772,1100 765,930 718,780 680,650 660,520 662,380 686,260 730,160 780,103 830,95 860,130"),
-      [p("795,222 850,190 900,192 935,235 955,300 955,380 935,432 905,447 865,420 820,345 798,282")], cappuccio=p("*782,215 780,175 800,112 840,92 878,112 *928,188 900,190 *882,178 868,212 *842,196 822,196 800,226"))
+      [p("795,222 850,190 900,192 935,235 955,300 955,380 935,432 905,447 865,420 820,345 798,282")], boccio=True, cappuccio=p("*782,215 780,175 800,112 840,92 878,112 *928,188 900,190 *882,178 868,212 *842,196 822,196 800,226"))
 foglia(s, p("85,1290 100,1180 170,1080 260,1040 360,1050 *430,1115 520,1095 600,1128 640,1180 625,1260 560,1340 450,1410 300,1460 165,1488 118,1462 90,1380"), p("760,1240 670,1200 600,1140 480,1150 360,1220"))
 foglia(s, p("800,1250 830,1170 900,1130 *1020,1135 1060,1078 1150,1048 1250,1072 1320,1150 1355,1250 1355,1350 1335,1445 1290,1490 1200,1468 1050,1450 930,1420 845,1350 805,1300"), p("765,1245 850,1200 950,1180 1060,1230"))
-piantina = costruisci(s)
+piantina = finisci(s)
 
 # ---------- adulta ----------
-a = ritaglio(540, 500, 3); t = ritaglio(560, 220, 3); s = Stadio("adulta")
+a = ritaglio(540, 500, 3); t = ritaglio(560, 220, 3); s = Stadio(SRC, "adulta")
 g = lambda *punti: a("690,565 " + " ".join(punti))
 foglia(s, a("260,215 300,130 420,100 520,112 590,170 605,270 ~600,420 ~520,520 ~300,480 ~230,330"), g("560,420 440,280"), True)
 foglia(s, a("695,300 712,228 780,175 880,200 ~900,400 ~860,480 ~760,500 ~700,420"), g("740,420 790,300"), True)
 foglia(s, a("795,165 860,85 960,65 1060,85 1130,160 ~1140,300 ~1060,380 ~950,420 ~830,350 800,262"), g("830,400 930,220"), True)
-foglia(s, a("1062,85 1112,25 1200,16 1280,60 1306,160 1290,290 1220,370 ~1100,380 ~1060,250"), g("900,420 1150,200"), True)
+foglia(s, a("1062,85 1112,25 1200,16 1280,60 1306,160 1290,290 1220,370 ~1100,390 ~1000,340 ~950,220 ~990,110"), g("900,420 1150,200"), True)
 foglia(s, a("~1210,380 1290,375 1370,430 1405,520 1400,600 1370,647 1300,610 1222,595 ~1160,520 ~1170,420"), g("1000,560 1270,500"))
 foglia(s, a("20,520 30,420 100,312 220,226 300,240 *325,292 420,316 460,356 450,420 ~370,470 ~260,520 150,560 70,618 32,600"), g("470,530 250,400"))
 foglia(s, a("940,360 1000,320 1060,310 1140,340 1210,400 1218,470 1160,482 1050,450 960,422"), g("870,500 1060,390"))
-foglia(s, a("~560,640 ~700,600 ~900,610 880,760 840,840 790,858 720,840 640,790 590,720"), g("720,700 760,780"))
+foglia(s, a("~580,620 ~610,540 ~690,510 ~740,560 ~800,510 ~890,540 ~920,640 880,760 840,840 790,858 720,840 640,790 590,720"), g("700,560 745,610"))
 foglia(s, a("215,650 250,562 340,510 420,525 ~470,600 ~590,690 540,760 440,820 300,855 262,832 222,720"), g("530,620 370,660"))
 foglia(s, a("~880,620 960,520 1060,485 1150,502 1220,560 1232,650 1210,760 1132,832 1060,815 940,750 ~860,690"), g("870,620 1060,660"))
 foglia(s, a("460,482 472,420 530,370 600,365 *690,422 760,366 840,360 900,420 920,500 880,600 780,692 695,750 620,722 520,640 470,560"), g("690,520 690,480"))
 base = "630,1410 "
 fiore(s, t(base + "550,1209 440,840 420,800 370,690 320,640"),
       [t("50,450 60,380 100,358 135,370 195,420 ~240,520 ~285,620 210,630 120,580 60,500"), t("~195,420 215,330 270,265 302,270 360,360 370,440 340,500 ~290,600 ~250,590 ~210,500"), t("~300,600 ~340,510 450,384 490,386 500,440 470,520 380,600 320,625")],
-      t("208,620 238,615 *240,575 270,580 300,590 312,610 *366,600 335,662 300,685 240,680"))
+      calice=t("208,620 238,615 *240,575 270,580 300,590 312,610 *366,600 335,662 300,685 240,680"))
 fiore(s, t(base + "615,1240 564,840 585,640 605,520 612,430"),
       [t("345,150 375,108 420,140 520,262 ~580,350 ~560,390 450,330 370,250"), t("515,200 575,45 *600,22 660,55 695,140 ~680,250 ~620,360 ~560,360 ~520,270"), t("~625,345 ~640,240 720,110 800,64 842,110 840,190 790,300 690,370")],
-      t("528,382 565,378 *580,332 610,350 630,372 *690,360 665,435 620,448 560,440"))
+      calice=t("528,382 565,378 *580,332 610,350 630,372 *690,360 665,435 620,448 560,440"))
 fiore(s, t(base + "770,1200 860,840 885,720 905,625"),
       [t("795,420 810,330 880,280 920,300 975,410 ~940,480 ~880,560 850,560 810,500"), t("~900,540 ~950,450 1040,312 1082,314 1125,430 1100,520 1000,582 930,590")],
-      t("843,560 885,566 *920,532 940,575 *990,585 955,640 910,645 865,630"))
+      calice=t("843,560 885,566 *920,532 940,575 *990,585 955,640 910,645 865,630"))
 fiore(s, t(base + "480,1221 400,1060 300,870 235,785 190,755 165,772"),
-      [t("90,870 120,832 170,820 200,850 180,940 132,995 100,996 85,940")], cappuccio=t("105,830 130,780 175,757 206,780 208,856 185,850 175,832 150,845 135,822"))
+      [t("90,870 120,832 170,820 200,850 180,940 132,995 100,996 85,940")], boccio=True, cappuccio=t("105,830 130,780 175,757 206,780 208,856 185,850 175,832 150,845 135,822"))
 fiore(s, t(base + "720,1330 880,1100 970,910 1050,720 1130,620 1190,590 1215,615"),
-      [t("1180,680 1200,650 1250,650 1280,690 1298,770 1285,826 1255,832 1200,760")], cappuccio=t("1172,672 1175,610 1205,577 1245,595 1278,656 1250,650 1235,670 1210,658 1182,682"))
+      [t("1180,680 1200,650 1250,650 1280,690 1298,770 1285,826 1255,832 1200,760")], boccio=True, cappuccio=t("1172,672 1175,610 1205,577 1245,595 1278,656 1250,650 1235,670 1210,658 1182,682"))
 fiore(s, t(base + "654,1230 675,920 650,890"),
       [t("470,660 500,604 540,620 600,700 ~640,830 ~580,860 500,790 470,720"), t("~570,690 620,568 650,560 700,635 ~690,750 ~650,830 ~600,800"), t("~655,800 ~700,640 775,577 820,610 836,700 810,790 720,860 660,880")],
-      t("570,850 605,848 *630,810 655,845 *716,845 690,905 650,922 600,910"))
-adulta = costruisci(s)
+      calice=t("570,850 605,848 *630,810 655,845 *716,845 690,905 650,922 600,910"))
+adulta = finisci(s)
 
 # ---------- rigogliosa ----------
-f = ritaglio(1100, 460, 3); t = ritaglio(1100, 130, 3); s = Stadio("rigogliosa")
+f = ritaglio(1100, 460, 3); t = ritaglio(1100, 130, 3); s = Stadio(SRC, "rigogliosa")
 g = lambda *punti: f("990,755 " + " ".join(punti))
-foglia(s, f("690,110 720,40 762,34 815,90 ~790,170 ~720,200"), g("860,500 760,130"), True)
-foglia(s, f("500,112 590,60 690,110 750,200 ~730,260 ~620,300 ~520,260"), g("840,480 620,180"), True)
-foglia(s, f("~350,330 ~600,250 ~760,240 ~820,300 ~720,420 ~560,540 ~420,520 ~380,420"), g("760,560 560,400"))
-foglia(s, f("~700,250 782,240 850,300 ~872,360 ~760,420"), g("900,520 790,310"), True)
+foglia(s, f("690,110 720,40 762,34 815,90 ~800,150 ~870,240 ~870,330 ~800,370 ~720,320 ~685,215"), g("900,550 800,310"), True)
+foglia(s, f("500,112 590,60 690,110 750,200 ~775,300 ~720,390 ~610,405 ~505,335 ~470,220"), g("840,520 660,360"), True)
+foglia(s, f("~330,390 ~390,290 ~490,265 ~590,240 ~710,230 ~810,300 ~800,420 ~700,510 ~560,550 ~420,540 ~340,480"), g("760,560 560,400"))
+foglia(s, f("~690,220 782,240 850,300 ~885,390 ~850,470 ~760,490 ~690,420 ~655,320"), g("900,600 800,440"), True)
 foglia(s, f("1235,300 1290,230 1370,200 ~1500,300 ~1600,400 ~1560,520 ~1300,480 1240,380"), g("1150,520 1330,320"), True)
-foglia(s, f("~470,540 ~560,520 ~760,600 ~760,820 ~640,720"), g("800,720 640,640"))
-foglia(s, f("~1040,590 ~1200,620 ~1380,700 ~1400,880 1300,902 1200,850 ~1100,720"), g("1120,760 1220,760"))
+foglia(s, f("~430,560 ~500,480 ~620,500 ~720,560 ~790,660 ~780,790 ~700,835 ~580,780 ~480,680"), g("800,720 640,640"))
+foglia(s, f("~1060,650 ~1130,585 ~1250,600 ~1370,660 ~1440,790 1400,880 1300,902 1200,850 ~1100,760"), g("1120,760 1220,760"))
 foglia(s, f("850,232 890,168 950,165 *995,182 1060,145 1150,180 1188,260 ~1160,340 ~1040,400 ~940,370 860,300"), g("1000,500 1020,290"))
 foglia(s, f("35,470 60,372 130,280 220,255 300,280 ~440,390 ~420,480 300,532 180,582 75,596 40,560"), g("700,520 575,450 460,395 250,420"))
 foglia(s, f("1340,200 1372,120 1460,94 1560,130 1630,220 1636,330 1590,385 ~1500,340 ~1380,290 1340,242"), g("1180,450 1470,230"))
@@ -144,37 +113,32 @@ foglia(s, f("745,780 770,690 860,660 930,665 *985,712 1050,660 1140,670 1200,740
 base = "990,1746 "
 fiore(s, t(base + "850,1500 640,1300 520,1090 450,960 330,745"),
       [t("215,500 248,468 290,495 370,600 390,660 ~360,730 ~320,720 ~220,570"), t("60,620 100,505 132,515 250,600 ~330,700 ~310,750 250,760 100,690")],
-      t("228,755 275,750 *300,705 325,735 *362,730 330,795 280,808 250,795"))
+      calice=t("228,755 275,750 *300,705 325,735 *362,730 330,795 280,808 250,795"))
 fiore(s, t(base + "820,1450 690,1260 640,1070 600,780 570,620 500,590"),
       [t("395,310 450,215 500,212 520,282 560,400 ~520,480 ~470,420"), t("~520,520 580,350 660,300 712,340 690,450 620,550 ~540,590"), t("250,380 320,270 390,330 470,440 ~490,540 ~440,570 330,500 250,430")],
-      t("408,555 460,553 *490,510 520,550 *570,565 535,615 490,630 440,625"))
+      calice=t("408,555 460,553 *490,510 520,550 *570,565 535,615 490,630 440,625"))
 fiore(s, t(base + "930,1420 880,1150 850,900 828,700 825,500 855,390"),
       [t("890,45 920,35 970,70 1035,200 1000,270 930,350 ~880,340 ~870,220"), t("665,150 730,55 780,70 860,180 ~866,270 ~840,350 780,340 680,230")],
-      t("790,352 835,355 *862,308 890,345 *937,340 910,400 870,415 815,405"))
+      calice=t("790,352 835,355 *862,308 890,345 *937,340 910,400 870,415 815,405"))
 fiore(s, t(base + "1020,1420 1060,1150 1090,900 1130,720 1180,560 1225,520"),
       [t("1108,225 1180,135 1220,145 1230,200 1285,300 ~1280,420 ~1230,470 ~1130,300"), t("~1280,270 1350,208 1400,225 1420,300 1380,420 1290,510 ~1250,480"), t("1020,340 1085,228 1112,235 1180,340 ~1240,480 ~1180,490 1080,420 1030,380")],
-      t("1160,500 1210,495 *1255,460 1275,495 *1307,500 1285,560 1230,570 1180,555"))
+      calice=t("1160,500 1210,495 *1255,460 1275,495 *1307,500 1285,560 1230,570 1180,555"))
 fiore(s, t(base + "1130,1430 1290,1100 1360,900 1400,790 1470,680"),
       [t("1358,500 1380,430 1430,415 1500,470 ~1520,600 ~1470,640 ~1390,560"), t("1405,450 1440,390 1500,348 1530,390 1545,470 ~1520,600 ~1440,620 ~1400,520"), t("~1545,470 1640,405 1686,445 1680,500 1620,600 1560,650 ~1510,650")],
-      t("1428,640 1470,640 *1505,610 1525,645 *1570,648 1540,705 1490,712 1450,700"))
+      calice=t("1428,640 1470,640 *1505,610 1525,645 *1570,648 1540,705 1490,712 1450,700"))
 fiore(s, t(base + "720,1480 520,1260 420,1050 340,925 285,905 250,935"),
-      [t("165,1062 200,975 250,960 285,1010 260,1072 200,1140 166,1130")], cappuccio=t("200,970 240,915 285,898 310,940 302,1006 280,1000 265,982 250,996 235,975"))
+      [t("165,1062 200,975 250,960 285,1010 260,1072 200,1140 166,1130")], boccio=True, cappuccio=t("200,970 240,915 285,898 310,940 302,1006 280,1000 265,982 250,996 235,975"))
 fiore(s, t(base + "1260,1450 1420,1130 1440,1050 1500,970 1560,920 1610,910 1640,940"),
-      [t("1600,1000 1640,975 1680,985 1720,1050 1732,1140 1702,1148 1640,1090")], cappuccio=t("1585,960 1588,915 1610,898 1650,915 1692,972 1665,970 1655,998 1630,988 1605,1014 1590,990"))
+      [t("1600,1000 1640,975 1680,985 1720,1050 1732,1140 1702,1148 1640,1090")], boccio=True, cappuccio=t("1585,960 1588,915 1610,898 1650,915 1692,972 1665,970 1655,998 1630,988 1605,1014 1590,990"))
 fiore(s, t(base + "985,1300 980,1100 995,920 1000,800"),
       [t("783,610 830,535 870,580 960,710 ~980,770 ~940,775 840,700 790,650"), t("905,560 965,462 1000,480 1045,570 ~1040,700 ~970,750 ~910,640"), t("~975,760 ~1000,650 1100,515 1140,535 1155,620 1120,710 1060,780")],
-      t("928,770 970,765 *995,728 1020,762 *1068,757 1040,820 995,830 950,820"))
+      calice=t("928,770 970,765 *995,728 1020,762 *1068,757 1040,820 995,830 950,820"))
 fiore(s, t(base + "820,1400 750,1170 720,1050 690,980"),
       [t("615,780 665,625 700,630 775,720 780,800 ~720,920 ~640,940 ~610,860"), t("~735,900 ~760,800 830,718 866,750 855,850 760,940"), t("460,800 490,735 530,740 640,830 ~690,930 ~640,970 520,900 465,840")],
-      t("610,960 655,950 *680,910 710,935 *758,920 735,995 680,1012 640,1005"))
+      calice=t("610,960 655,950 *680,910 710,935 *758,920 735,995 680,1012 640,1005"))
 fiore(s, t(base + "1120,1400 1260,1200 1300,1150 1330,1055"),
       [t("1250,740 1320,697 1360,710 1375,780 1405,880 ~1390,950 ~1340,940 ~1290,830"), t("1185,850 1210,780 1260,760 1310,830 ~1350,950 ~1330,1030 1270,1010 1200,920"), t("~1345,1000 ~1400,900 1510,820 1548,830 1530,930 1460,1030 1390,1065 ~1350,1060")],
-      t("1260,1005 1300,1000 *1335,980 1360,1015 *1390,1045 1350,1082 1290,1075"))
-rigogliosa = costruisci(s)
+      calice=t("1260,1005 1300,1000 *1335,980 1360,1015 *1390,1045 1350,1082 1290,1075"))
+rigogliosa = finisci(s)
 
-# ---------- in js/flora.js ----------
-dati = json.dumps(dict(piantina=piantina, adulta=adulta, rigogliosa=rigogliosa), separators=(",", ":"))
-js = open("js/flora.js").read(); blocco = f"/* CIC: dati generati da strumenti/piante/ciclamino.py */\nconst CIC = {dati};\n/* fine CIC */"
-if "/* CIC:" in js: js = re.sub(r"/\* CIC:.*?/\* fine CIC \*/", lambda m: blocco, js, flags=re.S)
-else: js = js.replace("const MORTA = {", blocco + "\n\nconst MORTA = {", 1)
-open("js/flora.js", "w").write(js); print(len(dati), "byte")
+scrivi("CIC", "strumenti/piante/ciclamino.py", piantina=piantina, adulta=adulta, rigogliosa=rigogliosa)

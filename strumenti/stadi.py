@@ -1,0 +1,69 @@
+"""Le parti comuni delle piante a stadi (piantina, adulta, rigogliosa): ogni pianta ha il suo script in strumenti/piante/
+con i punti e i suoi segni (pieghe, venature, macchie); qui c'è tutto il resto.
+I punti sono letti su ritagli ingranditi dell'immagine: si scrivono come si leggono lì e ritaglio() li riporta sull'immagine.
+Ogni foglia ha lama e gambo, ogni fiore stelo e corolla, così nell'app si piegano e cadono."""
+import re, json
+import numpy as np, cv2
+from ricalco import Ricalco, _morbida
+
+def ritaglio(ox, oy, k):
+    """punti letti su un ritaglio -> punti dell'immagine (i segni * e ~ restano)"""
+    def f(testo): return " ".join(re.sub(r"(-?\d+),(-?\d+)", lambda m: "%.1f,%.1f" % (ox + int(m[1]) / k, oy + int(m[2]) / k), t) for t in testo.split())
+    return f
+def linea(testo, n=9):
+    """la linea di mezzo di un gambo: la si ripassa morbida e la si ridivide in tratti uguali (serve a piegarla)"""
+    C, _ = _morbida([tuple(map(float, t.split(","))) for t in testo.split()], 2); l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C, axis=0).T))]); x = np.linspace(0, l[-1], n)
+    return np.stack([np.interp(x, l, C[:, 0]), np.interp(x, l, C[:, 1])], 1)
+def punti(testo):
+    return np.array([t.strip("*~").split(",") for t in testo.split() if t != "~"], float)
+
+class Stadio:
+    def __init__(s, immagine, nome):
+        s.nome = nome; s.R = Ricalco(immagine); s.foglie = []; s.fiori = []
+        s.hsv = cv2.cvtColor(s.R.img, cv2.COLOR_BGR2HSV).astype(int)
+    def forme(s, fa):
+        """esegue fa() e restituisce le forme aggiunte"""
+        n = len(s.R.forme); fa(); return s.R.forme[n:]
+
+def foglia(s, contorno, gambo, dietro=False, **altro):   # ferma=1: non ruota, si schiaccia soltanto (una massa di foglie alla base)
+    s.foglie.append(dict(contorno=contorno, gambo=linea(gambo), dietro=dietro, **altro))
+def fiore(s, stelo, petali, **altro):
+    s.fiori.append(dict(stelo=linea(stelo, 10), petali=petali, **altro))
+
+def costruisci(s, base, scala, segni_foglia, testa, gambo, stelo, dopo=None, **altro):
+    """segni_foglia(s, foglia, vista, piena, nascosta): i disegni sulla lama (vista: dove si vede; piena: tutta la lama); testa(s, fiore): la corolla; gambo e stelo: (spessore, colore di partenza);
+    dopo(s): ritocchi ai colori già misurati; altro: dati in più che l'app legge (es. davanti)"""
+    R = s.R
+    # prima tutti i contorni, per sapere quanto di ogni foglia resta in vista
+    masc = [R._maschera(R._prova(f["contorno"])) > 128 for f in s.foglie]
+    for i, f in enumerate(s.foglie):
+        vista = masc[i] & ~np.any(masc[i + 1:], 0) if i + 1 < len(masc) else masc[i]
+        piena = masc[i].astype(np.uint8); vista = cv2.erode(vista.astype(np.uint8), np.ones((9, 9)))
+        nascosta = vista.sum() < .6 * piena.sum()   # quasi tutta sotto ad altro: il disegno va ricreato, non c’è da ricalcarlo
+        def lama(f=f, vista=vista, piena=piena, nascosta=nascosta):
+            R.forma("f", "", f["contorno"])
+            segni_foglia(s, f, vista, piena, nascosta)
+            fuori = (piena > 0) & R.fondo
+            if fuori.sum() > .06 * piena.sum(): print("  attenzione:", s.nome, "foglia", s.foglie.index(f), "sborda sul bianco per il %d%%" % (100 * fuori.sum() / piena.sum()))
+        f["lama"] = s.forme(lama); f["g"] = s.forme(lambda: R.tubo("g", f["gambo"], *gambo))
+    for f in s.fiori:
+        f["s"] = s.forme(lambda: R.tubo("s", f["stelo"], *stelo))
+        f["t"] = s.forme(lambda f=f: testa(s, f))
+    R.colori(11, False)
+    if dopo: dopo(s)
+    svg = lambda F: "".join(f'<path fill="{c}" d="{R.d(C)}"/>' for _, c, C in F)
+    bx, by = base; cima = min(float(np.array(c)[:, 1].min()) for _, _, C in R.forme for c in C)
+    scala = round(min(scala, 83 / (by - cima)), 4)   # la più alta non deve uscire dal disegno: dal terriccio più basso (73.7, terracotta) al bordo ci sono 83 unità
+    lista = lambda P: [[round(float(x), 1), round(float(y), 1)] for x, y in P]
+    dati = dict(t=f"translate({60 - bx * scala:.2f} {86 - by * scala:.2f}) scale({scala})", base=[bx, by], **altro,
+        foglie=[dict(m=lista(f["gambo"]), g=svg(f["g"]), lama=svg(f["lama"]), **({"dietro": 1} if f["dietro"] else {}), **({"ferma": 1} if f.get("ferma") else {})) for f in s.foglie],
+        fiori=[dict(m=lista(f["stelo"]), s=svg(f["s"]), testa=svg(f["t"]), **({"boccio": 1} if f.get("boccio") else {})) for f in s.fiori])
+    print(s.nome, "punti", R.nodi, "forme", len(R.forme)); return dati
+
+def scrivi(nome, script, **stadi):
+    """mette i dati in js/flora.js tra i segni /* nome: ... */ e /* fine nome */"""
+    dati = json.dumps(stadi, separators=(",", ":"))
+    js = open("js/flora.js").read(); blocco = f"/* {nome}: dati generati da {script} */\nconst {nome} = {dati};\n/* fine {nome} */"
+    if f"/* {nome}:" in js: js = re.sub(rf"/\* {nome}:.*?/\* fine {nome} \*/", lambda m: blocco, js, flags=re.S)
+    else: js = js.replace("const MORTA = {", blocco + "\n\nconst MORTA = {", 1)
+    open("js/flora.js", "w").write(js); print(len(dati), "byte")
