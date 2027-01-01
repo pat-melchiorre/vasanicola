@@ -31,7 +31,7 @@
   --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#e8e8e4; --line-leaf:#d5e6c6;
   --leaf:#2f9e55; --leaf-dark:#1f7a44; --leaf-shadow:#18603a;
   --water:#1e90ff; --water-dark:#1570cc; --water-bg:#e4f1ff;
-  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1;
+  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1; --sun-ink:#855d00;
   --bad:#e5484d; --bad-dark:#b9363a; --bad-bg:#fde8e8;
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
@@ -246,6 +246,7 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 .tag.ready{background:var(--leaf);color:#fff}
 .tag.study{background:var(--surface-2);color:var(--ink-2)}
 .tag.planted{background:var(--water-bg);color:var(--water)}
+.tag.have{background:var(--sun-bg);color:var(--sun-ink)}
 
 /* ---- Serra ---- */
 .sec{padding:var(--s-5) var(--s-4) 0}

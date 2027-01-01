@@ -1346,11 +1346,11 @@ function renderNegozio(){
     const ok = Object.keys(PLANTS).filter(id => !isRare(id) && potFits(mo, id)), known = ok.filter(id => S.discovered.includes(id));
     // Solo i nomi delle piante già incontrate (massimo 3), il resto è un numero: niente liste chilometriche
     return `<div class="shopcard"><div class="sart">${plantSVG(P.show, 96, P.showState || "sana", "adulta", mo)}</div><div class="t"><h3>${P.name}</h3><span class="tag ptag ${P.tag === "Solo bellezza" ? "study" : "planted"}">${P.tag}</span><p>${P.desc}</p>
-      ${owned ? `<span class="tag study">Ne hai ${potsOwned(mo)}</span>` : ""}</div><button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>${owned ? "Un altro" : "Compra"} ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
+      ${owned ? `<span class="tag have">Ne hai ${potsOwned(mo)}</span>` : ""}</div><button class="btn water buy" data-buypot="${mo}" ${S.gocce < P.cost ? "disabled" : ""}>${owned ? "Un altro" : "Compra"} ${P.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
   }).join("");
   const lids = S.streak.lids, full = lids >= SPRAY.max;
   const lid = `<div class="shopcard${full ? " owned" : ""}"><div class="sart">${sprayerSVG(80)}</div><div class="t"><h3>Spruzzino</h3><span class="tag ptag study">Salva il fagiolo</span><p>Se salti un giorno, tiene umido il cotone e i giorni di fila non si perdono. Si usa da solo.</p>
-    <p class="pnote">Ne hai ${lids} su ${SPRAY.max}.</p>${full ? '<span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
+    ${lids ? `<span class="tag have">Ne hai ${lids}</span>` : ""}${full ? ' <span class="tag planted">Scorta piena</span>' : ""}</div>${full ? "" : `<button class="btn water buy" data-buylid="1" ${S.gocce < SPRAY.cost ? "disabled" : ""}>Compra ${SPRAY.cost}${ICON.drop.replace("<svg", '<svg width="18" height="18"')}</button>`}</div>`;
   return `<section class="sec"><div class="sechead"><h1>Negozio</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div>
     <h2 class="shoph">Extra</h2><div class="shop">${lid}</div>
     <hr class="nbsep secsep"><h2 class="shoph">Vasi</h2><div class="shop">${cards}</div></section>`;
