@@ -260,7 +260,7 @@ const ambience = c => SND.ambience(c);
 // Tic sui tocchi: bottoni e tab "tap", opzioni di risposta "pick". I bottoni che hanno già un suono loro (annaffia,
 // verifica, compra…) non fanno il tic, altrimenti due suoni si pestano i piedi.
 document.addEventListener("click", e => {
-  const b = e.target.closest("button, [role=button]"); if (!b || b.disabled) return;
+  const b = e.target.closest("button, [role=button]"); if (!b || b.disabled || b.dataset.premuto) return;   // premuto: è il click rifatto, ha già suonato
   if (b.matches("[data-water], [data-feel], [data-buypot], [data-sow], [data-try], [data-amb], [data-openlist], .nbpage, .rpot, [data-rp], [data-room], #check, .weed")) return;
   sfx(b.matches(".opt, .chip, .chips button, [data-opt], [data-ans]") ? "pick" : "tap");
 }, true);

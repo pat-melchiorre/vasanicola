@@ -1347,8 +1347,8 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  // La stanza (o il balcone) occupa tutto lo schermo; in alto un riquadro bianco con titolo e gocce, sotto il taccuino
-  return `<section class="sec serrafull"><div class="shead"><div class="hbox"><h1>La tua serra</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
+  // La stanza (o il balcone) occupa tutto lo schermo; in alto titolo e gocce sullo sfondo, come nelle altre sezioni, e sotto il taccuino
+  return `<section class="sec serrafull"><div class="shead"><div class="sechead"><h1>La tua serra</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
@@ -1549,6 +1549,7 @@ app.addEventListener("click", e => {
   if (t.dataset.gift !== undefined) { const g = S.garden[+t.dataset.gift];
     return ask(g.dead ? "Liberare il posto?" : `Regalare ${esc(nameOf(g))}?`, g.dead ? "Il seme va nel compost e il posto torna libero." : "Va a vivere da qualcuno che speriamo sia più attento. Il posto torna libero, mentre soprannome e giorni di vita se ne vanno con lei.", g.dead ? "Libera il posto" : "Regala", () => {
       S.garden.splice(S.garden.indexOf(g), 1); render(); toast(g.dead ? "Il posto è libero, si ricomincia." : "Regalata, e chi l’ha ricevuta non sa cosa l’aspetta."); }, "Tienila"); }
+  if ((t.dataset.buylid || t.dataset.buypot) && !t.classList.contains("giu")) return premi(t);
   if (t.dataset.buylid) { if (S.gocce < SPRAY.cost || S.streak.lids >= SPRAY.max) return;
     S.gocce -= SPRAY.cost; S.streak.lids++; render(); bump("#pGocce"); toast("Spruzzino in scorta: ora puoi permetterti di dimenticarci per un giorno, uno solo."); return; }
   if (t.dataset.buypot) { const mo = t.dataset.buypot, c = POT_SHOP[mo].cost; if (S.gocce < c) return; sfx("buy");
@@ -1612,6 +1613,12 @@ function zoneTop(el){
   scrollTo({ top: Math.abs(scrollY - y) < 8 ? 0 : y, behavior: smooth });
 }
 document.addEventListener("keydown", e => { const z = e.target.closest?.("[data-ztop]"); if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); zoneTop(z); } });
+// Comprare ridisegna subito il Negozio: con un tocco veloce il bottone sparirebbe prima di essersi abbassato.
+// Lo si tiene giù un attimo (classe "giu") e poi si rifà il click, che a quel punto compra davvero.
+function premi(b){
+  if (b.dataset.premuto) return;
+  b.dataset.premuto = "1"; b.classList.add("giu"); setTimeout(() => b.click(), 140);
+}
 // iOS accende :active (l'effetto "schiacciato" dei bottoni) solo se la pagina ascolta i tocchi
 document.addEventListener("touchstart", () => {}, { passive: true });
 

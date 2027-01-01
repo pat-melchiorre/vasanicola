@@ -56,7 +56,7 @@ striscia("#F7DAAC", 760, 1200); striscia("#EFC690", 789, 815); striscia("#EFC690
 # ---------- battiscopa, pavimento e le ombre dei mobili ----------
 pezzo("pavimento")
 striscia("#E2A161", 1180, 1189); striscia("#D99253", 1189, 1216); striscia("#EEB06A", 1215, 6000); righe("#E4A15D", 1248, 40)
-for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (910, 1213, 98, 17)):      # sgabello, tavolino, sedia
+for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (906, 1219, 92, 17)):      # sgabello, tavolino, sedia
     ellisse("#B86428", x, y, rx, ry, opacity=.25)
 
 # ---------- tappeto: azzurro, per staccare dal legno e dal bottone verde ----------
@@ -104,17 +104,23 @@ ellisse("#7F9E68", *P(569, 1086), 24 * 1.303, 7 * 1.303)
 ellisse("#B4703E", *P(568, 870), 111 * 1.303, 16 * 1.303); rett("#B4703E", *P(457, 860), *P(679, 870))
 ellisse("#DD9C5C", *P(568, 860), 111 * 1.303, 14 * 1.303)
 
-pezzo("sedia")                                                       # pieghevole, intera dentro lo schermo
-asta("#6F8C5C", (668, 965), (728, 1090), 9); asta("#6F8C5C", (726, 975), (670, 1096), 9)          # la X dietro
-asta("#6F8C5C", (731, 848), (700, 958), 10); asta("#7F9E68", (762, 866), (742, 968), 10)          # i montanti dello schienale
-sagoma("#9FB683", (714, 829, 5), (773, 840, 5), (769, 864, 5), (709, 849, 5))                     # le due stecche
-sagoma("#9FB683", (706, 857, 5), (766, 870, 5), (763, 893, 5), (701, 877, 5))
-asta("#7F9E68", (638, 972), (718, 1112), 10); asta("#7F9E68", (736, 972), (660, 1116), 10)        # la X davanti
-sagoma("#9FB683", (606, 949, 5), (690, 944), (754, 961, 4), (679, 977))                           # il sedile
-sagoma("#8AAA73", (606, 949), (679, 977), (679, 989, 4), (608, 963, 4))
-sagoma("#7F9E68", (679, 977), (754, 961), (753, 972, 3), (679, 989, 3))
-for x0, x1 in ((632, 704), (660, 729)):
-    sagoma("#7F9E68", (x0, 948), (x0 + 5, 947), (x1 + 5, 968), (x1, 970))
+pezzo("sedia")   # pieghevole, girata verso il tavolino. Prima le gambe e lo schienale, poi il sedile che ne copre gli attacchi
+for alto, basso in (((668, 972), (750, 1096)), ((736, 964), (672, 1096))):      # la X dietro, più scura
+    asta("#6F8C5C", alto, basso, 9)
+for alto, basso in (((636, 964), (720, 1112)), ((700, 976), (638, 1112))):      # la X davanti
+    asta("#7F9E68", alto, basso, 10)
+for alto, basso in (((730, 842), (706, 956)), ((772, 856), (749, 964))):        # i montanti dello schienale, paralleli
+    asta("#7F9E68", alto, basso, 9)
+sagoma("#9FB683", (722, 828, 5), (781, 843, 5), (776, 866, 5), (717, 851, 5))   # le due stecche
+sagoma("#9FB683", (716, 857, 5), (775, 872, 5), (770, 895, 5), (711, 880, 5))
+A, B, C, D = (612, 950), (690, 940), (756, 958), (678, 975); giu = lambda p: (p[0], p[1] + 11)
+sagoma("#8AAA73", A, D, giu(D), (*giu(A), 4))                                   # spessore del sedile: stessi spigoli del piano
+sagoma("#7F9E68", D, C, (*giu(C), 4), giu(D))
+sagoma("#9FB683", A, B, C, D)
+tra = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+for t in (.34, .66):                                                            # le fessure tra le doghe, dentro il piano
+    p0, p1 = tra(A, B, t), tra(D, C, t)
+    sagoma("#8AAA73", tra(p0, p1, .05), tra(tra(A, B, t + .04), tra(D, C, t + .04), .05), tra(tra(A, B, t + .04), tra(D, C, t + .04), .95), tra(p0, p1, .95))
 
 # ---------- i ganci a S sotto la trave, uno per ogni posto appeso (x in unità della stanza) ----------
 def gancio(x):
