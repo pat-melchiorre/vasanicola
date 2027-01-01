@@ -75,7 +75,7 @@ const TERRA_LUC_OVER = `<g transform="translate(10.88 36.8) scale(0.082)"><mask 
 // Il vaso di una pianta: il vaso appeso può avere il suo ragnetto
 // il vaso appeso può avere il suo ragnetto, quello di terracotta la sua lucertola
 const potOf = g => !g.pot && g.snail ? "base:lumaca" : g.pot === "appeso" && g.spider ? "appeso:ragno" : g.pot === "terracotta" && g.lizard ? "terracotta:lucertola" : g.pot;
-// Vaso appeso (Recraft): macramè con anello in cima (y 1, dove arriva il cordino del gancio).
+// Vaso appeso (Recraft): macramè con anello in cima (da y 10,3, dove arriva il cordino del gancio).
 // Le corde sono allungate rispetto al disegno originale (il tratto tra i nodi in cima e quelli a metà è stirato in verticale,
 // l'anello solo spostato): così le foglie non arrivano all'attaccatura delle corde all'anello.
 // Il cordino di dietro resta dietro la pianta; i due davanti si ridisegnano sopra la pianta (APPESO_OVER, ritagliato sulle corde).

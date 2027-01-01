@@ -348,9 +348,9 @@ function renderRoom(){
     const shape = onFloor(sp, R.h) ? "ell" : "rect";
     const pos = `left:${pct(sp.x, ROOM_W)};top:${pct(sp.y, R.h)};width:${pct(sp.w * .8, ROOM_W)};height:0;padding-bottom:${pct(sp.w * .2, ROOM_W)}`;
     return `<span class="rspot ${shape}${busy.has(k) || clash(R, k, taken) ? " taken" : ""}" data-spot="${k}" style="${pos}"></span>`; }).join("");
-  // Il disegno del vaso appeso ha già i suoi cordini, che si uniscono in cima (y 1 su 132): dal gancio a lì scende un cordino solo
+  // Il disegno del vaso appeso ha già i suoi cordini, e in cima un anello (da y 10,3 su 132): il cordino scende dal gancio fin dentro l'anello
   const strings = open ? [...busy.keys()].map(k => R.spots[k]).filter(sp => sp && sp.hang).map(sp => {
-    const top = sp.y - sp.w * 1.1 * (.962 - 1 / 132);
+    const top = sp.y - sp.w * 1.1 * (.962 - 11.5 / 132);
     return `<path d="M${sp.x} ${sp.hang}V${top.toFixed(1)}" stroke="#b08968" stroke-width="1.2"/><circle cx="${sp.x}" cy="${sp.hang + 1.5}" r="2" fill="#b08968"/>`; }).join("") : "";
   // Sul tappeto ogni vaso ha la sua ombra (solo dove c'è una pianta): la disegniamo sotto i vasi, dentro l'illustrazione
   const shadows = open ? [...busy.entries()].filter(([k]) => R.spots[k] && ["tappeto", "pavimento", "sgabello", "panchetta", "tavolino"].includes(R.spots[k].on)).map(([k, i]) => { const sp = R.spots[k];
