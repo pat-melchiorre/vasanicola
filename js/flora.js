@@ -2232,6 +2232,6 @@ function virato(svg, { tinta, quanto, luce = 1, tetto = 255 }){
 }
 function spenta(fl, state, stage){
   // chi non sa piegarsi da solo si schiaccia e si inclina tutto insieme
-  const svg = fl.draw ? fl.draw(1, fl.stages ? state : state === "marcita" ? "fradicia" : state, stage) : `<g transform="translate(60 82) skewX(${state === "secca" ? -20 : 14}) scale(1 ${state === "secca" ? .84 : .66}) translate(-60 -82)">${fl.leaves}</g>`;
+  const svg = fl.draw ? fl.draw(1, fl.stages ? state : state === "marcita" ? "fradicia" : state, fl.stages ? stage : undefined) : `<g transform="translate(60 82) skewX(${state === "secca" ? -20 : 14}) scale(1 ${state === "secca" ? .84 : .66}) translate(-60 -82)">${fl.leaves}</g>`;
   return virato(svg, MORTA[state]);
 }
