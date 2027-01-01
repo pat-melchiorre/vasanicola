@@ -95,14 +95,18 @@ function genOdd(st){
   const known = knownPlants(st).filter(p => p !== "tillandsia");
   const shuffleArr = a => a.map(x => [x, Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
   const variants = [];
+  // why: perché l'intrusa è lei. rest: si aggiunge se hai indovinato. miss: se hai sbagliato, parla della pianta che hai toccato
+  const la = id => { const x = artOf(id) + PLANTS[id].name[0].toLowerCase() + PLANTS[id].name.slice(1); return x[0].toUpperCase() + x.slice(1); };
+  const miss = (o, odd, f) => Object.fromEntries(o.filter(p => p !== odd).map(p => [p, `${la(p)} invece ${f(PLANTS[p].care.thirsty)}, come le altre.`]));
+  const giorni = n => n === 1 ? "ogni giorno" : `ogni ${n} giorni circa`;
   const inn = known.filter(p => HOUSE.includes(p)), out = known.filter(p => OUTDOOR.includes(p));
-  if (inn.length >= 3 && out.length) variants.push(() => { const odd = exPick(out);
-    return { o:[...shuffleArr(inn).slice(0, 3), odd], a:odd, q:"Tre stanno bene in casa. Quale vuole vivere fuori?", why:`${PLANTS[odd].name}: sta meglio all’aria aperta. Le altre sono piante da appartamento.` }; });
+  if (inn.length >= 3 && out.length) variants.push(() => { const odd = exPick(out), o = [...shuffleArr(inn).slice(0, 3), odd];
+    return { o, a:odd, q:"Tre stanno bene in casa. Quale vuole vivere fuori?", why:`${la(odd)} sta meglio all’aria aperta.`, rest:"Le altre sono piante da appartamento.", miss:miss(o, odd, () => "è da appartamento") }; });
   const often = known.filter(p => exSoil(p) && PLANTS[p].care.thirsty <= 3), rare = known.filter(p => exSoil(p) && PLANTS[p].care.thirsty >= 12);
-  if (often.length >= 3 && rare.length) variants.push(() => { const odd = exPick(rare);
-    return { o:[...shuffleArr(often).slice(0, 3), odd], a:odd, q:"Tre bevono spesso. Quale si annaffia di rado?", why:`${PLANTS[odd].name} ha sete ogni ${PLANTS[odd].care.thirsty} giorni circa. Le altre ogni 2-3 giorni.` }; });
-  if (rare.length >= 3 && often.length) variants.push(() => { const odd = exPick(often);
-    return { o:[...shuffleArr(rare).slice(0, 3), odd], a:odd, q:"Tre reggono settimane senz’acqua. Quale beve spesso?", why:`${PLANTS[odd].name} ha sete ogni ${PLANTS[odd].care.thirsty} giorni circa. Le altre reggono anche due settimane.` }; });
+  if (often.length >= 3 && rare.length) variants.push(() => { const odd = exPick(rare), o = [...shuffleArr(often).slice(0, 3), odd];
+    return { o, a:odd, q:"Tre bevono spesso. Quale si annaffia di rado?", why:`${la(odd)} ha sete ${giorni(PLANTS[odd].care.thirsty)}.`, rest:"Le altre ogni 2-3 giorni.", miss:miss(o, odd, n => `beve spesso, ${giorni(n)}`) }; });
+  if (rare.length >= 3 && often.length) variants.push(() => { const odd = exPick(often), o = [...shuffleArr(rare).slice(0, 3), odd];
+    return { o, a:odd, q:"Tre reggono settimane senz’acqua. Quale beve spesso?", why:`${la(odd)} ha sete ${giorni(PLANTS[odd].care.thirsty)}.`, rest:"Le altre reggono anche due settimane.", miss:miss(o, odd, () => "regge anche due settimane") }; });
   if (!variants.length) return null;
   const v = exPick(variants)();
   return { t:"odd", ...v, key: v.q + v.a, o: shuffleArr(v.o), gen:true };   // stesso testo ma un'altra intrusa: è un'altra domanda

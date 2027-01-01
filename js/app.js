@@ -819,7 +819,7 @@ function showItem(){
       const right = num ? +k === it.a : it.t === "tf" ? (k === "true") === it.a : k === it.a;
       if (right) x.classList.add("ok"); else if (k === sel) x.classList.add("ko"); });
     app.querySelector(".qbody .blank")?.classList.add(ok ? "ok" : "ko");
-    feedback(ok, it.why, it.plant, it.lv || 1);
+    feedback(ok, it.t === "odd" ? `${it.why} ${ok ? it.rest : it.miss[sel]}` : it.why, it.plant, it.lv || 1);
   };
 }
 // Metti in ordine: tocchi i passaggi nell'ordine giusto; toccandone uno già messo, torna giù
@@ -894,6 +894,16 @@ function comboFx(){
   el.innerHTML = `<div class="cbin"><b>${n}</b><span>di fila!</span></div>${Array.from({ length: 10 }, (_, k) => `<i style="--a:${k * 36}deg"></i>`).join("")}`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
 }
+// La risposta giusta scritta nel riquadro di chi ha sbagliato: il riquadro copre le risposte in basso, e la spiegazione da sola
+// non dice quale andava scelta. Abbinamenti, ordine e giorni no: lì la soluzione si vede già sullo schermo.
+function rightAnswer(it){
+  const pic = it.t === "odd" || it.t === "id", txt = pic ? PLANTS[it.a].name
+    : it.t === "mc" || it.t === "err" || it.t === "cloze" ? it.o[it.a]
+    : it.t === "tf" ? (it.a ? "Vero" : "Falso")
+    : it.t === "water" ? (it.a === "annaffia" ? "Annaffio" : "Aspetto")
+    : it.t === "place" ? it.a.map(k => spotsOf(it)[k].t).join(" oppure ") : "";
+  return txt && `<div class="sright">${pic ? plantSVG(it.a, 46) : ""}<div><span>${it.t === "err" ? "L’errore era" : "Risposta giusta"}</span><b>${esc(txt)}</b></div></div>`;
+}
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
@@ -933,7 +943,7 @@ function feedback(ok, why, plant, lvl = 1){
   const dead = cur.t === "water" ? (cur.a === "aspetta" ? "marcita" : "secca") : cur.t === "slider" && cur._v !== undefined ? (cur._v < cur.a ? "marcita" : "secca")
     : [...qKey(cur)].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 2 ? "marcita" : "secca";
   const face = plant && PLANTS[plant] ? `<div class="splant ${ok ? "yay" : "nay"}">${plantSVG(plant, 64, ok ? "sana" : dead === "marcita" ? "fradicia" : "appassita")}</div>` : `<div class="smascot">${mascot(52, ok ? "happy" : "sad")}</div>`;
-  sh.innerHTML = `<div class="shead">${face}<h3>${title}</h3></div><p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
+  sh.innerHTML = `<div class="shead">${face}<h3>${title}</h3></div>${ok ? "" : rightAnswer(cur)}<p>${esc(why || "")}</p>${discovery}<button class="btn ${ok ? "" : "bad"}" id="cont">Continua</button>`;
   requestAnimationFrame(() => sh.classList.add("show"));
   setTimeout(() => fillBars(sh), cssMs("--t-slow"));
   document.getElementById("check").style.visibility = "hidden";
