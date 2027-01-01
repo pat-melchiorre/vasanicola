@@ -67,8 +67,7 @@ def segno(f, **m):
     if f.get("spesso"): return f'<path fill="none" stroke="{f["fill"]}" stroke-width="{num(f["spesso"] * k, 0 if app else 1)}" stroke-linecap="round" d="{d}"/>'
     if app and t == "cielo": return f'<path class="rsky" fill="%SKY%" d="{d}"/>'
     if app and t == "albero": return f'<path class="rtree" data-c="{f["fill"]}" fill="%TREE{f["fill"]}%" d="{d}"/>'
-    classe = ' class="rbulb"' if f.get("lamp") else ' class="rflame"' if f.get("fiamma") else ""
-    return f'<path{classe} fill="{f["fill"]}"{o} d="{d}"/>'
+    return f'<path fill="{f["fill"]}"{o} d="{d}"/>'
 def gruppo(nome, sposta=(0, 0), filtro=lambda f: True):
     x, y = sposta; c = 3559 / 360; return "".join(segno(f, k=K, sx=x * c, sy=y * c, dec=0) for f in PEZZI[nome] if filtro(f))
 
