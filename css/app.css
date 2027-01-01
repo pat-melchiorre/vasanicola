@@ -1412,6 +1412,7 @@ main.pagein{animation:pageFade var(--t-base) ease-out}
 main.serram{padding:0 !important}
 .serrafull{padding:0}
 .serrafull .shead{position:fixed;top:0;left:0;right:0;max-width:460px;margin:0 auto;z-index:var(--z-bar);box-sizing:border-box;align-items:center}
+.serrafull .shead h1{text-shadow:0 1px 0 var(--veil-3)}
 .serrafull .rwrap{position:fixed;top:0;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;border-radius:0;z-index:0;height:auto !important}
 .serrafull .rwrap.wide{max-width:none}
 .serrafull .rwrap .rbook{display:none}
@@ -1431,9 +1432,12 @@ main.serram{padding:0 !important}
 .tabs button svg{filter:drop-shadow(2.2px 0 0 #fff) drop-shadow(-2.2px 0 0 #fff) drop-shadow(0 2.2px 0 #fff) drop-shadow(0 -2.2px 0 #fff)}
 .tabs button:not([aria-current="page"]) svg{filter:saturate(.85) drop-shadow(2.2px 0 0 #fff) drop-shadow(-2.2px 0 0 #fff) drop-shadow(0 2.2px 0 #fff) drop-shadow(0 -2.2px 0 #fff)}
 
-/* ---- Serra: titolo e gocce (.sechead) sullo sfondo, dove stanno nelle altre sezioni; il taccuino sotto a destra ---- */
-.serrafull .shead{display:block;padding:calc(env(safe-area-inset-top,0px) + var(--s-2) + var(--s-5)) var(--s-4) 0;pointer-events:none}
+/* ---- Serra: riquadro bianco in alto con titolo e gocce, il taccuino sotto a destra ---- */
+.serrafull .shead{display:block;padding:calc(env(safe-area-inset-top,0px) + var(--s-3)) var(--s-3) 0;pointer-events:none}
 .serrafull .shead > *{pointer-events:auto}
+.hbox{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);background:var(--bg);border-radius:var(--r-xl);padding:var(--s-3) var(--s-3) var(--s-3) var(--s-5);box-shadow:var(--shadow-float)}
+.serrafull .hbox h1{margin:0;text-shadow:none}
+.hbox .pill{height:38px;box-sizing:border-box;padding:0 var(--s-3);gap:var(--s-1);flex:none}
 .serrafull .hbook{margin:var(--s-2) 0 0 auto}
 
 /* Balcone in costruzione: come le pagine non ancora scoperte dell'erbario (fondo trasparente, tratteggio grigio), niente verdino */

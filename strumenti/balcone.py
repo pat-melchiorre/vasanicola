@@ -56,7 +56,7 @@ striscia("#F7DAAC", 760, 1200); striscia("#EFC690", 789, 815); striscia("#EFC690
 # ---------- battiscopa, pavimento e le ombre dei mobili ----------
 pezzo("pavimento")
 striscia("#E2A161", 1180, 1189); striscia("#D99253", 1189, 1216); striscia("#EEB06A", 1215, 6000); righe("#E4A15D", 1248, 40)
-for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (906, 1219, 92, 17)):      # sgabello, tavolino, sedia
+for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (892, 1214, 100, 19)):      # sgabello, tavolino, sedia
     ellisse("#B86428", x, y, rx, ry, opacity=.25)
 
 # ---------- tappeto: azzurro, per staccare dal legno e dal bottone verde ----------
@@ -64,9 +64,9 @@ pezzo("tappeto")
 tavola("#6F9AB5", "100,1292,24 922,1292,24 1012,1477,20 2,1477,20"); tavola("#8FBACF", "100,1292,24 922,1292,24 1009,1471,20 5,1471,20")
 tavola("#F7DAAC", "136,1307,13 888,1307,13 958,1450,13 60,1450,13"); tavola("#8FBACF", "150,1316,11 875,1316,11 938,1439,11 81,1439,11")
 
-# ---------- la tettoia: copertura liscia fino in cima allo schermo, trave, due pali ai lati fino al davanzale ----------
+# ---------- la tettoia: la trave, il cui colore arriva fino in cima allo schermo, due pali ai lati fino al davanzale ----------
 pezzo("pergola")
-striscia("#E2A161", -LARGO, 44)
+striscia("#CA7E45", -LARGO, 44)
 CAMPATA = 976          # distanza tra un palo e l'altro: i primi due stanno ai bordi, gli altri si vedono sugli schermi larghi
 FINE = 786             # il davanzale: i pali ci si appoggiano
 for k in range(-3, 5):
@@ -105,19 +105,26 @@ ellisse("#B4703E", *P(568, 870), 111 * 1.303, 16 * 1.303); rett("#B4703E", *P(45
 ellisse("#DD9C5C", *P(568, 860), 111 * 1.303, 14 * 1.303)
 
 pezzo("sedia")   # pieghevole, girata verso il tavolino. Prima le gambe e lo schienale, poi il sedile che ne copre gli attacchi
-for alto, basso in (((668, 972), (750, 1096)), ((736, 964), (672, 1096))):      # la X dietro, più scura
-    asta("#6F8C5C", alto, basso, 9)
-for alto, basso in (((636, 964), (720, 1112)), ((700, 976), (638, 1112))):      # la X davanti
-    asta("#7F9E68", alto, basso, 10)
+A, B, C, D = (612, 950), (690, 940), (756, 958), (678, 975)                   # il sedile: davanti A e D, dietro B e C
+ALTA = 138                                                                    # quanto scende ogni gamba sotto il suo angolo
+tra = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+piede = lambda p: (p[0], p[1] + ALTA)                                         # il pavimento è il sedile spostato in giù: stessa prospettiva
+for davanti, dietro, colore in ((A, B, "#6F8C5C"), (D, C, "#7F9E68")):        # prima il fianco lontano, poi quello vicino
+    a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12)
+    for alto, basso in ((b, piede(a)), (a, piede(b))):                        # la X del fianco
+        asta(colore, alto, basso, 9)
+# il traverso che unisce i due fianchi, vicino ai piedi davanti
+def lungo(davanti, dietro): a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12); return tra(b, piede(a), .84)
+(x0, y0), (x1, y1) = lungo(A, B), lungo(D, C)
+sagoma("#6F8C5C", (x0, y0 - 3), (x1, y1 - 3), (x1, y1 + 3), (x0, y0 + 3))
 for alto, basso in (((730, 842), (706, 956)), ((772, 856), (749, 964))):        # i montanti dello schienale, paralleli
     asta("#7F9E68", alto, basso, 9)
 sagoma("#9FB683", (722, 828, 5), (781, 843, 5), (776, 866, 5), (717, 851, 5))   # le due stecche
 sagoma("#9FB683", (716, 857, 5), (775, 872, 5), (770, 895, 5), (711, 880, 5))
-A, B, C, D = (612, 950), (690, 940), (756, 958), (678, 975); giu = lambda p: (p[0], p[1] + 11)
+giu = lambda p: (p[0], p[1] + 11)
 sagoma("#8AAA73", A, D, giu(D), (*giu(A), 4))                                   # spessore del sedile: stessi spigoli del piano
 sagoma("#7F9E68", D, C, (*giu(C), 4), giu(D))
 sagoma("#9FB683", A, B, C, D)
-tra = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
 for t in (.34, .66):                                                            # le fessure tra le doghe, dentro il piano
     p0, p1 = tra(A, B, t), tra(D, C, t)
     sagoma("#8AAA73", tra(p0, p1, .05), tra(tra(A, B, t + .04), tra(D, C, t + .04), .05), tra(tra(A, B, t + .04), tra(D, C, t + .04), .95), tra(p0, p1, .95))

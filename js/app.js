@@ -1347,8 +1347,8 @@ function renderNegozio(){
 const serraView = () => S.serraView === "elenco" ? "elenco" : "stanza";
 function renderSerra(){
   const empty = !S.garden.length;
-  // La stanza (o il balcone) occupa tutto lo schermo; in alto titolo e gocce sullo sfondo, come nelle altre sezioni, e sotto il taccuino
-  return `<section class="sec serrafull"><div class="shead"><div class="sechead"><h1>La tua serra</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
+  // La stanza (o il balcone) occupa tutto lo schermo; in alto un riquadro bianco con titolo e gocce, sotto il taccuino
+  return `<section class="sec serrafull"><div class="shead"><div class="hbox"><h1>La tua serra</h1><span class="pill water" id="pGocce" role="img" aria-label="${S.gocce} gocce">${ILL.drop}${S.gocce}</span></div><button class="hbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button></div>
     ${renderRoom()}</section>`;
 }
 let pickArea = "casa";
