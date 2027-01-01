@@ -2208,7 +2208,7 @@ function ciclamino(stadio, droop, state){
   let terra = "";
   const fiore = (F, i) => {
     const cima = F.m[F.m.length - 1], arco = d ? arcoStelo(F.m, lato(F.m) * (F.boccio ? 45 : 68 + (i % 3) * 9) * d, true) : null, stelo = d ? arco.piega(F.s) : F.s;
-    if (giu.includes(F)) { const n = giu.indexOf(F); terra += caduto(F.testa, { c: cima, giu: [bx + (n % 2 ? 1 : -1) * (235 + Math.floor(n / 2) * 70), by + 245 - (n % 3) * 6, (n % 2 ? 1 : -1) * (100 + n * 9), .8] }); return stelo; }
+    if (giu.includes(F)) { const n = giu.indexOf(F); terra += caduto(F.testa, { c: cima, giu: [bx + (n % 2 ? 1 : -1) * (150 - Math.floor(n / 2) * 55), by - 12 - (n % 3) * 7, (n % 2 ? 1 : -1) * (100 + n * 9), .7] }); return stelo; }
     return stelo + (d ? arco.porta(F.testa, cima) : F.testa);
   };
   const dietro = C.foglie.filter(f => f.dietro).map(foglia).join(""), steli = C.fiori.map(fiore).join(""), avanti = C.foglie.filter(f => !f.dietro).map(foglia).join("");
