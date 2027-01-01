@@ -5,7 +5,7 @@ Foglie e petali si scrivono con pochi numeri (dove arriva la punta e quanto sono
 la forma la fa un profilo solo, e da quello escono bordo chiaro, interno, ombra e spessore."""
 import sys; sys.path.insert(0, 'strumenti')
 import numpy as np
-from stadi import Stadio, foglia, fiore, costruisci, scrivi
+from stadi import Stadio, Ritaglio, sagoma, foglia, fiore, costruisci, scrivi, FOGLIA, PETALO
 
 SRC = sys.argv[1]
 K = .145
@@ -14,17 +14,6 @@ TONI = dict(luce=("#EAEC7E", "#CDD95A", "#ABBE56"), media=("#DFE573", "#BFCE55",
             sotto=("#B6C85C", "#ABBE56", "#9BB04C"))   # le foglie in fondo, senza bordo chiaro
 SPESSORE, STELO, SEPALO, SEPALO2 = "#A9BC50", "#8EA744", "#A6BC50", "#93AB48"
 PETALI = ("#D986BD", "#CE77B1", "#E093C6"); GOLA, LUCIDO = "#FBEFE6", "#E3A6D0"
-
-FOGLIA = [(0, .16), (.16, .32), (.34, .58), (.52, .84), (.7, 1), (.84, .93), (.94, .66), (.985, .36), (1, 0)]   # (quanto lontano dal centro, mezza larghezza)
-PETALO = [(0, .22), (.25, .55), (.5, .85), (.7, 1), (.85, .9), (.95, .62), (1, 0)]
-
-def sagoma(da, a, mezza, profilo, inizio=0, fine=1, lato=0):
-    """il contorno (punti "~x,y", tutti morbidi) di una foglia o un petalo dal punto da alla punta a.
-    inizio e fine: quale tratto dell'asse occupa; lato: di quanto è spostato di fianco, in mezze larghezze"""
-    da, a = np.array(da, float), np.array(a, float); v = a - da; L = np.hypot(*v); u = v / L; n = np.array([-u[1], u[0]])
-    P = lambda t, w: da + u * L * (inizio + t * (fine - inizio)) + n * mezza * (w + lato)
-    giro = [P(t, w) for t, w in profilo] + [P(t, -w) for t, w in profilo[-2::-1]]
-    return " ".join("~%.1f,%.1f" % tuple(p) for p in giro)
 
 def segni_foglia(s, f, vista, piena, nascosta):
     R = s.R; chiaro, dentro, ombra = TONI[f["tono"]]
@@ -41,12 +30,6 @@ def testa(s, f):
         R.forma("p", "", testo); R.forme[-1][1] = colore; R.fissi.add(id(R.forme[-1][2]))
     for testo, colore in f["petali"]: colora(testo, colore)
     for testo, colore in f["sopra"]: colora(testo, colore)
-
-class Ritaglio:
-    """le misure lette su un ritaglio ingrandito tre volte -> punti dell'immagine"""
-    def __init__(r, ox, oy, centro): r.o = np.array([ox, oy], float); r.centro = r.p(centro)
-    def p(r, q): return r.o + np.array(q, float) / 3
-    def linea(r, q): return " ".join("%.1f,%.1f" % tuple(r.p(t)) for t in q)
 
 def nuovo(nome, r): s = Stadio(SRC, nome); s.r = r; s.gocce = []; return s
 

@@ -13,11 +13,6 @@ const PROVV = (() => {
   const cuore = (h, k, c, d, segno = "") => filo(`M0 0V${-h}`, d, 2) + at(0, -h, p("M0 5C-5 9 -14 6 -14 -3C-14 -12 -5 -18 0 -23C5 -18 14 -12 14 -3C14 6 5 9 0 5z", c) + p("M0 5C5 9 14 6 14 -3C14 -12 5 -18 0 -23z", d) + segno, 0, k);
   const goccia = (l, w, c, d) => p(`M0 0C${-w} ${-l * .3} ${-w} ${-l * .75} 0 ${-l}C${w} ${-l * .75} ${w} ${-l * .3} 0 0z`, c) + p(`M0 0C${w} ${-l * .3} ${w} ${-l * .75} 0 ${-l}z`, d);
 
-  const utricularia = (() => {
-    const coniglio = h => filo(`M0 0C${h * .06} ${-h * .5} ${-h * .05} ${-h * .8} 0 ${-h}`, "#8AA860", 1.5) + at(0, -h, el(-2.2, -6, 1.8, 4.6, "#D8CCF4", -12) + el(2.2, -6, 1.8, 4.6, "#D8CCF4", 12) + el(0, 1.4, 5.8, 4.6, "#E6DEFA") + el(0, .2, 2, 1.5, "#F2C230") + el(0, 4.4, 3.6, 1.2, "#B39BE3"));
-    const tappeto = Array.from({ length: 30 }, (_, k) => el(34 + (k * 37 % 53), 83 + (k * 13 % 5), 3.4, 2.2, k % 3 ? "#7DB84F" : "#99CC66", k * 47 % 60 - 30)).join("");
-    return [[0, 0, 0, tappeto, 0], ...[[60, -2, 47], [50, -9, 40], [70, 9, 42], [43, -18, 31], [77, 18, 32], [55, -4, 29], [66, 5, 27], [38, -24, 21], [82, 24, 21]].map(([x, r, h]) => [x, 86, r, coniglio(h), 1.1])];
-  })();
   const anthurium = (() => {
     const f = (h, k) => cuore(h, k, "#3A9458", "#2C7C48");
     const spata = h => filo(`M0 0V${-h}`, "#4E8F4A", 2.2) + at(0, -h, p("M0 5C-5 9 -13 6 -13 -3C-13 -11 -5 -16 0 -21C5 -16 13 -11 13 -3C13 6 5 9 0 5z", "#E8404A") + p("M0 5C5 9 13 6 13 -3C13 -11 5 -16 0 -21z", "#D02F3C") + el(1.5, -4, 2.2, 7.5, "#F8D766", 14));
@@ -51,7 +46,7 @@ const PROVV = (() => {
     return [[0, 0, 0, filo("M58 88C52 76 72 70 66 58C61 49 54 46 58 32", "#84654A", 9) + filo("M66 62C76 60 82 56 86 52M62 52C52 52 44 50 38 46M58 88C50 88 46 89 42 90M60 88C68 87 74 89 78 90", "#84654A", 4.6) + filo("M56 84C53 76 68 70 64 60", "#9C7C5C", 2.4), 0],
       [58, 30, 0, at(0, -4, nuvola(21, 12)), .2], [36, 44, 0, nuvola(17, 9), .2], [87, 50, 0, nuvola(17, 9), .2], [70, 42, 0, nuvola(13, 7), .2]];
   })();
-  return { utricularia, anthurium, stella, giada, rosario, platicerio, olmo };
+  return { anthurium, stella, giada, rosario, platicerio, olmo };
 })();
 Object.entries(PROVV).forEach(([id, pezzi]) => { FLORA[id] = { draw: droop => pezzi.map(([x, y, a, html, cede = 1]) => {
   const giu = Math.max(-112, Math.min(112, a + (a < 0 ? -1 : 1) * 46 * droop * cede));   // mai oltre il bordo del vaso

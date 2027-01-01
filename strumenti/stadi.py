@@ -25,6 +25,24 @@ class Stadio:
         """esegue fa() e restituisce le forme aggiunte"""
         n = len(s.R.forme); fa(); return s.R.forme[n:]
 
+FOGLIA = [(0, .16), (.16, .32), (.34, .58), (.52, .84), (.7, 1), (.84, .93), (.94, .66), (.985, .36), (1, 0)]   # (quanto lontano dal centro, mezza larghezza)
+PETALO = [(0, .22), (.25, .55), (.5, .85), (.7, 1), (.85, .9), (.95, .62), (1, 0)]
+
+def sagoma(da, a, mezza, profilo, inizio=0, fine=1, lato=0, piega=0):
+    """il contorno (punti "~x,y", tutti morbidi) di una foglia o un petalo dal punto da alla punta a.
+    inizio e fine: quale tratto dell'asse occupa; lato: di quanto è spostato di fianco, in mezze larghezze;
+    piega: quanto si incurva l'asse a metà, sempre in mezze larghezze"""
+    da, a = np.array(da, float), np.array(a, float); v = a - da; L = np.hypot(*v); u = v / L; n = np.array([-u[1], u[0]])
+    P = lambda t, w: da + u * L * (inizio + t * (fine - inizio)) + n * mezza * (w + lato + piega * np.sin(np.pi * (inizio + t * (fine - inizio))))
+    giro = [P(t, w) for t, w in profilo] + [P(t, -w) for t, w in profilo[-2::-1]]
+    return " ".join("~%.1f,%.1f" % tuple(p) for p in giro)
+
+class Ritaglio:
+    """le misure lette su un ritaglio ingrandito (k volte) -> punti dell'immagine"""
+    def __init__(r, ox, oy, centro, k=3): r.o = np.array([ox, oy], float); r.k = k; r.centro = r.p(centro)
+    def p(r, q): return r.o + np.array(q, float) / r.k
+    def linea(r, q): return " ".join("%.1f,%.1f" % tuple(r.p(t)) for t in q)
+
 def foglia(s, contorno, gambo, dietro=False, **altro):   # ferma=1: non ruota, si schiaccia soltanto (una massa di foglie alla base)
     s.foglie.append(dict(contorno=contorno, gambo=linea(gambo), dietro=dietro, **altro))
 def fiore(s, stelo, petali, **altro):
