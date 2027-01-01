@@ -181,9 +181,9 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   // da morta: chi ha un disegno suo (dry da secca, rot da marcita) usa quello; il moncherino generico resta per i disegni vecchi e per le piantine
   // chi ha un disegno suo anche da giovane (young: la tillandsia) lo usa al posto di seme, germoglio e piantina generici
   if (fl && fl.young && stage !== "adulta") return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${fl.young(stage, droop, state)}</g>`)}${potSvg}</svg>`;
-  if ((state === "secca" || state === "marcita") && fl && stage === "adulta") {
+  if ((state === "secca" || state === "marcita") && fl && (fl.stages ? stage !== "seme" && stage !== "germoglio" : stage === "adulta")) {
     const suo = state === "secca" ? fl.dry : fl.rot;   // disegno suo, oppure la pianta di sempre crollata e spenta
-    return `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${suo ? fl.draw(1, state) : spenta(fl, state)}</g>`)}${potSvg}</svg>`;
+    return `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${suo ? fl.draw(1, state, stage) : spenta(fl, state, stage)}</g>`)}${potSvg}</svg>`;
   }
   if (state === "secca") return `${open()}${potBack}${potSvg}${P(`<ellipse cx="60" cy="80" rx="7" ry="5" fill="#8a5a2b"/><path d="M60 76c0-6 4-9 8-9-1 5-4 8-8 9z" fill="#9db86a" opacity=".85"/>`)}</svg>`;
   if (state === "marcita") return `${open()}${potBack}${potSvg}${P(`<path d="M60 84c-1-6-6-9-14-9" stroke="#5e5130" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="80" rx="11" ry="4" transform="rotate(-12 44 80)" fill="#6f6a35"/><ellipse cx="74" cy="81" rx="10" ry="3.5" transform="rotate(10 74 81)" fill="#5f5a2e"/><ellipse cx="60" cy="80" rx="6" ry="4" fill="#8a5a2b"/>`)}</svg>`;
@@ -191,8 +191,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   const wrap = inner => `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${lift(inner)}</g>`)}${potSvg}</svg>`;
   if (stage === "seme") return wrap(shift(`<ellipse cx="60" cy="83" rx="5" ry="3.6" fill="#8a5a2b"/><path d="M58 81l2 2 2-3" stroke="#c99a5b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`));
   if (stage === "germoglio") return wrap(shift(`<path d="M60 86V68" stroke="#3f8f4e" stroke-width="3" stroke-linecap="round"/><ellipse cx="53" cy="66" rx="7" ry="4" transform="rotate(-25 53 66)" fill="#5cc875"/><ellipse cx="67" cy="66" rx="7" ry="4" transform="rotate(25 67 66)" fill="#4fb867"/>`));
-  const leaves = fl.draw ? fl.draw(droop, state) : fl.leaves;
-  return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}</svg>`;
+  const leaves = fl.draw ? fl.draw(droop, state, stage) : fl.leaves;
+  return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" && !fl.stages ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}</svg>`;
 }
 // Le bocche felici della mascotte, tutte come una curva con gli stessi punti (inizio, due maniglie, fine): così
 // nell'onboarding si passa da una all'altra. Aperta (col pieno), chiusa in una linea, sorriso a bocca chiusa.

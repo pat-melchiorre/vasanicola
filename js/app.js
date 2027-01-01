@@ -192,17 +192,29 @@ const GROW_DAYS = { basilico:6, menta:6, petunia:8, felce:12, spatifillo:10, cal
   alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40,
   ciclamino:25, viola:8, pinguicula:20, utricularia:14, anthurium:25, stella:20, giada:30, rosario:18, platicerio:35, olmo:45 };
 const STAGES = [[.15, "seme", "Seme"], [.45, "germoglio", "Germoglio"], [1, "piantina", "Piantina"]];
+// Rigogliosa: solo per chi ha il disegno apposta (FLORA.stages). Serve una settimana da adulta senza mai sete né troppa acqua;
+// alla prima trascuratezza torna adulta e il conto riparte
+const RICH_DAYS = 7;
+const drawStage = g => g.rich ? "rigogliosa" : stageOf(g);
+function settleRich(){
+  S.garden.forEach(g => {
+    if (!FLORA[g.plant]?.stages) return;
+    if (g.dead || g.growAt || g.em || plantState(g) !== "sana") { delete g.goodSince; if (!g.dead) delete g.rich; return; }
+    g.goodSince ||= now();
+    if (!g.rich && daysSince(g.goodSince) >= RICH_DAYS) { g.rich = true; cheers.push(`${nameOf(g)} è rigogliosa: una settimana senza un solo errore. Sospetto.`); }
+  });
+}
 const growDays = g => GROW_DAYS[g.plant] || 10;
 const growFrac = g => g.growAt ? (now() - g.growAt) / (growDays(g) * DAY) : 1;
 // Stadio attuale: "adulta" se non sta crescendo, altrimenti il primo stadio la cui soglia non è ancora superata
 function stageOf(g){ const f = growFrac(g); const st = STAGES.find(([t]) => f < t); return st ? st[1] : "adulta"; }
 // la tillandsia non passa da seme e germoglio: parte già pianta, piccolissima
 const STAGE_NAMES = { tillandsia: { seme:"Piccolissima", germoglio:"Piccola" } };
-const stageLabel = g => (STAGE_NAMES[g.plant] || {})[stageOf(g)] || (STAGES.find(([, k]) => k === stageOf(g)) || [,, "Adulta"])[2];
+const stageLabel = g => g.rich ? "Rigogliosa" : (STAGE_NAMES[g.plant] || {})[stageOf(g)] || (STAGES.find(([, k]) => k === stageOf(g)) || [,, "Adulta"])[2];
 function settleGrowth(){
   S.garden.forEach(g => { if (!g.dead && g.growAt && growFrac(g) >= 1) { delete g.growAt; cheers.push(g.again ? `${nameOf(g)} è di nuovo una pianta adulta: il ciclo della vita ricomincia, in vaso.` : `${nameOf(g)} è una pianta adulta, cresciuta da seme senza nemmeno un tutorial su YouTube.`); delete g.again; } });
 }
-function kill(g, cause, note, at){ delete g.growAt; g.diedAt = Math.min(at || now(), now()); g.dead = true; g.cause = cause; g.note = note || null; delete g.em; if (g.nick) { g.rip = g.nick; delete g.nick; } }
+function kill(g, cause, note, at){ if (FLORA[g.plant]?.stages) g.diedAs = drawStage(g); delete g.rich; delete g.goodSince; delete g.growAt; g.diedAt = Math.min(at || now(), now()); g.dead = true; g.cause = cause; g.note = note || null; delete g.em; if (g.nick) { g.rip = g.nick; delete g.nick; } }
 // Ogni giorno passato, ogni pianta sana senza emergenze ha una probabilità di averne una.
 // Si scelgono solo problemi di cui hai già fatto la casella, così la cura la conosci (o dovresti).
 const EM = { chance:.1, maxActive:2, deadline:7, calm:4, cureGocce:3, cureXp:5 };
@@ -286,7 +298,7 @@ function fingerScene(g){
   // Pianta e pezzi davanti (over) usano la stessa T, così tutto combacia.
   const sy = pd.soil || 85, s = 130 / ((model && FX_POTW[model]) || 56.8), T = `translate(${r1(100 - 60 * s)} ${r1(74.5 - sy * s)}) scale(${s.toFixed(4)})`;
   // a radice nuda: prima fondo e radici, poi il dito, poi il vetro
-  const pot = nude ? `<g transform="${T}">${pd.back}<g transform="translate(0 ${r1(sy - 86)})">${nude(plantState(g), stageOf(g))}</g></g>` : `<g transform="${T}">${soilTint(pd.back + pd.front, model, soil)}</g>` +
+  const pot = nude ? `<g transform="${T}">${pd.back}<g transform="translate(0 ${r1(sy - 86)})">${nude(plantState(g), drawStage(g))}</g></g>` : `<g transform="${T}">${soilTint(pd.back + pd.front, model, soil)}</g>` +
     (kind === "secca" ? `<path d="M70 72l6 2-3 2M120 71l-5 3 4 2" stroke="#7d5f3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>` : "");
   // i pezzi del vaso che stanno davanti a pianta e dito: le due corde davanti del vaso appeso (il dito passa dietro),
   // la lucertola, la lumachina
@@ -303,7 +315,7 @@ function fingerScene(g){
   const clip = `<clipPath id="fxSoil"><path d="M-200-300H400V${cut}H-200z"/></clipPath>`;
   // La pianta c'è, davanti al dito (il dito passa tra le foglie e affonda nella terra): è il suo disegno senza vaso,
   // con la stessa T del vaso (plantSVG la mette già sul terriccio di quel vaso, rimpicciolita nel vaso appeso).
-  const plant = plantSVG(g.plant, 100, plantState(g), stageOf(g), model, true)
+  const plant = plantSVG(g.plant, 100, plantState(g), drawStage(g), model, true)
     .replace(new RegExp(`<svg [^>]*?viewBox="${PLANT_VB}"`), `<svg x="${r1(100 - 60 * s)}" y="${r1(74.5 - sy * s)}" width="${r1(120 * s)}" height="${r1(132 * s)}" viewBox="0 0 120 132" overflow="visible"`);
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${clip}${pot}${finger}${bumps}${plant}${front}</svg>`;
   const fx = document.createElement("div");
@@ -332,7 +344,7 @@ function shakeScene(g){
   const swish = `<g class="fx-swish" fill="none" stroke="var(--ink-2)" stroke-width="2.4" stroke-linecap="round" opacity=".5"><path d="M40 70q-8 16 0 32M30 76q-5 10 0 20"/><path d="M160 70q8 16 0 32M170 76q5 10 0 20"/></g>`;
   // la pianta senza il suo <svg> esterno, dentro un <g>: un <svg> annidato non si lascia ruotare dalle animazioni CSS.
   // Con il suo supporto (la corteccia della tillandsia): è il suo vaso, e si scuote tutto insieme
-  const raw = plantSVG(g.plant, 100, plantState(g), stageOf(g), null, false);
+  const raw = plantSVG(g.plant, 100, plantState(g), drawStage(g), null, false);
   const plant = `<g transform="translate(10 -40) scale(1.5)">${raw.slice(raw.indexOf(">") + 1, raw.lastIndexOf("</svg>"))}</g>`;
   const art = `<svg viewBox="0 0 200 190" overflow="visible" aria-hidden="true">${swish}<g class="fx-shake">${plant}</g>${fall}</svg>`;
   const fx = document.createElement("div");
@@ -483,7 +495,7 @@ function tabbar(){
   return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("profilo","Profilo",ILL.me)}</nav>`;
 }
 function render(){
-  settleDeaths(); settleGrowth(); settleEmergencies(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); ricTick(); save();
+  settleDeaths(); settleGrowth(); settleEmergencies(); settleRich(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); ricTick(); save();
   // un toast per evento: escono in pila uno dopo l'altro
   if (cheers.length && S.onboarded) { const list = cheers; cheers = []; list.forEach((m, k) => setTimeout(() => toast(m), 300 + k * 150)); }
   if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), 300); }
@@ -551,7 +563,7 @@ function renderWelcome(alert = false){
   const ems = alert ? emPlants().sort((x, y) => emLeft(x.g) - emLeft(y.g)) : [];
   const rows = ems.length ? `<div class="wems">${ems.map(({ g, i }) => {
     const left = emLeft(g);
-    return `<button class="wem" data-wem="${i}">${plantSVG(g.plant, 48, plantState(g), stageOf(g), potOf(g))}<span><b>${esc(nameOf(g))}</b>${esc(EMERG[g.em.id].title)}<small>${left === 1 ? "Ultimo giorno" : `Ancora ${left} giorni`}</small></span>${IC("alert")}</button>`;
+    return `<button class="wem" data-wem="${i}">${plantSVG(g.plant, 48, plantState(g), drawStage(g), potOf(g))}<span><b>${esc(nameOf(g))}</b>${esc(EMERG[g.em.id].title)}<small>${left === 1 ? "Ultimo giorno" : `Ancora ${left} giorni`}</small></span>${IC("alert")}</button>`;
   }).join("")}</div>` : "";
   app.innerHTML = `<section class="welcome"><div class="wbody">
     <div class="wsay">${esc(says[Math.floor(Math.random() * says.length)])}</div>
@@ -1279,7 +1291,7 @@ function slotCard(g, i){
   return `<div class="slot plant${em ? " alarm" : ""}">
     ${!g.dead && !potBlock(g.plant) ? `<button class="corner left" data-pot="${i}" aria-label="Cambia vaso">${IC("pot")}</button>` : ""}
     <button class="corner" data-gift="${i}" aria-label="${g.dead ? "Libera il posto" : `Regala ${esc(nameOf(g))}`}">${g.dead ? IC("trash") : IC("gift")}</button>
-    <div class="sart">${plantSVG(g.plant, 92, st, g.dead ? "adulta" : stageOf(g), potOf(g))}</div>
+    <div class="sart">${plantSVG(g.plant, 92, st, g.dead ? g.diedAs || "adulta" : drawStage(g), potOf(g))}</div>
     <div class="sinfo">
       <div class="namerow"><h3>${esc(nameOf(g))}</h3>${g.dead ? "" : `<button class="nick" data-nick="${i}" aria-label="Dai un soprannome a ${esc(nameOf(g))}">${IC("pencil")}</button>`}</div>
       ${g.nick ? `<span class="species">${p.name}</span>` : ""}
@@ -1578,7 +1590,7 @@ app.addEventListener("click", e => {
       el.classList.add("fade"); setTimeout(() => { el.innerHTML = restLine(g, i); el.classList.remove("fade"); }, 300); }, FEEL_MS + 50);
     return;
   }
-  if (t.dataset.replant !== undefined) { const g = S.garden[+t.dataset.replant]; S.gocce -= RULES.replantCost; g.dead = false; g.cause = null; g.note = null; g.rip = null; g.bornAt = now(); g.growAt = now(); g.again = true; g.mile = 0; g.diedAt = null; g.wet = 0; g.wateredAt = now(); render(); toast(`Il seme è a terra. Ci vorranno circa ${growDays(g)} giorni per tornare adulta. Seconda vita, stessa persona responsabile.`); return; }
+  if (t.dataset.replant !== undefined) { const g = S.garden[+t.dataset.replant]; S.gocce -= RULES.replantCost; g.dead = false; delete g.diedAs; g.cause = null; g.note = null; g.rip = null; g.bornAt = now(); g.growAt = now(); g.again = true; g.mile = 0; g.diedAt = null; g.wet = 0; g.wateredAt = now(); render(); toast(`Il seme è a terra. Ci vorranno circa ${growDays(g)} giorni per tornare adulta. Seconda vita, stessa persona responsabile.`); return; }
   if (t.dataset.ztop !== undefined) return zoneTop(t);
   if (t.dataset.level) return openLevel();
   if (t.dataset.streak) return openStreak();
@@ -1648,7 +1660,7 @@ function tryWater(i){
   return water(g, level);
 }
 function water(g, level){
-  S.gocce -= waterCostOf(g); g.wateredAt = now(); g.wet = level; felt.delete(g);
+  settleRich(); S.gocce -= waterCostOf(g); g.wateredAt = now(); g.wet = level; felt.delete(g); settleRich();   // prima: se aveva sete il conto riparte; dopo: se l’hai affogata pure
   sfx(level ? "slosh" : "water");
   const c = care(g), dead = level >= c.rot, n = nameOf(g);
   const wasDry = ["assetata", "appassita"].includes(plantState(g));
@@ -1699,7 +1711,7 @@ function emResult(g, ok, e, step, stepIdx){
   const c = document.createElement("div"); c.className = "lvfx emfx" + (ok ? " ok" : " ko"); c.setAttribute("role", "dialog");
   c.setAttribute("aria-label", ok ? `${nameOf(g)} è salva` : "Non era la cura giusta");
   c.innerHTML = `${ok ? `<div class="confetti" aria-hidden="true">${Array.from({ length:28 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${.3 + Math.random() * .7}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg"></i>`).join("")}</div>` : ""}
-    <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : `<svg class="emko" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="var(--bad)"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="#fff"/></svg>`}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), stageOf(g), potOf(g))}</div>
+    <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : `<svg class="emko" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="var(--bad)"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="#fff"/></svg>`}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), drawStage(g), potOf(g))}</div>
     <div class="kind">${ok ? "Emergenza risolta" : "Emergenza"}</div><h2>${ok ? `${esc(nameOf(g))} è salva` : "Non era la cura giusta"}</h2>
     <p class="lvfxname">${ok ? esc(e.why) : `${esc(nameOf(g))} resiste ancora, ma non per sempre. Riprova domani, oppure ripassa “${esc(stepName(step))}” e riprova subito.`}</p>
     ${ok ? `<p class="lvfxrew">+${EM.cureGocce} gocce e un po’ di esperienza</p>` : ""}

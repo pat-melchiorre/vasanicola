@@ -13,12 +13,6 @@ const PROVV = (() => {
   const cuore = (h, k, c, d, segno = "") => filo(`M0 0V${-h}`, d, 2) + at(0, -h, p("M0 5C-5 9 -14 6 -14 -3C-14 -12 -5 -18 0 -23C5 -18 14 -12 14 -3C14 6 5 9 0 5z", c) + p("M0 5C5 9 14 6 14 -3C14 -12 5 -18 0 -23z", d) + segno, 0, k);
   const goccia = (l, w, c, d) => p(`M0 0C${-w} ${-l * .3} ${-w} ${-l * .75} 0 ${-l}C${w} ${-l * .75} ${w} ${-l * .3} 0 0z`, c) + p(`M0 0C${w} ${-l * .3} ${w} ${-l * .75} 0 ${-l}z`, d);
 
-  const ciclamino = (() => {
-    const arg = filo("M-8 -3C-8 -9 -4 -13 0 -16C4 -13 8 -9 8 -3", "#A9CDB0", 2.4), f = (h, k) => cuore(h, k, "#3C8A57", "#2F7448", arg);
-    const fiore = h => filo(`M0 0V${-h}`, "#B5566F", 2) + at(0, -h, [[-7, -34], [7, 34], [-4, -14], [4, 14]].map(([x, r]) => `<g transform="translate(${x * .5} 0) rotate(${r})">${goccia(17, 5.5, "#EE6FA3", "#DB4F8B")}</g>`).join("") + el(0, 1, 4, 3, "#A82E66"));
-    return [[60, 86, -4, fiore(52), .5], [57, 86, -24, fiore(44), .7], [63, 86, 20, fiore(47), .7], [56, 86, -42, fiore(33), .8], [64, 86, 40, fiore(34), .8],
-      [58, 86, -62, f(20, .8)], [62, 86, 62, f(20, .8)], [57, 86, -34, f(17, .85)], [63, 86, 34, f(17, .85)], [60, 86, 2, f(13, .85)], [54, 86, -84, f(13, .7), .4], [66, 86, 84, f(13, .7), .4]];
-  })();
   const viola = (() => {
     const f = l => goccia(l, 7, "#57A75F", "#468F50");
     const faccia = (h, a, b) => filo(`M0 0V${-h}`, "#468F50", 2) + at(0, -h, el(-5.5, -6, 7, 7, a) + el(5.5, -6, 7, 7, a) + el(-7, 2, 6.6, 6, b) + el(7, 2, 6.6, 6, b) + el(0, 5, 7.4, 6.6, b) + el(-4, 1.5, 2.6, 2, "#43245E", 24) + el(4, 1.5, 2.6, 2, "#43245E", -24) + el(0, 5, 2.8, 3.4, "#43245E") + el(0, 1, 1.8, 1.6, "#FFF2B0"));
@@ -68,7 +62,7 @@ const PROVV = (() => {
     return [[0, 0, 0, filo("M58 88C52 76 72 70 66 58C61 49 54 46 58 32", "#84654A", 9) + filo("M66 62C76 60 82 56 86 52M62 52C52 52 44 50 38 46M58 88C50 88 46 89 42 90M60 88C68 87 74 89 78 90", "#84654A", 4.6) + filo("M56 84C53 76 68 70 64 60", "#9C7C5C", 2.4), 0],
       [58, 30, 0, at(0, -4, nuvola(21, 12)), .2], [36, 44, 0, nuvola(17, 9), .2], [87, 50, 0, nuvola(17, 9), .2], [70, 42, 0, nuvola(13, 7), .2]];
   })();
-  return { ciclamino, viola, pinguicula, utricularia, anthurium, stella, giada, rosario, platicerio, olmo };
+  return { viola, pinguicula, utricularia, anthurium, stella, giada, rosario, platicerio, olmo };
 })();
 Object.entries(PROVV).forEach(([id, pezzi]) => { FLORA[id] = { draw: droop => pezzi.map(([x, y, a, html, cede = 1]) => {
   const giu = Math.max(-112, Math.min(112, a + (a < 0 ? -1 : 1) * 46 * droop * cede));   // mai oltre il bordo del vaso
