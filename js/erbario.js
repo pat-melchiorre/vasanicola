@@ -167,7 +167,7 @@ function openCard(id){
   // un riquadro che si scopre a un certo grado di conoscenza: prima è il solito tratteggio
   const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
     : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
-  const spots = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map(s => SPOTS[s]) : null;
+  const spots = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map(spotOf) : null;
   const water = box(1, "water", `${ICON.drop}<div><b>Acqua</b><p>${esc(c.rule)}</p></div>`, "Acqua");
   const place = box(2, "place", spots ? `${ASK_IC}<div><b>Dove metterla</b><p>${spots.map((s, i) => i ? s.t.toLowerCase() : s.t).join(" oppure ")}</p></div>`
     : `${ASK_IC}<div><b>Dove metterla</b><p>${p.indoor ? "In casa" : "All’aperto"}</p></div>`, "Dove metterla");
@@ -194,7 +194,7 @@ function openCard(id){
 // (acqua, dove metterla, origine con la mappa). Colori, raggi e font li legge dalle variabili CSS, niente valori a mano.
 async function fridgeCard(id){
   const p = PLANTS[id], c = p.care, o = ORIGIN[id], [sci, aka] = p.sci.split(", ");
-  const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? SPOTS[s].t.toLowerCase() : SPOTS[s].t).join(" oppure ") : (p.indoor ? "In casa" : "All’aperto");
+  const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? spotOf(s).t.toLowerCase() : spotOf(s).t).join(" oppure ") : (p.indoor ? "In casa" : "All’aperto");
   // i colori della carta stanno su .paper: li leggo da un elemento d'appoggio
   const tmp = document.createElement("div"); tmp.className = "paper"; document.body.appendChild(tmp);
   const pv = n => getComputedStyle(tmp).getPropertyValue(n).trim(), P = { surface: pv("--surface"), ink: pv("--ink"), ink2: pv("--ink-2"), sep: pv("--line-leaf"), dark: pv("--leaf-dark") }; tmp.remove();

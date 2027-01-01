@@ -257,7 +257,7 @@ const MORE = {
     M("dionea","Dove sta meglio la dionea d’estate?",["Fuori, in pieno sole","In bagno, per l’umidità","Nell’armadio, al fresco e al buio"],"All’aperto prende sole, caccia da sola e si prepara al letargo."),
     M("dionea","Perché le carnivore tenute in casa spesso deludono?",["Poca luce: vogliono molto sole","Troppi insetti: fanno indigestione","Troppa musica: non riescono a dormire"],"La finestra di casa dà molta meno luce di quanto sembri. Per molte carnivore non basta.")
   ],[
-    V("drosera","La drosera cattura anche moscerini molto piccoli.",true,"È una ottima alleata contro i moscerini del terriccio delle altre piante."),
+    V("drosera","La drosera cattura anche moscerini molto piccoli.",true,"È un’ottima alleata contro i moscerini del terriccio delle altre piante."),
     M("nepenthes","La nepenthes vicino a una finestra esposta a est...",["Prende il sole morbido del mattino: le piace","Muore in pochi giorni, troppa luce","Diventa blu, per via del sole"],"Il sole del mattino è delicato: luce intensa senza bruciature. Una buona posizione."),
     V("drosera","Le goccioline della drosera sono acqua di pioggia.",false,"Sono una colla dolce prodotta dalla pianta. Attira gli insetti e li tiene fermi."),
     M("drosera","Drosera senza goccioline da giorni, in pieno sole e con la torba secca. Cosa fai?",["Riporti la torba a umida","La metti al buio per qualche giorno","La concimi per farla ripartire"],"Torba secca: niente colla. Con l’acqua giusta le goccioline tornano in pochi giorni."),
@@ -335,7 +335,7 @@ const MORE = {
     V("lavanda","Lavanda e rosmarino nello stesso vaso con un’ortensia vanno d’accordo.",false,"L’ortensia vuole terra sempre umida, lavanda e rosmarino la vogliono asciutta. Qualcuno soffrirà di sicuro."),
     M("bouganville","Bouganville tenuta in casa d’inverno vicino al vetro: a marzo fa getti lunghi e pallidi. Perché?",["Poca luce e troppo caldo","Troppo freddo vicino al vetro","Troppo concime per fioriture"],"Al caldo vuole crescere, ma la luce non basta. Ne escono rami molli: in primavera si accorciano."),
     V("geranio","In una veranda luminosa e tiepida, un geranio può restare in fiore anche d’inverno.",true,"Con luce e temperature miti continua a fiorire, a ritmo più lento."),
-    M("rosmarino","Rosmarino spostato all’ombra perché prendeva troppo sole: dopo un mese è pallido e molle. Cosa fai?",["Lo riporti al sole, piano piano","Lo metti ancora più all’ombra","Lo annaffi di più, è molle per la sete"],"Il rosmarino non prende mai troppo sole. L’ombra lo ha indebolito: torna al sole per gradi.")
+    M("rosmarino","Rosmarino spostato all’ombra perché prendeva troppo sole: dopo un mese è pallido e molle. Cosa fai?",["Lo riporti al sole, piano piano","Lo metti ancora più all’ombra","Lo annaffi di più, è molle per la sete"],"Il rosmarino vive di sole pieno: è l’ombra che lo ha indebolito. Torna al sole per gradi, così non si scotta.")
   ],[
     V("echeveria","L’echeveria viene soprattutto dal Messico.",true,"Da altopiani assolati e secchi. Per questo vuole luce forte e poca acqua."),
     M("echeveria","Che vaso per l’echeveria?",["Piccolo, con i fori, meglio di terracotta","Grande e senza fori, così non si sporca","Una tazza di vetro chiusa, come un terrario"],"Poca terra asciuga in fretta: proprio quello che serve a una succulenta."),

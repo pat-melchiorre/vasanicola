@@ -12,7 +12,7 @@
 const CLOZE = {
   s1: [
     { plant:"basilico", q:"Quando il basilico fiorisce, le foglie diventano più ___.", o:["dure e amare", "dolci", "grandi"], a:0, why:"Fiorire gli toglie energia: le foglie peggiorano. Togli i fiori appena spuntano." },
-    { plant:"basilico", q:"Nel vaso del supermercato ci sono ___ piantine strette insieme.", o:["decine di", "una sola", "due"], a:0, why:"Sono decine di piantine che si rubano spazio: dividile in gruppetti e rinvasale." }
+    { plant:"basilico", q:"Nel vaso del supermercato ci sono ___ piantine strette insieme.", o:["decine di", "due", "tre"], a:0, why:"Sono decine di piantine che si rubano spazio: dividile in gruppetti e rinvasale." }
   ],
   s2: [
     { q:"Una pianta lontana dalla luce diventa lunga e ___.", o:["sottile", "robusta", "fiorita"], a:0, why:"Si chiama filatura: la pianta si allunga per cercare la luce e diventa debole." },
@@ -23,13 +23,13 @@ const CLOZE = {
   s3: [
     { q:"Prima di annaffiare, infila un ___ nella terra per sentire se è asciutta.", o:["dito", "cucchiaio", "termometro"], a:0, why:"La prova del dito: se i primi centimetri sono asciutti, per molte piante è il momento." },
     { plant:"sansevieria", q:"La sansevieria si annaffia solo quando la terra è ___.", o:["del tutto asciutta", "appena umida", "sempre bagnata"], a:0, why:"Accumula acqua nelle foglie: con la terra umida marcisce in fretta." },
-    { q:"L’acqua che resta nel ___ va buttata, o le radici marciscono.", o:["sottovaso", "vaso", "annaffiatoio"], a:0, why:"Le radici a mollo non respirano: dopo mezz’ora svuota il sottovaso." },
+    { q:"L’acqua che resta nel ___ va buttata, o le radici marciscono.", o:["sottovaso", "vaso", "annaffiatoio"], a:0, why:"Le radici a mollo non respirano: dopo un quarto d’ora svuota il sottovaso." },
     { plant:"spatifillo", q:"Lo spatifillo, quando ha sete, ___ le foglie in modo vistoso.", o:["abbassa", "colora di rosso", "perde tutte"], a:0, why:"Si affloscia tutto, poi dopo l’acqua si rialza in poche ore. Meglio non arrivarci ogni volta." }
   ],
   s4: [
     { q:"Un vaso senza ___ sul fondo trattiene l’acqua e fa marcire le radici.", o:["fori", "colori", "manici"], a:0, why:"L’acqua in più deve poter uscire. Senza fori resta lì sotto, e le radici affogano." },
     { q:"Si rinvasa quando le ___ escono dai fori del vaso.", o:["radici", "foglie", "formiche"], a:0, why:"Radici dai fori o che girano intorno al vaso: la pianta ha finito lo spazio." },
-    { q:"Il vaso nuovo deve essere solo un po’ più ___ del vecchio.", o:["grande", "piccolo", "stretto"], a:0, why:"Due o quattro centimetri in più. Un vaso enorme tiene troppa terra bagnata." },
+    { q:"Il vaso nuovo deve essere solo un po’ più ___ del vecchio.", o:["grande", "piccolo", "stretto"], a:0, why:"Due centimetri in più, quattro al massimo. Un vaso enorme tiene troppa terra bagnata." },
     { plant:"menta", q:"La menta tende a ___ il vaso: meglio darle un vaso tutto suo.", o:["invadere", "abbandonare", "colorare"], a:0, why:"Le sue radici corrono e soffocano le vicine. Da sola, invece, è quasi indistruttibile." }
   ],
   m1: [
@@ -127,20 +127,23 @@ const SPOTS_BALC = {
   dentro:  { t:"Dentro casa", s:"Vicino alla finestra", ic: SPOTS.luce.ic }
 };
 const spotsOf = it => it.area === "balcone" ? SPOTS_BALC : SPOTS;
+// Le prime parole sono i posti di casa (SPOTS); "mattino" è del balcone: chi sta lì ha la domanda coi posti del balcone.
+const spotOf = k => SPOTS[k] || SPOTS_BALC[k];
+const placeArea = id => SPOTS[PLACE[id][0]] ? undefined : "balcone";
 const PLACE = {
   basilico:["sole"], menta:["sole","luce"], rosmarino:["sole"], lavanda:["sole"], olivo:["sole"], limone:["sole"], salvia:["sole"], kumquat:["sole"],
   geranio:["sole"], petunia:["sole"], bouganville:["sole"], ficodindia:["sole"], echeveria:["sole"], dionea:["sole"], sarracenia:["sole"],
   pothos:["luce","ombra"], monstera:["luce"], ficus:["luce"], spatifillo:["luce","bagno"], alocasia:["luce"], begonia:["luce"], haworthia:["luce"],
-  zamioculcas:["luce","ombra"], sansevieria:["luce","ombra"], gardenia:["luce"], ortensia:["luce"], orchidea:["luce","bagno"],
-  calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno"], nepenthes:["bagno"], tillandsia:["bagno"]
+  zamioculcas:["luce","ombra"], sansevieria:["luce","ombra"], gardenia:["mattino"], ortensia:["mattino"], orchidea:["luce","bagno"],
+  calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno","luce"], nepenthes:["bagno","luce"], tillandsia:["bagno","luce"]
 };
 function genPlace(st){
   // chi ha già una domanda scritta sul suo posto in casa resta fuori: sarebbe la stessa due volte
-  const has = nodesOf(st).flatMap(writtenOf).filter(it => it.t === "place" && !it.area).map(it => it.plant);
+  const has = nodesOf(st).flatMap(writtenOf).filter(it => it.t === "place" && PLACE[it.plant] && it.area === placeArea(it.plant)).map(it => it.plant);
   const pool = stepPlants(st).filter(p => PLACE[p] && !has.includes(p)); if (!pool.length) return null;
-  const id = exPick(pool), ok = PLACE[id], n = PLANTS[id].name;
-  const where = ok.map(k => ({ sole:"al sole", luce:"vicino a una finestra, senza sole diretto", bagno:"in un bagno luminoso e umido", ombra:"anche in un angolo in penombra" })[k]).join(", oppure ");
-  return { t:"place", plant:id, a:ok, q:`${n}: dove la metti?`, why:`${n} sta bene ${where}.`, gen:true };
+  const id = exPick(pool), ok = PLACE[id], n = artOf(id) + PLANTS[id].name[0].toLowerCase() + PLANTS[id].name.slice(1);
+  const where = ok.map(k => ({ sole:"al sole", luce:"vicino a una finestra, senza sole diretto", bagno:"in un bagno luminoso e umido", ombra:"anche in un angolo in penombra", mattino:"al sole del mattino, con l’ombra nel pomeriggio" })[k]).join(", oppure ");
+  return { t:"place", plant:id, a:ok, area: placeArea(id), q:`${PLANTS[id].name}: dove ${gen(id, "lo", "la")} metti?`, why:`${n[0].toUpperCase() + n.slice(1)} sta bene ${where}.`, gen:true };
 }
 
 // Mescola una lezione: 1-2 domande generate, di tipi diversi, al posto dei vero/falso di troppo e poi delle scelte multiple.

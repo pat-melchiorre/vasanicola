@@ -79,8 +79,8 @@ const STEPS = [
   { id:"s5", zone:"z1", title:"Ripasso", icon:"star", items:[
     { t:"id", plant:"basilico", q:"Per sicurezza: quale è il basilico?", o:["pothos","basilico","menta","sansevieria"], a:"basilico", why:"Foglie lucide e tondeggianti, a coppie: è lui, la leggenda." },
     { t:"tf", plant:"pothos", q:"Il pothos è innocuo se il gatto lo mangia.", a:false, why:"È tossico per cani e gatti: meglio appeso in alto, dove la gravità vince sulla curiosità." },
-    { t:"mc", plant:"menta", q:"Come rendi più folta la menta?", o:["La cimi, come il basilico","La lasci fiorire, così si fa coraggio","Le dai concime ogni settimana, a pioggia"], a:0, why:"Cimare funziona con entrambe. Il dialetto aiuta solo l’umore." },
-    { t:"mc", plant:"sansevieria", q:"Il modo migliore per uccidere una sansevieria è...", o:["Dimenticarla per due settimane","Annaffiarla troppo","Metterla in un angolo poco luminoso"], a:1, why:"Esatto: dimenticarla le va benissimo, annegarla no." },
+    { t:"mc", plant:"menta", q:"Come rendi più folta la menta?", o:["La cimi, come il basilico","La lasci fiorire, così si fa coraggio","Le dai concime ogni settimana, a pioggia"], a:0, why:"Togli le punte e la menta ramifica, proprio come il basilico. Se la lasci fiorire, le energie vanno nei fiori." },
+    { t:"mc", plant:"sansevieria", q:"Il modo migliore per uccidere una sansevieria è...", o:["Dimenticarla per due settimane","Annaffiarla troppo","Metterla in un angolo poco luminoso"], a:1, why:"Ha già l’acqua nelle foglie: con la terra sempre bagnata marcisce. Dimenticarla le va benissimo, annegarla no." },
     { t:"match", q:"Ultimo giro: abbina", pairs:[["Prova del dito","Quando annaffiare"],["Foro nel vaso","Drenaggio"],["Talea","Pianta nuova gratis"],["Cimatura","Pianta più folta"]] }
   ]}
 ];
@@ -140,7 +140,7 @@ STEPS.push(
   ]},
   sfratto("b22"),
   { id:"m4", zone:"z2", title:"Vaso e inverno", icon:"pot", items:[
-    { t:"mc", plant:"olivo", q:"Arriva una notte di gelo forte. L’olivo in vaso sul balcone...", o:["Contro il muro, sotto il tessuto non tessuto","Lo annaffi tanto, così si scalda","Lo porti accanto al termosifone acceso"], a:0, why:"Il muro fa da riparo e il tessuto non tessuto lo protegge. Il termosifone no: caldo secco, e lo sveglia nel momento sbagliato." },
+    { t:"mc", plant:"olivo", q:"Arriva una notte di gelo forte. Cosa fai con l’olivo in vaso sul balcone?", o:["Lo metti contro il muro e lo copri","Lo annaffi tanto, così si scalda","Lo porti accanto al termosifone acceso"], a:0, why:"Il muro fa da riparo, e il tessuto non tessuto sopra lo protegge. Il termosifone no: caldo secco, e lo sveglia nel momento sbagliato." },
     { t:"tf", plant:"ficodindia", q:"Al fico d’India fanno più danno freddo e umidità insieme che il freddo da solo.", a:true, why:"Con la terra bagnata e il freddo le pale marciscono. D’inverno: riparo dalla pioggia e quasi niente acqua." },
     { t:"mc", q:"Per una pianta che odia i ristagni, meglio un vaso...", o:["Di terracotta, che respira","Di vetro, così controlli le radici","Senza foro, così non sporca il balcone"], a:0, why:"La terracotta è porosa e lascia evaporare l’acqua in più. Perfetta per chi teme i piedi bagnati. E il foro, sempre." },
     { t:"id", plant:"ficodindia", q:"Quale è il fico d’India?", o:["olivo","ficodindia","rosmarino","lavanda"], a:"ficodindia", why:"Pale ovali e spine: lo riconosci anche al buio, purtroppo con le mani." },
@@ -200,7 +200,7 @@ STEPS.push(
   { id:"j2", zone:"z3", title:"Aria umida", icon:"drop", items:[
     { t:"mc", plant:"calathea", q:"Punte delle foglie marroni e secche sulla calathea vogliono dire...", o:["Aria secca, o acqua troppo calcarea","Troppa luce della luna piena","Che sta per fiorire, finalmente"], a:0, why:"È il segnale classico. Si taglia la parte secca e si cerca di dare più umidità." },
     { t:"tf", plant:"felce", q:"Spruzzare acqua sulle foglie ogni tanto risolve il problema dell’aria secca.", a:false, why:"L’effetto dura pochi minuti. Funziona meglio raggruppare le piante, o mettere il vaso su un sottovaso con argilla espansa e acqua, senza che il fondo tocchi l’acqua." },
-    { t:"place", plant:"felce", q:"Dove sta bene una felce in casa?", a:["bagno"], why:"Il bagno, se ha una finestra, è il suo paradiso: umido e luminoso. Il termosifone è il suo inferno." },
+    { t:"place", plant:"felce", q:"Dove sta bene una felce in casa?", a:["bagno","luce"], why:"Il bagno con una finestra è il suo paradiso: umido e luminoso. Va bene anche vicino a un’altra finestra, senza sole diretto. Il termosifone è il suo inferno." },
     { t:"id", plant:"felce", q:"Riconosci la felce?", o:["orchidea","felce","calathea","monstera"], a:"felce", why:"Fronde lunghe e arcuate, piene di fogliette. È più antica dei dinosauri, e si vede." },
     { t:"tf", plant:"felce", q:"Se la terra della felce si secca, perde fogliette a pioggia.", a:true, why:"Ama la terra sempre un po’ umida. Se si secca, te lo dice spargendo foglioline sul pavimento." }
   ]},
@@ -224,8 +224,8 @@ STEPS.push(
     { t:"id", plant:"orchidea", q:"Quale è l’orchidea?", o:["calathea","monstera","felce","orchidea"], a:"orchidea", why:"Foglie larghe e spesse alla base, uno stelo con fiori a farfalla, radici argentate che escono dal vaso." },
     { t:"mc", plant:"monstera", q:"La monstera fa foglie nuove piccole e senza buchi. Cosa le manca?", o:["Più luce indiretta","Più acqua, ha sete di buchi","Un tutore più alto e più grosso"], a:0, why:"Con poca luce risparmia energie e fa foglie piccole e intere." },
     { t:"tf", plant:"calathea", q:"Con l’acqua di casa molto calcarea, la calathea può farsi le punte marroni.", a:true, why:"È sensibile al calcare: meglio acqua piovana o filtrata, se quella di casa è molto dura." },
-    { t:"mc", plant:"felce", q:"Intorno alla felce l’aria è secca. La cosa più utile è...", o:["Raggrupparla con altre piante","Spruzzarla una volta al mese, a festa","Avvicinarla al termosifone, così si asciuga"], a:0, why:"Le piante vicine si fanno umidità a vicenda, e l’acqua nell’argilla evapora intorno al vaso." },
-    { t:"match", q:"Abbina pianta e mania", pairs:[["Monstera","Foglie con i buchi"],["Calathea","Prega la sera"],["Orchidea","Radici al sole"],["Felce","Spore, non semi"]] }
+    { t:"mc", plant:"felce", q:"Intorno alla felce l’aria è secca. La cosa più utile è...", o:["Raggrupparla con altre piante","Spruzzarla una volta al mese, a festa","Avvicinarla al termosifone, così si asciuga"], a:0, why:"Le piante vicine si fanno umidità a vicenda. Aiuta anche un sottovaso con argilla espansa e acqua, senza che il vaso la tocchi." },
+    { t:"match", q:"Abbina pianta e mania", pairs:[["Monstera","Foglie con i buchi"],["Calathea","Prega la sera"],["Orchidea","Radici fuori dal vaso"],["Felce","Spore, non semi"]] }
   ]}
 );
 // ---------- Caselle a più lezioni ----------
@@ -411,7 +411,7 @@ STEPS.push(
   ]},
   sfratto("b42"),
   { id:"f4", zone:"z4", title:"Inverno e potatura", icon:"pot", items:[
-    { t:"mc", plant:"geranio", q:"Come fai passare l’inverno al geranio, al Nord?", o:["Al fresco e al luminoso, senza gelo","Fuori sotto la neve, così si fortifica","Vicino al termosifone, annaffiato ogni giorno"], a:0, why:"Luminoso, fresco e riparato, con acqua quasi zero: aspetta la primavera." },
+    { t:"mc", plant:"geranio", q:"Come fai passare l’inverno al geranio, al Nord?", o:["Al fresco e alla luce, senza gelo","Fuori sotto la neve, così si fortifica","Vicino al termosifone, annaffiato ogni giorno"], a:0, why:"Luminoso, fresco e riparato, con acqua quasi zero: aspetta la primavera." },
     { t:"tf", plant:"geranio", q:"Il geranio si moltiplica facilmente per talea.", a:true, why:"Un rametto di una decina di centimetri in terra: radica in poche settimane. Gerani gratis per tutti." },
     { t:"mc", plant:"ortensia", q:"Se poti l’ortensia nel momento sbagliato, rischi...", o:["Di tagliare i boccioli dell’anno dopo","Che si offenda e diventi un cactus","Niente, si può tagliare quando vuoi"], a:0, why:"Molte ortensie fioriscono sui rami dell’anno prima: tagliandoli in autunno togli i fiori futuri." },
     { t:"tf", plant:"bouganville", q:"La bouganville sopporta bene il gelo.", a:false, why:"Teme il freddo: sotto lo zero si rovina. Al Nord, d’inverno, va al riparo." }
@@ -434,7 +434,7 @@ Object.assign(EXTRA, {
     { t:"tf", plant:"geranio", q:"Il geranio teme i ristagni d’acqua.", a:true, why:"Le sue radici marciscono facilmente: meglio poca acqua che troppa, e mai sottovaso pieno." }
   ]}],
   f2:[{ title:"Tanta sete, poca sete", items:[
-    { t:"mc", plant:"ortensia", q:"L’ortensia in vaso d’estate...", o:["Terra sempre umida","Acqua ogni due settimane, come una grassa","Acqua solo sulle foglie, a spruzzo"], a:0, why:"Assetatissima: con la terra secca si affloscia in poche ore." },
+    { t:"mc", plant:"ortensia", q:"L’ortensia in vaso d’estate...", o:["Vuole la terra sempre umida","Beve ogni due settimane, come una grassa","Si bagna solo sulle foglie, a spruzzo"], a:0, why:"Assetatissima: con la terra secca si affloscia in poche ore." },
     { t:"tf", plant:"ortensia", q:"Se l’ortensia è afflosciata nel pomeriggio d’estate, è morta.", a:false, why:"Spesso si affloscia per il caldo e si riprende la sera. Controlla la terra: se è secca, acqua; se è umida, ombra." },
     { t:"mc", plant:"bouganville", q:"Come si annaffia la bouganville?", o:["Poco, lasciando asciugare la terra","Ogni giorno, tanta, come un’ortensia","Mai: vive di sole e di ricordi"], a:0, why:"Ama il secco: troppa acqua fa foglie e pochi fiori, e rischia di marcire." },
     { t:"tf", plant:"bouganville", q:"Un po’ di sete controllata aiuta la bouganville a fiorire.", a:true, why:"Un leggero stress da secco la spinge a fiorire. Leggero, non abbandono." }
@@ -751,7 +751,7 @@ STEPS.push(
   sfratto("b82"),
   { id:"h4", zone:"z8", title:"Orchidee difficili", icon:"pot", items:lv(3, [
     { t:"mc", plant:"orchidea", q:"Phalaenopsis con foglie molli e raggrinzite, radici argentate e secche. Cosa fai?", o:["Immersioni più frequenti","Meno acqua, sono troppo bagnate","Più sole diretto, per rinforzarla"], a:0, why:"Radici secche e argentate: le serve acqua." },
-    { t:"mc", plant:"orchidea", q:"Phalaenopsis con foglie molli e raggrinzite, ma radici marroni e molli. Causa?", o:["Radici marce: non riesce più a bere","Sete: serve un bagno lungo","Troppa luce, le foglie si scottano"], a:0, why:"Stesso sintomo dell’altra domanda, causa opposta. Via le radici marce, corteccia nuova, meno acqua." },
+    { t:"mc", plant:"orchidea", q:"Phalaenopsis con foglie molli e raggrinzite, ma radici marroni e molli. Causa?", o:["Radici marce: non riesce più a bere","Sete: serve un bagno lungo","Troppa luce, le foglie si scottano"], a:0, why:"Sembra sete, ma è il contrario: le radici marce non portano più acqua alle foglie. Si tolgono, corteccia nuova, meno acqua." },
     { t:"tf", plant:"orchidea", q:"Dopo la fioritura si può tagliare lo stelo sopra un nodo: a volte rifiorisce da lì.", a:true, why:"Dal nodo può nascere un nuovo ramo di fiori. Se lo stelo secca, si taglia alla base." },
     { t:"mc", plant:"tillandsia", q:"Tillandsia con le punte delle foglie secche e marroni, il resto bene. Cosa le serve?", o:["Bagni più frequenti o aria meno secca","Terriccio, ne ha bisogno anche lei","Il buio: le punte sono scottature"], a:0, why:"Punte secche: sta bevendo troppo poco." },
     { t:"mc", plant:"monstera", q:"Monstera con radici aeree lunghissime che vagano per il salotto. Puoi...", o:["Guidarle nel vaso o su un tutore, o accorciarle","Non toccarle mai, o muore","Annaffiarle ogni giorno, sono assetate"], a:0, why:"Non sono indispensabili: si guidano o si accorciano senza drammi." }
@@ -827,7 +827,7 @@ Object.assign(EXTRA, {
     { t:"id", plant:"kumquat", q:"Quale è il kumquat?", o:["kumquat","gardenia","vanda","cephalotus"], a:"kumquat", why:"Un alberello pieno di piccoli frutti arancioni ovali." },
     { t:"tf", plant:"kumquat", q:"Il kumquat sopporta il freddo meglio del limone.", a:true, why:"È tra gli agrumi più resistenti al freddo, ma le gelate forti restano un problema." },
     { t:"mc", plant:"kumquat", q:"Come si mangia il frutto del kumquat?", o:["Intero, con la buccia","Solo il succo, la buccia è amara","Solo la buccia, il resto si butta"], a:0, why:"La buccia è la parte dolce. Il dentro è aspro: è il bello del contrasto." },
-    { t:"mc", plant:"kumquat", q:"Il kumquat ha foglie gialle con le venature verdi. Cosa gli dai?", o:["Concime con ferro per agrumi","Più ombra, così le foglie si riposano","Acqua del rubinetto, la più calcarea possibile"], a:0, why:"Stessa clorosi del limone: ferro e acqua meno dura." }
+    { t:"mc", plant:"kumquat", q:"Il kumquat ha foglie gialle con le venature verdi. Cosa gli dai?", o:["Concime con ferro per agrumi","Più ombra, così le foglie si riposano","Acqua del rubinetto, la più calcarea possibile"], a:0, why:"È clorosi ferrica, come nel limone: il calcare blocca il ferro. Serve anche acqua meno dura." }
   ])}],
   h3:[{ title:"Il cephalotus", items:lv(2, [
     { t:"id", plant:"cephalotus", q:"Quale è il cephalotus?", o:["nepenthes","cephalotus","sarracenia","drosera"], a:"cephalotus", why:"Tante piccole anfore tozze e pelose, a terra, con il coperchio. Nepenthes in versione tascabile." },
@@ -861,7 +861,7 @@ const PRACTICE = {
   s3:[
     { t:"mc", q:"Hai annaffiato e l’acqua è finita nel sottovaso. Dopo un quarto d’ora?", o:["Svuoti il sottovaso","La lasci lì, così beve dopo","Ne aggiungi altra, non è bastata"], a:0, why:"L’acqua ferma nel sottovaso tiene le radici a bagno. È così che marciscono." },
     { t:"tf", plant:"menta", q:"La menta sopporta la terra umida meglio della sansevieria.", a:true, why:"La menta ama il fresco e l’umido. La sansevieria con la terra bagnata marcisce." },
-    { t:"mc", plant:"sansevieria", q:"D’inverno, in casa, ogni quanto annaffi la sansevieria?", o:["Ogni giorno, a piccoli sorsi","Circa una volta al mese","Ogni due giorni, come d’estate"], a:1, why:"Con poca luce e poco caldo beve pochissimo. L’acqua in più resta nella terra e marcisce la base." },
+    { t:"mc", plant:"sansevieria", q:"D’inverno, in casa, ogni quanto annaffi la sansevieria?", o:["Ogni giorno, a piccoli sorsi","Circa una volta al mese","Ogni due giorni, che l’aria è secca"], a:1, why:"Con poca luce e poco caldo beve pochissimo. L’acqua in più resta nella terra e marcisce la base." },
     { t:"tf", q:"Meglio annaffiare poco e spesso, bagnando solo la superficie.", a:false, why:"Meglio bagnare bene tutta la terra quando serve, poi aspettare che si asciughi. Lo spruzzino in superficie non arriva alle radici." }
   ],
   s4:[
@@ -1068,7 +1068,7 @@ Object.assign(EMERG, {
   mar_secca:{ plant:"maranta", step:"d3", lesson:1, title:"Terra secca da giorni e foglie arrotolate", q:"Cosa fai?", o:["La annaffi e da ora tieni la terra leggermente umida","La lasci asciugare ancora","La metti in pieno sole"], a:0, why:"Vuole la terra sempre appena umida: secca, arrotola le foglie." },
   beg_oidio:{ plant:"begonia", step:"d5", lesson:0, title:"Macchie bianche polverose sulle foglie", q:"Cosa fai?", o:["Togli le foglie colpite, più aria intorno, niente acqua sulle foglie","La spruzzi di più","La chiudi in una scatola"], a:0, why:"È oidio, un fungo: ama l’aria ferma e le foglie bagnate." },
   beg_spruzzi:{ plant:"begonia", step:"d4", lesson:1, title:"Qualcuno la spruzza ogni giorno e compaiono macchie", q:"Cosa fai?", o:["Smetti di bagnare le foglie e dai umidità intorno","La spruzzi due volte al giorno","La metti sotto la doccia"], a:0, why:"Foglie bagnate e ferme: muffe in arrivo. Umidità sì, ma non sulle foglie." },
-  ech_filata:{ plant:"echeveria", step:"g1", lesson:1, title:"Si allunga verso la finestra e la rosetta si apre", q:"Cosa fai?", o:["La sposti sul balcone al sole","La annaffi di più","La metti in bagno"], a:0, why:"Si sta filando per cercare luce: le serve sole vero." },
+  ech_filata:{ plant:"echeveria", step:"g1", lesson:1, title:"Si allunga verso la finestra e la rosetta si apre", q:"Cosa fai?", o:["La sposti al sole, un po’ alla volta","La annaffi di più","La metti in bagno"], a:0, why:"Si sta filando per cercare luce: le serve sole vero." },
   ech_marcia:{ plant:"echeveria", step:"g1", lesson:1, title:"Foglie basse molli e traslucide", q:"Cosa fai?", o:["Togli le foglie molli e lasci asciugare a lungo","Annaffi di più","La concimi"], a:0, why:"Primo segno di marciume da acqua: asciutto, e annaffiature molto più rare." },
   haw_rossa:{ plant:"haworthia", step:"g2", lesson:1, title:"Rossastra e con le punte secche dopo l’estate al sole", q:"Cosa fai?", o:["La riporti alla luce indiretta","La annaffi ogni giorno","La metti al buio"], a:0, why:"Si è scottata: in natura vive all’ombra di rocce e cespugli." },
   haw_figli:{ plant:"haworthia", step:"g2", lesson:1, title:"Il vaso è pieno di figli che spingono", q:"Cosa fai?", o:["Stacchi i figli con le loro radici e li rinvasi","Li tagli e li butti","Niente, si arrangiano"], a:0, why:"Ogni figlio è una pianta nuova gratis." },
@@ -1079,7 +1079,7 @@ Object.assign(EMERG, {
   gar_boccioli:{ plant:"gardenia", step:"h1", lesson:1, title:"Lascia cadere i boccioli dopo lo spostamento", q:"Cosa fai?", o:["Le trovi un posto fisso, senza sbalzi, e non la sposti più","La sposti di nuovo","La concimi tanto"], a:0, why:"Odia i cambiamenti di posto e di temperatura." },
   gar_gialla:{ plant:"gardenia", step:"h1", lesson:1, title:"Foglie gialle con le venature verdi", q:"Cosa fai?", o:["Concime con ferro, terra acida e acqua non calcarea","Più sole","Acqua del rubinetto"], a:0, why:"Clorosi ferrica: il calcare blocca il ferro." },
   kum_gelo:{ plant:"kumquat", step:"h2", lesson:1, title:"Prevista una gelata forte", q:"Cosa fai?", o:["Lo porti al riparo, anche se regge più del limone","Lo lasci fuori, è robusto","Lo annaffi per scaldarlo"], a:0, why:"Regge il freddo meglio del limone, ma le gelate forti no." },
-  kum_ferro:{ plant:"kumquat", step:"h2", lesson:1, title:"Foglie gialle con le venature verdi", q:"Cosa fai?", o:["Concime con ferro per agrumi","Più ombra","Acqua più calcarea"], a:0, why:"Stessa clorosi del limone." },
+  kum_ferro:{ plant:"kumquat", step:"h2", lesson:1, title:"Foglie gialle con le venature verdi", q:"Cosa fai?", o:["Concime con ferro per agrumi","Più ombra","Acqua più calcarea"], a:0, why:"È clorosi ferrica: il calcare blocca il ferro. Succede spesso agli agrumi, limone compreso." },
   cep_verde:{ plant:"cephalotus", step:"h3", lesson:1, title:"Anfore piccole e tutte verdi", q:"Cosa fai?", o:["Gli dai più luce","Acqua del rubinetto","Concime"], a:0, why:"Con più luce le anfore crescono e si colorano di rosso scuro." },
   cep_rubinetto:{ plant:"cephalotus", step:"h3", lesson:1, title:"Crosticine bianche sulla torba dopo l’acqua del rubinetto", q:"Cosa fai?", o:["Passi all’acqua piovana e sciacqui la torba","Aggiungi concime","Continui così"], a:0, why:"Sono sali: per una carnivora sono veleno." },
   van_sete:{ plant:"vanda", step:"h4", lesson:1, title:"Radici argentate e foglie raggrinzite, d’estate", q:"Cosa fai?", o:["Bagni più frequenti, anche ogni giorno","Meno luce","La pianti nel terriccio"], a:0, why:"D’estate beve tantissimo: le radici nude asciugano in fretta." },
@@ -1104,7 +1104,7 @@ const PLANT_HINT = {
   calathea:"Foglie disegnate come un tappeto, che la sera si alzano. Bellissima e permalosa: aria secca e acqua calcarea la offendono.",
   orchidea:"Non tocca mai terra: in natura sta aggrappata agli alberi, con le radici all’aria. Quando i fiori cadono non è morta, sta riposando.",
   felce:"Una delle piante più antiche del pianeta. Ama l’aria umida e la terra sempre fresca: il termosifone è il suo nemico giurato.",
-  zamioculcas:"La pianta da corridoio: si accontenta di poca luce. Si accontenta, non la adora. Sotto terra ha bulbi grossi che fanno da serbatoio.",
+  zamioculcas:"La pianta da corridoio: si accontenta di poca luce. Si accontenta, non la adora. Sotto terra ha rizomi grossi che fanno da serbatoio.",
   spatifillo:"Foglie lucide e “fiore” bianco. È una pianta drammatica: quando ha sete crolla con una scena madre, poi beve e si rialza.",
   limone:"Il sogno di ogni balcone: fiori profumati, frutti, foglie lucide tutto l’anno. Mediterraneo d’adozione: viene dall’Asia.",
   salvia:"Foglie vellutate e grigie, parente del rosmarino. Con gli anni diventa legnosa alla base: una potatura in primavera la tiene giovane. Magari funzionasse anche con noi.",

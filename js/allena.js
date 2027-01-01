@@ -11,7 +11,10 @@
    Si carica prima di app.js: le cose di app.js qui si usano solo dopo un tocco. */
 
 const DAYMS = 864e5;
-const wrongs = () => (S.wrong = S.wrong || []);
+// La lista tiene una copia di ogni domanda. Le generate che nel frattempo sono cambiate (all'intrusa mancano i testi, il posto
+// giusto è un altro) escono: non si possono più correggere bene
+const staleWrong = ({ item: it }) => it.t === "odd" ? !it.miss : it.t === "place" && it.gen && String(it.a) !== String(PLACE[it.plant]);
+const wrongs = () => (S.wrong = (S.wrong || []).filter(w => !staleWrong(w)));
 // La zona di una domanda: quella della casella in cui si trova (cercata una volta sola, poi ricordata)
 const ZONE_OF = {};
 function zoneOfItem(it){
@@ -63,6 +66,9 @@ const AL_LAMPO = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="t
 function startReview(zone){
   const items = dueWrongs(zone).sort((a, b) => a.due - b.due).slice(0, 8).map(w => w.item);
   if (!items.length) return;
+  // le domande scritte si riprendono da quelle di oggi, che possono avere testi corretti dopo l'errore
+  const today = new Map(STEPS.flatMap(st => [...writtenOf(st), ...(PRACTICE[st.id] || [])]).map(it => [qKey(it), it]));
+  items.forEach((it, k) => { const t = today.get(qKey(it)); if (t && t.t === it.t) items[k] = t; });
   L = { i:-1, li:0, step:{ id:"rev", title:"Ripasso", zone: zone || curZone(), items:[] }, items, idx:0, mistakes:0, gained:{}, before:{}, seen:[], replay:true, title:"I tuoi errori", rev:true };
   showItem();
 }

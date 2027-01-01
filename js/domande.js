@@ -73,7 +73,7 @@ const BANK = {
     { t:"mc", plant:"lavanda", q:"D’inverno, sul balcone, la lavanda...", o:["Resta fuori, al sole, con pochissima acqua","Va in casa vicino al termosifone","Va in un sacchetto di plastica, al calduccio"], a:0, why:"Il freddo lo regge. Il caldo secco di casa e l’umidità chiusa nel sacchetto, molto meno." },
     { t:"tf", q:"Nella terracotta la terra resta umida più a lungo che nella plastica.", a:false, why:"È porosa e lascia evaporare l’acqua: asciuga prima. Ottima per mediterranee e grasse, meno per chi beve tanto." }
   ],[
-    { t:"mc", plant:"limone", q:"Il posto migliore per il limone che passa l’inverno in casa?", o:["Fresca e luminosa, lontana dal termosifone","Accanto alla stufa, così non patisce","In cantina, al buio, in letargo"], a:0, why:"Vuole luce e fresco, intorno ai 10-15 gradi. Al caldo secco perde le foglie, al buio si deprime." },
+    { t:"mc", plant:"limone", q:"Il posto migliore per il limone che passa l’inverno in casa?", o:["Fresco e luminoso, lontano dal termosifone","Accanto alla stufa, così non patisce","In cantina, al buio, in letargo"], a:0, why:"Vuole luce e fresco, intorno ai 10-15 gradi. Al caldo secco perde le foglie, al buio si deprime." },
     { t:"tf", plant:"limone", q:"In primavera il limone che ha passato l’inverno in casa va messo subito in pieno sole.", a:false, why:"Dopo mesi al chiuso le foglie si scottano. Qualche giorno in mezz’ombra, poi il sole pieno." },
     { t:"tf", plant:"salvia", q:"D’inverno la salvia in vaso può perdere qualche foglia, ma in primavera riparte.", a:true, why:"Rallenta e si fa più spoglia. Con il caldo e la luce rimette foglie nuove." }
   ]],
@@ -92,7 +92,7 @@ const BANK = {
     { t:"mc", plant:"felce", q:"La felce ha le punte delle fronde secche, ma la terra è sempre umida. Cosa controlli?", o:["L’aria: probabilmente è troppo secca","La luce lunare, che a volte brucia","Il colore del vaso, che scalda troppo"], a:0, why:"Terra giusta e punte secche: il problema è nell’aria, spesso per colpa del riscaldamento." },
     { t:"tf", plant:"felce", q:"Le piante che amano l’umido stanno benissimo anche in un bagno senza finestre.", a:false, why:"L’umidità c’è, la luce no. Senza finestra serve almeno una lampada per piante." }
   ],[
-    { t:"tf", plant:"tillandsia", q:"La tillandsia preferisce acqua con poco calcare, meglio piovana o lasciata riposare.", a:true, why:"Il calcare si deposita sulle squame che catturano l’acqua e le impedisce di bere bene." },
+    { t:"tf", plant:"tillandsia", q:"La tillandsia preferisce acqua con poco calcare, meglio piovana o filtrata.", a:true, why:"Il calcare si deposita sulle squame che catturano l’acqua e le impedisce di bere bene." },
     { t:"mc", plant:"tillandsia", q:"Le foglie della tillandsia si arrotolano e diventano più rigide. Cosa vuol dire?", o:["Ha sete: serve un bagno","Sta per fiorire, si prepara al gran giorno","È felicissima e si arriccia di gioia"], a:0, why:"Arrotolare le foglie è il suo modo di dire che è a secco. Dopo il bagno si distendono." },
     { t:"tf", plant:"tillandsia", q:"La tillandsia può vivere chiusa in una boccia di vetro senza aria.", a:false, why:"Le serve aria che circola: in un vetro chiuso resta umida e marcisce. Il terrario aperto va bene." }
   ]],
@@ -109,7 +109,7 @@ const BANK = {
     { t:"mc", plant:"felce", q:"La felce perde qualche fronda vecchia e gialla in basso. È grave?", o:["Se sono poche, è il ricambio normale","Sì, è finita: va buttata subito","Vuol dire che vuole il sole pieno"], a:0, why:"Le fronde vecchie lasciano il posto a quelle nuove. Si preoccupa se ingialliscono anche le giovani." },
     { t:"tf", plant:"calathea", q:"Le calathee che teniamo in casa fioriscono raramente.", a:true, why:"Si coltivano per le foglie. Tranne qualche specie, in appartamento i fiori sono un evento raro." }
   ],[
-    { t:"mc", plant:"tillandsia", q:"Quando sta per fiorire, la tillandsia spesso...", o:["Le foglie si fanno rosse o rosate","Perde tutte le foglie, per fare spazio","Si chiude a riccio e smette di bere"], a:0, why:"Molte tillandsie arrossiscono prima della fioritura, come per annunciarla." },
+    { t:"mc", plant:"tillandsia", q:"Quando sta per fiorire, la tillandsia spesso...", o:["Fa le foglie rosse o rosate","Perde tutte le foglie, per fare spazio","Si chiude a riccio e smette di bere"], a:0, why:"Molte tillandsie arrossiscono prima della fioritura, come per annunciarla." },
     { t:"tf", plant:"ficus", q:"In casa il ficus elastica si riempie di fiori colorati ogni primavera.", a:false, why:"I suoi fiori sono nascosti dentro piccoli frutti e in appartamento quasi non si vedono. Lo si tiene per le foglie." },
     { t:"mc", plant:"ficus", q:"La terra del ficus è asciutta in superficie ma bagnata in fondo da giorni. Cosa fai?", o:["Aspetti che asciughi anche più giù","Annaffi lo stesso, la superficie è asciutta","Lo metti al sole pieno per asciugarlo"], a:0, why:"Nei vasi grandi il fondo resta bagnato a lungo. La prova del dito va fatta un po’ più in profondità." }
   ]],
@@ -211,7 +211,7 @@ const BANK = {
     { t:"mc", plant:"zamioculcas", q:"Zamioculcas in un angolo buio: fa steli nuovi lunghissimi e inclinati. Cosa vuol dire?", o:["Cerca la luce: avvicinala alla finestra","È al massimo della salute, festeggia","Ha troppa acqua e si allunga"], a:0, why:"Sopravvive al buio, ma si allunga per cercare luce. Più vicina alla finestra cresce compatta." }
   ],[
     { t:"mc", plant:"maranta", q:"Perché la maranta è chiamata “pianta della preghiera”?", o:["La sera alza le foglie come mani giunte","Fiorisce solo la domenica mattina","Cresce volentieri vicino alle chiese"], a:0, why:"Muove le foglie seguendo la luce: la sera le chiude, la mattina le riapre." },
-    { t:"tf", plant:"maranta", q:"Alla maranta va bene qualsiasi acqua, anche molto calcarea.", a:false, why:"Come la calathea, soffre il calcare: le punte seccano. Acqua piovana o lasciata riposare la aiuta." },
+    { t:"tf", plant:"maranta", q:"Alla maranta va bene qualsiasi acqua, anche molto calcarea.", a:false, why:"Come la calathea, soffre il calcare: le punte seccano. Meglio acqua piovana o filtrata." },
     { t:"mc", plant:"maranta", q:"Vicino a una finestra a sud la maranta ha foglie sbiadite, quasi trasparenti. Cosa fai?", o:["La sposti in luce indiretta","La annaffi di più, è disidratata","Le dai ancora più sole, si abitua"], a:0, why:"Il sole diretto le cancella il disegno. Luce sì, raggi no." }
   ]],
   d4:[[
@@ -294,7 +294,7 @@ const BANK = {
     { t:"mc", plant:"tillandsia", q:"Tillandsia con la base nera e molle che si sfalda. La causa?", o:["È rimasta bagnata troppo a lungo","Troppa luce, si è bruciata dal basso","Troppo poca acqua, si sta sfaldando"], a:0, why:"Dopo il bagno va scolata e asciugata in fretta, a testa in giù. L’acqua ferma alla base la marcisce." }
   ],[
     { t:"tf", plant:"vanda", q:"Le radici della vanda possono diventare lunghissime, anche più di mezzo metro.", a:true, why:"Pendono nell’aria come una tenda. Per questo si tiene appesa, in un cesto o in un vaso alto di vetro." },
-    { t:"place", plant:"vanda", area:"balcone", q:"Dove sta bene la vanda d’estate, sul balcone?", a:["mattino"], why:"Tanta luce e aria che circola. Il buio non la fa fiorire, l’aria ferma le fa marcire le radici." },
+    { t:"place", plant:"vanda", area:"balcone", q:"Dove sta bene la vanda d’estate, sul balcone?", a:["mattino"], why:"Tanta luce e aria che circola. Con poca luce non fiorisce, con l’aria ferma le radici marciscono." },
     { t:"tf", plant:"vanda", q:"Con aria ferma e umida la vanda soffre: le radici vogliono asciugare tra un bagno e l’altro.", a:true, why:"Bagnate e poi asciutte, come sui rami dove vive. Sempre umide, marciscono." }
   ]],
 };

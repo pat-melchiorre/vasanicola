@@ -2,7 +2,8 @@
    La casella-gioco del percorso, due per zona. Al centro c'è una pianta, dai quattro lati dello schermo arrivano gli ospiti
    (js/ospiti.js). Per 60 secondi si mandano via gli abusivi, ognuno col suo gesto, e si lasciano lavorare quelli che aiutano.
    La barra della vita non c'è: è la pianta che si affloscia, con gli stessi disegni che ha in serra quando sta male.
-   Superato, dà le stesse gocce del Turno di notte. Una partita finita usa una tacca di pollice verde, vinta o persa che sia:
+   Superato, dà le stesse gocce del Turno di notte, meno quelle perse toccando chi aiuta, o con un premio se non ne hai toccato
+   nessuno (BUG.OOPS, BUG.SAFE). Una partita finita usa una tacca di pollice verde, vinta o persa che sia:
    sono gratis solo la zona 1, le partite rigiocate (che rendono molto meno, RULES.freeK) e quelle lasciate a metà.
 
    Com'è fatto: bugStep(dt) fa passare un attimo e decide cosa succede, bugDraw() lo mette sullo schermo. Il tempo è quello
@@ -15,7 +16,8 @@ const BUG = {
   FACE: [66, 33],                 // sotto queste vite la pianta passa ad "assetata" e poi ad "appassita"
   PEEL: .5,                       // secondi di pressione per staccare chi è attaccato
   SWIPE: 260, THROW: 240,         // velocità minima del dito (px al secondo) per scacciare e per lanciare
-  OOPS: { hp: 8, pt: 2 },         // toccare uno che aiuta: quanto ci resta male la pianta e quanti punti si perdono
+  OOPS: { hp: 8, pt: 2, gocce: 2 },   // toccare uno che aiuta: quanto ci resta male la pianta, quanti punti e quante gocce si perdono
+  SAFE: 3, MIN: 4,                // gocce in più se non ne tocchi nessuno; quelle che una partita vinta dà comunque
   HELP: 4,                        // quanto fa bene uno che mangia i parassiti quando non ne trova
   EASE: .12, EASE_MAX: 3          // ogni sconfitta di fila sulla stessa casella: gli ospiti rallentano del 12% (al massimo 3 volte)
 };
@@ -32,7 +34,7 @@ const BUG_TIPS = {
   lancia: "Questo no, a schiacciarlo fa impressione. Prendilo col dito e lancialo fuori dallo schermo.",
   scaccia: "Chi vola si scaccia: passaci sopra col dito, veloce, come d’estate quando vorresti dormire.",
   stacca: "La cocciniglia si incolla alla pianta e non molla. Tieni premuto finché si stacca.",
-  buono: "Non tutti gli ospiti sono abusivi: questo aiuta la pianta. Non toccarlo: arriva, fa il suo lavoro e sparisce."
+  buono: "Non tutti gli ospiti sono abusivi: questo aiuta la pianta. Non toccarlo: arriva, fa il suo lavoro e sparisce. Ogni amico disturbato ti costa gocce, se li lasci stare tutti c’è un premio."
 };
 
 let B = null;            // la partita in corso
@@ -209,7 +211,7 @@ function bugFling(g, vx, vy, { fall = 0, free } = {}){
 // Toccato uno che aiuta: scappa offeso, la pianta ci resta male e si perdono punti
 function bugOops(g){
   B.wrong++; bugHurt(BUG.OOPS.hp, g.id); bugScore(-BUG.OOPS.pt); sfx("ko"); navigator.vibrate?.([20, 40, 20]);
-  bugTag(g, `<b>Era ${g.o.un}!</b> −${BUG.OOPS.pt}`, "bad"); bugLeave(g);
+  bugTag(g, `<b>Era ${g.o.un}!</b> Meno gocce`, "bad"); bugLeave(g);
 }
 // Se ne va per conto suo, dal lato più vicino
 function bugLeave(g){
@@ -391,7 +393,9 @@ function bugResult(b){
     const seen = [...b.seen], id = exPick(seen.filter(x => !N.facts.includes(x))) || exPick(seen); if (!N.facts.includes(id)) N.facts.push(id);
     // la pianta difesa si conosce un po' meglio, ma solo se l'hai già scoperta: le presentazioni si fanno nelle lezioni
     const before = {}, gained = {}, met = S.discovered.includes(plant); if (met) { before[plant] = kOf(plant); gained[plant] = 1; S.knowledge[plant] = Math.min(RULES.knowledgeMax, kOf(plant) + 1); }
-    L = { i, li: 0, step: st, items: [], idx: 0, mistakes: b.wrong, gained, before, seen: met ? [plant] : [], replay, test, drops: NIGHT_GOCCE, dPlus: NIGHT_GOCCE,
+    const lost = Math.min(NIGHT_GOCCE - BUG.MIN, b.wrong * BUG.OOPS.gocce), safe = b.wrong ? 0 : BUG.SAFE;
+    L = { i, li: 0, step: st, items: [], idx: 0, mistakes: b.wrong, gained, before, seen: met ? [plant] : [], replay, test,
+      drops: NIGHT_GOCCE - lost + safe, dPlus: NIGHT_GOCCE, dMinus: lost, dBonus: safe, dMin: BUG.MIN, mLabel: "Amici disturbati", bLabel: "Amici al sicuro",
       title: `${score} ${score === 1 ? "ospite sfrattato" : "ospiti sfrattati"}`, dLabel: "Ospiti sfrattati", line: OSPITI[id].vero };
     return finishLesson();
   }

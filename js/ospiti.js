@@ -142,7 +142,7 @@ const COME = {
   lancia: { t: "Lancia via",   s: "prendi e trascina",    l: "lancia via",    h: "Si prende e si trascina via." },
   scaccia:{ t: "Scaccia",      s: "passa il dito",        l: "passa il dito", h: "Si scaccia passandoci sopra il dito." },
   stacca: { t: "Stacca",       s: "tieni premuto",        l: "tieni premuto", h: "Si stacca tenendo premuto." },
-  buono:  { t: "Lascia stare", s: "pagano l’affitto",     l: "lascia stare" }
+  buono:  { t: "Lascia stare", s: "o perdi gocce",        l: "lascia stare" }
 };
 const VOLANTI = ["moscerino", "moscabianca", "farfallina", "moscaolivo", "moscafrutta", "tignola", "minatrice"];
 const OSPITI = {

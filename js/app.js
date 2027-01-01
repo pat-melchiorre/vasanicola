@@ -1185,8 +1185,10 @@ function finishLesson(){
   // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
   // Quello che non costa tacche (la zona 1 e le caselle rigiocate) rende molto meno. Il Ripasso degli errori no: torna solo su quello che hai sbagliato
   const free = !L.rev && (L.replay || limFree(L.step)), cut = n => free ? Math.round(n * RULES.freeK) : n;
-  const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, GOCCE_MIN - (L.drops || 0)), g = cut((L.drops || 0) + floorB + zoneB);
+  const zoneB = hardZone && !L.replay ? 2 : 0, floorB = Math.max(0, (L.dMin ?? GOCCE_MIN) - (L.drops || 0)), g = cut((L.drops || 0) + floorB + zoneB);
   const x = cut(L.replay ? RULES.replayXp : Math.round((RULES.stepXp + (perfect ? RULES.perfectBonusXp : 0)) / (practice ? 2 : 1)) + (hardZone ? 5 : 0));
+  // quando rende meno, i conti stanno in una riga sola; nei giochi resta a parte quello che hai perso o guadagnato (Sfratto)
+  const base = L.dLabel ? cut(L.dPlus) : g, freeRows = [[L.dLabel || "Risposte giuste", base], g !== base && [g > base ? L.bLabel : L.mLabel, g - base]].filter(Boolean);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = L.test ? null : bumpStreak(), ups = settleLevel();   // L.test: partita di prova (js/sfratto.js), i giorni di fila e le missioni non si muovono
   sfx("done");   // il suono del livello nuovo arriva con la sua festa
@@ -1218,7 +1220,7 @@ function finishLesson(){
   const roomFor = Object.keys(L.gained).filter(p => canPlant(p) && !inGarden(p)).map(p => Object.keys(AREAS).find(a => fitsIn(p, a) && placeSpots(a, p).length)).find(Boolean);
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
   app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? (L.dLabel ? "Partita vinta!" : "Ripasso fatto!") : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
-    ${dropBox(g, free ? [[L.dLabel || "Risposte giuste", g]] : [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && ["Di fila", L.dBonus], L.dMinus && ["Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
+    ${dropBox(g, free ? freeRows : [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && [L.bLabel || "Di fila", L.dBonus], L.dMinus && [L.mLabel || "Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div class="lresbtns">
