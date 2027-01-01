@@ -114,11 +114,16 @@ for davanti, dietro, colore in ((A, B, "#6F8C5C"), (D, C, "#7F9E68")):        # 
     a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12)
     for alto, basso in ((b, piede(a)), (a, piede(b))):                        # la X del fianco
         asta(colore, alto, basso, 9)
-# l'ombra a terra segue i quattro piedi, con la loro stessa prospettiva: va disegnata per prima
-piedi = [piede(tra(p, q, .12)) for p, q in ((A, B), (B, A), (C, D), (D, C))]
-cx, cy = (sum(v) / 4 for v in zip(*piedi))
-sagoma("#B86428", *((cx + (x - cx) * 1.22, cy + (y - cy) * 1.4, 22) for x, y in piedi), opacity=.25)
-ombra = scena.PEZZI["sedia"]; ombra.insert(0, ombra.pop())
+# l'ombra a terra, disegnata per prima: un ovale che passa per i quattro piedi (è il cerchio stretchato sulla loro
+# prospettiva, così li contiene tutti) più un appoggio scuro sotto ciascun piede
+piedi = [np.array(P(*piede(tra(p, q, .12)))) for p, q in ((A, B), (B, A), (C, D), (D, C))]     # sinistra davanti e dietro, destra dietro e davanti
+sd, sr, dr, dd = piedi
+centro = sum(piedi) / 4; lato = (dr + dd - sd - sr) / 4; fondo = (sr + dr - sd - dd) / 4          # mezzo lato e mezza profondità
+sul_cerchio = lambda p: tuple(centro + (lato * p[0] + fondo * p[1]) * 1.5)                        # 1.41 = per i piedi; un filo di più per il margine
+prima = len(scena.PEZZI["sedia"])
+metti("#B86428", [tuple(sul_cerchio(np.array(p) / 100) for p in c) for c in scena.R.cerchio(0, 0, 100)], opacity=.18)
+for x, y in piedi: ellisse("#B86428", x, y, 13, 6, opacity=.3)
+ombra = scena.PEZZI["sedia"]; ombra[:] = ombra[prima:] + ombra[:prima]
 # il traverso che unisce i due fianchi, vicino ai piedi davanti
 def lungo(davanti, dietro): a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12); return tra(b, piede(a), .84)
 (x0, y0), (x1, y1) = lungo(A, B), lungo(D, C)
