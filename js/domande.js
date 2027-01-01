@@ -3,7 +3,7 @@
    Ogni lezione pesca da: le sue domande scritte + queste, preferendo quelle mai viste.
    Così le lezioni non sono sempre uguali e chi ricomincia da zero trova domande nuove. */
 const BANK = {
-  // ---------- Zona 1: Casa tua ----------
+  // ---------- Zona 1 ----------
   s1:[[
     { t:"mc", plant:"basilico", q:"Dove conviene tenere il basilico in casa?", o:["Sul davanzale più luminoso, meglio se a sud","In bagno, che è umido come una sauna","In cucina, al riparo dal sole cattivo"], a:0, why:"Più luce prende, più è profumato e compatto. Al buio si allunga e perde sapore." },
     { t:"tf", plant:"basilico", q:"Il basilico va annaffiato sulle foglie, così si rinfresca.", a:false, why:"Si bagna la terra. Le foglie sempre bagnate si macchiano e si ammalano più facilmente." },
@@ -40,7 +40,7 @@ const BANK = {
     { t:"mc", q:"Durante il rinvaso trovi radici nere e molli. Cosa fai?", o:["Le tagli con forbici pulite e usi terriccio nuovo","Le lasci: col vaso nuovo si riprendono","Le annaffi di più, per tirarle su di morale"], a:0, why:"Radici nere e molli sono marce: vanno tolte. Poi terra nuova e niente acqua per qualche giorno." },
     { t:"tf", q:"Dopo il rinvaso di solito si annaffia, per far assestare la terra intorno alle radici.", a:true, why:"Una bella annaffiata chiude i vuoti d’aria. Per grasse e cactus invece si aspetta qualche giorno." }
   ]],
-  // ---------- Zona 2: Mediterraneo ----------
+  // ---------- Zona 2 ----------
   m1:[[
     { t:"tf", plant:"olivo", q:"L’olivo in vaso fa le olive anche all’ombra, basta concimarlo.", a:false, why:"Senza sole pieno niente fiori e niente olive. Il concime non sostituisce la luce." },
     { t:"mc", plant:"lavanda", q:"Balcone a sud, sole pieno tutto il giorno d’estate. Chi ci sta meglio?", o:["La lavanda","Lo spatifillo","La calathea"], a:0, why:"La lavanda è nata per il sole che spacca le pietre. Spatifillo e calathea lì si scotterebbero." },
@@ -77,7 +77,7 @@ const BANK = {
     { t:"tf", plant:"limone", q:"In primavera il limone che ha passato l’inverno in casa va messo subito in pieno sole.", a:false, why:"Dopo mesi al chiuso le foglie si scottano. Qualche giorno in mezz’ombra, poi il sole pieno." },
     { t:"tf", plant:"salvia", q:"D’inverno la salvia in vaso può perdere qualche foglia, ma in primavera riparte.", a:true, why:"Rallenta e si fa più spoglia. Con il caldo e la luce rimette foglie nuove." }
   ]],
-  // ---------- Zona 3: Giungla in salotto ----------
+  // ---------- Zona 3 ----------
   j1:[[
     { t:"mc", plant:"monstera", q:"Dopo un pomeriggio di sole diretto d’estate, la monstera ha macchie chiare e secche sulle foglie. Cosa sono?", o:["Scottature: vuole luce, ma filtrata","Funghi portati dal vento caldo","Il segno che vuole ancora più sole"], a:0, why:"In natura vive sotto gli alberi. Il sole pieno attraverso il vetro le brucia le foglie." },
     { t:"tf", plant:"calathea", q:"Le foglie della calathea si arrotolano su se stesse quando ha sete o l’aria è troppo secca.", a:true, why:"Arrotolandosi perde meno acqua. Se lo fa spesso, controlla terra e umidità." },
@@ -113,7 +113,7 @@ const BANK = {
     { t:"tf", plant:"ficus", q:"In casa il ficus elastica si riempie di fiori colorati ogni primavera.", a:false, why:"I suoi fiori sono nascosti dentro piccoli frutti e in appartamento quasi non si vedono. Lo si tiene per le foglie." },
     { t:"mc", plant:"ficus", q:"La terra del ficus è asciutta in superficie ma bagnata in fondo da giorni. Cosa fai?", o:["Aspetti che asciughi anche più giù","Annaffi lo stesso, la superficie è asciutta","Lo metti al sole pieno per asciugarlo"], a:0, why:"Nei vasi grandi il fondo resta bagnato a lungo. La prova del dito va fatta un po’ più in profondità." }
   ]],
-  // ---------- Zona 4: Fiori da balcone ----------
+  // ---------- Zona 4 ----------
   f1:[[
     { t:"tf", plant:"geranio", q:"La petunia sopporta la sete meglio del geranio.", a:false, why:"Il geranio ha fusti carnosi che fanno da riserva. La petunia invece si affloscia appena la terra si secca." },
     { t:"mc", plant:"ortensia", q:"Ortensia al sole del pomeriggio: ogni giorno alle tre ha le foglie afflosciate. Cosa fai?", o:["La sposti dove ha solo il sole del mattino","La bagni sulle foglie a mezzogiorno","Le compri gli occhiali da sole"], a:0, why:"Il sole del mattino le basta. Quello del pomeriggio la sfinisce, anche con la terra bagnata." },
@@ -150,7 +150,7 @@ const BANK = {
     { t:"mc", plant:"ortensia", q:"D’inverno, quanto annaffi l’ortensia in vaso?", o:["Poco, solo perché la terra non secchi del tutto","Come d’estate, ogni giorno","Mai, fino ad aprile"], a:0, why:"Senza foglie beve pochissimo. Ma le radici in vaso non devono seccarsi del tutto." },
     { t:"tf", plant:"petunia", q:"Dai semi di una petunia ibrida nascono piante identiche alla madre.", a:false, why:"Gli ibridi non si ripetono uguali: dai semi escono piante diverse, spesso meno belle. Meglio le talee." }
   ]],
-  // ---------- Zona 5: Piante carnivore ----------
+  // ---------- Zona 5 ----------
   c1:[[
     { t:"mc", plant:"dionea", q:"Una trappola della dionea si chiude e il giorno dopo si riapre vuota. Cosa è successo?", o:["Non c’era una preda viva, quindi niente digestione","Ha mangiato un insetto invisibile","Si è offesa e ha rinunciato"], a:0, why:"Per digerire deve sentire la preda che si agita dentro. Un dito o una pagliuzza non bastano: si riapre." },
     { t:"tf", q:"Le carnivore digeriscono gli insetti con degli enzimi, un po’ come uno stomaco.", a:true, why:"Sciolgono le parti molli e assorbono i nutrienti. Dell’insetto resta solo il guscio." },
@@ -186,7 +186,7 @@ const BANK = {
     { t:"mc", plant:"sarracenia", q:"Che vaso scegli per la sarracenia?", o:["Di plastica, alto, con i fori","Di terracotta grezza, piccolo e basso","Di metallo, che è più robusto e dura"], a:0, why:"La terracotta asciuga la torba e può rilasciare sali. Anche il metallo. In un vaso alto di plastica le radici stanno bene." },
     { t:"tf", plant:"drosera", q:"Alla torba delle carnivore si aggiunge terriccio universale, per nutrirle meglio.", a:false, why:"Il terriccio universale è concimato e brucia le loro radici. Si aggiunge perlite, che fa solo spazio all’aria." }
   ]],
-  // ---------- Zona 6: Le dive di casa ----------
+  // ---------- Zona 6 ----------
   d1:[[
     { t:"mc", plant:"pothos", q:"Pothos con foglie gialle sparse ovunque, terra fradicia da una settimana e acqua ferma nel coprivaso. La causa?", o:["Radici a mollo: troppa acqua","Troppo sole sulle foglie","Fame di concime, è a dieta"], a:0, why:"Coprivaso pieno vuol dire radici a mollo. Si svuota, si lascia asciugare e si controllano le radici." },
     { t:"mc", plant:"ficus", q:"Il ficus perde foglie verdi all’improvviso, il giorno dopo l’accensione del riscaldamento. Causa più probabile?", o:["Sbalzo di temperatura e aria secca","Troppa luce lunare d’inverno","Gli serve subito un vaso enorme"], a:0, why:"Odia i cambiamenti: caldo secco improvviso e foglie a terra. Lontano dal termosifone si calma." },
@@ -223,7 +223,7 @@ const BANK = {
     { t:"place", plant:"begonia", q:"Dove sta bene la begonia maculata?", a:["luce"], why:"Il sole diretto le brucia le foglie, il buio le spegne i pois. Una via di mezzo luminosa." },
     { t:"tf", plant:"begonia", q:"La begonia maculata è tossica per cani e gatti.", a:true, why:"Soprattutto le radici e i fusti. Meglio su una mensola, lontana da zampe e musi curiosi." }
   ]],
-  // ---------- Zona 7: Sassi viventi e grasse rare ----------
+  // ---------- Zona 7 ----------
   g1:[[
     { t:"mc", plant:"petunia", q:"Petunia su un balcone a nord: tante foglie, quasi niente fiori. Cosa le manca?", o:["Sole: ne vuole diverse ore","Acqua: le petunie bevono tanto","Concime per piante verdi, ricco di azoto"], a:0, why:"Senza sole diretto la petunia fa foglie e aspetta. Il concime da foglie peggiorerebbe la situazione." },
     { t:"tf", plant:"rosmarino", q:"In un vaso nero piccolo al sole pieno di luglio, il rosmarino può soffrire perché le radici si scaldano troppo.", a:true, why:"Il vaso scuro e piccolo diventa un forno. Vaso più grande e chiaro, o un po’ d’ombra sul vaso." },
@@ -260,7 +260,7 @@ const BANK = {
     { t:"mc", plant:"lithops", q:"Che vaso per un lithops?", o:["Profondo, con terriccio minerale","Basso e pieno di torba","Un bicchiere d’acqua, per vederlo meglio"], a:0, why:"Le radici scendono in profondità. La torba trattiene acqua: per loro è una trappola." },
     { t:"tf", plant:"lithops", q:"In piena estate i lithops vanno annaffiati più spesso, come le piante da balcone.", a:false, why:"Con il caldo forte si fermano e bevono pochissimo. È il momento di dimenticarseli, quasi del tutto." }
   ]],
-  // ---------- Zona 8: Collezione rara ----------
+  // ---------- Zona 8 ----------
   h1:[[
     { t:"mc", plant:"ortensia", q:"Per le acidofile annaffiate con acqua molto calcarea, cosa si usa più spesso?", o:["Acqua piovana o demineralizzata","Acqua frizzante, più acida","Un pizzico di sale, per bilanciare"], a:0, why:"Meno calcare, meno problemi di assorbimento. Il sale invece è veleno per tutte." },
     { t:"tf", plant:"geranio", q:"Il geranio non è un’acidofila: l’acqua del rubinetto calcarea di solito la sopporta.", a:true, why:"È molto meno esigente di ortensia e gardenia. Il suo problema è il ristagno, non il calcare." },

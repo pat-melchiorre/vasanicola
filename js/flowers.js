@@ -6,28 +6,28 @@
 
 // Tre fiori per zona, tutti diversi e legati al tema della zona. look = come si disegna (flowerSVG), c/d = colori.
 const FLOWERS = {
-  z1:[ { name:"Viola del pensiero", look:"pansy",  c:"#8E6AD8", d:"#F2C230" },     // Casa tua: il davanzale
+  z1:[ { name:"Viola del pensiero", look:"pansy",  c:"#8E6AD8", d:"#F2C230" },
        { name:"Margherita",         look:"daisy",  c:"#FFFFFF", d:"#F2C230" },
        { name:"Germoglio",          look:"sprout", c:"#7DBB55", d:"#5E9A3C" } ],
-  z2:[ { name:"Papavero",           look:"poppy",  c:"#E4483E", d:"#3B2A2A" },     // Mediterraneo
+  z2:[ { name:"Papavero",           look:"poppy",  c:"#E4483E", d:"#3B2A2A" },
        { name:"Lavanda",            look:"spike",  c:"#A988D8", d:"#8A68BE" },
        { name:"Borragine",          look:"star",   c:"#5B8FE0", d:"#3B3B5C" } ],
-  z3:[ { name:"Felce che si srotola", look:"fiddle", c:"#6FAE4E", d:"#4E8A35" },   // Giungla in salotto
+  z3:[ { name:"Felce che si srotola", look:"fiddle", c:"#6FAE4E", d:"#4E8A35" },
        { name:"Anthurium",          look:"anthur", c:"#E2384A", d:"#F2D15C" },
        { name:"Monstera bambina",   look:"monst",  c:"#3E9A5A", d:"#2E7A45" } ],
-  z4:[ { name:"Geranio",            look:"geran",  c:"#E8505B", d:"#C23A45" },     // Fiori da balcone
+  z4:[ { name:"Geranio",            look:"geran",  c:"#E8505B", d:"#C23A45" },
        { name:"Petunia",            look:"petun",  c:"#B95BC8", d:"#F7E3F7" },
        { name:"Tulipano",           look:"tulip",  c:"#F2A93B", d:"#D88A1F" } ],
-  z5:[ { name:"Drosera",            look:"drose",  c:"#C9454F", d:"#F6F2E4" },     // Piante carnivore
+  z5:[ { name:"Drosera",            look:"drose",  c:"#C9454F", d:"#F6F2E4" },
        { name:"Dionea",             look:"dion",   c:"#86B84A", d:"#D9474F" },
        { name:"Sarracenia",         look:"sarra",  c:"#9DBF4E", d:"#B23A4A" } ],
-  z6:[ { name:"Orchidea",           look:"orch",   c:"#F3A6CF", d:"#C2407F" },     // Le dive di casa
+  z6:[ { name:"Orchidea",           look:"orch",   c:"#F3A6CF", d:"#C2407F" },
        { name:"Calla",              look:"calla",  c:"#FFFFFF", d:"#F2C230" },
        { name:"Begonia",            look:"bego",   c:"#F07A8E", d:"#F2C230" } ],
-  z7:[ { name:"Cactus in fiore",    look:"cact",   c:"#6FA65A", d:"#F06C9B" },     // Sassi viventi e grasse
+  z7:[ { name:"Cactus in fiore",    look:"cact",   c:"#6FA65A", d:"#F06C9B" },
        { name:"Echeveria",          look:"echev",  c:"#9CC6B5", d:"#E9A0A8" },
        { name:"Lithops",            look:"lith",   c:"#C9B48A", d:"#F2E2A8" } ],
-  z8:[ { name:"Stella alpina",      look:"edel",   c:"#F4F1E8", d:"#E2D69A" },     // Collezione rara
+  z8:[ { name:"Stella alpina",      look:"edel",   c:"#F4F1E8", d:"#E2D69A" },
        { name:"Papavero blu",       look:"poppy",  c:"#5E9BE0", d:"#F2C230" },
        { name:"Campanula",          look:"bell",   c:"#9B7FE0", d:"#7C61C4" } ]
 };

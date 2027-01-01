@@ -156,7 +156,7 @@ const OSPITI = {
   carminio:    { n: "Cocciniglia del carminio", come: "stacca", s: 46, t: 9, m: 1.9, art: () => OART.cocciniglia(["#c22a4a", "#8f1a34"]), vero: "Questa cocciniglia, schiacciata, è rosso vivo: è il carminio, il colorante E120 di caramelle e rossetti." },
   pepe:        { n: "Mezzo grano di pepe", come: "stacca", s: 44, t: 9, m: 1.9, vero: "La cocciniglia dell’olivo si chiama mezzo grano di pepe perché è identica. Meglio non verificare sulla carbonara." },
   lumaca:      { n: "Lumaca", come: "lancia", s: 62, t: 10, m: 3.4, side: 1, vero: "La lumaca ha migliaia di dentini sulla lingua. Va con calma, ma li usa tutti." },
-  bruco:       { n: "Bruco", come: "lancia", s: 58, t: 8.5, m: 3.6, side: 1, vero: "Molti bruchi di giorno si nascondono nella terra e di notte mangiano. Come un fuorisede." },
+  bruco:       { n: "Bruco", come: "lancia", s: 58, t: 8.5, m: 3.6, side: 1, vero: "Molti bruchi di giorno si nascondono nella terra e di notte mangiano. Più o meno come te col frigo." },
   brucogeranio:{ n: "Bruco dei gerani", come: "lancia", s: 56, t: 8.5, m: 3.6, side: 1, art: () => OART.bruco(["#a9cf6a", "#89b548", "#ee86ae"]), vero: "Il bruco dei gerani si infila nei boccioli e li mangia da dentro: il fiore non si apre più." },
   cimice:      { n: "Cimice", come: "lancia", s: 52, t: 7.5, m: 2.6, vero: "La cimice, se la schiacci, si vendica con la puzza. Per questo si accompagna fuori." },
   crisolina:   { n: "Crisolina del rosmarino", come: "lancia", s: 46, t: 7.5, m: 2.6, vero: "Si chiama Chrysolina americana ma è mediterranea: in America non l’hanno mai vista." },

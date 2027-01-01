@@ -1,6 +1,6 @@
 /* ===================== ALLENATI: RIPASSO DEGLI ERRORI e MITO O VERITÀ =====================
-   Un bottone sotto "Sfida", in alto a sinistra sotto il banner della zona in cui sei. Riguarda SOLO quella zona:
-   i suoi errori e le sue domande (la Sfida invece è di tutto il percorso). Due modi di allenarsi:
+   Un bottone sotto il banner, a destra, uguale in tutte le zone: errori e domande sono quelli di tutto il percorso.
+   Due modi di allenarsi:
 
    1. Ripasso degli errori. Ogni domanda sbagliata (nel percorso o in Mito o verità) finisce in una lista.
       Torna da ripassare il giorno dopo. Se la indovini, torna dopo 3 giorni; se la indovini di nuovo, esce dalla lista.
@@ -76,16 +76,16 @@ function startReview(zone){
 /* --- Mito o verità --- */
 const LAMPO_S = 60;
 let LM = null;
-// Solo le caselle già aperte di questa zona
+// Solo le caselle già aperte (di tutto il percorso, o di una zona sola)
 function lampoPool(zone){
   const cur = curStep(), open = STEPS.slice(0, cur === -1 ? STEPS.length : cur + 1).filter(s => !zone || s.zone === zone);
   return open.flatMap(writtenOf).filter(it => it.t === "tf");
 }
 function startLampo(zone){
   const pool = shuffle(lampoPool(zone));
-  if (pool.length < 5) { toast("In questa zona servono più caselle aperte per giocare. Studia ancora un po’."); return; }
+  if (pool.length < 5) { toast("Servono più caselle aperte per giocare. Studia ancora un po’."); return; }
   LM = { pool, zone, i: 0, score: 0, miss: [], t0: performance.now(), busy: false, over: false };
-  const z = ZONES.find(x => x.id === (zone || curZone())) || ZONES[0];
+  const z = zoneOf({ zone: zone || curZone() });
   app.innerHTML = `<section class="lesson lampo" style="--z:${z.color};--zs:${z.shade}"><div class="sfhud"><button id="quit" aria-label="Esci">${ICON.x}</button><div class="sftime" aria-hidden="true"><i></i><b></b></div><div class="sfsc"><b id="lmSc">0</b><small>giuste</small></div></div>
     <p class="lmwas" aria-live="polite"></p><div class="lmdeck"></div>
     <div class="tf lmbtns"><button class="opt lmno" data-v="false">${ICON.x.replace("<svg", '<svg width="22" height="22"')}Falso</button><button class="opt lmyes" data-v="true">${ICON.check.replace("<svg", '<svg width="22" height="22"')}Vero</button></div>

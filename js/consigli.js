@@ -12,11 +12,11 @@ const TIPS = {
   // la prova del trascinamento: non si chiude con Ok, finisce quando sposti davvero un vaso
   sposta:  "Prova a spostarlo: tieni premuto il vaso finché non si solleva, poi trascinalo su un altro posto.",
   spostato:"Ecco fatto. Se lo lasci su un posto già occupato, le due piante si scambiano.",
-  erbario: "Ogni pianta che incontri finisce in questo quaderno. Più la conosci, più la sua scheda si riempie di appunti.",
-  allena:  "Qui ritrovi le domande che hai sbagliato in questa zona, con le spiegazioni. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
+  erbario: "Qui dentro finiscono le piante che conosci davvero. Le altre restano un’ombra, finché non le studi.",
+  allena:  "Qui ritrovi le domande che hai sbagliato, di tutte le zone. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
   sfida:   "Eccola qui: la Sfida è lo stesso turno di notte di prima. Puoi rifarlo quando vuoi e mandarlo agli amici, così vediamo chi salva più piante.",
   // parte appena finisci la zona 1, quando le lezioni smettono di essere gratis (js/pollice.js)
-  pollice: "La zona 1 era in regalo. Da qui ogni lezione rende il triplo, ma usa una tacca di pollice verde, e ne hai tre. Si ricarica da solo, più in fretta se le piante stanno bene, e ogni cura in serra lo riempie un po’.",
+  pollice: "Casa tua era in regalo. Da qui ogni lezione rende il triplo, ma usa una tacca di pollice verde, e ne hai tre. Si ricarica da solo, più in fretta se le piante stanno bene, e ogni cura in serra lo riempie un po’.",
   missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove."
 };
 const tipSeen = k => (S.tips || {})[k];

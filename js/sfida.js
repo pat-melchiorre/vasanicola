@@ -338,7 +338,7 @@ function nightIntro(i, test){
   const text = done ? "Turno già superato. Se ti manca l’odore di terriccio bagnato alle tre di notte, puoi rifarlo."
     : `${[nt.say].flat().join('</p><p class="pnote">')}<br>Aiutane almeno <b>${{ 5: "cinque", 6: "sei", 7: "sette" }[nt.goal]}</b>.`;
   const m = modal(`<div class="sfintro"><div class="sfmascot"><span class="sfill">${SF_ART}</span></div>
-    <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Turno di notte</h2>
+    <div class="kind" style="margin:0">${esc(zoneOf(st).title)}</div><h2>Turno di notte</h2>
     <p class="pnote">${text}</p>
 </div>
     <button class="btn" id="ntGo">${done ? "Rifai il turno" : "Inizia il turno"}</button><button class="btn outline" data-close="1">Non ora</button>`);

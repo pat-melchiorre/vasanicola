@@ -26,14 +26,14 @@ const WEEDS = [
 ];
 // Erbacce tipiche di ogni zona (indici in WEEDS): ognuna cresce dove troverebbe le sue condizioni
 const ZONE_WEEDS = {
-  z1:[0, 4, 7],   // Casa tua: acetosella, muschio, cardamine
-  z2:[6, 2, 3],   // Mediterraneo: portulaca, tarassaco, gramigna
-  z3:[4, 0, 7],   // Giungla in salotto: muschio, acetosella, cardamine
-  z4:[1, 2, 6],   // Fiori da balcone: trifoglio, tarassaco, portulaca
-  z5:[5, 4, 0],   // Piante carnivore: marchanzia, muschio, acetosella
-  z6:[7, 0, 4],   // Le dive di casa: cardamine, acetosella, muschio
-  z7:[6, 3, 2],   // Sassi viventi e grasse: portulaca, gramigna, tarassaco
-  z8:[5, 7, 1]    // Collezione rara: marchanzia, cardamine, trifoglio
+  z1:[0, 4, 7],   // acetosella, muschio, cardamine
+  z2:[6, 2, 3],   // portulaca, tarassaco, gramigna
+  z3:[4, 0, 7],   // muschio, acetosella, cardamine
+  z4:[1, 2, 6],   // trifoglio, tarassaco, portulaca
+  z5:[5, 4, 0],   // marchanzia, muschio, acetosella
+  z6:[7, 0, 4],   // cardamine, acetosella, muschio
+  z7:[6, 3, 2],   // portulaca, gramigna, tarassaco
+  z8:[5, 7, 1]    // marchanzia, cardamine, trifoglio
 };
 const HOUR = 3600000;
 const weedStage = w => { const h = (now() - w.at) / HOUR; return h < WEED.STAGE_H[0] ? 0 : h < WEED.STAGE_H[1] ? 1 : 2; };

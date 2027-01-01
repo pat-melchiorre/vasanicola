@@ -234,6 +234,7 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 .krow{display:flex;align-items:center;gap:var(--s-3);background:var(--bg);border:2px solid var(--line);border-radius:var(--r-m);padding:var(--s-3) var(--s-3)}
 .krow .t{flex:1}
 .krow .t b{display:block;font-size:var(--fs-m)}
+.knote{font-size:var(--fs-s);color:var(--ink-2)}
 .bar{height:12px;border-radius:var(--r-pill);background:var(--line);overflow:hidden;margin-top:var(--s-1)}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:var(--r-pill);transition:width var(--t-xlong) ease}
 .bar.full i{background:var(--leaf)}
@@ -374,7 +375,7 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 @media (prefers-reduced-motion: no-preference){ .mssplash .mthint.nudge{animation:koshake var(--t-slow) var(--ease-out)} }
 /* Caricamento della lezione: stessa splash, nel colore della zona, con l'icona della casella */
 .lsplash{background:var(--z,var(--leaf))}
-.lsplash .kind{color:#fff;opacity:.8;margin:0}
+.lsplash .kind,.story .kind{color:#fff;opacity:.8;margin:0}
 .lsplash h2{margin:0;font-size:var(--fs-3xl)}
 .lsico{display:grid;place-items:center;width:var(--nw);height:var(--nh);margin-bottom:var(--s-3);border-radius:var(--r-l);background:var(--zs)}   /* il colore dello spessore delle caselle */
 .lsico svg{width:32px}
@@ -1310,6 +1311,15 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .sscreen > *:not(.srays){position:relative}
 .sstage{width:220px;height:264px;margin-top:calc(var(--s-2) * -1)}
 .sstage > div{position:absolute;inset:0}
+/* La storia (js/storia.js): stessa schermata, al posto del fagiolo c'è Vasanicola su un tondo chiaro, così il vaso si stacca da ogni colore di zona.
+   --st: il diametro del tondo, che sugli schermi bassi si stringe per far stare il testo */
+.story{--st:clamp(140px,calc(var(--screen) - 420px),220px)}
+.story .sstage{width:var(--st);height:var(--st);margin:auto 0 var(--s-8)}   /* il gruppo sta a metà schermo: il resto del vuoto lo prende il bottone */
+.story .snew{display:grid;place-items:center;border-radius:50%;background:var(--veil-4)}
+.story .mascot{height:75%;width:auto}
+.story .srays{inset:50% auto auto 50%}
+.story .ssub{margin-top:var(--s-3);font-size:var(--fs-body)}
+.story .slabel{outline:none;line-height:var(--lh-tight);text-wrap:balance}
 .sstage .snew{animation:sPop var(--t-long) var(--ease-pop) .15s both}
 .sstage.grow .sold{animation:sOut var(--t-slow) .55s both}
 .sstage.grow .snew{animation:sGrow var(--t-xlong) var(--ease-pop) .7s both;transform-origin:50% 92%}

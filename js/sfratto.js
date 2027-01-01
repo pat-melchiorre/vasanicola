@@ -66,7 +66,7 @@ function bugIntro(i, test){
   const text = done ? `Li avevi già mandati via, ma quelli hanno le chiavi. ${Who} ti aspetta.`
     : `${Who} ha ospiti, e quasi nessuno paga l’affitto. Mandali via per <b>${BUG.TIME} secondi</b>.`;
   const m = modal(`<div class="sfintro"><div class="sfmascot bpic${bugWide(plant)}">${plantSVG(plant, 96)}</div>
-    <div class="kind" style="margin:0">${esc(ZONES.find(z => z.id === st.zone).title)}</div><h2>Sfratto</h2><p class="pnote">${text}</p></div>
+    <div class="kind" style="margin:0">${esc(zoneOf(st).title)}</div><h2>Sfratto</h2><p class="pnote">${text}</p></div>
     ${bugWho(plant)}<button class="btn" id="bgGo">Inizia lo sfratto</button><button class="btn outline" data-close="1">Non ora</button>`);
   m.querySelector("#bgGo").onclick = () => { m.remove(); bugStart(i, plant, test); };
 }
@@ -86,7 +86,7 @@ function bugPlan(plant, k, tut){
 /* --- La partita --- */
 function bugStart(i, plant, test){
   ambience(null);
-  const st = STEPS[i], zi = ZONES.findIndex(z => z.id === st.zone), z = ZONES[zi], lost = bugs().lost[st.id] || 0;
+  const st = STEPS[i], z = zoneOf(st), zi = ZONES.indexOf(z), lost = bugs().lost[st.id] || 0;
   // k: quanto vanno svelti (e fitti). Un po' di più a ogni zona e nella seconda casella, un po' di meno se hai già perso o vuoi meno
   // movimento. Provato con giocatori finti: uno lento vince quasi sempre, uno alle prime armi sempre in zona 1 e una volta su due in zona 4
   const k = (.72 + zi * .05 + (st.bugs - 1) * .04) * (1 - Math.min(BUG.EASE_MAX, lost) * BUG.EASE) * (lessMotion() ? .8 : 1);

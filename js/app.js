@@ -203,7 +203,7 @@ function settleGrowth(){
 }
 function kill(g, cause, note, at){ delete g.growAt; g.diedAt = Math.min(at || now(), now()); g.dead = true; g.cause = cause; g.note = note || null; delete g.em; if (g.nick) { g.rip = g.nick; delete g.nick; } }
 // Ogni giorno passato, ogni pianta sana senza emergenze ha una probabilità di averne una.
-// Si scelgono solo problemi di cui hai già fatto lo step, così la cura la conosci (o dovresti).
+// Si scelgono solo problemi di cui hai già fatto la casella, così la cura la conosci (o dovresti).
 const EM = { chance:.1, maxActive:2, deadline:7, calm:4, cureGocce:3, cureXp:5 };
 function rollEmergency(g, at){
   const pool = Object.keys(EMERG).filter(id => EMERG[id].plant === g.plant && S.done.includes(EMERG[id].step) && id !== g.lastEm);
@@ -654,10 +654,12 @@ function renderPath(){
       const cls = (done ? "done" : current ? "current" : locked ? "locked" : "open") + ((current || partial) ? " ringed" : "") + (s.night ? " night" : "");
       // Turno di notte e Sfratto tengono la loro icona anche da completati, così si distinguono dalle lezioni; il colore lo dà la casella
       const ico = locked ? NODE_IC("lock") : done && !s.night && !s.bugs ? NODE_IC("check") : NODE_IC(s.icon);
+      // Il fumetto: sulla casella in corso, e su quelle aggiunte dopo in una zona che hai già passato
+      const say = current ? (!limLeft() && !limFree(s) ? limEmpty : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui") : cls.startsWith("open") && !partial ? "Nuova" : "";
       // Lo stepper è una barra ad anello attaccata al bordo della casella in corso: si riempie di una sezione per lezione fatta
       const ring = (current || partial) ? ringSVG(pr / n) : "";
       return `<div class="nodewrap" style="transform:translateX(${offsets[k % offsets.length]}px)">
-        <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${current ? `<span class="bubble">${!limLeft() && !limFree(s) ? limEmpty : partial ? "Continua" : S.done.length ? "Avanti" : "Inizia da qui"}</span>` : ""}${ico}</button>
+        <button class="node ${cls}" data-step="${i}" aria-label="${esc(s.title)}${done ? ", completato" : locked ? ", bloccato" : `, lezione ${pr + 1} di ${n}`}" ${locked ? "aria-disabled=\"true\"" : ""}>${ring}${say ? `<span class="bubble">${say}</span>` : ""}${ico}</button>
         <div class="nodelabel">${esc(s.title)}</div>${weedsAt(i, offsets[k % offsets.length])}${flowersAt(i, offsets[k % offsets.length])}${k < steps.length - 1 ? tilesAt(i, offsets[k % offsets.length], k === 0) : ""}</div>`;
     }).join("");
     // Come Duolingo: in mappa ogni zona inizia con un'etichetta tra due linee; il banner vero è UNO solo, fisso in alto
@@ -665,7 +667,7 @@ function renderPath(){
     const label = zi ? `<div class="zdiv${open ? "" : " locked"}"><span>${open ? "" : IC("lock").replace("<svg", '<svg width="16" height="16"')}${esc(z.title)}</span></div>` : "";
     return `<section class="zsec" data-zone="${z.id}" data-zi="${zi}" style="--z:${z.color};--zs:${z.shade}">${label}
       <div class="path">${nodes}</div></section>`;
-  }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${cur === -1 ? "Hai finito tutte le zone. La prossima è in arrivo: intanto, le tue piante hanno bisogno di te." : "Altre zone del pianeta in arrivo nelle prossime versioni."}</div>`;
+  }).join("") + zoneBanner(cur) + testTools() + `<div class="teaser">${storyNext(cur === -1)}</div>`;
 }
 
 // Barra ad anello attorno alla casella in corso: un rettangolo arrotondato che passa a metà della barra, misurato sulle
@@ -685,7 +687,8 @@ function openNode(i){
   if (STEPS[i].bugs) return bugIntro(i);      // casella dello Sfratto (js/sfratto.js)
   const st = STEPS[i], pr = progOf(st), n = lessonCount(st), done = pr >= n;
   if (!done && !limFree(st) && !limLeft()) return limStop(i);   // tempo libero finito: al posto della casella, la fine della giornata
-  const z = ZONES.find(z => z.id === st.zone);
+  if (storyOpens(st)) return openStory(st, () => openNode(i));   // prima casella di una zona nuova: la storia, poi la lezione (js/storia.js)
+  const z = zoneOf(st);
   const sub = done ? "Ripasso a sorpresa" : `Lezione ${pr + 1} di ${n}: ${pr === n - 1 ? (st.icon === "star" ? "ripasso della zona" : "allenamento a sorpresa") : esc(lessonTitle(st, pr))}`;
   splashOver(`<div class="splash-in lsplash-in"><div class="lsico">${NODE_IC(st.icon)}</div><div class="kind">${esc(z.title)}</div><h2>${esc(st.title)}</h2><p>${sub}</p><div class="sdots" aria-hidden="true"><i></i><i></i><i></i></div></div>`,
     { cls:"lsplash", style:`--z:${z.color};--zs:${z.shade}`, label:"Lezione in caricamento", ms:cssMs("--t-xlong") });
@@ -784,7 +787,7 @@ function showItem(){
   // Impaginazione: Vasanicola fa la domanda dal fumetto; in mezzo la pianta di cui si parla (se non svela la risposta);
   // le risposte stanno in basso, dove arriva il pollice. I colori sono quelli della zona.
   const qm = inner.match(/^<div class="q">([\s\S]*?)<\/div>/), qhtml = qm ? qm[1] : "", rest = qm ? inner.slice(qm[0].length) : inner;
-  const z = ZONES.find(x => x.id === L.step.zone) || ZONES[0];
+  const z = zoneOf(L.step);
   const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
   const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
     ? `<div class="qstage" aria-hidden="true"><div>${plantSVG(it.plant, 140)}</div></div>` : `<div class="qspace"></div>`;
@@ -860,11 +863,11 @@ const EXPERT = ["", "Custode", "Guru", "Leggenda"];
 const TITLE_NEED = [4, 6, 8];   // risposte giuste medie o difficili per diventare Custode, Guru, Leggenda
 const expertOf = id => (S.expert[id] || {}).g || 0;
 // Articolo giusto davanti al nome: del Basilico, dello Spatifillo, dell’Olivo, della Menta, dell’Orchidea
-function delOf(id){ const n = PLANTS[id].name, v = /^[aeiouAEIOU]/.test(n);
+function delOf(id){ const n = PLANTS[id].name, v = /^h?[aeiou]/i.test(n);
   if (PLANTS[id].g === "f") return (v ? "dell’" : "della ") + n;
   return v ? "dell’" + n : /^(s[^aeiou]|z|gn|ps|x|y)/i.test(n) ? "dello " + n : "del " + n; }
 const titleOf = (id, g = expertOf(id)) => g ? `${EXPERT[g]} ${delOf(id)}` : "";
-// Piante rare: per piantarle serve un titolo sulla "cugina facile"
+// Piante difficili (gate): per piantarle serve un titolo sulla "cugina facile"
 const gateOk = id => !PLANTS[id].gate || expertOf(PLANTS[id].gate.plant) >= PLANTS[id].gate.grade;
 const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.grade]} ${delOf(gt.plant)}`; };
 const canPlant = id => isRare(id) ? seedsOf(id) > 0 : isReady(id) && gateOk(id);   // le rare: basta avere il seme
@@ -888,7 +891,7 @@ function showStreak2(){ const c = app.querySelector(".lhead .lchips"); if (c) c.
 function comboFx(){
   const n = L.streak; if (!(n === STREAK_X2 || (n >= 5 && n % 5 === 0))) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const z = ZONES.find(x => x.id === L.step.zone) || ZONES[0];
+  const z = zoneOf(L.step);
   const el = document.createElement("div"); el.className = "combo"; el.setAttribute("aria-hidden", "true");
   el.style.setProperty("--z", z.color); el.style.setProperty("--zs", z.shade);
   el.innerHTML = `<div class="cbin"><b>${n}</b><span>di fila!</span></div>${Array.from({ length: 10 }, (_, k) => `<i style="--a:${k * 36}deg"></i>`).join("")}`;
@@ -1055,7 +1058,7 @@ function streakNotice(){
   if (st.saved) { const k = st.saved; st.saved = 0; save(); toast(`${k === 1 ? "Lo spruzzino ha" : `${k} spruzzini hanno`} tenuto umido il cotone: il fagiolo è salvo, ${st.n} giorni di fila.`); }
   else if (st.lost) { const k = st.lost; st.lost = 0; save();
     modal(`<div style="text-align:center">${beanSVG(Math.min(3, beanStage(k)), 110, true)}<h2>Il cotone si è seccato</h2><p style="color:var(--ink-2)">Il fagiolo aveva ${k} ${k === 1 ? "giorno" : "giorni"} di fila. Si riparte da un seme nuovo: cresce dal primo quiz di oggi.</p>
-      <p style="color:var(--ink-2);font-size:14px">Uno spruzzino del Negozio l’avrebbe salvato, lo diciamo con affetto.</p></div><button class="btn" data-close="1">Nuovo seme</button>`); }
+      <p class="pnote">Uno spruzzino del Negozio l’avrebbe salvato, lo diciamo con affetto.</p></div><button class="btn" data-close="1">Nuovo seme</button>`); }
 }
 // Al primo quiz finito della giornata: il fagiolo cresce (ed eventuale premio). Torna null se oggi era già fatto.
 function bumpStreak(){
@@ -1179,9 +1182,9 @@ function fitResult(){
 }
 function finishLesson(){
   const perfect = L.mistakes === 0;
-  // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (dalla 6) valgono di più
-  const practice = !L.replay && themeOf(L.li) >= authored(L.step).length, hardZone = ZONES.findIndex(z => z.id === L.step.zone) >= 5;
-  // le gocce le hai già viste salire domanda per domanda; le zone difficili (dalla 6) aggiungono 2 a lezione finita
+  // Ricompense: l'Allenamento (domande già viste) vale metà esperienza; le zone difficili (hard in ZONES) valgono di più
+  const practice = !L.replay && themeOf(L.li) >= authored(L.step).length, hardZone = !!zoneOf(L.step).hard;
+  // le gocce le hai già viste salire domanda per domanda; le zone difficili aggiungono 2 a lezione finita
   // ma una lezione finita non vale mai meno di GOCCE_MIN: se gli errori hanno mangiato troppo, la differenza è un bonus
   // Quello che non costa tacche (la zona 1 e le caselle rigiocate) rende molto meno. Il Ripasso degli errori no: torna solo su quello che hai sbagliato
   const free = !L.rev && (L.replay || limFree(L.step)), cut = n => free ? Math.round(n * RULES.freeK) : n;
@@ -1205,7 +1208,7 @@ function finishLesson(){
   L.seen.forEach(p => { if (!S.discovered.includes(p)) { S.discovered.push(p); (S.discAt = S.discAt || {})[p] = now(); } });   // discAt: il timbro sulla pagina dell'erbario
   if (!L.replay) { S.prog[L.step.id] = L.li + 1; limUse(L.step); }   // una lezione nuova finita usa una tacca del pollice verde (js/pollice.js; la giornata in js/giornata.js è spenta)
   const nodeDone = stepDone(L.step) && !S.done.includes(L.step.id);
-  if (stepDone(L.step) && !S.done.includes(L.step.id)) S.done.push(L.step.id);
+  if (nodeDone) S.done.push(L.step.id);
   const unblocked = S.garden.filter(x => x.em && x.em.retryAt > now() && EMERG[x.em.id].step === L.step.id);
   unblocked.forEach(x => x.em.retryAt = 0);
   if (!L.test) {
@@ -1219,7 +1222,7 @@ function finishLesson(){
   // "Vai a piantarla" solo se una delle piante pronte ha dove stare: roomFor è la zona col posto libero (prima la casa), e il bottone porta lì
   const roomFor = Object.keys(L.gained).filter(p => canPlant(p) && !inGarden(p)).map(p => Object.keys(AREAS).find(a => fitsIn(p, a) && placeSpots(a, p).length)).find(Boolean);
   const lines = perfect ? ["Zero errori: hai studiato botanica di nascosto, ammettilo.","Perfetto. Vasanicola si è commosso, credo di gioia."] : ["Fatto, con qualche foglia persa per strada.","Completato. Gli errori fanno da concime, o almeno così diciamo per consolarti."];
-  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.title)}: ${esc(L.title)}</div><h1>${L.replay ? (L.dLabel ? "Partita vinta!" : "Ripasso fatto!") : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
+  app.innerHTML = `<section class="result lres">${mascot(72)}<div class="kind" style="margin:0">${esc(L.step.icon === "star" ? stepName(L.step) : `${L.step.title}: ${L.title}`)}</div><h1>${L.replay ? (L.dLabel ? "Partita vinta!" : "Ripasso fatto!") : nodeDone ? "Casella completata!" : "Lezione completata!"}</h1><p class="sub">${L.line || lines[Math.floor(Math.random() * 2)]}</p>
     ${dropBox(g, free ? freeRows : [(L.dPlus || !floorB) && [L.dLabel || "Risposte giuste", L.dPlus || 0], L.dBonus && [L.bLabel || "Di fila", L.dBonus], L.dMinus && [L.mLabel || "Errori", -L.dMinus], floorB && [L.dLabel ? "Partita finita" : "Lezione finita", floorB], zoneB && ["Zona difficile", zoneB]].filter(Boolean))}
     ${lvBar}
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
@@ -1240,8 +1243,10 @@ function finishLesson(){
   const back = L.from || "path";
   // Prima di tornare: se è il primo quiz di oggi, la schermata della goccia
   // tornando al percorso si riparte dalla casella da cui era partita la lezione (come quando esci a metà)
-  const from = L.i, test = L.test, land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(DRY_SAY); };
-  const go = dest => { L = null; if (day) showStreak(day, () => land(dest)); else land(dest); };
+  const from = L.i, test = L.test, ended = nodeDone && storyEnds(L.step) && zoneOf(L.step), land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(DRY_SAY); };
+  // ultima casella della zona: prima si chiude l'episodio, e tornando al percorso ci si trova davanti alla zona dopo
+  const close = dest => ended ? storyScreen(ended, "fine", "Continua", () => dest === "path" && curStep() > from ? toZone(ZONES.indexOf(zoneOf(STEPS[curStep()]))) : land(dest)) : land(dest);
+  const go = dest => { L = null; if (day) showStreak(day, () => close(dest)); else close(dest); };
   document.getElementById("toPath").onclick = () => go(back);
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => { if (!unblocked.length) roomArea = roomFor; go("serra"); };
 }
@@ -1296,6 +1301,7 @@ function testTools(){
     <div class="row" style="margin-top:var(--s-2)">${b('data-skip="3"', "+3 giorni")}${b('data-skip="7"', "+7 giorni")}${b('data-skip="14"', "+14 giorni")}${b('id="forceEm"', "Emergenza ora")}${b('id="forceWeed"', "Erbaccia ora")}</div>
     <div class="row" style="margin-top:var(--s-2)">${["auto", ...Object.keys(WEATHER)].map(w => b(`data-weather="${w}"`, w === "auto" ? "Meteo del giorno" : w[0].toUpperCase() + w.slice(1))).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.slice(1).map((z, k) => b(`data-unlock="${z.id}"`, `Apri zona ${k + 2}`)).join("")}${b('data-unlock="all"', "Finisci tutto")}</div>
+    <div class="row" style="margin-top:var(--s-2)">${ZONES.flatMap((z, k) => ["inizio", "fine"].filter(p => z[p]).map(p => b(`data-trystory="${z.id} ${p}"`, `${p === "fine" ? "Fine" : "Inizio"} zona ${k + 1}`))).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.map((z, k) => b(`data-trybugs="${z.id}"`, `Sfratto zona ${k + 1}`)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${ZONES.map((z, k) => b(`data-trynight="${z.id}"`, `Turno di notte zona ${k + 1}`)).join("")}</div>
     <div class="row" style="margin-top:var(--s-2)">${b('id="addRes"', "+200 gocce ed esperienza")}${b('id="tipsAgain"', "Rivedi i fumetti")}${b('id="reset"', "Ricomincia da zero")}</div>
@@ -1349,21 +1355,21 @@ function openPicker(a, fromRoom = false){
   // tutte le piante scoperte, anche quelle già piantate: la stessa pianta si può mettere più volte. Le rare finché hai semi
   const list = Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
-    if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
-    if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
+    if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
+    if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
     // dalla stanza: se per questa pianta non c'è nessun posto (serra piena e lei in balconiera non ci va), lo diciamo subito
-    if (fromRoom && ready && gateOk(id) && !placeSpots(a, id).length) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Per lei non c’è posto: quello libero è in balconiera, e lei lì non ci sta.</span></div><span class="tag study">Niente posto</span></div>`;
+    if (fromRoom && ready && gateOk(id) && !placeSpots(a, id).length) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">Per lei non c’è posto: quello libero è in balconiera, e lei lì non ci sta.</span></div><span class="tag study">Niente posto</span></div>`;
     if (isRare(id)) { const mys = PLANTS[id].mystery, n = seedsOf(id);
-      return `<div class="krow">${mys ? plantSVG(id, 46, "sana", "seme") : plantSVG(id, 46)}<div class="t"><b>${mys ? "Seme misterioso" : PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">${mys ? "Cosa sia lo scopri quando germoglia." : `${RAR[PLANTS[id].rar]}. ${n === 1 ? "Hai un seme" : `Hai ${n} semi`}.`}</span></div>
+      return `<div class="krow">${mys ? plantSVG(id, 46, "sana", "seme") : plantSVG(id, 46)}<div class="t"><b>${mys ? "Seme misterioso" : PLANTS[id].name}</b><span class="knote">${mys ? "Cosa sia lo scopri quando germoglia." : `${RAR[PLANTS[id].rar]}. ${n === 1 ? "Hai un seme" : `Hai ${n} semi`}.`}</span></div>
       <button class="btn small water" style="width:auto" data-sow="${id}">Semina</button></div>`; }
-    if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span style="font-size:13px;color:var(--ink-2)">Pianta rara: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
+    if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">È difficile: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
-  modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="lead" style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
-    <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai il primo step del percorso.</p>`}</div><button class="btn outline" data-close="1">Chiudi</button>`);
+  modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="pnote">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
+    <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai la prima casella del percorso.</p>`}</div><button class="btn outline" data-close="1">Chiudi</button>`);
 }
 function ask(title, text, okLabel, onOk, cancelLabel){
-  const m = modal(`<h2>${title}</h2><p style="color:var(--ink-2);font-size:16px;line-height:1.45;margin:var(--s-2) 0 var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn outline" data-close="1">${cancelLabel}</button></div>`, { back: true });
+  const m = modal(`<h2>${title}</h2><p class="pnote" style="margin-bottom:var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn outline" data-close="1">${cancelLabel}</button></div>`, { back: true });
   m.querySelector("#askOk").onclick = () => { m.remove(); onOk(); };
   return m;
 }
@@ -1512,7 +1518,7 @@ function titleBox(id){
   const why = rare ? (S.rare[id] || 1) < RARE_MAX ? "Trova un altro seme di questa pianta per conoscerla meglio." : "La conosci fino in fondo."
     : g >= 3 ? "Grado massimo: oltre c’è solo la pensione."
     : "Continua a studiare questa pianta per capire più cose su di lei.";
-  const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta rara: sbloccata." : `Pianta rara. ${gateText(id)}.`}</p>` : "";
+  const gate = PLANTS[id].gate ? `<p>${gateOk(id) ? "Pianta difficile: sbloccata." : `Pianta difficile. ${gateText(id)}.`}</p>` : "";
   return `<div class="nbtitle${g ? " t" + g : ""}"><div><b>${name}</b>${levelBar(id)}${gate}</div>${infoTip(why, "Come si sale")}</div>`;
 }
 
@@ -1542,14 +1548,15 @@ app.addEventListener("click", e => {
     S.gocce -= c; S.potInv[mo] = potsOwned(mo) + 1; if (!S.pots.includes(mo)) S.pots.push(mo); render(); bump("#pGocce");
     toast(potsOwned(mo) === 1 ? `${POT_SHOP[mo].name}: è tuo, vai in serra a sfoggiarlo.` : `${POT_SHOP[mo].name}: ora ne hai ${potsOwned(mo)}.`); return; }
   if (t.dataset.em !== undefined) return openEmergency(S.garden[+t.dataset.em]);
-  if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso finito. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
+  if (t.dataset.unlock) { unlockZone(t.dataset.unlock); tab = "path"; render(); window.scrollTo(0, 0); toast(t.dataset.unlock === "all" ? "Percorso fatto fin qui. Tutte le piante sono piantabili." : "Zone precedenti completate: si parte da qui."); return; }
   if (t.dataset.try) { sfx(t.dataset.try, { streak: 3 }); return; }
+  if (t.dataset.trystory) { const [id, p] = t.dataset.trystory.split(" "); return storyScreen(ZONES.find(z => z.id === id), p, "Continua", () => render()); }
   if (t.dataset.trynight) return nightIntro(STEPS.findIndex(s => s.night && s.zone === t.dataset.trynight), true);
   if (t.dataset.trybugs) return bugIntro(STEPS.findIndex(s => s.bugs && s.zone === t.dataset.trybugs), true);   // prova: non tocca progressi, gocce e pollice
   if (t.dataset.amb !== undefined) { const [area, weather, n] = t.dataset.amb.split("|"); ambience(area ? { area, weather, night: n === "n" } : null); return; }
   if (t.id === "tipsAgain") { S.tips = {}; save(); toast("Fumetti azzerati: ricompaiono la prossima volta che incontri ogni cosa."); return; }
   if (t.id === "addRes") { S.gocce += 200; S.xp += 200; render(); bump("#pGocce"); bump("#pXp"); return; }
-  if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai lo step dove si impara a curarla."); render(); return; }
+  if (t.id === "forceEm") { const g = S.garden.find(x => !x.dead && !x.em); if (!g) return toast("Nessuna pianta viva senza emergenze."); rollEmergency(g, now()); if (!g.em) return toast("Prima fai la casella dove si impara a curarla."); render(); return; }
   if (t.dataset.feel !== undefined) {
     const i = +t.dataset.feel, g = S.garden[i]; sfx("feel"); missEv("feel", g.plant); polCare("feel", g);
     // Con la scena a tutto schermo il risultato si legge lì: niente riga "Prova del dito" sulla card
@@ -1585,13 +1592,17 @@ function splashWater(i, perk){
   box.innerHTML = Array.from({ length:7 }, (_, k) => `<i style="left:${18 + k * 10 + Math.random() * 6}%;animation-delay:${(k % 4) * .08 + Math.random() * .1}s">${ICON.drop}</i>`).join("");
   art.appendChild(box); setTimeout(() => box.remove(), 1200);
 }
+// Dove scorrere per avere la zona zi in cima: il banner è fisso, quindi la sua etichetta va appena sotto il banner (la prima zona: in cima alla pagina)
+function zoneY(zi){
+  const sec = document.querySelectorAll(".zsec")[zi], head = document.getElementById("zfix");
+  return sec && head && zi ? Math.max(0, sec.getBoundingClientRect().top + scrollY - head.getBoundingClientRect().bottom + 2) : 0;
+}
+// Apre il percorso con la zona zi in cima (dopo la fine di un episodio, js/storia.js)
+function toZone(zi){ tab = "path"; render(); updatePathSide(); scrollTo(0, zoneY(zi)); updatePathSide(); }
 // Tocco sull'intestazione della zona: torna all'inizio di quella zona; se ci sei già, all'inizio del percorso
 function zoneTop(el){
-  // il banner è fisso: si porta l'etichetta della zona appena sotto il banner (la prima zona: in cima alla pagina)
-  const zi = +el.dataset.ztop, sec = document.querySelectorAll(".zsec")[zi], head = document.getElementById("zfix");
-  if (!sec || !head) return;
-  const y = zi ? sec.getBoundingClientRect().top + scrollY - head.getBoundingClientRect().bottom + 2 : 0, smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  scrollTo({ top: Math.abs(scrollY - y) < 8 ? 0 : Math.max(0, y), behavior: smooth });
+  const y = zoneY(+el.dataset.ztop), smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  scrollTo({ top: Math.abs(scrollY - y) < 8 ? 0 : y, behavior: smooth });
 }
 document.addEventListener("keydown", e => { const z = e.target.closest?.("[data-ztop]"); if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); zoneTop(z); } });
 // iOS accende :active (l'effetto "schiacciato" dei bottoni) solo se la pagina ascolta i tocchi
@@ -1643,15 +1654,15 @@ function openEmergency(g){
   const e = EMERG[g.em.id], stepIdx = STEPS.findIndex(s => s.id === e.step), step = STEPS[stepIdx];
   const left = Math.max(1, EM.deadline - Math.floor((now() - g.em.at) / DAY));
   const head = `<div style="display:flex;gap:var(--s-3);align-items:center">${plantSVG(g.plant, 70)}<div><div class="kind" style="color:var(--bad);margin:0">Emergenza</div><h2>${esc(e.title)}</h2></div></div>
-    <p style="color:var(--ink-2);font-size:14px;margin:var(--s-2) 0 0">${esc(nameOf(g))} resiste ancora ${left} ${left === 1 ? "giorno" : "giorni"}. Poi è finita.</p>`;
+    <p class="pnote">${esc(nameOf(g))} resiste ancora ${left} ${left === 1 ? "giorno" : "giorni"}. Poi è finita.</p>`;
   if (g.em.retryAt > now()) {
-    const m = modal(`${head}<p class="lead" style="font-size:16px;line-height:1.45;margin:var(--s-3) 0">Hai già provato una cura, e non era quella giusta. Riprova domani, oppure ripassa lo step “${esc(step.title)}”: la risposta è lì, e dopo puoi riprovare subito.</p>
-      <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" id="goStep">Ripassa “${esc(step.title)}”</button><button class="btn outline" data-close="1">Chiudi</button></div>`);
+    const m = modal(`${head}<p class="pnote" style="margin:var(--s-3) 0">Hai già provato una cura, e non era quella giusta. Riprova domani, oppure ripassa “${esc(stepName(step))}”: la risposta è lì, e dopo puoi riprovare subito.</p>
+      <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" id="goStep">Ripassa “${esc(stepName(step))}”</button><button class="btn outline" data-close="1">Chiudi</button></div>`);
     m.querySelector("#goStep").onclick = () => { m.remove(); startLesson(stepIdx, cureLesson(e)); };
     return;
   }
   // Scegli una risposta (si può cambiare idea), poi "Scegli": la scheda lascia il posto al risultato, a tutto schermo
-  const m = modal(`${head}<div class="q" style="font-size:20px;margin:var(--s-4) 0 var(--s-3)">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
+  const m = modal(`${head}<div class="q" style="margin:var(--s-4) 0 var(--s-3)">${esc(e.q)}</div><div class="opts">${shuffle(e.o.map((o, k) => [o, k])).map(([o, k]) => `<button class="opt" data-cure="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>
     <div style="display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)"><button class="btn" id="emPick" disabled>Scegli</button><button class="btn outline" data-close="1">Ci penso un attimo</button></div>`);
   let pick = null;
   m.querySelectorAll("[data-cure]").forEach(b => b.onclick = () => {
@@ -1676,9 +1687,9 @@ function emResult(g, ok, e, step, stepIdx){
   c.innerHTML = `${ok ? `<div class="confetti" aria-hidden="true">${Array.from({ length:28 }, (_, k) => `<i style="left:${Math.random() * 100}%;color:${cols[k % cols.length]};animation-delay:${.3 + Math.random() * .7}s;animation-duration:${1.8 + Math.random() * 1.2}s;--r:${Math.round(Math.random() * 720 - 360)}deg"></i>`).join("")}</div>` : ""}
     <div class="lvfxin" tabindex="-1">${ok ? `<div class="lvfxrays" aria-hidden="true"></div>` : `<svg class="emko" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z" fill="var(--bad)"/><path d="M10.8 8.5h2.4v5.5h-2.4zM12 15.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z" fill="#fff"/></svg>`}<div class="lvfxbadge emplant">${plantSVG(g.plant, 150, ok ? "sana" : plantState(g), stageOf(g), potOf(g))}</div>
     <div class="kind">${ok ? "Emergenza risolta" : "Emergenza"}</div><h2>${ok ? `${esc(nameOf(g))} è salva` : "Non era la cura giusta"}</h2>
-    <p class="lvfxname">${ok ? esc(e.why) : `${esc(nameOf(g))} resiste ancora, ma non per sempre. Riprova domani, oppure ripassa “${esc(step.title)}” e riprova subito.`}</p>
+    <p class="lvfxname">${ok ? esc(e.why) : `${esc(nameOf(g))} resiste ancora, ma non per sempre. Riprova domani, oppure ripassa “${esc(stepName(step))}” e riprova subito.`}</p>
     ${ok ? `<p class="lvfxrew">+${EM.cureGocce} gocce e un po’ di esperienza</p>` : ""}
-    ${ok ? "" : `<button class="btn bad" id="emStep">Ripassa “${esc(step.title)}”</button>`}
+    ${ok ? "" : `<button class="btn bad" id="emStep">Ripassa “${esc(stepName(step))}”</button>`}
     <button class="btn${ok ? "" : " outline"}" id="emOk">Torna alla serra</button></div>`;
   document.body.appendChild(c);
   const close = then => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => { c.remove(); (then || render)(); }, 250); };
@@ -1718,12 +1729,12 @@ function openPotPicker(i){
   const body = none
     ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta.</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
     : `<div class="pick">${rows}</div>`;
-  const m = modal(`<h2>Che vaso le diamo?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn outline" data-close="1">Chiudi</button>`);
+  const m = modal(`<h2>Che vaso le diamo?</h2><p class="pnote">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn outline" data-close="1">Chiudi</button>`);
   m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; g.spider = g.pot === "appeso" && Math.random() < .35; g.lizard = g.pot === "terracotta" && Math.random() < .35; g.snail = !g.pot && Math.random() < .25;   // ragnetto e lucertola: uno su tre, a sorte
     m.remove(); render(); toast(g.pot ? `${nameOf(g)} ha un vaso nuovo: ${POT_SHOP[g.pot].name.toLowerCase()}.` : `${nameOf(g)} torna nel vaso di base.`); });
 }
 function openNick(g){
-  const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p style="color:var(--ink-2);margin:var(--s-1) 0 0;font-size:15px">Che nome diamo al tuo futuro figlioccio?</p>
+  const m = modal(`<form id="nickForm"><h2>Come ${gen(g.plant, "lo", "la")} chiami?</h2><p class="pnote">Che nome diamo al tuo futuro figlioccio?</p>
     <label for="nickIn" class="kind" style="display:block;margin-top:var(--s-4)">Soprannome</label><input id="nickIn" class="field" style="margin-top:var(--s-1)" maxlength="20" autocomplete="off" value="${esc(nameOf(g))}" placeholder="${PLANTS[g.plant].name}">
     <div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn" type="submit" disabled>Salva</button>${g.nick ? '<button class="btn outline" type="button" id="nickOff">Togli il soprannome</button>' : ""}</div></form>`);
   // Il campo parte con il nome che ha adesso (il soprannome, o il nome della pianta): Salva si accende solo quando lo cambi
