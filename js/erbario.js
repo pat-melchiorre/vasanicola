@@ -47,6 +47,7 @@ const ORIGIN = {
   fenestraria:[16, -27.5, "Namibia meridionale e Namaqualand", "Sabbia e sole fortissimo: vive mezza sepolta, con pochissima acqua e tanta luce."],
   pleiospilos:[24, -33, "Karoo, Sudafrica", "Altopiano secco con piogge rare: le foglie sono serbatoi, l’acqua va data poco."],
   conophytum: [18.5, -30, "Succulent Karoo, tra Sudafrica e Namibia", "Piove d’inverno e l’estate è torrida: per questo d’estate dorme e non beve."],
+  titanopsis: [22, -29.5, "Sudafrica, tra Bushmanland e alto Karoo", "Affioramenti di calcare e piogge scarse: le foglie imitano i sassi che ha intorno."],
   lithopsrossa:[15.2, -26.6, "Costa del Namib, Namibia", "Deserto con le nebbie dall’oceano: tira avanti con pochissima acqua."],
   gardenia:   [112, 24, "Cina meridionale", "Boschi caldi e umidi: terra acida e luce senza sole forte."],
   kumquat:    [114, 27, "Cina meridionale", "Agrume rustico: regge il freddo meglio del limone."],
@@ -94,12 +95,13 @@ const plate = (id, size) => `<div class="plate">${nbPlant(id, size)}</div>`;   /
 
 function renderErbario(){
   // nel quaderno contano solo le piante conosciute del tutto
-  const all = Object.keys(PLANTS).filter(id => !isRare(id)), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
+  const fams = famChapters();   // prima delle somme: è qui che il seme misterioso germogliato entra nel quaderno
+  const all = Object.keys(PLANTS), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
     // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
     if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da scoprire</span></div>`;
     return `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span></button>`; }).join("")}</div></div>`).join("");
-  return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}${famChapters()}</section>`;
+  return `<section class="sec nb"><div class="sechead"><h1>Erbario</h1><span class="pill leafp" aria-label="${found} piante su ${tot} nel quaderno">${found}/${tot}${ILL.sprout}</span></div>${caps}${fams}</section>`;
 }
 
 /* Le famiglie delle ricerche: una sezione ciascuna, come le zone. Le piante non ancora trovate sono sagome;
@@ -113,11 +115,11 @@ function famChapters(){
       if (!S.discovered.includes(F.mystery)) { S.discovered.push(F.mystery); (S.discAt = S.discAt || {})[F.mystery] = now(); }
       save();
     }
-    const ids = famPlants(fam), done = !!(S.fams && S.fams[fam]);
+    const ids = famPlants(fam), won = !!(S.fams && S.fams[fam]), done = won && ids.every(id => S.rare[id]);
     const page = id => S.rare[id]
       ? `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span></button>`
       : `<div class="nbpage nbempty" aria-label="Pianta non ancora trovata"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da trovare</span></div>`;
-    const mys = S.rare[F.mystery] ? page(F.mystery) : done ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
+    const mys = S.rare[F.mystery] ? page(F.mystery) : won ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
     return `<div class="nbchap fam"><h2><small>Ricerca</small>${esc(F.name)}${done ? '<span class="fbadge">Completa</span>' : ""}</h2>
       <div class="nbgrid">${ids.map(page).join("")}${mys}</div></div>`;
   }).join("");
