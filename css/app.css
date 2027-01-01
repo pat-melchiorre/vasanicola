@@ -432,7 +432,7 @@ button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-
 .thirsty svg{filter:saturate(.4)}
 .lvres{width:100%;padding:var(--s-3) var(--s-4);border:2px solid var(--sun);border-radius:var(--r-m);background:var(--sun-bg);text-align:left}
 /* sui telefoni stretti va a capo solo il nome del livello, mai "Livello 12" */
-.lvhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-2);margin-bottom:var(--s-2)}.lvhead b{color:var(--sun-dark);white-space:nowrap}.lvhead span{font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy)}
+.lvhead{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);margin-bottom:var(--s-2)}.lvhead b{color:var(--sun-dark);white-space:nowrap}.lvhead span{font-size:var(--fs-s);color:var(--ink-2);font-weight:var(--fw-heavy)}
 .lvres .bar i{background:var(--sun)}
 /* fine lezione: card piatte (non sono cliccabili), gocce tutte nei blu, livello nei gialli come i post-it */
 .lres .dropbox{border:0;box-shadow:none}.lres .dbparts{color:var(--water)}.lres .dbparts li.neg b{color:var(--water-dark)}
