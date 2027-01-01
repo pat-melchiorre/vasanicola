@@ -1429,8 +1429,8 @@ main.serram{padding:0 !important}
 .tabs{--navbg-def:#fff;--navhl-def:var(--line);background:var(--navbg,var(--navbg-def));border:0;box-shadow:var(--shadow-float);
   bottom:calc(6px + env(safe-area-inset-bottom,0px) * .4);transition:background-color var(--t-slow)}
 .tabhl{background:color-mix(in srgb,var(--navbg,var(--navhl-def)) 86%,#fff)}   /* tono su tono: lo stesso colore del menu, più chiaro */
-.tabs button svg{filter:drop-shadow(2.2px 0 0 #fff) drop-shadow(-2.2px 0 0 #fff) drop-shadow(0 2.2px 0 #fff) drop-shadow(0 -2.2px 0 #fff)}
-.tabs button:not([aria-current="page"]) svg{filter:saturate(.85) drop-shadow(2.2px 0 0 #fff) drop-shadow(-2.2px 0 0 #fff) drop-shadow(0 2.2px 0 #fff) drop-shadow(0 -2.2px 0 #fff)}
+.tabs button svg{overflow:visible}   /* il bordo da adesivo (adesivo() in js/art.js) sporge dal disegno */
+.tabs button:not([aria-current="page"]) svg{filter:saturate(.85)}
 
 /* ---- Serra: riquadro bianco in alto con titolo e gocce, il taccuino sotto a destra ---- */
 .serrafull .shead{display:block;padding:calc(env(safe-area-inset-top,0px) + var(--s-3)) var(--s-3) 0;pointer-events:none}
