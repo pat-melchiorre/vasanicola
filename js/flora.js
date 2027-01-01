@@ -382,11 +382,12 @@ const LIMONE = {"trunk": "<path fill=\"#88775d\" d=\"M882.63,530.02c-4.68,1.48-1
 const LIMONE_LEAVES = [{"pv": [501, 621], "tip": [406, 743], "K": 1}, {"pv": [796, 782], "tip": [677, 724], "K": 0.85}, {"pv": [437, 558], "tip": [420, 421], "K": 1.1}, {"pv": [721, 593], "tip": [824, 676], "K": 0.95}, {"pv": [567, 639], "tip": [578, 511], "K": 1.05, "lean": -1}, {"pv": [314, 541], "tip": [154, 644], "K": 0.9}, {"pv": [317, 467], "tip": [186, 386], "K": 1.15}, {"pv": [311, 457], "tip": [396, 341], "K": 0.8}, {"pv": [664, 338], "tip": [488, 407], "K": 1}, {"pv": [664, 263], "tip": [498, 136], "K": 1.1}, {"pv": [715, 260], "tip": [712, 98], "K": 0.9, "lean": 1}, {"pv": [735, 302], "tip": [912, 228], "K": 1.05}, {"pv": [869, 475], "tip": [965, 329], "K": 0.95}, {"pv": [867, 554], "tip": [959, 701], "K": 1.1}, {"pv": [867, 533], "tip": [1056, 551], "K": 0.85}, {"pv": [810, 776], "tip": [899, 686], "K": 1}, {"pv": [830, 799], "tip": [992, 879], "K": 1.15}];
 FLORA.limone = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const gone = state === "secca" || state === "marcita", d = gone ? 1 : droop, wrap = a => ((a + 540) % 360) - 180;
+  const ammala = sintomi(state, LIMONE.leaves);
   const leaves = LIMONE.leaves.map((svg, n) => {
     const u = LIMONE_LEAVES[n], th = Math.atan2(u.tip[1] - u.pv[1], u.tip[0] - u.pv[0]) * 180 / Math.PI;
     let diff = wrap(90 - th); if (Math.abs(diff) > 150) diff = (u.lean || 1) * Math.abs(diff);
     const a = Math.max(-50, Math.min(50, diff * .5 * d * u.K)), k = 1 - .08 * d * u.K, [x, y] = u.pv;
-    return `<g transform="rotate(${r1(a)} ${x} ${y}) translate(${x} ${y}) scale(${r1(k * 100) / 100}) translate(${-x} ${-y})">${svg}</g>`;
+    return `<g transform="rotate(${r1(a)} ${x} ${y}) translate(${x} ${y}) scale(${r1(k * 100) / 100}) translate(${-x} ${-y})">${ammala(svg)}</g>`;
   }).join("");
   const svg = `<g transform="translate(18.8 7.6) scale(.0644)">${LIMONE.trunk}${leaves}${LIMONE.lemons.join("")}${gone ? "" : LIMONE.fiori}</g>`;
   const C = {
@@ -426,6 +427,52 @@ const giroDi = (arco, x, y) => { const [ax, ay] = arco.move([x, y]), [bx, by] = 
 const versoTerra = (x, y, tx, ty, giro, quanto, max) => { const manca = ((90 - giro - Math.atan2(ty - y, tx - x) * 180 / Math.PI + 540) % 360) - 180; return Math.max(-max, Math.min(max, manca * quanto)); };
 // La foglia girata di a gradi attorno all'attacco, e un po' raggrinzita man mano che sta male (d da 0 a 1)
 const giraFoglia = (x, y, a, d, html) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${r1((1 - .1 * d) * 100) / 100}) translate(${-x} ${-y})">${html}</g>`;
+// I sintomi sulle foglie, uguali per tutte le piante a foglia: le più basse ingialliscono e compaiono le macchie.
+// Sono volutamente discreti: il grosso lo dicono il portamento e il colore di tutta la pianta.
+// quante: foglie basse che ingialliscono; giallo: quanto (0-1); macchie: quante per foglia malata
+const SINTOMI = {
+  assetata:  { quante: 1, giallo: .18, macchie: 0 },
+  appassita: { quante: 2, giallo: .25, macchie: 1, colore: "#7A5C34" },
+  secca:     { quante: 0, giallo: 0,   macchie: 2, colore: "#6E4F2E" },
+  zuppa:     { quante: 1, giallo: .22, macchie: 1, colore: "#6B5426" },
+  fradicia:  { quante: 3, giallo: .3,  macchie: 1, colore: "#55401F" },
+  marcita:   { quante: 0, giallo: 0,   macchie: 2, colore: "#2A2012" } };
+const GIALLO_FOGLIA = "#C4AE3C", MISURE = new Map();
+// I punti sul contorno di un disegno (la fine di ogni tratto del primo tracciato), per sapere dov'è la foglia e quanto è grande
+function misura(html){
+  let m = MISURE.get(html); if (m) return m;
+  const t = ((html.match(/ d="([^"]+)"/) || [])[1] || "M0 0").match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g);
+  const passo = { m:2, l:2, h:1, v:1, c:6, s:4, q:4, t:2, a:7, z:0 }, punti = [];
+  let x = 0, y = 0, c = "";
+  for (let i = 0; i < t.length; ) {
+    if (/[a-z]/i.test(t[i])) c = t[i++];
+    const k = c.toLowerCase(), n = passo[k]; if (!n) continue;
+    const a = t.slice(i, i += n).map(Number), rel = c === k;
+    if (k === "h") x = a[0] + (rel ? x : 0); else if (k === "v") y = a[0] + (rel ? y : 0);
+    else { x = a[n - 2] + (rel ? x : 0); y = a[n - 1] + (rel ? y : 0); }
+    punti.push([x, y]);
+  }
+  const X = punti.map(p => p[0]), Y = punti.map(p => p[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y);
+  m = { punti, c: [X.reduce((a, b) => a + b, 0) / X.length, Y.reduce((a, b) => a + b, 0) / Y.length], r: Math.sqrt(w * h) * .045 };
+  MISURE.set(html, m); return m;
+}
+// Riceve lo stato e i disegni di tutte le foglie, restituisce la funzione che ammala una foglia.
+// posti: dove mettere le macchie [x, y, raggio], se il disegno li ha già; altrimenti si scelgono tra il centro e il bordo
+function sintomi(state, foglie){
+  const S = SINTOMI[state]; if (!S) return html => html;
+  const basse = [...foglie].sort((a, b) => misura(b).c[1] - misura(a).c[1]), malate = new Set(basse.slice(0, S.quante));
+  return (html, posti) => {
+    const n = basse.indexOf(html); if (n < 0) return html;
+    const velo = malate.has(html) ? `<g opacity="${S.giallo}">${html.replace(/(fill|stroke)="#[0-9a-fA-F]+"/g, `$1="${GIALLO_FOGLIA}"`)}</g>` : "";
+    // da secca e marcita tocca a tutte; prima solo alle foglie malate
+    const quante = malate.has(html) || (!S.quante && n % 2 === 0) ? S.macchie : 0, { punti, c, r } = misura(html);
+    const dove = posti || [.2, .57, .83].map(q => { const [x, y] = punti[Math.floor(punti.length * q)]; return [c[0] + (x - c[0]) * .55, c[1] + (y - c[1]) * .55, r]; });
+    // ogni macchia è fatta di tre ovali sfalsati, così ha un contorno irregolare e non sembra un pallino
+    const segni = dove.slice(0, quante).map(([x, y, R], i) => [[0, 0, 1, .72], [.62, .34, .6, .5], [-.5, -.42, .52, .4]].map(([dx, dy, rx, ry]) =>
+      `<ellipse cx="${r1(x + dx * R)}" cy="${r1(y + dy * R)}" rx="${r1(R * rx)}" ry="${r1(R * ry)}" transform="rotate(${(i * 67 + 25) % 180} ${r1(x)} ${r1(y)})" fill="${S.colore}"/>`).join("")).join("");
+    return html + velo + (segni ? `<g opacity=".7">${segni}</g>` : "");
+  };
+}
 // I pezzi di un disegno, uno per tracciato
 const pezziDi = html => html.match(/<(path|circle|ellipse)[^>]*(?:\/>|><\/\1>)/g);
 // Un fiore caduto: c è il suo centro nel disegno, giu dove finisce sulla terra (x, y, rotazione, grandezza).
@@ -539,8 +586,9 @@ FLORA.orchidea = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = droop, gone = state === "secca" || state === "marcita", buds = gone || state === "appassita" || state === "fradicia";
   const arco = arcoStelo(ORCH_MID, 62 * (gone ? 1 : d)), su = (html, y) => d ? arco.porta(html, y) : html;   // verso destra, dove pesano i fiori
   const spike = d ? arco.piega(ORCH.spike) : ORCH.spike, giu = i => gone || (buds && i >= 3);
+  const ammala = sintomi(state, Object.values(ORCH.leaves).map(l => l.html));
   const leaf = id => { const Lf = ORCH_LEAF[id], k = 1 - .06 * d, [px, py] = ORCH_PV;
-    return d ? `<g transform="rotate(${r1(Lf.dir * Lf.max * d)} ${px} ${py}) translate(${px} ${py}) scale(${k}) translate(${-px} ${-py})">${ORCH.leaves[id].html}</g>` : ORCH.leaves[id].html; };
+    return d ? `<g transform="rotate(${r1(Lf.dir * Lf.max * d)} ${px} ${py}) translate(${px} ${py}) scale(${k}) translate(${-px} ${-py})">${ammala(ORCH.leaves[id].html)}</g>` : ORCH.leaves[id].html; };
   const flowers = ORCH.flowers.map(([, html], i) => giu(i) ? "" : su(html, ORCH_FIORI[i].y)).join("");
   const terra = ORCH.flowers.map(([, html], i) => giu(i) ? caduto(html, ORCH_FIORI[i]) : "").join("");
   // Posizione decisa da Pat nel suo file: la pianta sta sul vaso di vetro spostata di (17, -674) rispetto al disegno del vaso,
@@ -636,6 +684,7 @@ FLORA.salvia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   out.stelo_fiori = arco.piega(SALVIA.stelo_fiori);
   out.fiori = SALVIA_FIORI.slice(giu).map(F => arco.porta(gruppo(F), F.y)).join("");
   const terra = SALVIA_FIORI.slice(0, giu).map(F => caduto(gruppo(F), F)).join("");
+  const ammala = sintomi(state, Object.values(SALVIA_STEMS).map(l => SALVIA[l]));
   Object.entries(SALVIA_STEMS).forEach(([stem, leaf]) => {
     const s = SALVIA_UNITS[stem], l = SALVIA_UNITS[leaf], [bx, by] = s.pv, [tx, ty] = s.tip;
     const lean = ang(s), bend = ang(l);   // lean: tutto lo stelo dalla base; bend: l'arco che porta giù la foglia
@@ -653,7 +702,7 @@ FLORA.salvia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
     out[stem] = segs;
     // la foglia segue la punta dello stelo e intanto si rimpicciolisce un poco attorno al suo attacco
     const kS = l.K ? 1 - .08 * d * l.K : 1, [px, py] = l.pv;
-    out[leaf] = `<g transform="${tf}${kS !== 1 ? ` translate(${px} ${py}) scale(${r1(kS * 100) / 100}) translate(${-px} ${-py})` : ""}">${SALVIA[leaf]}</g>`;
+    out[leaf] = `<g transform="${tf}${kS !== 1 ? ` translate(${px} ${py}) scale(${r1(kS * 100) / 100}) translate(${-px} ${-py})` : ""}">${ammala(SALVIA[leaf])}</g>`;
   });
   const svg = `<g transform="translate(18.2 1.1) scale(.185)"><defs>${defs.join("")}</defs>${terra}${SALVIA_ORDER.map(id => out[id]).join("")}</g>`;
   const C = {
@@ -702,9 +751,10 @@ FLORA.zamioculcas = { tint: true, dry: true, rot: true, draw: (droop, state) => 
     }
     return out;
   };
+  const ammala = sintomi(state, ZAMIO.order.filter(o => o[0] === "leaf").map(o => o[3]));
   const body = ZAMIO.order.map(([kind, a, b, c]) => kind === "base" ? a
     : kind === "stem" ? (d ? stem(a, b) : b)
-    : d ? `<g transform="${tfs[a][segOf(b)]}">${c}</g>` : c).join("");
+    : d ? `<g transform="${tfs[a][segOf(b)]}">${ammala(c)}</g>` : c).join("");
   const svg = `<g transform="matrix(0.09 0 0 0.09 15.9 4.3)">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</g>`;
   // foglia #60B04B, riflesso #80C25C, ombra #2E7F44; steli #417A47 e #4E8E47
   const C = {
@@ -754,10 +804,11 @@ FLORA.felce = { tint: true, dry: true, rot: true, draw: (droop, state) => {
     return out;
   };
   let n = 0;
+  const ammala = sintomi(state, FELCE.order.filter(o => o[0] === "leaf").map(o => o[3]));
   const body = FELCE.order.map(([kind, a, b, c]) => {
     if (kind === "stem") return d ? stem(a, b) : b;
     if (cade && b > .35 && ++n % cade === 0) return "";   // le fogliette cadono dalla metà della fronda in su
-    return d ? `<g transform="${tfs[a][segOf(b)]}">${c}</g>` : c;
+    return d ? `<g transform="${tfs[a][segOf(b)]}">${ammala(c)}</g>` : c;
   }).join("");
   const svg = `<g transform="matrix(0.105 0 0 0.105 8.8 -3.9)">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</g>`;
   // fogliette #9FC759 chiare, #75B044 medie, #518E42 scure; fronde #6DA946
@@ -782,11 +833,12 @@ const FICUS_CADE = { fradicia: 1, secca: 2, marcita: 2 };
 FLORA.ficus = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const gone = state === "secca" || state === "marcita", d = gone ? 1 : droop, cade = FICUS_CADE[state] || 0;
   const wrap = a => ((a + 540) % 360) - 180;
+  const ammala = sintomi(state, FICUS.leaves);
   const leaves = FICUS.leaves.map((svg, n) => {
     if (n < cade) return "";
     const { pv:[x, y], tip } = FICUS.ax[n], th = Math.atan2(tip[1] - y, tip[0] - x) * 180 / Math.PI;
     const a = Math.max(-45, Math.min(45, wrap(90 - th) * .5 * d));
-    return `<g transform="rotate(${r1(a)} ${x} ${y})">${svg}</g>`;
+    return `<g transform="rotate(${r1(a)} ${x} ${y})">${ammala(svg)}</g>`;
   }).join("");
   const svg = `<g transform="translate(11.9 -4.9) scale(.099)">${FICUS.trunk}${leaves}${FICUS.guaina}</g>`;
   // foglie #245C35 scure, #45803C medie, #83AF50 riflesso; fusto #808E3A #717A39 #8A9F3E; guaina #B64445 #C74B4D #993A3A #6D2A2C
@@ -834,8 +886,9 @@ FLORA.geranio = { tint: true, dry: true, rot: true, draw: (droop, state) => {
       mossa[id] = arco ? html => lean(stelo ? arco.piega(html) : arco.porta(html, (U.y || {})[id] || U.mid[U.mid.length - 1][1]))
         : html => lean(stelo ? html : `<g transform="rotate(${r1(U.dir * U.h * d)} ${U.t[0]} ${U.t[1]})">${html}</g>`); });
   }
+  const ammala = sintomi(state, Object.entries(GERANIO).filter(([id]) => id.startsWith("foglia")).map(([, el]) => el));
   const body = Object.entries(GERANIO).map(([id, el]) => {
-    const svg = Array.isArray(el) ? el.filter((_, k) => !cade || k % cade !== 1).join("") : el;   // fiore: i fiorellini rimasti
+    const svg = Array.isArray(el) ? el.filter((_, k) => !cade || k % cade !== 1).join("") : ammala(el);   // ammala tocca solo le foglie   // fiore: i fiorellini rimasti
     return d ? mossa[id](svg) : svg;
   }).join("");
   const giu = gone ? 3 : cade ? 1 : 0, terra = GERANIO_GIU.slice(0, giu).map(F => caduto(GERANIO["fiore-3"][F.n], F)).join("");
@@ -1062,9 +1115,10 @@ const SPATI_C = {
   marcita: { "#265F30":"#333220", "#2E7139":"#3D3C26", "#54973F":"#565434", "#568E36":"#525032", "#5CA441":"#5D5B39", "#6AA739":"#605D3A", "#7AB338":"#625E3A", "#88BB37":"#645F3B", "#CBD9BA":"#7A694C", "#E4E9CE":"#857253", "#E9EEE6":"#897657", "#F5E0A3":"#837050", "#F5F6F1":"#8F7B5A", "#FAE7AA":"#877353", "#FBFAF0":"#917D5B", "#FEFEFC":"#947F5D" } };
 FLORA.spatifillo = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : droop, cade = SPATI_CADE[state] || []; let terra = "";
+  const ammala = sintomi(state, Object.values(SPATI).filter(P => P.lama).map(P => P.lama));
   const body = SPATI_U.map(([id, lato, g, h, giu]) => {
     const P = SPATI[id], arco = d ? arcoStelo(P.mid, lato * g * d) : null, su = html => d ? arco.porta(html, 0) : html, stelo = html => d ? arco.piega(html) : html;
-    if (P.lama) { const [x, y] = P.mid[P.mid.length - 1]; const lama = su(d && h ? `<g transform="rotate(${r1(lato * h * d)} ${x} ${y})">${P.lama}</g>` : P.lama);
+    if (P.lama) { const [x, y] = P.mid[P.mid.length - 1]; const foglia = ammala(P.lama), lama = su(d && h ? `<g transform="rotate(${r1(lato * h * d)} ${x} ${y})">${foglia}</g>` : foglia);
       return h ? stelo(P.gambo) + lama : lama + stelo(P.gambo); }   // h 0: il gambo prosegue nella nervatura, quindi va sopra la lama e si muovono insieme
     if (cade.includes(id)) { terra += caduto(P.dietro + P.davanti, { c: P.c, giu }); return stelo(P.stelo); }
     return su(P.dietro) + stelo(P.stelo) + su(P.davanti);
@@ -1100,7 +1154,8 @@ FLORA.ortensia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   for (const r in ORT_ARCO) arco[r] = d ? arcoStelo(ORTENSIA[r].mid, ORT_ARCO[r] * d) : null;
   const su = (r, html, y) => arco[r] ? arco[r].porta(html, y) : html;
   const scuro = ([x, y, R, g, t]) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${R / 50})"><path fill="${ORTENSIA.scuri[t]}" d="${ORTENSIA.petali}"/><path fill="${ORTENSIA.fondo[t]}" d="${ORTENSIA.bottone}"/></g>`;
-  const foglie = ORTENSIA.foglie.map(([n, y, lato, h, [px, py], html]) => su("r" + n, d ? `<g transform="rotate(${r1(lato * h * d)} ${px} ${py})">${html}</g>` : html, y)).join("");
+  const ammala = sintomi(state, ORTENSIA.foglie.map(f => f[5]));
+  const foglie = ORTENSIA.foglie.map(([n, y, lato, h, [px, py], html]) => su("r" + n, d ? `<g transform="rotate(${r1(lato * h * d)} ${px} ${py})">${ammala(html)}</g>` : html, y)).join("");
   const rami = Object.keys(ORT_ARCO).sort((a, b) => (a === "r2") - (b === "r2"));   // quello di mezzo davanti
   const legno = rami.map(r => arco[r] ? arco[r].piega(ORTENSIA[r].ramo) : ORTENSIA[r].ramo).join("");
   const teste = rami.map(r => { const T = ORTENSIA[r];
@@ -1144,8 +1199,9 @@ FLORA.bouganville = { tint: true, dry: true, rot: true, draw: (droop, state) => 
   const su = (n, html) => { for (; n; n = BOUGA_R[n][0]) { const [, x, y, a] = BOUGA_R[n]; html = gira(a * d, x, y, html); } return html; };   // il pezzo segue il suo ramo, che segue il suo, fino al tronco
   // la foglia gira verso il basso attorno al suo attacco, per la strada più corta
   const via = new Set(Array.from({ length: cf }, (_, i) => (i * 5 + 2) % BOUGA.foglie.length));
+  const ammala = sintomi(state, BOUGA.foglie.map(f => f[5]));
   const foglie = BOUGA.foglie.filter((_, i) => !via.has(i)).map(([n, x, y, tx, ty, html]) => { const a = 90 - Math.atan2(ty - y, tx - x) * 180 / Math.PI, b = ((a + 540) % 360) - 180;
-    return su(n, gira(Math.max(-70, Math.min(70, b * .6)) * d, x, y, html)); }).join("");
+    return su(n, gira(Math.max(-70, Math.min(70, b * .6)) * d, x, y, ammala(html))); }).join("");
   const rami = Object.entries(BOUGA.rami).map(([n, html]) => su(n, html)).join("");
   const bocci = BOUGA.bocci.map(([n, x, y, html]) => su(n, gira(BOUGA_FIORE[n] * d, x, y, html))).join("");
   const bianco = ([x, y, r, g]) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${r1(r / 1.73) / 10})"><path fill="#FFF1E0" d="${BOUGA.corolla}"/><path fill="#E8B48F" d="${BOUGA.bottone}" transform="scale(.75)"/></g>`;
@@ -1269,12 +1325,13 @@ const FITTO_C = {
   marcita: { "#567D3F":"#4C492E", "#5F8242":"#514D31", "#6F9948":"#5E5A39", "#74914B":"#5C5838", "#76A249":"#625D3B", "#7E9B4E":"#615D3B", "#F5819A":"#7B5E5A" } };
 FLORA.fittonia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : state === "assetata" ? Math.min(1, droop * FITTO_SETE) : droop, giu = FITTO_CADE[state] || [];
+  const ammala = sintomi(state, FITTO.map(F => F[2]));
   const body = FITTO.map(([stelo, mid, foglia, , g, f], i) => {
     if (!d) return stelo + foglia;
     const arco = arcoStelo(mid, g * d, true), [x, y] = mid[mid.length - 1];
-    return arco.piega(stelo) + (giu.includes(i) ? "" : arco.porta(`<g transform="rotate(${r1(f * d)} ${x} ${y})">${foglia}</g>`, [x, y]));
+    return arco.piega(stelo) + (giu.includes(i) ? "" : arco.porta(`<g transform="rotate(${r1(f * d)} ${x} ${y})">${ammala(foglia)}</g>`, [x, y]));
   }).join("");
-  const terra = giu.map((k, i) => caduto(FITTO[k][2], { c: FITTO[k][3], giu: [...FITTO_GIU[i], .8] })).join("");
+  const terra = giu.map((k, i) => caduto(ammala(FITTO[k][2]), { c: FITTO[k][3], giu: [...FITTO_GIU[i], .8] })).join("");
   const svg = `<g transform="translate(-10.4 12.6) scale(.09)">${terra}${body}</g>`;
   return FITTO_C[state] ? recolor(svg, FITTO_C[state]) : svg;
 } };
@@ -1303,12 +1360,13 @@ const MARANTA_C = {
 FLORA.maranta = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : droop, giu = MARANTA_CADE[state] || [], largo = MARANTA_ROTOLO[state] || 1;
   const rotola = (html, [x, y], dir) => largo === 1 ? html : `<g transform="translate(${x} ${y}) rotate(${dir}) scale(1 ${largo}) rotate(${-dir}) translate(${-x} ${-y})">${html}</g>`;
+  const ammala = sintomi(state, MARANTA.map(F => F[2]));
   const body = MARANTA.map(([stelo, mid, foglia, , dir, g, f], i) => {
     if (!d) return stelo + foglia;
     const arco = arcoStelo(mid, g * d, true), P = mid[mid.length - 1];
-    return arco.piega(stelo) + (giu.includes(i) ? "" : arco.porta(`<g transform="rotate(${r1(f * d)} ${P[0]} ${P[1]})">${rotola(foglia, P, dir)}</g>`, P));
+    return arco.piega(stelo) + (giu.includes(i) ? "" : arco.porta(`<g transform="rotate(${r1(f * d)} ${P[0]} ${P[1]})">${rotola(ammala(foglia), P, dir)}</g>`, P));
   }).join("");
-  const terra = giu.map((k, i) => { const [, , foglia, c, dir] = MARANTA[k]; return caduto(rotola(foglia, c, dir), { c, giu: [...MARANTA_GIU[i], .55] }); }).join("");
+  const terra = giu.map((k, i) => { const [, , foglia, c, dir] = MARANTA[k]; return caduto(rotola(ammala(foglia), c, dir), { c, giu: [...MARANTA_GIU[i], .55] }); }).join("");
   const svg = `<g transform="translate(3.3 29.7) scale(.072)">${terra}${body}</g>`;
   return MARANTA_C[state] ? recolor(svg, MARANTA_C[state]) : svg;
 } };
@@ -1344,13 +1402,14 @@ FLORA.begonia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : droop, [gf, gi] = BEGO_CADE[state] || [[], []], archi = {};
   for (const k in BEGO_CANNA) archi[k] = d ? arcoStelo(BEGO.canne[k][0], BEGO_CANNA[k] * d, true) : null;
   const canna = k => d ? archi[k].piega(BEGO.canne[k][1]) : BEGO.canne[k][1], foglia = n => BEGO.foglie.find(f => f[0] === n);
+  const ammala = sintomi(state, BEGO.foglie.map(f => f[4]));
   const body = canna("c") + canna("s") + BEGO_FOGLIE.map(id => {
     if (id === "d") return canna("d");
     const [n, k, P, g, html] = foglia(+id); if (gf.includes(n)) return "";
-    return d ? archi[k].porta(`<g transform="rotate(${r1(g * d)} ${P[0]} ${P[1]})">${html}</g>`, P) : html;
+    return d ? archi[k].porta(`<g transform="rotate(${r1(g * d)} ${P[0]} ${P[1]})">${ammala(html)}</g>`, P) : html;
   }).join("");
   const fiori = BEGO.stelo + BEGO.fiori.filter(([n]) => !gi.includes(n)).map(f => f[2]).join(""), cima = [653, 200];
-  const terra = gf.map((n, i) => { const [, , , , html, c] = foglia(n); return caduto(html, { c, giu: [...BEGO_GIU.foglie[i], .62] }); }).join("") +
+  const terra = gf.map((n, i) => { const [, , , , html, c] = foglia(n); return caduto(ammala(html), { c, giu: [...BEGO_GIU.foglie[i], .62] }); }).join("") +
     gi.map((n, i) => { const [, c, html] = BEGO.fiori.find(f => f[0] === n); return caduto(html, { c, giu: [...BEGO_GIU.fiori[i], .9] }); }).join("");
   const svg = `<g transform="translate(.4 -7.4) scale(.088)">${terra}${body}${d ? archi.c.porta(fiori, cima) : fiori}</g>`;
   return BEGO_C[state] ? recolor(svg, BEGO_C[state]) : svg;
@@ -1515,15 +1574,16 @@ FLORA.lithopsrossa = sassiVivi(ROSSA, { dove: "translate(8.4 7.2) scale(.085)", 
    teste: fiori, boccioli, frutti, davanti alle foglie: [ramo, x e y dell'attacco, gradi, cosa resta dietro, pezzi che cadono [nome, x, y, disegno], cosa resta davanti]
    I nomi di pezzi e teste devono essere tutti diversi, altrimenti cadendo uno sparisce anche l'altro.
    giu: [[nome di chi cade, [x, y, gradi, grandezza]], ...]; k: quanto resta grande ogni testa */
-function arbusto({ pezzi, rami, teste, giu, d, k = 1 }){
+function arbusto({ pezzi, rami, teste, giu, d, state, k = 1 }){
+  const ammala = sintomi(state, pezzi.filter(p => p[2]).map(p => p[6]));   // le foglie hanno un attacco, i rami no
   const via = new Set(giu.map(g => g[0])), gira = (a, x, y, html) => a ? `<g transform="rotate(${r1(a)} ${x} ${y})">${html}</g>` : html;
   const su = (n, html) => { for (; rami[n]; n = rami[n][0]) { const [, x, y, a] = rami[n]; html = gira(a * d, x, y, html); } return html; };
   const corpo = pezzi.filter(([n]) => !via.has(n)).map(([, r, x, y, tx, ty, html]) => { const b = x ? ((90 - Math.atan2(ty - y, tx - x) * 180 / Math.PI + 540) % 360) - 180 : 0;
-    return su(r, gira(Math.max(-55, Math.min(55, b * .55)) * d, x, y, html)); }).join("");
+    return su(r, gira(Math.max(-55, Math.min(55, b * .55)) * d, x, y, ammala(html))); }).join("");
   const cime = teste.map(([r, x, y, a, dietro, cade, davanti]) => { const html = dietro + cade.filter(([n]) => !via.has(n)).map(p => p[3]).join("") + davanti;
     return su(r, gira(a * d, x, y, k === 1 ? html : `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${html}</g>`)); }).join("");
   const dove = n => { const p = teste.flatMap(t => t[5]).find(p => p[0] === n); if (p) return [p[3], [p[1], p[2]]];
-    const [, , x, y, tx, ty, html] = pezzi.find(p => p[0] === n); return [html, [(x + tx) / 2, (y + ty) / 2]]; };
+    const [, , x, y, tx, ty, html] = pezzi.find(p => p[0] === n); return [ammala(html), [(x + tx) / 2, (y + ty) / 2]]; };
   return giu.map(([n, giu]) => { const [html, c] = dove(n); return caduto(html, { c, giu }); }).join("") + corpo + cime;   // quello che è caduto sta dietro: le foglie escono dal vaso
 }
 
@@ -1594,7 +1654,7 @@ const GARD_TESTE = [...GARD.boccioli.map(([n, r, x, y, a, cx, cy, gambo, html]) 
 FLORA.gardenia = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : droop, [boccioli, petali, foglie] = GARD_CADE[state] || [[], [], []], posa = (chi, dove, tipo = "") => chi.map((n, i) => [tipo + n, dove[i]]);
   const giu = [...posa(foglie, GARD_GIU.foglie), ...posa(petali, GARD_GIU.petali, "petalo-"), ...posa(boccioli, GARD_GIU.boccioli, "bocciolo-")];
-  const svg = `<g transform="translate(3.6 -1.1) scale(.084)">${arbusto({ pezzi: GARD.pezzi, rami: GARD_RAMI, teste: GARD_TESTE, giu, d })}</g>`;
+  const svg = `<g transform="translate(3.6 -1.1) scale(.084)">${arbusto({ pezzi: GARD.pezzi, rami: GARD_RAMI, teste: GARD_TESTE, giu, d, state })}</g>`;
   return GARD_C[state] ? recolor(svg, GARD_C[state]) : svg;
 } };
 
@@ -1688,7 +1748,7 @@ const KUMQ_C = {
   marcita: { "#306F26":"#3B3A24", "#337528":"#3F3D26", "#347829":"#403F27", "#377D2A":"#434229", "#3A832B":"#46452B", "#3C872C":"#48472C", "#3D882D":"#49482C", "#468F2C":"#4E4C2F", "#4F952D":"#535132", "#56982C":"#565333", "#5C9D2D":"#595635", "#63A02C":"#5C5937", "#69A32E":"#5F5B39", "#6FA93A":"#615D3A", "#854B1C":"#413B25", "#9A5D21":"#4E472C", "#FA7A01":"#63462D", "#FE9800":"#6E5033", "#FEBB52":"#7F5F41", "#FEBD10":"#7C5C3B", "#FEFBEF":"#927D5C" } };
 FLORA.kumquat = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const d = state === "secca" || state === "marcita" ? 1 : droop;
-  const svg = `<g transform="translate(1.3 -5.6) scale(.088)">${arbusto({ pezzi: KUMQ.pezzi, rami: KUMQ_RAMI, teste: KUMQ.teste, giu: KUMQ_GIU[state] || [], d, k: KUMQ_FRUTTI[state] || 1 })}</g>`;
+  const svg = `<g transform="translate(1.3 -5.6) scale(.088)">${arbusto({ pezzi: KUMQ.pezzi, rami: KUMQ_RAMI, teste: KUMQ.teste, giu: KUMQ_GIU[state] || [], d, state, k: KUMQ_FRUTTI[state] || 1 })}</g>`;
   return KUMQ_C[state] ? recolor(svg, KUMQ_C[state]) : svg;
 } };
 
@@ -1970,12 +2030,13 @@ const MENTA_C = {
   marcita: { "#3C903D":"#4D4C30", "#42973E":"#525032", "#489E3B":"#565434", "#4EA540":"#5A5837", "#57A641":"#5D5B39", "#59AB40":"#5F5D3A", "#64B340":"#615E3A", "#6DB644":"#615F3B", "#74BA4D":"#635F3C", "#74BE43":"#635F3B", "#76C13C":"#635F3C", "#87C745":"#64613C", "#8AC855":"#65613D", "#8ACA4B":"#65613D", "#98D04A":"#66623D", "#A9DC54":"#68633F", "#BCE468":"#6A6540", "#C3E865":"#6B6540" } };
 FLORA.menta = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const morta = state === "secca" || state === "marcita", d = morta ? 1 : droop, giu = MENTA_CADE[state] || [], tutte = MENTA.flatMap(r => r.foglie);
-  const terra = giu.map((n, i) => { const f = tutte.find(f => f[0] === n); return caduto(f[7], { c: [f[5], f[6]], giu: MENTA_GIU[i] }); }).join("");
+  const ammala = sintomi(state, [...tutte, ...MENTA.flatMap(r => r.aperte)].map(f => f[7]));
+  const terra = giu.map((n, i) => { const f = tutte.find(f => f[0] === n); return caduto(ammala(f[7]), { c: [f[5], f[6]], giu: MENTA_GIU[i] }); }).join("");
   const steli = MENTA.map(r => {
     if (!d) return r.foglie.map(f => f[7]).join("") + r.stelo + r.apice + r.aperte.map(f => f[7]).join("") + r.davanti;
     const arco = arcoStelo(r.mid, r.gradi * d, true);
     // una foglia: la porta lo stelo, e in più gira verso terra per la strada più corta. Si conta anche quanto l'ha già girata lo stelo
-    const foglia = quanto => ([, x, y, tx, ty, , , html]) => arco.porta(giraFoglia(x, y, r1(versoTerra(x, y, tx, ty, giroDi(arco, x, y), quanto, 75) * d), d, html), [x, y]);
+    const foglia = quanto => ([, x, y, tx, ty, , , html]) => arco.porta(giraFoglia(x, y, r1(versoTerra(x, y, tx, ty, giroDi(arco, x, y), quanto, 75) * d), d, ammala(html)), [x, y]);
     return r.foglie.filter(f => !giu.includes(f[0])).map(foglia(.72)).join("") + arco.piega(r.stelo) + arco.porta(r.apice, r.colletto) + r.aperte.map(foglia(.5)).join("") + arco.porta(r.davanti, r.colletto); }).join("");
   const svg = `<g transform="translate(7.7 -6.4) scale(.082)">${terra}${steli}</g>`;
   return MENTA_C[state] ? recolor(svg, MENTA_C[state]) : svg;
@@ -2019,14 +2080,15 @@ const POTHOS_C = {
   marcita: { "#579322":"#535031", "#5E9725":"#575433", "#649C27":"#5A5736", "#6CA32A":"#5F5C39", "#70A72B":"#615D39", "#73AA2C":"#615D39", "#95C239":"#65613B", "#9BC93B":"#65613C", "#AFD54D":"#68633E", "#FEF07C":"#887451" } };
 FLORA.pothos = { tint: true, dry: true, rot: true, draw: (droop, state) => {
   const morta = state === "secca" || state === "marcita", d = morta ? 1 : droop, giu = POTHOS_CADE[state] || [], [dietro, davanti] = [POTHOS.alte.slice(0, 3), POTHOS.alte.slice(3)];
-  const terra = giu.map((n, i) => { const f = POTHOS.alte.find(f => f[0] === n); return caduto(f[8], { c: [f[5], f[6]], giu: POTHOS_GIU[i] }); }).join("");
+  const ammala = sintomi(state, [...POTHOS.alte.map(f => f[8]), ...POTHOS.liane.flatMap(l => [...l.dietro, ...l.davanti].map(f => f[7]))]);
+  const terra = giu.map((n, i) => { const f = POTHOS.alte.find(f => f[0] === n); return caduto(ammala(f[8]), { c: [f[5], f[6]], giu: POTHOS_GIU[i] }); }).join("");
   // quanto gira una foglia che va da (x, y) a (tx, ty): verso terra, per la strada più corta, contando quanto l'ha già girata lo stelo
   const verso = (x, y, tx, ty, giro, quanto, max) => r1(versoTerra(x, y, tx, ty, giro, quanto, max) * d), gira = (x, y, a, html) => giraFoglia(x, y, a, d, html);
   const alta = ([n, mid, gradi, [x, y], [tx, ty], , , picciolo, foglia]) => {
     if (!d) return [picciolo, foglia];
     const arco = arcoStelo(mid, gradi * d, true);
-    return [arco.piega(picciolo), giu.includes(n) ? "" : arco.porta(gira(x, y, verso(x, y, tx, ty, giroDi(arco, x, y), .7, 60), foglia), [x, y])]; };
-  const liana = l => { const foglia = ([, x, y, tx, ty, , , html]) => d ? gira(x, y, verso(x, y, tx, ty, l.gradi * d, .8, 40), html) : html;
+    return [arco.piega(picciolo), giu.includes(n) ? "" : arco.porta(gira(x, y, verso(x, y, tx, ty, giroDi(arco, x, y), .7, 60), ammala(foglia)), [x, y])]; };
+  const liana = l => { const foglia = ([, x, y, tx, ty, , , html]) => d ? gira(x, y, verso(x, y, tx, ty, l.gradi * d, .8, 40), ammala(html)) : html;
     const html = l.dietro.map(foglia).join("") + l.liana + l.davanti.map(foglia).join(""); return d ? `<g transform="rotate(${r1(l.gradi * d)} 616 612)">${html}</g>` : html; };
   const pezzi = l => { const p = l.map(alta); return p.map(q => q[0]).join("") + p.map(q => q[1]).join(""); };
   // le liane passano dietro alle due foglie basse
@@ -2049,14 +2111,10 @@ const MONSTERA = {
   ["y",[[560,1182],[574,1105],[585,1000],[590,968]],24,[588,962],[566,778],581,880,"<path fill=\"#749A49\" d=\"M581.1,966.7c-6.1,42.8-10.8,85.6-16.5,128.4c-3.9,29.3-8,56.2-13.4,85.2c-2.3,11.9,15.4,15.2,17.6,3.4c8.1-42.6,13.7-85.6,19-128.5c3.7-29.5,6.9-56.5,11.1-85.9c1.7-12-16.1-14.5-17.8-2.6z\"/>","<path fill=\"#99B454\" d=\"M548.5,782.1c2.3-2.2,2.6-2.3,5.3-.5c4.9,4.4,10,9.3,14.9,13.7c35.3,31.1,75.4,40.3,96,86.9c10.9,24.5,15,66.4-9.8,84.1c-25.4,18.2-44.8,6.6-69.4-2.2c-14.7,6.8-30.7,17.8-47.5,15.2c-28.1-4.3-44.6-32.7-48.9-58.4c-5.9-34.9,14.6-75.6,34.7-103.4c8.4-11.7,16-23.9,24.7-35.4z\"/><path fill=\"#BBCA63\" d=\"M548.4,980.7c3.3-.8,12-5.7,15.8-7.4c29.2-13.2,26-5.2,20.2-36.7c-3.1-16.9-7.3-34.3-14.3-49.9c-2.5-5.4-5-10.6-6.7-16.2c-3.6-11.4-5.2-22.4-6.6-34.1c-1.4-11.5-.9-23-2.1-34.8c-.2-2-1.4-16.9-1.6-17.5c-1-3,1.4-4.7-3.4-4.3c-2.6,.3-23.4,32.5-26.7,36.9c-26.8,36.1-48.8,88-26.9,130.1c7.7,14.9,20.7,30.1,38.3,33.4c2.8,.5,11.3,1.2,14,.5z\"/><path fill=\"#BBCA63\" d=\"M616.9,877.5c-5.5,2.8-10.7,5.9-16.2,8.6c-13,6.2-24.8,2.3-34.4,15.7c-3.2,4.5-2.6,4.1-7.1,7.5c-13.1,3.6-19.7,2-32.6,2.4c-5.9,.2-4.7-.1-10,1.9c1.1,4.4,.1,4.2,4.8,8c11.7,9.6,47,25.7,61.1,19.7c17.8-7.7,31.4-36,33.9-54.3c.5-3.1,.3-6.6,.5-9.5z\"/>",[]] ],
   base:"<path fill=\"#749A49\" d=\"M525.2,1164.8c.4-3.5,.6-3.8,3.3-6c10.7-7.1,13.8-12.1,26.3-5.1c13.4,7.5,14.4,3.7,26.4-3.8c-3.9,19.6-4.2,41.6-9.5,60.7c-4.2,15.1-21.1,18.1-33.2,9.7c-13.5-9.4-13-40.4-13.3-55.5z\"/>" };
 // quali foglie si ammalano per prime, in ogni stato
-const MONSTERA_GIALLE = { assetata: ["bl"], appassita: ["bl", "l"], zuppa: ["bl"], fradicia: ["bl", "l", "br"] };
 const MONSTERA_CADE = { secca: ["bl"], marcita: ["bl", "l"] };
 const MONSTERA_GIU = [[300, 1170, 70, .5], [800, 1175, -75, .42]];   // sulla terra, dietro a tutto
 // quanto si chiude la foglia attorno alla nervatura (la sete la accartoccia, l'acqua la lascia solo molle)
 const MONSTERA_CHIUSA = { assetata: .1, appassita: .26, zuppa: .04, fradicia: .12, secca: .34, marcita: .2 };
-// macchie: [colore, alone, quante per foglia, grandezza]
-const MONSTERA_MACCHIE = { appassita: ["#7A5C34", "", 1, .9], secca: ["#6E4F2E", "", 3, 1.2], zuppa: ["#6B5426", "#D6C04A", 1, .8], fradicia: ["#55401F", "#CBB23E", 2, 1.1], marcita: ["#231B10", "#5E4E24", 3, 1.35] };
-const MONSTERA_GIALLO = {"assetata":{"#5B7E46":"#6E7D3F","#638649":"#768542","#6E9149":"#829045","#749A49":"#899847","#7D9D4D":"#909D4A","#8AA64E":"#9CA64D","#99B454":"#ACB553","#BBCA63":"#CCCE61"},"appassita":{"#5B7E46":"#7D7430","#638649":"#857C33","#6E9149":"#918736","#749A49":"#998E38","#7D9D4D":"#A0933A","#8AA64E":"#AB9D3D","#99B454":"#BCAB43","#BBCA63":"#DBC44D"},"zuppa":{"#5B7E46":"#7A8039","#638649":"#83883C","#6E9149":"#8F933F","#749A49":"#979C41","#7D9D4D":"#9FA144","#8AA64E":"#ABAB47","#99B454":"#BCBA4D","#BBCA63":"#DCD55A"},"fradicia":{"#5B7E46":"#817628","#638649":"#8A7E2A","#6E9149":"#96882D","#749A49":"#9E902F","#7D9D4D":"#A49530","#8AA64E":"#B09F33","#99B454":"#C1AD38","#BBCA63":"#E0C640"}};
 const MONSTERA_C = {
   assetata: { "#5B7E46":"#64784D", "#638649":"#6C8051", "#6E9149":"#768B54", "#749A49":"#7D9357", "#7D9D4D":"#84975B", "#8AA64E":"#90A05E", "#99B454":"#9EAE66", "#BBCA63":"#BCC677" },
   appassita: { "#5B7E46":"#75734A", "#638649":"#7E7B4F", "#6E9149":"#898554", "#749A49":"#908D58", "#7D9D4D":"#96925C", "#8AA64E":"#A19B61", "#99B454":"#B0A96A", "#BBCA63":"#CEC27A" },
@@ -2065,18 +2123,13 @@ const MONSTERA_C = {
   secca: { "#5B7E46":"#95845E", "#638649":"#9F8D64", "#6E9149":"#AD986C", "#749A49":"#B59F71", "#7D9D4D":"#B7A173", "#8AA64E":"#BCA575", "#99B454":"#C1AA79", "#BBCA63":"#CCB27E" },
   marcita: { "#5B7E46":"#4E4B30", "#638649":"#545033", "#6E9149":"#5B5737", "#749A49":"#605C3A", "#7D9D4D":"#625D3B", "#8AA64E":"#635E3B", "#99B454":"#655F3D", "#BBCA63":"#68623F" } };
 FLORA.monstera = { tint: true, dry: true, rot: true, draw: (droop, state) => {
-  const d = state === "secca" || state === "marcita" ? 1 : droop, giu = MONSTERA_CADE[state] || [], malate = MONSTERA_GIALLE[state] || [], M = MONSTERA_MACCHIE[state];
-  const tinta = svg => MONSTERA_C[state] ? recolor(svg, MONSTERA_C[state]) : svg;
-  // la foglia con i suoi colori (gialla, se è tra le prime ad ammalarsi), le macchie e la chiusura attorno alla nervatura
-  const lama = ([n, , , [x, y], [tx, ty], , , , foglia, macchie]) => {
-    const colorata = malate.includes(n) ? recolor(foglia, MONSTERA_GIALLO[state]) : tinta(foglia);
-    // ogni macchia è fatta di tre ovali sfalsati, così ha un contorno irregolare e non sembra un pallino
-    const chiazza = (cx, cy, r, i, colore) => [[0, 0, 1, .72], [.62, .34, .6, .5], [-.5, -.42, .52, .4]].map(([dx, dy, rx, ry]) =>
-      `<ellipse cx="${r1(cx + dx * r)}" cy="${r1(cy + dy * r)}" rx="${r1(r * rx)}" ry="${r1(r * ry)}" transform="rotate(${(i * 67 + 25) % 180} ${cx} ${cy})" fill="${colore}"/>`).join("");
-    const segni = M ? macchie.slice(0, M[2] + (malate.includes(n) ? 1 : 0)).map(([cx, cy, r], i) =>
-      (M[1] ? chiazza(cx, cy, r1(r * M[3] * 1.35), i, M[1]) : "") + chiazza(cx, cy, r1(r * M[3]), i, M[0])).join("") : "";
+  const d = state === "secca" || state === "marcita" ? 1 : droop, giu = MONSTERA_CADE[state] || [];
+  const tinta = svg => MONSTERA_C[state] ? recolor(svg, MONSTERA_C[state]) : svg, ammala = sintomi(state, MONSTERA.foglie.map(f => f[8]));
+  // la foglia con i suoi colori, i sintomi e la chiusura attorno alla nervatura
+  const lama = ([, , , [x, y], [tx, ty], , , , foglia, macchie]) => {
+    const colorata = tinta(ammala(foglia, macchie.map(([cx, cy, r]) => [cx, cy, r * 1.1])));
     const k = MONSTERA_CHIUSA[state], a = r1(Math.atan2(ty - y, tx - x) * 180 / Math.PI);
-    return k ? `<g transform="translate(${x} ${y}) rotate(${a}) scale(1 ${1 - k}) rotate(${-a}) translate(${-x} ${-y})">${colorata}${segni}</g>` : colorata + segni; };
+    return k ? `<g transform="translate(${x} ${y}) rotate(${a}) scale(1 ${1 - k}) rotate(${-a}) translate(${-x} ${-y})">${colorata}</g>` : colorata; };
   const terra = giu.map((n, i) => { const f = MONSTERA.foglie.find(f => f[0] === n); return caduto(lama(f), { c: [f[5], f[6]], giu: MONSTERA_GIU[i] }); }).join("");
   const p = MONSTERA.foglie.map(f => { const [n, mid, gradi, [x, y], [tx, ty], , , picciolo] = f;
     if (!d) return [picciolo, lama(f)];
@@ -2115,8 +2168,9 @@ FLORA.calathea = { tint: true, dry: true, rot: true, draw: (droop, state) => {
     const top = `${CALAT_PRE}${u}t`; band(1, 4, top); parts.push([leaf, top]);   // oltre k: la nervatura dentro la foglia
     P[u] = { leaf, parts };
   }
+  const ammala = sintomi(state, CALAT.filter(c => c[1] === "f").map(c => c[2]));
   const body = CALAT.map(([u, kind, html]) => !d ? html
-    : kind === "f" ? `<g transform="${P[u].leaf}">${html}</g>`
+    : kind === "f" ? `<g transform="${P[u].leaf}">${ammala(html)}</g>`
     : P[u].parts.map(([t, id]) => `<g transform="${t}" clip-path="url(#${id})">${html}</g>`).join("")).join("");
   const svg = `<g transform="matrix(0.105 0 0 0.105 8.5 -9.9)">${defs.length ? `<defs>${defs.join("")}</defs>` : ""}${body}</g>`;
   // foglie #90BC62 e #74A955, disegni scuri #3C6C39, ombre #538844; piccioli #548A48 e #4C7D42; rovescio #A44C7C e #6E3159
