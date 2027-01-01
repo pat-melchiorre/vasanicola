@@ -1,52 +1,20 @@
-"""La stanza di casa, ricalcata dall'illustrazione (1024x1536).
-
-Due modi di disegnare:
-  - quello che è dritto (mobili, tappeto, muro) è un poligono con gli angoli tondi: tavola("x,y,raggio ...");
-  - quello che è organico (alberi, macchie di luce) è una forma di Ricalco, agganciata al bordo vero dell'immagine.
-Ogni pezzo d'arredo è un gruppo a sé, intero anche dove è coperto. Nell'app ogni pezzo si sposta di poco (SPOSTA),
-così il suo piano d'appoggio cade esattamente sotto i posti dei vasi, che non si muovono.
+"""La stanza di casa, ricalcata dall'illustrazione (1024x1536). Gli strumenti stanno in scena.py.
 
   python3 strumenti/stanza.py immagine.png uscita.svg pezzi.json
 """
 import sys, json, numpy as np
 sys.path.insert(0, "strumenti")
-from ricalco import Ricalco
+from scena import *
 
-K = 3559 / 1024          # le scene dell'app sono disegnate larghe 3559
-LARGO = 9000             # muro e pavimento continuano di tanto oltre il disegno, a destra e a sinistra: riempiono gli schermi larghi
 # di quanto si sposta ogni pezzo nell'app, in unità della stanza (larga 360): [x, y]
 SPOSTA = dict(base=(0, -20.4), finestra=(0, -8.8), mensola1=(0, -20.1), mensola2=(0, -15.8), gancio1=(-4.6, -16), gancio2=(5, -15), sgabello=(-3, -19.3), tappeto=(0, -21))
-
-R = Ricalco(sys.argv[1]); PEZZI = {}; qui = None
-def pezzo(nome): global qui; qui = PEZZI.setdefault(nome, [])
-def metti(colore, lati, **altro): qui.append(dict(fill=colore, lati=lati, **altro))
-
-def tavola(colore, testo, **altro):
-    """poligono con gli angoli tondi: "x,y" spigolo, "x,y,r" angolo arrotondato di raggio r"""
-    P = [list(map(float, t.split(","))) for t in testo.split()]; n = len(P); q = []
-    for i, p in enumerate(P):
-        v = np.array(p[:2]); r = p[2] if len(p) > 2 else 0
-        if not r: q.append((v, None, v)); continue
-        a, b = np.array(P[i - 1][:2]) - v, np.array(P[(i + 1) % n][:2]) - v; la, lb = np.hypot(*a), np.hypot(*b); a, b = a / la, b / lb
-        ang = np.arccos(np.clip(a @ b, -1, 1)); t = min(r / np.tan(ang / 2), la * .5, lb * .5); q.append((v + a * t, (v + a * t * .45, v + b * t * .45), v + b * t))
-    lati = []
-    for i, (u, m, w) in enumerate(q):
-        if m: lati.append((u, *m, w))
-        lati.append((w, q[(i + 1) % n][0]))
-    metti(colore, lati, **altro)
-def forma(colore, testo, tipo="", tol=.7, **altro):
-    """organica: i punti a occhio si agganciano al bordo dell'immagine"""
-    metti(colore, R.forma("", colore or "#000", testo, tol, altro.pop("finestra", None)), tipo=tipo, **altro)
-def rett(colore, x0, y0, x1, y1, **altro): tavola(colore, f"{x0},{y0} {x1},{y0} {x1},{y1} {x0},{y1}", **altro)
-def striscia(colore, y0, y1): rett(colore, -LARGO / K, y0, 1024 + LARGO / K, y1)
-def ellisse(colore, x, y, rx, ry, **altro): metti(colore, [tuple((np.array(p) - (x, y)) * (1, ry / rx) + (x, y) for p in c) for c in R.cerchio(x, y, rx)], **altro)
+apri(sys.argv[1])
 
 # ---------- muro, trave, battiscopa, pavimento: strisce lunghissime ----------
 pezzo("base")
 striscia("#F7DAAC", -3000, 1126); striscia("#CA7E45", 58, 117); striscia("#B4703E", 117, 138.5)
 striscia("#E2A161", 1126, 1135); striscia("#D99253", 1135, 1171); striscia("#EEB06A", 1171, 6000)
-y, passo = 1206, 46                       # le righe tra le assi: sempre più distanti e più spesse, anche sotto il bordo del disegno
-while y < 5200: striscia("#E4A15D", y, y + 5.5 + (y - 1206) / 110); y += passo; passo = min(passo * 1.09, 400)
+righe("#E4A15D")
 
 # ---------- la luce del sole su muro e pavimento (nell'app c'è solo quando fuori c'è il sole) ----------
 pezzo("luce"); L = "#FEEAB4"; P = "#FED281"
@@ -128,41 +96,13 @@ tavola("#C35D3F", "135,1252,26 920,1252,26 1031,1477,20 -8,1477,20"); tavola("#C
 tavola("#EFBE91", "164,1270.5,13 886,1270.5,13 973,1447.5,13 56,1447.5,13"); tavola("#CD6346", "178,1278.5,11 873,1278.5,11 947,1436,11 83,1436,11")
 
 # ---------- uscita ----------
-def num(v, dec): t = f"{v:.{dec}f}"; return (t.rstrip("0").rstrip(".") if dec else t) or "0"
-def disegno(f, k=1, sx=0, sy=0, dec=1):
-    """una forma come testo SVG, spostata e ingrandita. Linee dove è dritto, curve dove gira"""
-    X = lambda p: np.round(np.array(p, float) * k + (sx, sy), dec); N = lambda *v: "".join((" " if i and not t.startswith("-") else "") + t for i, t in enumerate(num(x + 0., dec) for x in v))
-    if f.get("vetri"):   # il telaio: un rettangolo tondo con quattro buchi
-        x0, y0, x1, y1, r = f["fuori"]; a, b = X((x0, y0)), X((x1, y1)); r = round(r * k, dec); w, h = b - a
-        d = f"M{N(a[0] + r, a[1])}h{N(w - 2 * r)}q{N(r, 0, r, r)}v{N(h - r)}h{N(-w)}v{N(r - h)}q{N(0, -r, r, -r)}z"
-        for v in f["vetri"]: a, b = X(v[:2]), X(v[2:]); d += f"M{N(*a)}v{N(b[1] - a[1])}h{N(b[0] - a[0])}v{N(a[1] - b[1])}z"
-        return d
-    cur = X(f["lati"][0][0]); d = f"M{N(*cur)}"; ultimo = len(f["lati"]) - 1
-    for i, c in enumerate(f["lati"]):
-        e = X(c[-1])
-        if len(c) == 2:
-            if (e != cur).any() and not (i == ultimo and not f.get("spesso")): d += (f"h{N(e[0] - cur[0])}" if e[1] == cur[1] else f"v{N(e[1] - cur[1])}" if e[0] == cur[0] else f"l{N(*(e - cur))}")
-        else: d += "c" + N(*np.concatenate([X(c[1]) - cur, X(c[2]) - cur, e - cur]))
-        cur = e
-    return d + ("" if f.get("spesso") else "z")
-def segno(f, **m):
-    k = m.get("k", 1); app = "k" in m; t = f.get("tipo"); d = disegno(f, **m); o = f' opacity="{f["opacity"]}"' if f.get("opacity") else ""
-    if f.get("spesso"): return f'<path fill="none" stroke="{f["fill"]}" stroke-width="{num(f["spesso"] * k, 0 if app else 1)}" stroke-linecap="round" d="{d}"/>'
-    if app and t == "cielo": return f'<path class="rsky" fill="%SKY%" d="{d}"/>'
-    if app and t == "albero": return f'<path class="rtree" data-c="{f["fill"]}" fill="%TREE{f["fill"]}%" d="{d}"/>'
-    return f'<path fill="{f["fill"]}"{o} d="{d}"/>'
-def gruppo(nome, filtro=lambda f: True, chiave=None):
-    x, y = SPOSTA[chiave or nome]; c = 3559 / 360; return "".join(segno(f, k=K, sx=x * c, sy=y * c, dec=0) for f in PEZZI[nome] if filtro(f))
-
-vetro = '<clipPath id="vetro"><path d="M74 266H532V712H74z"/></clipPath>'
-righe = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {R.W} {R.H}">', f"<defs>{vetro}</defs>"]
-for n in ("base", "luce", "fuori", "finestra", "mensola1", "mensola2", "gancio1", "gancio2", "sgabello", "tappeto"):
-    righe += [f'<g id="{n}"' + (' clip-path="url(#vetro)"' if n == "fuori" else "") + ">", *("  " + segno(f) for f in PEZZI[n]), "</g>"]
-open(sys.argv[2], "w").write("\n".join(righe + ["</svg>\n"]))
+svg(sys.argv[2], ("base", "luce", "fuori", "finestra", "mensola1", "mensola2", "gancio1", "gancio2", "sgabello", "tappeto"),
+    defs='<clipPath id="vetro"><path d="M74 266H532V712H74z"/></clipPath>', ritaglio={"fuori": ' clip-path="url(#vetro)"'})
 x, y = SPOSTA["finestra"]; c = 3559 / 360; a = [round(v) for v in (74 * K + x * c, 266 * K + y * c, 532 * K + x * c, 712 * K + y * c)]
 tipo = lambda t: lambda f: f.get("tipo") == t
-app = dict(base=gruppo("base") + f'<g class="rsun" opacity="%SUN%">{gruppo("luce", chiave="base")}</g>',
-    finestra=f'<clipPath id="rwinclip"><path d="M{a[0]} {a[1]}H{a[2]}V{a[3]}H{a[0]}z"/></clipPath><g clip-path="url(#rwinclip)">' + gruppo("fuori", tipo("cielo"), "finestra") + "%STARS%" + f'<g class="rsun" opacity="%SUN%">{gruppo("fuori", tipo("sole"), "finestra")}</g>%CLOUDS%' + gruppo("fuori", tipo("albero"), "finestra") + "%WEATHER%</g>" + gruppo("finestra"),
-    mensole=gruppo("mensola1") + gruppo("mensola2"), ganci=gruppo("gancio1") + gruppo("gancio2"), sgabello=gruppo("sgabello"), tappeto=gruppo("tappeto"))
+fuori = lambda filtro: gruppo("fuori", SPOSTA["finestra"], filtro)
+app = dict(base=gruppo("base", SPOSTA["base"]) + f'<g class="rsun" opacity="%SUN%">{gruppo("luce", SPOSTA["base"])}</g>',
+    finestra=f'<clipPath id="rwinclip"><path d="M{a[0]} {a[1]}H{a[2]}V{a[3]}H{a[0]}z"/></clipPath><g clip-path="url(#rwinclip)">' + fuori(tipo("cielo")) + "%STARS%" + f'<g class="rsun" opacity="%SUN%">{fuori(tipo("sole"))}</g>%CLOUDS%' + fuori(tipo("albero")) + "%WEATHER%</g>" + gruppo("finestra", SPOSTA["finestra"]),
+    mensole=gruppo("mensola1", SPOSTA["mensola1"]) + gruppo("mensola2", SPOSTA["mensola2"]), ganci=gruppo("gancio1", SPOSTA["gancio1"]) + gruppo("gancio2", SPOSTA["gancio2"]), sgabello=gruppo("sgabello", SPOSTA["sgabello"]), tappeto=gruppo("tappeto", SPOSTA["tappeto"]))
 json.dump(dict(parti=app, cielo=a), open(sys.argv[3], "w"))
 print({k: len(v) for k, v in app.items()}, "forme", sum(map(len, PEZZI.values())), "cielo", a)
