@@ -9,9 +9,10 @@ sys.path.insert(0, "strumenti")
 from scena import *
 import scena
 
+AVANTI = 11     # tavolino e sedia stanno più in primo piano: lo stesso valore va al posto del tavolino in js/room.js
 # di quanto si sposta ogni pezzo nell'app, in unità della stanza (larga 360): [x, y]
 SPOSTA = dict(tetti=(0, 13), muretto=(0, 13), pavimento=(0, 0), tappeto=(0, 4), pergola=(0, 0),
-              panchetta=(0, 0), tavolino=(0, 0), sedia=(0, 0), ganci=(0, 0))
+              panchetta=(0, 0), tavolino=(0, AVANTI), sedia=(0, AVANTI), ganci=(0, 0))
 apri(sys.argv[1])
 q = lambda *v: tuple(np.array(v[i:i + 2], float) for i in range(0, len(v), 2))
 def specchia(f, asse):
@@ -56,7 +57,7 @@ striscia("#F7DAAC", 760, 1200); striscia("#EFC690", 789, 815); striscia("#EFC690
 # ---------- battiscopa, pavimento e le ombre dei mobili ----------
 pezzo("pavimento")
 striscia("#E2A161", 1180, 1189); striscia("#D99253", 1189, 1216); striscia("#EEB06A", 1215, 6000); righe("#E4A15D", 1248, 40)
-for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (892, 1214, 100, 19)):      # sgabello, tavolino, sedia
+for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213 + AVANTI * K, 92, 15), (892, 1214 + AVANTI * K, 100, 19)):      # sgabello, tavolino, sedia
     ellisse("#B86428", x, y, rx, ry, opacity=.25)
 
 # ---------- tappeto: azzurro, per staccare dal legno e dal bottone verde ----------
