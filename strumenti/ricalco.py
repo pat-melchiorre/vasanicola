@@ -396,6 +396,13 @@ class Ricalco:
         """in che senso gira un contorno chiuso"""
         P = np.array([p for c in C for p in c[:3]], float); return bool(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]) > 0)
 
+    def sposta(s, gruppo, da, a, gradi):
+        """gira tutto un gruppo di forme di `gradi` e porta il punto `da` in `a`: per rimontare una foglia che l'illustrazione attacca dalla parte sbagliata"""
+        g = np.radians(gradi); M = np.array([[np.cos(g), -np.sin(g)], [np.sin(g), np.cos(g)]])
+        for f in s.forme:
+            if f[0] != gruppo: continue
+            for C in [f[2], *s.buchi.get(id(f[2]), [])]: C[:] = [tuple(M @ (np.array(p) - da) + a for p in c) for c in C]
+
     def bucare(s, gruppo, minimo=200):
         """i fori di una foglia (monstera) si trovano da soli: sono le chiazze di fondo chiuse dentro al suo contorno, la prima forma del gruppo.
         Ogni foro si ritaglia da tutte le forme del gruppo: intero se la forma lo contiene, a morso se il confine di un tono ci passa in mezzo. Va chiamato dopo i toni"""
