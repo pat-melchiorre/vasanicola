@@ -37,6 +37,14 @@ def foglia(s, contorno, gambo, dietro=False):
 def fiore(s, stelo, petali, calice=None, cappuccio=None):
     s.fiori.append(dict(stelo=linea(stelo, 10), petali=petali, calice=calice, cappuccio=cappuccio))
 
+def attacco(R, petalo, cuore):
+    """il pezzo che porta il petalo fin dentro al calice: senza, dove il ricalco si ferma un filo prima, il petalo resta per aria.
+    È l'inviluppo della base del petalo (la parte più vicina al calice) e di un dischetto al centro del calice; prende il colore del petalo"""
+    y, x = np.nonzero(petalo); d = np.hypot(x - cuore[0], y - cuore[1]); vicini = np.stack([x, y], 1)[d < d.min() + 30]
+    giro = np.stack([np.cos(a := np.linspace(0, 2 * np.pi, 24)), np.sin(a)], 1) * 13 + cuore
+    m = np.zeros_like(petalo); cv2.fillConvexPoly(m, cv2.convexHull(np.vstack([vicini, giro]).astype(np.int32)), 1)
+    R.macchia("attacco", "#000000", m, 1.0, 2, False)
+
 def costruisci(s):
     R = s.R
     # prima tutti i contorni, per sapere quanto di ogni foglia resta in vista: il disegno argentato va solo lì
@@ -53,12 +61,15 @@ def costruisci(s):
         f["s"] = s.forme(lambda: R.tubo("s", f["stelo"], 11, STELO))
         def testa(f=f):
             for p in f["petali"]:
-                R.forma("p", "", p); m = cv2.erode((R._maschera(R.forme[-1][2]) > 128).astype(np.uint8), np.ones((5, 5)))
+                R.forma("p", "", p); tutto = (R._maschera(R.forme[-1][2]) > 128).astype(np.uint8); m = cv2.erode(tutto, np.ones((5, 5)))
+                if f["calice"]: attacco(R, tutto, np.array([t.strip("*~").split(",") for t in f["calice"].split()], float).mean(0))
                 R.disegni("p", "", s.piega, m, minimo=90, tol=1.0, punte=False)
             if f["calice"]: R.forma("p", CALICE, f["calice"])
             if f["cappuccio"]: R.forma("p", CAPPUCCIO, f["cappuccio"])
         f["t"] = s.forme(testa)
     R.colori(11, False)
+    for prima, forma in zip(R.forme, R.forme[1:]):
+        if forma[0] == "attacco": forma[1] = prima[1]   # lo stesso colore del suo petalo, che lo precede (dopo le pieghe vengono disegnate sopra)
     svg = lambda F: "".join(f'<path fill="{c}" d="{R.d(C)}"/>' for _, c, C in F)
     bx, by = BASE[s.nome]; punti = lambda P: [[round(float(x), 1), round(float(y), 1)] for x, y in P]
     dati = dict(t=f"translate({60 - bx * K:.2f} {86 - by * K:.2f}) scale({K})", base=[bx, by],
