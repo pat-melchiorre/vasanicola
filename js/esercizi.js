@@ -51,6 +51,9 @@ const CLOZE = {
 };
 // Le frasi entrano nel mazzo della prima lezione della loro casella
 Object.entries(CLOZE).forEach(([id, items]) => { if (typeof BANK === "undefined") return; (BANK[id] = BANK[id] || []); (BANK[id][0] = BANK[id][0] || []).push(...items.map(x => ({ t:"cloze", ...x }))); });
+// Adesso la banca è completa: le sue domande sono quelle in più, che vanno oltre le basi scritte in content.js. Dove non c'è un livello
+// (zone 1-5) valgono come medie, così fanno salire di titolo (Custode, Guru) anche le piante delle prime zone
+Object.values(BANK).flat(2).forEach(it => { if (!it.lv) it.lv = 2; });
 
 // --- Domande generate dai dati di cura ---
 const exPick = a => a[Math.floor(Math.random() * a.length)];

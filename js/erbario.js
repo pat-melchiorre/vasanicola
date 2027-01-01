@@ -173,8 +173,8 @@ function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
   const p = PLANTS[id], k = kOf(id), o = ORIGIN[id], c = p.care, shown = notesOf(id);
-  // soprannome e nome latino: finché non li scopri, la riga dice quando arrivano (NAMES in app.js)
-  const names = NAMES.map(([key, grade, label]) => nameKnown(id, key) ? `<span>${esc(nameText(id, key))}</span>` : `<span class="off">${label}: ${isRare(id) ? ["", "al secondo seme", "al terzo seme"][grade] : `lo sa il ${EXPERT[grade]}`}</span>`).join("");
+  // soprannome e nome latino ci sono solo dopo averli scoperti (NAMES in app.js)
+  const names = NAMES.filter(([key]) => nameKnown(id, key)).map(([key]) => `<span>${esc(nameText(id, key))}</span>`).join("");
   // un riquadro che si scopre a un certo grado di conoscenza: prima è il solito tratteggio
   const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
     : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
@@ -190,7 +190,7 @@ function openCard(id){
     <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${esc(f)}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
-      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${names}</p>${titleBox(id)}</div></div>
+      <div class="nbinfo"><h2>${p.name}</h2>${names && `<p class="nbsci">${names}</p>`}${titleBox(id)}</div></div>
     <div class="paper nbpaper"><hr class="nbsep">${water}${place}${orig}<hr class="nbsep">
       <div class="nbnotes"><div class="nbstack" role="list" tabindex="0" aria-label="Appunti: tocca per passare al prossimo">${notes}</div>${shown > 1 ? `<p class="nbhint">Tocca per vedere gli altri</p>` : ""}</div></div>
     <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn outline" data-close="1">Chiudi</button></div>`);

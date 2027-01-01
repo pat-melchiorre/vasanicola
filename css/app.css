@@ -1790,7 +1790,6 @@ button.prow:active{background:var(--surface)}
 .nbinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbinfo h2{margin:0}
 .nbsci{margin:0 0 var(--s-2);display:flex;flex-direction:column;color:var(--ink-2);font-style:italic;font-size:var(--fs-s);line-height:var(--lh-snug)}
-.nbsci .off{color:var(--off-ink-2);font-style:normal}
 .nbbox{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border:2px solid var(--off-line);border-radius:var(--r-m);background:var(--bg);text-align:left}
 .nbbox > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-1)}
 .nbbox b{font-size:var(--fs-m);line-height:var(--lh-snug)}
