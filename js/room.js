@@ -55,16 +55,16 @@ const ROOMS = {
     // 6-9 panchetta (alto, alto, basso, basso), 10 tavolino, 11-12 a terra, 13 muretto (aggiunto dopo).
     spots: [
       { x:75.0, y:152, w:80, hang:57.8, on:"ganci" }, { x:178.5, y:180, w:80, hang:57.7, on:"ganci" }, { x:282.6, y:163, w:80, hang:57.9, on:"ganci" },   // appesi alla pergola
-      { x:48, y:281, w:62, on:"muretto" }, { x:136, y:281, w:62, on:"muretto" }, { x:312, y:281, w:62, on:"muretto" },   // sul bordo del muretto (il quarto è il 13)
+      { x:48, y:278, w:62, on:"muretto" }, { x:136, y:278, w:62, on:"muretto" }, { x:312, y:278, w:62, on:"muretto" },   // sul bordo del muretto (il quarto è il 13)
       { x:52, y:332, w:46, on:"panchetta" }, { x:100, y:332, w:46, on:"panchetta" },   // panchetta, gradino alto
       { x:52, y:384, w:46, on:"panchetta" }, { x:100, y:384, w:46, on:"panchetta" },   // panchetta, gradino basso
       { x:260, y:317, w:56, on:"tavolino" },                                            // tavolino
       { x:108, y:496, w:96, on:"tappeto" }, { x:252, y:496, w:96, on:"tappeto" },
-      { x:224, y:281, w:62, on:"muretto" },  // 11-12 sul tappeto; 13 è il quarto posto sul muretto, messo in fondo così gli altri numeri non cambiano
+      { x:224, y:278, w:62, on:"muretto" },  // 11-12 sul tappeto; 13 è il quarto posto sul muretto, messo in fondo così gli altri numeri non cambiano
       // 14-21: le due metà della balconiera appesa a ciascun posto del muretto (box = il posto del muretto).
       // Le usano solo le piante in balconiera; se una metà è occupata, sul posto del muretto non ci va un vaso normale.
-      // y: la terra della pianta (86 nel suo disegno) cade sulla terra della balconiera appoggiata sul muretto (263)
-      ...[3, 4, 5, 13].flatMap(k => [-20, 20].map(dx => ({ x: [48, 136, 312, 224][[3, 4, 5, 13].indexOf(k)] + dx, y: 283, w: 58, on: "balconiera", box: k })))
+      // y: la terra della pianta (86 nel suo disegno) cade sulla terra della balconiera appoggiata sul muretto (260)
+      ...[3, 4, 5, 13].flatMap(k => [-20, 20].map(dx => ({ x: [48, 136, 312, 224][[3, 4, 5, 13].indexOf(k)] + dx, y: 280, w: 58, on: "balconiera", box: k })))
     ],
     order: [4, 10, 11, 13, 3, 6, 5, 12, 7, 8, 9, 1, 0, 2],
     // Pezzi separati, disegnati in quest'ordine. "cielo" (colore che segue l'ora, luna, stelle, nuvole) e "meteo"
