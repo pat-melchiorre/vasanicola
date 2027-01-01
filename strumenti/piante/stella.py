@@ -79,7 +79,7 @@ def stella(s, centro, stelo, brattee, raggio, calice=None):
     fiore(s, via(s, stelo + [centro]), petali + ciazi(s, centro, raggio))
 
 def finisci(s, verde):
-    dati = costruisci(s, tuple(s.r.centro), K, segni_foglia, testa, (9, verde), (12, verde), davanti=1)
+    dati = costruisci(s, tuple(s.r.centro), K, segni_foglia, testa, (9, verde), (12, verde), davanti=1, primaFoglie=1)
     for f in dati["foglie"]: f["g"] = f.get("g", "")
     return dati
 
