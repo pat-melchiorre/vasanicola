@@ -9,15 +9,9 @@ const PROVV = (() => {
   const filo = (d, c, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const giro = (n, f, da = 0) => Array.from({ length: n }, (_, k) => f(da + k * 360 / n, k)).join("");
   const at = (x, y, html, r = 0, k = 1) => `<g transform="translate(${x} ${y})${r ? ` rotate(${r})` : ""}${k !== 1 ? ` scale(${k})` : ""}">${html}</g>`;
-  // foglia a cuore col gambo, alta h; foglia a goccia lunga l e larga w
-  const cuore = (h, k, c, d, segno = "") => filo(`M0 0V${-h}`, d, 2) + at(0, -h, p("M0 5C-5 9 -14 6 -14 -3C-14 -12 -5 -18 0 -23C5 -18 14 -12 14 -3C14 6 5 9 0 5z", c) + p("M0 5C5 9 14 6 14 -3C14 -12 5 -18 0 -23z", d) + segno, 0, k);
+  // foglia a goccia lunga l e larga w
   const goccia = (l, w, c, d) => p(`M0 0C${-w} ${-l * .3} ${-w} ${-l * .75} 0 ${-l}C${w} ${-l * .75} ${w} ${-l * .3} 0 0z`, c) + p(`M0 0C${w} ${-l * .3} ${w} ${-l * .75} 0 ${-l}z`, d);
 
-  const anthurium = (() => {
-    const f = (h, k) => cuore(h, k, "#3A9458", "#2C7C48");
-    const spata = h => filo(`M0 0V${-h}`, "#4E8F4A", 2.2) + at(0, -h, p("M0 5C-5 9 -13 6 -13 -3C-13 -11 -5 -16 0 -21C5 -16 13 -11 13 -3C13 6 5 9 0 5z", "#E8404A") + p("M0 5C5 9 13 6 13 -3C13 -11 5 -16 0 -21z", "#D02F3C") + el(1.5, -4, 2.2, 7.5, "#F8D766", 14));
-    return [[59, 86, -12, f(38, .95)], [61, 86, 22, f(40, .95)], [60, 86, 4, spata(52)], [57, 86, -36, spata(45)], [63, 86, 42, spata(42)], [57, 86, -62, f(30, .95)], [63, 86, 64, f(28, .95)], [58, 86, -30, f(20, .9)], [62, 86, 30, f(18, .9)]];
-  })();
   const stella = (() => {
     const ramo = (h, k) => filo(`M0 0V${-h}`, "#7C6A48", 3) + at(0, -h * .55, `<g transform="rotate(-74)">${goccia(20, 6.5, "#3F9455", "#327C45")}</g><g transform="rotate(74)">${goccia(20, 6.5, "#3F9455", "#327C45")}</g>`) +
       at(0, -h, giro(6, r => `<g transform="rotate(${r})">${goccia(21, 6.6, "#3F9455", "#327C45")}</g>`, 30) + giro(7, r => `<g transform="rotate(${r})">${goccia(19, 6, "#EA4335", "#CE2F28")}</g>`) + giro(5, r => `<g transform="rotate(${r})">${goccia(11, 4, "#F4604F", "#E0463A")}</g>`, 20) + [[-2.4, 0], [2.4, .6], [0, -2.6], [0, 2.8]].map(([x, y]) => el(x, y, 1.7, 1.7, "#F7D34C")).join(""), 0, k);
@@ -46,7 +40,7 @@ const PROVV = (() => {
     return [[0, 0, 0, filo("M58 88C52 76 72 70 66 58C61 49 54 46 58 32", "#84654A", 9) + filo("M66 62C76 60 82 56 86 52M62 52C52 52 44 50 38 46M58 88C50 88 46 89 42 90M60 88C68 87 74 89 78 90", "#84654A", 4.6) + filo("M56 84C53 76 68 70 64 60", "#9C7C5C", 2.4), 0],
       [58, 30, 0, at(0, -4, nuvola(21, 12)), .2], [36, 44, 0, nuvola(17, 9), .2], [87, 50, 0, nuvola(17, 9), .2], [70, 42, 0, nuvola(13, 7), .2]];
   })();
-  return { anthurium, stella, giada, rosario, platicerio, olmo };
+  return { stella, giada, rosario, platicerio, olmo };
 })();
 Object.entries(PROVV).forEach(([id, pezzi]) => { FLORA[id] = { draw: droop => pezzi.map(([x, y, a, html, cede = 1]) => {
   const giu = Math.max(-112, Math.min(112, a + (a < 0 ? -1 : 1) * 46 * droop * cede));   // mai oltre il bordo del vaso
