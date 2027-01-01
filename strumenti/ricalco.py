@@ -377,7 +377,19 @@ class Ricalco:
             while j < len(o) - 1 and v[j + 1]: j += 1
             w = o[j] - o[i]
             if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
-        w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
+        A = np.array([p[1:3] for p in P]); s.tubo(gruppo, A, np.median(larghi) if larghi else np.median([p[3] for p in P]), colore)
+
+    def tubo(s, gruppo, punti, largo, colore="", morbido=3.5):
+        """una linea morbida di spessore costante. La linea di mezzo diventa il minor numero di curve che passa entro `morbido` pixel dai punti:
+        così le piccole imprecisioni dei punti presi a occhio non diventano ondine. I due fianchi sono quella linea spostata di lato, le estremità tonde"""
+        C = s.curve(_morbida(punti)[0], False, morbido); t = np.linspace(0, 1, 40)[:, None]
+        M = np.vstack([((1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d)[:-1] for a, b, c, d in C] + [C[-1][3][None]])
+        N = _normali(M) * largo / 2; giro = lambda a, b, v: (a, a + v * largo * .67, b + v * largo * .67, b)
+        v = lambda p, q: (p - q) / np.hypot(*(p - q))
+        F = s.curve(M + N, False, .5) + [giro(M[-1] + N[-1], M[-1] - N[-1], v(M[-1], M[-2]))] + s.curve((M - N)[::-1], False, .5) + [giro(M[0] - N[0], M[0] + N[0], v(M[0], M[1]))]
+        s.forme.append([gruppo, colore, F]); s.nodi += len(F)
+        if colore: s.fissi.add(id(F))
+        return F
 
     @staticmethod
     def _verso(C):
