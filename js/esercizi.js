@@ -156,7 +156,7 @@ function genPlace(st){
 // il posto a una domanda più fresca di lei. Così la stessa non torna a ogni lezione della casella
 function mixLesson(st, items){
   const out = items.slice(), fresh1 = mk => pick(Array.from({ length: 8 }, () => mk(st)).filter(Boolean), 1);
-  const gens = pick([genWater, genSlider, genOdd, genPlace].flatMap(fresh1), items.length >= 4 ? 2 : 1);
+  const gens = pick([genWater, genSlider, genOdd, genPlace].flatMap(fresh1), items.length >= 4 ? 2 : 1).map(it => ({ ...it, lv: 2 }));   // medie: qui si ragiona, non basta ricordare
   // posti da liberare: prima i vero/falso oltre il primo, poi altri vero/falso, poi scelte multiple
   const tf = out.map((it, k) => it.t === "tf" ? k : -1).filter(k => k >= 0), mc = out.map((it, k) => it.t === "mc" ? k : -1).filter(k => k >= 0);
   const slots = [...tf.slice(1), ...tf.slice(0, 1), ...mc.reverse()];
