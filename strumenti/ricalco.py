@@ -50,7 +50,7 @@ class Ricalco:
     def __init__(s, immagine):
         s.img = cv2.imread(immagine)[:, :, :3]; s.H, s.W = s.img.shape[:2]
         s.originale = s.img; s._leggi()
-        s.forme = []; s.nodi = 0; s.cerchi = {}; s.sfumature = {}; s.mosaici = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
+        s.forme = []; s.nodi = 0; s.cerchi = {}; s.sfumature = {}; s.mosaici = {}; s.buchi = {}; s.fissi = set()   # fissi: le forme con un colore scelto a mano, che colori() non tocca
         s.fondo = cv2.erode((np.abs(s.img.astype(int) - np.median(s.img[:12].reshape(-1, 3), 0)).max(2) < 14).astype(np.uint8), np.ones((3, 3))) > 0
 
     def _leggi(s): s.lab = cv2.GaussianBlur(cv2.cvtColor(cv2.bilateralFilter(s.img, 5, 15, 3).astype(np.float32) / 255, cv2.COLOR_BGR2LAB), (0, 0), .8)
@@ -379,6 +379,29 @@ class Ricalco:
             if w < 1.5 * p[3]: p[1:3] = a + n * (o[i] + o[j]) / 2; larghi.append(w)
         w = np.median(larghi) if larghi else None; s.ramo(gruppo, " ".join("~%.1f,%.1f,%.1f" % (p[1], p[2], p[3] if p[0] or w is None else w) for p in P), colore)
 
+    @staticmethod
+    def _verso(C):
+        """in che senso gira un contorno chiuso"""
+        P = np.array([p for c in C for p in c[:3]], float); return bool(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]) > 0)
+
+    def bucare(s, gruppo, minimo=200):
+        """i fori di una foglia (monstera) si trovano da soli: sono le chiazze di fondo chiuse dentro al suo contorno, la prima forma del gruppo.
+        Ogni foro si ritaglia da tutte le forme del gruppo: intero se la forma lo contiene, a morso se il confine di un tono ci passa in mezzo. Va chiamato dopo i toni"""
+        F = [f for f in s.forme if f[0] == gruppo]; foglia = s._maschera(F[0][2]) > 128; n, l, st, _ = cv2.connectedComponentsWithStats((s.fondo).astype(np.uint8)); trovati = 0
+        for q in range(1, n):
+            foro = l == q
+            if st[q, 4] < minimo or (foro & foglia).sum() < .98 * st[q, 4]: continue
+            largo = cv2.dilate(foro.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; prima = s.nodi
+            C = s.macchia("", "", largo.astype(np.uint8), .7, 2); s.forme.pop(); trovati += 1; s.nodi = prima
+            for f in F:
+                m = s._maschera(f[2]) > 128; quota = (m & foro).sum() / foro.sum()
+                if quota > .97: s.buchi.setdefault(id(f[2]), []).append(C if s._verso(C) != s._verso(f[2]) else [c[::-1] for c in C[::-1]]); s.nodi += len(C)   # un foro è tale solo se gira al contrario del contorno
+                elif quota > .03:
+                    nuova = s.macchia("", "", (m & ~largo).astype(np.uint8), .7, 2); s.forme.pop(); s.buchi[id(nuova)] = s.buchi.pop(id(f[2]), [])
+                    if id(f[2]) in s.fissi: s.fissi.add(id(nuova))
+                    f[2] = nuova
+        return trovati
+
     def ovale(s, gruppo, colore, testo):
         """un ovale perfetto (una bolla di luce, un riflesso) dai punti presi a occhio lungo il suo giro: quattro punti e nessuno spigolo"""
         P = np.array([t.split(",") for t in testo.split()], np.float32); (x, y), (w, h), g = cv2.fitEllipse(P); a = np.radians(g); M = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) @ np.diag([w / 2, h / 2])
@@ -469,8 +492,10 @@ class Ricalco:
             T, w = s.mosaici[id(C)]; m = np.zeros((s.H * 3, s.W * 3), np.uint8)
             for t in T: q = np.round(t * 3 + 1.5).astype(np.int32); cv2.fillPoly(m, [q], 255); cv2.polylines(m, [q], True, 255, int(round(w * 3)))
             return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
-        t = np.linspace(0, 1, 30)[:, None]; P = np.vstack([(1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d for a, b, c, d in C]); m = np.zeros((s.H * 3, s.W * 3), np.uint8)
-        cv2.fillPoly(m, [np.round((P * 3 + .5) * 16).astype(np.int32)], 255, cv2.LINE_8, 4); return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
+        t = np.linspace(0, 1, 30)[:, None]; m = np.zeros((s.H * 3, s.W * 3), np.uint8)
+        for K, pieno in [(C, 255)] + [(foro, 0) for foro in s.buchi.get(id(C), [])]:
+            P = np.vstack([(1 - t) ** 3 * a + 3 * t * (1 - t) ** 2 * b + 3 * t * t * (1 - t) * c + t ** 3 * d for a, b, c, d in K]); cv2.fillPoly(m, [np.round((P * 3 + .5) * 16).astype(np.int32)], pieno, cv2.LINE_8, 4)
+        return cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA)
 
     def colori(s, vicini=9, tutti=True):
         """misura il colore di ogni forma dove si vede, poi unisce le tinte quasi uguali (distanza < vicini): meno colori da gestire negli stati"""
@@ -510,7 +535,7 @@ class Ricalco:
                 for t in T:
                     q = [t[0] - cur] + [b - a for a, b in zip(t, t[1:])]; d += f"m{q[0][0]},{q[0][1]}l" + " ".join(f"{x},{y}" for x, y in q[1:]) + "z"; cur = t[0]
                 righe.append("  " * len(aperti) + f'<path fill="{col}" stroke="{col}" stroke-width="{s._num(w)}" stroke-linejoin="round" d="{d.replace(" -", "-").replace(",-", "-")}"/>')
-            elif C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}"/>')
+            elif C: righe.append("  " * len(aperti) + f'<path fill="{col}" d="{s.d(C)}{"".join(map(s.d, s.buchi.get(id(C), [])))}"/>')
         defs = "".join(f'<radialGradient id="{n}" cx=".5" cy="0" r="1">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in toni) + "</radialGradient>\n" for n, toni in s.sfumature.items())
         t = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.W} {s.H}">\n' + (f"<defs>{defs}</defs>\n" if defs else "") + "\n".join(righe) + "\n</svg>\n"; open(percorso, "w").write(t)
         print(f"{len(t)} byte, {len(s.forme)} forme, {s.nodi} punti, {len({c for _, c, _ in s.forme})} colori")
