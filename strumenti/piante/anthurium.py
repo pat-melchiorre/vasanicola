@@ -9,10 +9,10 @@ from stadi import Stadio, Ritaglio, foglia, fiore, costruisci, scrivi
 SRC = sys.argv[1]
 K = .108
 STELO, VENA = "#86B83C", "#98C046"
-TONI = dict(scura=("#43843A", "#4C8E37"), media=("#68A337", "#579537"), chiara=("#8CBA35", "#6BA436"))   # (foglia, metà in ombra)
-SPATE = [("#F43831", "#D92C2F"), ("#EC3230", "#CC262E"), ("#F84339", "#DE3031")]   # (spata, ombra): tre rossi vicini
+TONI = dict(scura=("#43843A", "#4C8E37"), media=("#68A337", "#538F34"), chiara=("#8CBA35", "#6BA436"))   # (foglia, metà in ombra)
+SPATE = [("#F43831", "#D92C2F"), ("#EC3230", "#CC262E"), ("#F53B33", "#DB2D30")]   # (spata, ombra): tre rossi vicini
 SPADICI = [("#FEBD4D", "#F5A53C"), ("#FFC85A", "#F8AF42"), ("#FBB241", "#EE9733")]
-LUCIDO, BOCCIOLO, BOCCIOLO2, CALICE, CALICE2 = "#FA6A5E", "#CE3334", "#B4262F", "#6AA335", "#579537"
+LUCIDO, BOCCIOLO, BOCCIOLO2, CALICE, CALICE2 = "#F74A44", "#CE3334", "#B4262F", "#6AA335", "#579537"
 
 def q(testo):
     """"x,y *x,y" -> lista di (punto, spigolo)"""
@@ -56,7 +56,14 @@ def tonda(testo, d=40):
     arco = ["%.1f,%.1f" % tuple((1 - t) ** 2 * a + 2 * t * (1 - t) * T + t * t * b) for t in (0, .25, .5, .75, 1)]
     return " ".join([*arco, *p[1:]])
 
+def meta_in_ombra(contorno, costa):
+    """la metà destra della foglia: dal bordo, tra punta e incavo, e ritorno lungo la nervatura"""
+    p = contorno.split(); i = next(n for n, t in enumerate(p) if n and t.startswith("*")); c = costa.split()
+    lati = [p[:i + 1] + c[1:], p[i:] + [p[0]] + c[::-1][:-1]]
+    return " ".join(max(lati, key=lambda l: np.mean([float(t.lstrip("*").split(",")[0]) for t in l])))
+
 def lama(s, tono, contorno, gambo, costa="", vene=(), meta="", dietro=False):
+    if tono != "scura" and not meta: meta = meta_in_ombra(contorno, costa)   # le foglie chiare, se no risultano piatte
     if meta:   # la metà in ombra arriva alla punta: lì la si tira dentro, se no spunta dall'arco
         P0 = np.array([t.lstrip("*").split(",") for t in contorno.split()], float); T = P0[0]; dentro = T + (P0.mean(0) - T) / np.linalg.norm(P0.mean(0) - T) * 24
         meta = " ".join("%.1f,%.1f" % tuple(dentro) if t.lstrip("*") == contorno.split()[0].lstrip("*") else t for t in meta.split())
