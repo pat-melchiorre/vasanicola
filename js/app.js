@@ -131,7 +131,7 @@ const POT_SHOP = {
     fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino","ciclamino","viola"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
-    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops","giada","rosario","fenestraria","pleiospilos","conophytum","titanopsis","lithopsrossa"].includes(id),
+    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops","giada","rosario","fenestraria","pleiospilos","conophytum","lithopsrossa"].includes(id),
     why:"Asciuga in fretta: per una pianta che vuole la terra sempre umida è un piccolo deserto." },
   autoirrigante:{ name:"Vaso Oblò", cost:180, show:"basilico", effect:"È un autoirrigante: riserva d’acqua sul fondo, la pianta resta senza sete molto più a lungo.", tag:"Riserva a vista",
     desc:"Dall’oblò vedi quanta acqua gli resta. Lui beve da solo, tu controlli ogni tanto. Si spera.",
@@ -189,7 +189,7 @@ function settleMilestones(){
 // Dopo la risemina la pianta ricresce: giorni di gioco per tornare adulta, in proporzione alla realtà
 const GROW_DAYS = { basilico:6, menta:6, petunia:8, felce:12, spatifillo:10, calathea:12, salvia:10, geranio:10, rosmarino:14, lavanda:14,
   pothos:10, ortensia:14, zamioculcas:20, sansevieria:21, ficus:18, monstera:18, bouganville:25, ficodindia:25, tillandsia:25, orchidea:30, limone:35, olivo:40, drosera:14, dionea:30, sarracenia:30, nepenthes:30,
-  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, titanopsis:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40,
+  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40,
   ciclamino:25, viola:8, pinguicula:20, utricularia:14, anthurium:25, stella:20, giada:30, rosario:18, platicerio:35, olmo:45 };
 const STAGES = [[.15, "seme", "Seme"], [.45, "germoglio", "Germoglio"], [1, "piantina", "Piantina"]];
 // Rigogliosa: solo per chi ha il disegno apposta (FLORA.stages). Serve una settimana da adulta senza mai sete né troppa acqua;

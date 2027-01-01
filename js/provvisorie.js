@@ -12,13 +12,6 @@ const PROVV = (() => {
   // foglia a goccia lunga l e larga w
   const goccia = (l, w, c, d) => p(`M0 0C${-w} ${-l * .3} ${-w} ${-l * .75} 0 ${-l}C${w} ${-l * .75} ${w} ${-l * .3} 0 0z`, c) + p(`M0 0C${w} ${-l * .3} ${w} ${-l * .75} 0 ${-l}z`, d);
 
-  const titanopsis = (() => {
-    // foglia a spatola: stretta alla base, larga e piena di verruche in punta
-    const verruche = [[-4, -22], [0, -25], [4, -22], [-2, -19], [2.5, -18], [0, -21.5], [-5, -18.5], [5, -19]].map(([x, y], i) => el(x, y, 1.5, 1.5, i % 2 ? "#D8CCB2" : "#C4B292")).join("");
-    const fo = k => `<g transform="scale(${k})">${p("M-2 0C-3 -10 -9 -15 -8 -22C-7 -28 7 -28 8 -22C9 -15 3 -10 2 0z", "#8DA597")}${p("M0 0V-26.5C4 -26.5 7.5 -25 8 -22C9 -15 3 -10 2 0z", "#77917F")}${verruche}</g>`;
-    const petali = giro(12, r => `<g transform="rotate(${r})">${p("M0 0C-1.8 -3 -1.8 -8 0 -9.5C1.8 -8 1.8 -3 0 0z", r % 60 ? "#F2B134" : "#F7C948")}</g>`) + el(0, 0, 2.4, 2.4, "#E08A1E");
-    return [[60, 85, -80, fo(1), .2], [60, 85, 80, fo(1), .2], [60, 85, -45, fo(1.05), .4], [60, 85, 45, fo(1.05), .4], [60, 85, -14, fo(1), .6], [60, 85, 16, fo(.95), .6], [60, 74, 0, petali, 0]];
-  })();
   const giada = (() => {
     const fo = (r, k = 1) => `<g transform="rotate(${r}) scale(${k})">${p("M0 1C-7 -3 -8 -13 0 -17C8 -13 7 -3 0 1z", "#D9705A")}${p("M0 0C-6 -3.4 -7 -12.4 0 -15.6C7 -12.4 6 -3.4 0 0z", "#6DB36A")}${p("M0 0C6 -3.4 7 -12.4 0 -15.6z", "#579C58")}</g>`;
     const ciuffo = k => giro(3, (_, i) => fo([-78, 78, 0][i], .9), 0) + fo(-38, 1) + fo(38, 1);
@@ -42,7 +35,7 @@ const PROVV = (() => {
     return [[0, 0, 0, filo("M58 88C52 76 72 70 66 58C61 49 54 46 58 32", "#84654A", 9) + filo("M66 62C76 60 82 56 86 52M62 52C52 52 44 50 38 46M58 88C50 88 46 89 42 90M60 88C68 87 74 89 78 90", "#84654A", 4.6) + filo("M56 84C53 76 68 70 64 60", "#9C7C5C", 2.4), 0],
       [58, 30, 0, at(0, -4, nuvola(21, 12)), .2], [36, 44, 0, nuvola(17, 9), .2], [87, 50, 0, nuvola(17, 9), .2], [70, 42, 0, nuvola(13, 7), .2]];
   })();
-  return { titanopsis, giada, rosario, platicerio, olmo };
+  return { giada, rosario, platicerio, olmo };
 })();
 Object.entries(PROVV).forEach(([id, pezzi]) => { FLORA[id] = { draw: droop => pezzi.map(([x, y, a, html, cede = 1]) => {
   const giu = Math.max(-112, Math.min(112, a + (a < 0 ? -1 : 1) * 46 * droop * cede));   // mai oltre il bordo del vaso

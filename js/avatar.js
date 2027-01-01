@@ -56,7 +56,6 @@ const AVATARS = {
   fenestraria: { t:"Quella che si nasconde", d:"Vive quasi tutta sotto la sabbia e prende la luce dalle finestrelle in cima. Introversa, ma con le idee chiare.", c:["#eef3e4", "#cbdaa7"] },
   pleiospilos: { t:"Il sasso spaccato", d:"Due foglie grosse come un sasso aperto a metà. Poco espansivo, ma quando fiorisce il fiore è più grande di lui.", c:["#eceee9", "#c9cfc3"] },
   conophytum:  { t:"Il pisolone", d:"D’estate si chiude nella sua buccia secca e dorme. Si sveglia col fresco, come tutti quelli che odiano agosto.", c:["#e6f2df", "#b9d8a6"] },
-  titanopsis:  { t:"La mimetica", d:"Si traveste da pezzo di calcare e le riesce benissimo. La noti solo quando fiorisce.", c:["#eef0ea", "#c3cdc2"] },
   lithopsrossa:{ t:"Il sasso che arrossisce", d:"Stesso carattere schivo del lithops, ma rosso. Ci ha messo anni a farsi trovare, e un po’ se la tira.", c:["#fbe3e0", "#e9aaa2"] },
 };
 const avatarId = () => { const a = S.profile?.avatar; return a && AVATARS[a] && S.discovered.includes(a) ? a : "vasanicola"; };

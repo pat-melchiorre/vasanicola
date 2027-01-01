@@ -47,7 +47,6 @@ const ORIGIN = {
   fenestraria:[16, -27.5, "Namibia meridionale e Namaqualand", "Sabbia e sole fortissimo: vive mezza sepolta, con pochissima acqua e tanta luce."],
   pleiospilos:[24, -33, "Karoo, Sudafrica", "Altopiano secco con piogge rare: le foglie sono serbatoi, l’acqua va data poco."],
   conophytum: [18.5, -30, "Succulent Karoo, tra Sudafrica e Namibia", "Piove d’inverno e l’estate è torrida: per questo d’estate dorme e non beve."],
-  titanopsis: [22, -29.5, "Sudafrica, tra Bushmanland e alto Karoo", "Affioramenti di calcare e piogge scarse: le foglie imitano i sassi che ha intorno."],
   lithopsrossa:[15.2, -26.6, "Costa del Namib, Namibia", "Deserto con le nebbie dall’oceano: tira avanti con pochissima acqua."],
   gardenia:   [112, 24, "Cina meridionale", "Boschi caldi e umidi: terra acida e luce senza sole forte."],
   kumquat:    [114, 27, "Cina meridionale", "Agrume rustico: regge il freddo meglio del limone."],
@@ -115,11 +114,11 @@ function famChapters(){
       if (!S.discovered.includes(F.mystery)) { S.discovered.push(F.mystery); (S.discAt = S.discAt || {})[F.mystery] = now(); }
       save();
     }
-    const ids = famPlants(fam), won = !!(S.fams && S.fams[fam]), done = won && ids.every(id => S.rare[id]);
+    const ids = famPlants(fam), done = !!(S.fams && S.fams[fam]);
     const page = id => S.rare[id]
       ? `<button class="nbpage full" data-card="${id}" aria-label="${PLANTS[id].name}"><div class="nbart">${plate(id, 76)}</div><span class="nbname">${PLANTS[id].name}</span></button>`
       : `<div class="nbpage nbempty" aria-label="Pianta non ancora trovata"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da trovare</span></div>`;
-    const mys = S.rare[F.mystery] ? page(F.mystery) : won ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
+    const mys = S.rare[F.mystery] ? page(F.mystery) : done ? `<div class="nbpage nbempty nbmys" aria-label="Seme misterioso"><div class="nbart"><span>?</span></div><span class="nbname">Da far germogliare</span></div>` : "";
     return `<div class="nbchap fam"><h2><small>Ricerca</small>${esc(F.name)}${done ? '<span class="fbadge">Completa</span>' : ""}</h2>
       <div class="nbgrid">${ids.map(page).join("")}${mys}</div></div>`;
   }).join("");
