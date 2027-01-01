@@ -57,8 +57,7 @@ striscia("#F7DAAC", 760, 1200); striscia("#EFC690", 789, 815); striscia("#EFC690
 # ---------- battiscopa, pavimento e le ombre dei mobili ----------
 pezzo("pavimento")
 striscia("#E2A161", 1180, 1189); striscia("#D99253", 1189, 1216); striscia("#EEB06A", 1215, 6000); righe("#E4A15D", 1248, 40)
-for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213 + AVANTI * K, 92, 15), (892, 1214 + AVANTI * K, 100, 19)):      # sgabello, tavolino, sedia
-    ellisse("#B86428", x, y, rx, ry, opacity=.25)
+ellisse("#B86428", 214, 1213, 178, 18, opacity=.25)      # sotto lo sgabello; le ombre di tavolino e sedia stanno nei loro pezzi e si muovono con loro
 
 # ---------- tappeto: azzurro, per staccare dal legno e dal bottone verde ----------
 pezzo("tappeto")
@@ -79,9 +78,9 @@ striscia("#CA7E45", 40, 90); striscia("#B4703E", 72, 90)
 # ---------- i mobili ----------
 # Misure prese su uno screenshot largo 786 (telefono da 393), riportate nelle coordinate del disegno
 def P(x, y): return x * 1.303, (y - 167.5) * 1.303
-def sagoma(colore, *punti):
+def sagoma(colore, *punti, **altro):
     """punti (x, y) o (x, y, raggio dell'angolo), in coordinate dello screenshot"""
-    tavola(colore, " ".join(",".join(f"{v:.1f}" for v in (*P(*p[:2]), *(r * 1.303 for r in p[2:]))) for p in punti))
+    tavola(colore, " ".join(",".join(f"{v:.1f}" for v in (*P(*p[:2]), *(r * 1.303 for r in p[2:]))) for p in punti), **altro)
 def asta(colore, alto, basso, largo):
     """una gamba: larga uguale, con le estremità orizzontali"""
     (x0, y0), (x1, y1) = alto, basso; h = largo / 2
@@ -98,6 +97,7 @@ sagoma("#DD9C5C", (84, 1004, 4), (244, 1004, 4), (262, 1019), (66, 1019))       
 sagoma("#C27B45", (66, 1018), (262, 1018), (262, 1034, 4), (66, 1034, 4))
 
 pezzo("tavolino")
+ellisse("#B86428", *P(569, 1100), 70 * 1.303, 12 * 1.303, opacity=.25)
 sagoma("#7F9E68", (561, 880), (577, 880), (577, 1084), (561, 1084))
 sagoma("#6F8C5C", (561, 880), (577, 880), (577, 920), (561, 911))
 ellisse("#6F8C5C", *P(569, 1097), 59 * 1.303, 10 * 1.303); ellisse("#7F9E68", *P(569, 1092), 59 * 1.303, 10 * 1.303)          # la base
@@ -114,6 +114,11 @@ for davanti, dietro, colore in ((A, B, "#6F8C5C"), (D, C, "#7F9E68")):        # 
     a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12)
     for alto, basso in ((b, piede(a)), (a, piede(b))):                        # la X del fianco
         asta(colore, alto, basso, 9)
+# l'ombra a terra segue i quattro piedi, con la loro stessa prospettiva: va disegnata per prima
+piedi = [piede(tra(p, q, .12)) for p, q in ((A, B), (B, A), (C, D), (D, C))]
+cx, cy = (sum(v) / 4 for v in zip(*piedi))
+sagoma("#B86428", *((cx + (x - cx) * 1.22, cy + (y - cy) * 1.4, 22) for x, y in piedi), opacity=.25)
+ombra = scena.PEZZI["sedia"]; ombra.insert(0, ombra.pop())
 # il traverso che unisce i due fianchi, vicino ai piedi davanti
 def lungo(davanti, dietro): a, b = tra(davanti, dietro, .12), tra(dietro, davanti, .12); return tra(b, piede(a), .84)
 (x0, y0), (x1, y1) = lungo(A, B), lungo(D, C)
