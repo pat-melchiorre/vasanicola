@@ -95,7 +95,7 @@ const plate = (id, size) => `<div class="plate">${nbPlant(id, size)}</div>`;   /
 function renderErbario(){
   // nel quaderno contano solo le piante conosciute del tutto
   const fams = famChapters();   // prima delle somme: è qui che il seme misterioso germogliato entra nel quaderno
-  const all = Object.keys(PLANTS), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
+  const all = countedPlants(), tot = all.length, max = RULES.knowledgeMax, found = all.filter(id => kOf(id) >= max).length;
   const caps = chapters().map(({ z, ids }, n) => `<div class="nbchap"><h2><small>Capitolo ${n + 1}</small>${esc(z.title)}</h2><div class="nbgrid">${ids.map(id => {
     // Finché non la conosci del tutto la pagina resta chiusa, come quelle ancora da scoprire, e non si apre
     if (kOf(id) < max) return `<div class="nbpage nbempty" aria-label="Pianta non ancora scoperta"><div class="nbart"><div class="nbsil">${nbPlant(id, 76)}</div></div><span class="nbname">Da scoprire</span></div>`;

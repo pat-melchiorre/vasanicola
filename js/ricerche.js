@@ -48,6 +48,8 @@ Object.assign(PLANTS, {
 const isRare = id => !!(PLANTS[id] && PLANTS[id].fam);
 const seedsOf = id => (S.seeds || {})[id] || 0;
 const famPlants = fam => Object.keys(PLANTS).filter(id => PLANTS[id].fam === fam && !PLANTS[id].mystery);
+// le piante che contano nei totali: tutte, ma il seme misterioso solo dopo che l’hai scoperto
+const countedPlants = () => Object.keys(PLANTS).filter(id => !PLANTS[id].mystery || (S.rare || {})[id]);
 const FAMS = { sassi: { name:"Sassi viventi", mystery:"lithopsrossa" } };
 const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 4;
 
