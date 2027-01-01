@@ -1732,28 +1732,27 @@ function potThumb(plant, size, mo){
   return svg.replace(`viewBox="${PLANT_VB}"`, `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}"`);
 }
 function openPotPicker(i){
-  const g = S.garden[i], models = [null, ...Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0)];
+  const g = S.garden[i], bought = Object.keys(POT_SHOP).filter(mo => potsOwned(mo) > 0);
   // c'è già una balconiera sul muretto con una metà libera? Allora per entrarci non serve un'altra balconiera
   const R = ROOMS.balcone, halfFree = S.garden.some(o => o !== g && o.pot === "balconiera" && Number.isInteger(o.spot) && R.spots[o.spot]?.box !== undefined
     && halvesOf(R, R.spots[o.spot].box).some(j => !S.garden.some(x => x !== g && x.area === "balcone" && x.spot === j)));
+  // In lista: il vaso di base, quello che ha addosso e quelli liberi. Non comprati o tutti occupati non compaiono.
+  const models = [null, ...bought.filter(mo => g.pot === mo || potsFree(mo) > 0 || (mo === "balconiera" && halfFree))];
   const rows = models.map(mo => {
     const name = mo ? POT_SHOP[mo].name : "Vaso di base", using = (g.pot || null) === mo;
     // la balconiera, oltre a piacere alla pianta, va appesa: solo sul balcone e solo se sul muretto c'è ancora posto
     const where = mo === "balconiera" && !using ? (g.area !== "balcone" ? "Va sul muretto del balcone: in casa non c’è dove metterla." : !boxRoomFor(g) ? "Sul muretto non c’è più posto per un’altra balconiera." : "") : "";
-    // un vaso libero: quelli contati sono tutti sulle altre piante? (la balconiera va bene anche se c'è una metà libera)
-    const none = mo && !using && potsFree(mo) <= 0 && !(mo === "balconiera" && halfFree) ? (potsOwned(mo) === 1 ? "Ce l’hai già su un’altra pianta. Un altro lo trovi nel negozio." : `Sono tutti su altre piante: ne hai ${potsOwned(mo)}. Un altro lo trovi nel negozio.`) : "";
-    const fits = !mo || (potFits(mo, g.plant) && !where && !none);
+    const fits = !mo || (potFits(mo, g.plant) && !where);
     const right = using ? '<span class="tag planted">In uso</span>' : fits ? `<button class="btn small" style="width:auto" data-usepot="${mo || ""}">Usa</button>` : "";
     // quanti ne restano liberi lo dice la pillola (x1) accanto al nome; il vaso di base non finisce mai, quindi niente pillola
-    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where || none) : POT_SHOP[mo].tag + (!using && mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? " · c’è posto accanto a un’altra." : ".");
-    const qty = mo ? `<span class="potqty" aria-label="${Math.max(0, potsFree(mo))} liberi">x${Math.max(0, potsFree(mo))}</span>` : "";
+    const note = !mo ? "Plastica con il foro: non sbaglia mai." : !fits && !using ? (!potFits(mo, g.plant) ? POT_SHOP[mo].why : where) : POT_SHOP[mo].tag + (!using && mo === "balconiera" && halfFree && potsFree(mo) <= 0 ? " · c’è posto accanto a un’altra." : ".");
+    const qty = mo && potsFree(mo) > 0 ? `<span class="potqty" aria-label="${potsFree(mo)} liberi">x${potsFree(mo)}</span>` : "";
     // usabili (o già in uso): card bianca; non usabili: tutta nei grigi
     return `<div class="krow potrow${!fits && !using ? " off" : ""}">${potThumb(g.plant, 54, mo)}<div class="t"><b>${name}${qty}</b><span class="pnote">${note}</span></div>${right}</div>`;
   }).join("");
-  // Nessun vaso comprato: al posto della lista, un invito al negozio
-  const none = models.length === 1;
-  const body = none
-    ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta.</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
+  // Niente da scegliere: al posto della lista, un invito al negozio
+  const body = models.length === 1
+    ? `<div class="potempty">${plantSVG(g.plant, 72, "sana", "adulta")}<p><b>Per ora c’è solo il vaso di base.</b> ${bought.length ? "I tuoi altri vasi sono già occupati. Nel negozio ne trovi altri." : "Nel negozio ce ne sono altri: alcuni sono solo belli, altri cambiano davvero come beve la pianta."}</p><button class="btn sun" data-gotab="negozio">Vai al Negozio</button></div>`
     : `<div class="pick">${rows}</div>`;
   const m = modal(`<h2>Che vaso le diamo?</h2><p class="pnote">${esc(nameOf(g))}. Il vaso giusto lo decide la pianta, mica il divano.</p>${body}<button class="btn outline" data-close="1">Chiudi</button>`);
   m.querySelectorAll("[data-usepot]").forEach(b => b.onclick = () => { g.pot = b.dataset.usepot || null; g.spider = g.pot === "appeso" && Math.random() < .35; g.lizard = g.pot === "terracotta" && Math.random() < .35; g.snail = !g.pot && Math.random() < .25;   // ragnetto e lucertola: uno su tre, a sorte
