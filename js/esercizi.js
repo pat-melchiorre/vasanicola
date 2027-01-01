@@ -86,15 +86,18 @@ function genSlider(st){
     q:`${PLANTS[id].name}: dopo quanti giorni dall’ultima annaffiatura ha di nuovo sete?`, why:`Circa ${c.thirsty} giorni. ${ruleOf(id)}.`, gen:true };
 }
 
-// Piante da balcone vere (non succulente né carnivore, che hanno regole a parte)
-const OUTDOOR = ["olivo", "rosmarino", "lavanda", "limone", "salvia", "geranio", "petunia", "ortensia", "bouganville", "kumquat", "gardenia"];
+// Per "chi vuole vivere fuori?" servono piante senza dubbi, da una parte e dall'altra. Non basta PLANTS[id].indoor: dice dove
+// una pianta PUÒ stare in serra, e basilico o menta in casa ci stanno, ma fuori stanno meglio. Restano escluse anche
+// grasse, carnivore, vanda e gardenia, che dipendono dal clima e dalla finestra.
+const OUTDOOR = ["olivo", "rosmarino", "lavanda", "limone", "salvia", "geranio", "petunia", "ortensia", "bouganville", "kumquat"];
+const HOUSE = ["pothos", "sansevieria", "monstera", "calathea", "orchidea", "felce", "zamioculcas", "spatifillo", "ficus", "alocasia", "fittonia", "maranta", "begonia", "haworthia"];
 function genOdd(st){
   const known = knownPlants(st).filter(p => p !== "tillandsia");
   const shuffleArr = a => a.map(x => [x, Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
   const variants = [];
-  const inn = known.filter(p => PLANTS[p].indoor), out = known.filter(p => OUTDOOR.includes(p));
+  const inn = known.filter(p => HOUSE.includes(p)), out = known.filter(p => OUTDOOR.includes(p));
   if (inn.length >= 3 && out.length) variants.push(() => { const odd = exPick(out);
-    return { o:[...shuffleArr(inn).slice(0, 3), odd], a:odd, q:"Tre stanno bene in casa. Quale vuole vivere fuori?", why:`${PLANTS[odd].name} è da esterno: vuole sole pieno e aria aperta. Le altre sono piante da casa.` }; });
+    return { o:[...shuffleArr(inn).slice(0, 3), odd], a:odd, q:"Tre stanno bene in casa. Quale vuole vivere fuori?", why:`${PLANTS[odd].name}: sta meglio all’aria aperta. Le altre sono piante da appartamento.` }; });
   const often = known.filter(p => exSoil(p) && PLANTS[p].care.thirsty <= 3), rare = known.filter(p => exSoil(p) && PLANTS[p].care.thirsty >= 12);
   if (often.length >= 3 && rare.length) variants.push(() => { const odd = exPick(rare);
     return { o:[...shuffleArr(often).slice(0, 3), odd], a:odd, q:"Tre bevono spesso. Quale si annaffia di rado?", why:`${PLANTS[odd].name} ha sete ogni ${PLANTS[odd].care.thirsty} giorni circa. Le altre ogni 2-3 giorni.` }; });
