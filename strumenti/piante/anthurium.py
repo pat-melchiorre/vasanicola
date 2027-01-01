@@ -57,7 +57,10 @@ def tonda(testo, d=40):
     return " ".join([*arco, *p[1:]])
 
 def lama(s, tono, contorno, gambo, costa="", vene=(), meta="", dietro=False):
-    contorno = tonda(contorno); meta = meta.replace("*742,1382","742,1382").replace("*1312,1095","1312,1095").replace("*248,1596","248,1596").replace("*1258,1254","1258,1254").replace("*873,1130","873,1130")
+    if meta:   # la metà in ombra arriva alla punta: lì la si tira dentro, se no spunta dall'arco
+        P0 = np.array([t.lstrip("*").split(",") for t in contorno.split()], float); T = P0[0]; dentro = T + (P0.mean(0) - T) / np.linalg.norm(P0.mean(0) - T) * 24
+        meta = " ".join("%.1f,%.1f" % tuple(dentro) if t.lstrip("*") == contorno.split()[0].lstrip("*") else t for t in meta.split())
+    contorno = tonda(contorno)
     r = s.r; P = lambda t: [r.p(p) for p, _ in q(t)]
     strisce = ([affusolata(P(costa), 26 / r.k, 3 / r.k)] if costa else []) + [affusolata(P(v), 13 / r.k, 3 / r.k) for v in vene]
     foglia(s, forma(r, contorno), via(s, gambo), dietro, tono=tono, vene=strisce, meta=forma(r, meta) if meta else "")
