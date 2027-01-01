@@ -68,11 +68,20 @@ const tipAfterResult = () => setTimeout(() => coach("gocce", app.querySelector("
    posto arriva il "fatto", se lo riappoggi dov'era il fumetto torna. "Più tardi" la rimanda alla prossima apertura della serra. */
 let tutSkip = false, tutDragging = false;
 function tipMove(){
-  if (tab !== "serra" || tutSkip || tipSeen("sposta") || !tipSeen("serra") || document.querySelector(".coach")) return;
+  if (tab !== "serra" || tutSkip || tipSeen("sposta") || !tipSeen("serra") || document.querySelector(".coach, .rsheet, .modal")) return;   // mai sopra una scheda aperta
   const pots = document.querySelectorAll("#room .rpot");
   if (!pots.length || typeof ROOMS !== "object" || pots.length >= ROOMS[roomArea].spots.length) return;   // niente vasi, o nessun posto libero
-  coach("sposta", pots[0], true);
+  if (coach("sposta", pots[0], true)) pots[0].classList.add("tut");
 }
+// Il fumetto della prova lascia passare i tocchi, sennò il vaso non si potrebbe trascinare. Qui si decide quali:
+// solo il trascinamento del vaso illuminato. Schede, porta, menu, swipe e altri vasi aspettano che la prova finisca (o "Più tardi").
+["click", "pointerdown", "touchstart"].forEach(ev => document.addEventListener(ev, e => {
+  const c = document.querySelector(".coach.live"); if (!c || c.contains(e.target)) return;
+  if (ev === "pointerdown" && e.target.closest(".rpot.tut")) return;
+  e.stopPropagation(); if (ev !== "click") return;
+  e.preventDefault();   // un tocco secco: il fumetto si scuote, per ricordare che il vaso va tenuto premuto
+  c.querySelector(".coachbub").animate([0, -6, 6, -4, 4, 0].map(x => ({ translate: x + "px" })), { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320 });
+}, { capture: true, passive: ev === "touchstart" }));
 function tutLift(){ const c = document.querySelector(".coach.live"); if (!c) return; tutDragging = true; c.remove(); }
 function tutDrop(moved){
   if (!tutDragging) return; tutDragging = false;

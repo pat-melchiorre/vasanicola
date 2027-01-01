@@ -476,7 +476,8 @@ function roomClick(t){
   if (t.dataset.placecancel) { placeMode = false; placePlant = null; render(); return true; }
   if (t.dataset.openlist) { sfx("page"); listOpen = true; listFresh = true; sheetPlant = null; render(); return true; }
   if (t.dataset.sheetclose) { sheetPlant = null; listOpen = false; render(); return true; }
-  if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
+  if (t.dataset.rp !== undefined) { if (roomNoClick) { roomNoClick = false; return true; } tipMove(); if (document.querySelector(".coach.live")) return true;   // la prova del trascinamento viene prima della scheda
+    sfx("leaf"); sheetPlant = +t.dataset.rp; sheetFresh = true; render(); return true; }
   if (t.dataset.plantSpot !== undefined) { const id = placePlant; placeMode = false; placePlant = null; sowAt(id, roomArea, +t.dataset.plantSpot); return true; }
   return false;
 }
