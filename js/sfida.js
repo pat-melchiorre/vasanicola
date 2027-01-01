@@ -23,22 +23,22 @@ const BASE = Object.keys(CAUSES);   // i sei della Sfida con gli amici, che usa 
 // t: il nome sul bottone; chi: le piante che possono averli davvero; mid e dec: gli indizi, come MID e DECISIVE qui sotto.
 // Un indizio vero solo per alcune piante si scrive [testo, piante]
 const GUAI = {
-  gelo: { t: "Colpo di freddo", chi: ["limone","kumquat","olivo","geranio","petunia","bouganville","echeveria","haworthia"],
+  gelo: { t: "Colpo di freddo", chi: ["limone","kumquat","olivo","geranio","petunia","bouganville","echeveria","haworthia","giada","stella"],
     mid: ["Si è rovinata tutta insieme, da un giorno all’altro.", "Le foglie più esposte sono annerite."],
     dec: ["Ha passato fuori la notte della prima gelata.", "Stamattina l’acqua nel sottovaso era ghiaccio."] },
-  calcare: { t: "Acqua calcarea", chi: ["dionea","sarracenia","drosera","nepenthes","cephalotus","calathea","maranta","limone","kumquat","petunia","ortensia","gardenia"],
+  calcare: { t: "Acqua calcarea", chi: ["dionea","sarracenia","drosera","nepenthes","cephalotus","pinguicula","utricularia","calathea","maranta","limone","kumquat","petunia","ortensia","gardenia"],
     mid: ["Sulla terra c’è una crosticina bianca.", ["Le foglie sono gialle, ma le venature restano verdi.", ["limone","kumquat","petunia","ortensia","gardenia"]]],
     dec: ["La annaffi con l’acqua del rubinetto, che a casa tua è durissima.", "L’acqua che usi è la stessa che ha riempito di calcare il bollitore."] },
-  concime: { t: "Troppo concime", chi: ["geranio","petunia","bouganville","ortensia","limone","kumquat","dionea","sarracenia","drosera","nepenthes","cephalotus"],
+  concime: { t: "Troppo concime", chi: ["geranio","petunia","bouganville","ortensia","limone","kumquat","dionea","sarracenia","drosera","nepenthes","cephalotus","pinguicula","utricularia"],
     mid: ["I bordi delle foglie sono bruciati, a partire da quelle in basso.", "È peggiorata proprio quando volevi farla crescere in fretta."],
     dec: ["Le hai dato doppia dose di concime, per sicurezza.", "Il flacone del concime era nuovo lunedì, e oggi è già vuoto."] },
   letargo: { t: "Niente letargo", chi: ["dionea","sarracenia"],
     mid: ["Ogni primavera riparte più debole dell’anno prima.", "A gennaio cresceva ancora, come se fosse estate."],
     dec: ["Ha passato l’inverno in salotto: per lei è sempre stata estate.", "Sono due inverni che non sente un po’ di freddo."] },
-  cocciniglia: { t: "Cocciniglia", chi: ["pothos","monstera","ficus","calathea","felce","orchidea","sansevieria","gardenia","vanda","limone","kumquat","olivo","echeveria","haworthia"],
+  cocciniglia: { t: "Cocciniglia", chi: ["pothos","monstera","ficus","calathea","felce","orchidea","sansevieria","gardenia","vanda","limone","kumquat","olivo","echeveria","haworthia","anthurium","giada","rosario","platicerio","olmo"],
     mid: ["Le foglie sono appiccicose, e anche il pavimento lì sotto.", ["Le formiche vanno su e giù per il fusto.", ["limone","kumquat","olivo","gardenia"]]],
     dec: ["All’attaccatura delle foglie ci sono batuffoli bianchi, come cotone.", "Con l’unghia si staccano dei piccoli scudetti marroni."] },
-  oidio: { t: "Oidio", chi: ["rosmarino","salvia","begonia","ortensia","petunia"],
+  oidio: { t: "Oidio", chi: ["rosmarino","salvia","begonia","ortensia","petunia","viola"],
     mid: ["Sulle foglie ci sono macchie chiare che si allargano.", "Sta stretta tra gli altri vasi, senza un filo d’aria."],
     dec: ["Sulle foglie c’è una polvere bianca, come farina.", "La polvere bianca sulle foglie si toglie col dito, ma poi ritorna."] }
 };
@@ -75,11 +75,11 @@ for (const k in GUAI) { MID[k] = GUAI[k].mid; DECISIVE[k] = GUAI[k].dec; }
 // Chi può avere cosa: solo combinazioni vere. Fuori dal gioco: tillandsia (non ha terra), fico d'India,
 // mammillaria e lithops (i sintomi "da foglia" per loro non hanno senso).
 const GROUPS = [
-  [["pothos","monstera","calathea","maranta","fittonia","felce","alocasia","spatifillo","begonia","ficus","gardenia","orchidea","vanda"], ["acqua","sete","luce","scotto","secca","ragno"]],
+  [["pothos","monstera","calathea","maranta","fittonia","felce","alocasia","spatifillo","begonia","ficus","gardenia","orchidea","vanda","anthurium","stella","platicerio"], ["acqua","sete","luce","scotto","secca","ragno"]],
   [["sansevieria","zamioculcas"], ["acqua","luce"]],
-  [["basilico","menta","rosmarino","salvia","lavanda","olivo","limone","kumquat","geranio","petunia","bouganville","ortensia"], ["acqua","sete","luce","ragno"]],
-  [["echeveria","haworthia"], ["acqua","luce","scotto"]],
-  [["dionea","sarracenia","drosera","cephalotus"], ["sete","luce"]],
+  [["basilico","menta","rosmarino","salvia","lavanda","olivo","limone","kumquat","geranio","petunia","bouganville","ortensia","ciclamino","viola","olmo"], ["acqua","sete","luce","ragno"]],
+  [["echeveria","haworthia","giada","rosario"], ["acqua","luce","scotto"]],
+  [["dionea","sarracenia","drosera","cephalotus","pinguicula","utricularia"], ["sete","luce"]],
   [["nepenthes"], ["sete","luce","secca"]]
 ];
 // Una riga per pianta, con tutto quello che può avere

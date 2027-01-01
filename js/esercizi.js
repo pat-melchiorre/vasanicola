@@ -89,8 +89,8 @@ function genSlider(st){
 // Per "chi vuole vivere fuori?" servono piante senza dubbi, da una parte e dall'altra. Non basta PLANTS[id].indoor: dice dove
 // una pianta PUÒ stare in serra, e basilico o menta in casa ci stanno, ma fuori stanno meglio. Restano escluse anche
 // grasse, carnivore, vanda e gardenia, che dipendono dal clima e dalla finestra.
-const OUTDOOR = ["olivo", "rosmarino", "lavanda", "limone", "salvia", "geranio", "petunia", "ortensia", "bouganville", "kumquat"];
-const HOUSE = ["pothos", "sansevieria", "monstera", "calathea", "orchidea", "felce", "zamioculcas", "spatifillo", "ficus", "alocasia", "fittonia", "maranta", "begonia", "haworthia"];
+const OUTDOOR = ["olivo", "rosmarino", "lavanda", "limone", "salvia", "geranio", "petunia", "ortensia", "bouganville", "kumquat", "viola", "olmo"];
+const HOUSE = ["pothos", "sansevieria", "monstera", "calathea", "orchidea", "felce", "zamioculcas", "spatifillo", "ficus", "alocasia", "fittonia", "maranta", "begonia", "haworthia", "anthurium", "stella", "platicerio"];
 function genOdd(st){
   const known = knownPlants(st).filter(p => p !== "tillandsia");
   const shuffleArr = a => a.map(x => [x, Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
@@ -135,7 +135,9 @@ const PLACE = {
   geranio:["sole"], petunia:["sole"], bouganville:["sole"], ficodindia:["sole"], echeveria:["sole"], dionea:["sole"], sarracenia:["sole"],
   pothos:["luce","ombra"], monstera:["luce"], ficus:["luce"], spatifillo:["luce","bagno"], alocasia:["luce"], begonia:["luce"], haworthia:["luce"],
   zamioculcas:["luce","ombra"], sansevieria:["luce","ombra"], gardenia:["mattino"], ortensia:["mattino"], orchidea:["luce","bagno"],
-  calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno","luce"], nepenthes:["bagno","luce"], tillandsia:["bagno","luce"]
+  calathea:["bagno","luce"], maranta:["bagno","luce"], fittonia:["bagno","luce"], felce:["bagno","luce"], nepenthes:["bagno","luce"], tillandsia:["bagno","luce"],
+  ciclamino:["mattino"], viola:["sole"], pinguicula:["luce"], utricularia:["luce"], anthurium:["luce","bagno"], stella:["luce"], giada:["sole","luce"], rosario:["luce"],
+  platicerio:["luce","bagno"], olmo:["mattino"]
 };
 function genPlace(st){
   // chi ha già una domanda scritta sul suo posto in casa resta fuori: sarebbe la stessa due volte

@@ -12,27 +12,27 @@ const WATER_COST = { tillandsia: 20 };
 const waterCostOf = g => WATER_COST[g.plant] || RULES.waterCost;
 const RULES = { waterCost:10, replantCost:20, stepXp:20, perfectBonusXp:5, replayXp:8, freeK:1/3, rounds:2, knowledgeMax:8, phase:2, slotCosts:{ casa:[0,30,50,80,150,220], balcone:[60,60,90,90,170,240] } };
 const PLANTS = {
-  basilico:{ name:"Basilico", g:"m", indoor:true, sci:"Ocimum basilicum, in abruzzese Vasanicola", cost:0,
+  basilico:{ name:"Basilico", g:"m", indoor:true, sci:"Ocimum basilicum", aka:"in abruzzese Vasanicola", cost:0,
     care:{ soak:1, thirsty:2, wilt:4, dead:7, rot:3, rule:"Ogni 1-2 giorni: in vaso beve tanto",
       dryTip:"Il basilico in vaso beve spesso: al sole si secca in pochi giorni.", wetTip:"Il basilico vuole terra fresca, non fradicia: lascia asciugare la superficie." }, facts:[
     "Vuole tanta luce: almeno 6 ore al giorno, meglio se di sole.",
     "Si cima: togli le punte sopra una coppia di foglie e diventa più folto.",
     "Il vaso del supermercato contiene decine di piantine strette: dividile in gruppetti e rinvasale.",
     "È una pianta annuale: anche curata benissimo, prima o poi chiude il suo ciclo."] },
-  pothos:{ name:"Pothos", g:"m", indoor:true, sci:"Epipremnum aureum", cost:25,
+  pothos:{ name:"Pothos", g:"m", indoor:true, sci:"Epipremnum aureum", aka:"l’edera del diavolo", cost:25,
     care:{ soak:5, thirsty:7, wilt:12, dead:21, rot:3, rule:"Circa una volta a settimana",
       dryTip:"Il pothos regge una settimana senz’acqua, non tre.", wetTip:"Il pothos si annaffia quando i primi centimetri di terra sono asciutti." }, facts:[
     "Sopporta poca luce, ma con poca luce perde le striature chiare.",
     "Si annaffia quando i primi centimetri di terra sono asciutti.",
     "Si moltiplica per talea: un pezzo di fusto con un nodo, in un bicchiere d’acqua.",
     "Se mangiato è tossico per cani e gatti."] },
-  sansevieria:{ name:"Sansevieria", g:"f", indoor:true, sci:"Dracaena trifasciata, la lingua di suocera", cost:30,
+  sansevieria:{ name:"Sansevieria", g:"f", indoor:true, sci:"Dracaena trifasciata", aka:"la lingua di suocera", cost:30,
     care:{ soak:10, thirsty:14, wilt:28, dead:45, rot:2, rule:"Ogni 2-3 settimane, a terra asciutta",
       dryTip:"Seccare una sansevieria è un’impresa: resiste più di un mese senz’acqua.", wetTip:"Accumula acqua nelle foglie: con la terra umida marcisce alla base." }, facts:[
     "Accumula acqua nelle foglie: si annaffia ogni 2-3 settimane, ancora meno d’inverno.",
     "Troppa acqua le fa marcire la base delle foglie.",
     "Tollera la poca luce, ma cresce meglio con luce indiretta e intensa."] },
-  menta:{ name:"Menta", g:"f", indoor:true, sci:"Mentha, la menta", cost:25,
+  menta:{ name:"Menta", g:"f", indoor:true, sci:"Mentha spicata", aka:"la menta romana", cost:25,
     care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida", feelDamp:"Ancora umida sotto: alla menta piace così, ripassa domani.", feelReady:"Asciutta in superficie: per la menta è già tardi, annaffia adesso.",
       dryTip:"La menta vuole la terra sempre un po’ umida: senz’acqua si affloscia in fretta.", wetTip:"Anche la menta soffre se l’acqua ristagna: serve il foro di drenaggio." }, facts:[
     "Ama la terra sempre leggermente umida.",
@@ -86,28 +86,28 @@ const STEPS = [
 ];
 // ---------- Zona 2: Mediterraneo ----------
 Object.assign(PLANTS, {
-  olivo:{ name:"Olivo", g:"m", indoor:false, sci:"Olea europaea, l’olivo", cost:40,
+  olivo:{ name:"Olivo", g:"m", indoor:false, sci:"Olea europaea", aka:"l’albero della pace", cost:40,
     care:{ soak:4, thirsty:7, wilt:14, dead:30, rot:3, rule:"Circa una volta a settimana, a terra asciutta",
       dryTip:"L’olivo resiste alla siccità, ma in vaso le radici non possono cercare l’acqua in profondità.", wetTip:"L’olivo odia i ristagni: terra che drena e vaso con il foro." }, facts:[
     "Vuole pieno sole, più ore possibile.",
     "Le foglie sono argentate sotto: peli microscopici che riflettono il sole e fanno perdere meno acqua.",
     "Sopporta bene la potatura: è così che resta a misura di vaso.",
     "In vaso teme il gelo: le radici non hanno la terra intorno a proteggerle."] },
-  rosmarino:{ name:"Rosmarino", g:"m", indoor:false, sci:"Salvia rosmarinus, il rosmarino", cost:30,
+  rosmarino:{ name:"Rosmarino", g:"m", indoor:false, sci:"Salvia rosmarinus", aka:"la rugiada di mare", cost:30,
     care:{ soak:4, thirsty:8, wilt:16, dead:30, rot:2, rule:"Poca: ogni 7-10 giorni, a terra asciutta", feelDamp:"Il rosmarino odia i piedi bagnati: aspetta che asciughi.", feelReady:"Anche due dita più giù: ora sì, dagli da bere.",
       dryTip:"Il rosmarino è un duro, ma in vaso anche lui ha un limite.", wetTip:"Il rosmarino marcisce con i piedi bagnati: vuole terra sabbiosa e drenante." }, facts:[
     "Pieno sole e poca acqua: le sue condizioni preferite.",
     "Vuole terra drenante: sabbia o ghiaino mescolati al terriccio, non sul fondo.",
     "Si moltiplica facilmente per talea.",
     "Dal 2017 i botanici lo considerano una salvia: Salvia rosmarinus."] },
-  lavanda:{ name:"Lavanda", g:"f", indoor:false, sci:"Lavandula angustifolia, la lavanda", cost:30,
+  lavanda:{ name:"Lavanda", g:"f", indoor:false, sci:"Lavandula angustifolia", aka:"lo spigo", cost:30,
     care:{ soak:4, thirsty:8, wilt:16, dead:30, rot:2, rule:"Poca: ogni 7-10 giorni, solo a terra asciutta",
       dryTip:"La lavanda sopporta la siccità, non l’abbandono totale in un vaso piccolo.", wetTip:"La lavanda muore più spesso di troppa acqua che di sete." }, facts:[
     "Pieno sole: all’ombra fiorisce poco e si allunga.",
     "Si pota dopo la fioritura, lasciando sempre un po’ di verde.",
     "Dal legno vecchio e spoglio raramente ributta.",
     "D’inverno beve pochissimo: terra fredda e bagnata le fa marcire le radici."] },
-  ficodindia:{ name:"Fico d’India", g:"m", indoor:false, sci:"Opuntia ficus-indica, il fico d’India", cost:35,
+  ficodindia:{ name:"Fico d’India", g:"m", indoor:false, sci:"Opuntia ficus-indica", aka:"in siciliano ficurinnia", cost:35,
     care:{ soak:10, thirsty:18, wilt:35, dead:60, rot:2, rule:"Molto poca: ogni 2-3 settimane", feelDamp:"Un cactus con la terra bagnata rischia di marcire: aspetta.", feelReady:"Fino in fondo: per il fico d’India è il momento giusto, ma poca acqua.", feelDry:"Da settimane, e le pale si raggrinziscono: dagli acqua, senza esagerare.",
       dryTip:"Accumula acqua nelle pale: per seccarlo ci vuole impegno.", wetTip:"Freddo e umidità insieme lo fanno marcire: poca acqua, sempre." }, facts:[
     "È un cactus arrivato dalle Americhe secoli fa.",
@@ -157,21 +157,21 @@ STEPS.push(
 );
 // ---------- Zona 3: Giungla in salotto (tutte piante da casa) ----------
 Object.assign(PLANTS, {
-  monstera:{ name:"Monstera", g:"f", indoor:true, sci:"Monstera deliciosa", cost:30,
+  monstera:{ name:"Monstera", g:"f", indoor:true, sci:"Monstera deliciosa", aka:"la costola di Adamo", cost:30,
     care:{ soak:5, thirsty:8, wilt:14, dead:25, rot:3, rule:"Circa una volta a settimana, quando i primi centimetri sono asciutti", feelDamp:"Ancora umida a due dita: il ficus aspetta volentieri, ripassa tra qualche giorno.", feelReady:"Asciutta nei primi centimetri: è il momento, annaffia e lascia scolare bene.",
       dryTip:"La monstera regge un po’ di sete, ma non settimane di abbandono.", wetTip:"Con la terra sempre bagnata le radici della monstera marciscono e le foglie ingialliscono." }, facts:[
     "Luce indiretta e intensa: il sole diretto le brucia le foglie.",
     "I buchi nelle foglie arrivano con l’età e con la luce giusta: le foglie giovani sono intere.",
     "Le radici che escono dal fusto servono ad aggrapparsi: si possono guidare verso un tutore.",
     "È tossica per cani e gatti, come il suo parente pothos."] },
-  calathea:{ name:"Calathea", g:"f", indoor:true, sci:"Calathea, oggi spesso chiamata Goeppertia", cost:35,
+  calathea:{ name:"Calathea", g:"f", indoor:true, sci:"Calathea, oggi Goeppertia", aka:"la pianta pavone", cost:35,
     care:{ soak:2, thirsty:4, wilt:7, dead:12, rot:3, rule:"Ogni 3-4 giorni: terra appena umida, mai zuppa", feelDamp:"Ancora umida sotto: alla calathea piace così, ripassa domani.", feelReady:"Asciutta nei primi centimetri: adesso sì, acqua non fredda.",
       dryTip:"La calathea non perdona la terra secca: arriccia le foglie e si arrende presto.", wetTip:"La calathea vuole terra umida, non fradicia: le radici devono respirare." }, facts:[
     "Di sera alza le foglie e al mattino le riabbassa: per questo la chiamano pianta della preghiera.",
     "Vuole luce indiretta: il sole diretto sbiadisce i disegni delle foglie.",
     "Punte marroni e foglie arricciate: aria troppo secca o acqua troppo calcarea.",
     "Non è tossica per cani e gatti."] },
-  orchidea:{ name:"Orchidea", g:"f", indoor:true, sci:"Phalaenopsis, l’orchidea farfalla", cost:35,
+  orchidea:{ name:"Orchidea", g:"f", indoor:true, sci:"Phalaenopsis", aka:"l’orchidea farfalla", cost:35,
     care:{ soak:5, thirsty:8, wilt:14, dead:30, rot:2, rule:"Circa una volta a settimana, per immersione, quando le radici sono argentate", feelDamp:"Aspetta che le radici tornino argentate prima di bagnarla di nuovo.",
       feelWet:"Corteccia fradicia e radici verde scuro. Niente acqua per un po’.", feelReady:"Corteccia asciutta e radici argentate: è il momento di immergerla.",
       dryTip:"L’orchidea accumula acqua nelle foglie spesse, ma non all’infinito.", wetTip:"L’acqua ferma tra la corteccia fa marcire le radici: dopo l’immersione va scolata bene." }, facts:[
@@ -179,7 +179,7 @@ Object.assign(PLANTS, {
     "Le radici fanno anche la fotosintesi: per questo il vaso è trasparente.",
     "Si annaffia per immersione: 10-15 minuti in acqua, poi si scola bene.",
     "Dopo i fiori non è morta: riposa, e con qualche notte più fresca può rifiorire."] },
-  felce:{ name:"Felce", g:"f", indoor:true, sci:"Nephrolepis exaltata, la felce di Boston", cost:25,
+  felce:{ name:"Felce", g:"f", indoor:true, sci:"Nephrolepis exaltata", aka:"la felce di Boston", cost:25,
     care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:4, rule:"Ogni 2-3 giorni: terra sempre un po’ umida", feelDamp:"Ancora umida sotto: alla felce piace così, ripassa domani.", feelReady:"Asciutta in superficie: per la felce è già tardi, annaffia adesso.",
       dryTip:"Con la terra secca la felce perde le fogliette a pioggia, poi si arrende.", wetTip:"Anche la felce, che ama l’umido, soffre se l’acqua ristagna nel vaso." }, facts:[
     "Ama l’aria umida: un bagno luminoso è il suo paradiso, il termosifone il suo inferno.",
@@ -234,7 +234,7 @@ STEPS.push(
 const EXTRA = {};
 // ---------- Piante nuove: zone 1-3 (seconde lezioni) e zona 4 Fiori da balcone ----------
 Object.assign(PLANTS, {
-  zamioculcas:{ name:"Zamioculcas", g:"f", indoor:true, sci:"Zamioculcas zamiifolia, la ZZ", cost:25,
+  zamioculcas:{ name:"Zamioculcas", g:"f", indoor:true, sci:"Zamioculcas zamiifolia", aka:"la pianta di Padre Pio", cost:25,
     care:{ soak:10, thirsty:16, wilt:30, dead:50, rot:2, rule:"Ogni 2-3 settimane: i rizomi le fanno da borraccia",
       feelDamp:"Ancora umida sotto: i rizomi hanno scorta, lasciala stare.",
       feelReady:"Asciutta anche in profondità. Adesso sì, un po’ d’acqua.",
@@ -243,28 +243,28 @@ Object.assign(PLANTS, {
     "Tollera la poca luce meglio di quasi tutte le piante da casa.",
     "Le foglie lucide sembrano finte. Non lo sono.",
     "È irritante se mangiata: lontana da cani e gatti."] },
-  spatifillo:{ name:"Spatifillo", g:"m", indoor:true, sci:"Spathiphyllum, il giglio della pace", cost:25,
+  spatifillo:{ name:"Spatifillo", g:"m", indoor:true, sci:"Spathiphyllum", aka:"il giglio della pace", cost:25,
     care:{ soak:2, thirsty:4, wilt:6, dead:12, rot:3, rule:"Ogni 3-5 giorni: quando si affloscia, sei in ritardo",
       dryTip:"Lo spatifillo avvisa con una scena madre. Ignorata troppe volte, la scena diventa finale.", wetTip:"Lo spatifillo ama l’umido, ma non il vaso allagato: le radici devono respirare." }, facts:[
     "Quando ha sete si affloscia tutto, e dopo l’acqua si rialza in poche ore.",
     "Fiorisce anche con poca luce, cosa rara tra le piante da casa.",
     "La vela bianca è una brattea: i fiori veri sono sulla spiga al centro.",
     "È irritante per bocca e stomaco di cani e gatti."] },
-  limone:{ name:"Limone", g:"m", indoor:false, sci:"Citrus limon, il limone", cost:40,
+  limone:{ name:"Limone", g:"m", indoor:false, sci:"Citrus × limon", aka:"il quattro stagioni", cost:40,
     care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"Ogni 3-5 giorni d’estate, quando la superficie è asciutta", feelDamp:"Il limone sta bene così: ripassa tra qualche giorno.", feelReady:"Nei primi centimetri: annaffia bene, finché l’acqua esce dal foro.",
       dryTip:"In vaso il limone si secca in fretta: le foglie si arrotolano, poi cadono.", wetTip:"Con l’acqua ferma il limone perde le foglie: vuole acqua regolare, mai ristagni." }, facts:[
     "Vuole pieno sole: senza, niente fiori e niente limoni.",
     "Foglie gialle con le venature verdi: manca ferro, spesso per colpa del calcare.",
     "D’inverno, al Nord, va in un posto riparato e luminoso: teme il gelo.",
     "I rami dritti che spuntano dalla base vengono dal portainnesto: si tagliano."] },
-  salvia:{ name:"Salvia", g:"f", indoor:false, sci:"Salvia officinalis, la salvia", cost:25,
+  salvia:{ name:"Salvia", g:"f", indoor:false, sci:"Salvia officinalis", aka:"l’erba sacra", cost:25,
     care:{ soak:3, thirsty:6, wilt:12, dead:24, rot:2, rule:"Poca: ogni 5-7 giorni, in terra drenante", feelDamp:"La salvia marcisce in fretta: lasciala asciugare.", feelReady:"In superficie, e appena fresca sotto: puoi annaffiare.",
       dryTip:"La salvia è resistente, ma in un vaso piccolo e sotto il sole ha un limite.", wetTip:"Con la terra sempre bagnata la salvia marcisce: drenaggio, sempre." }, facts:[
     "Le foglie grigie e vellutate la aiutano a perdere meno acqua al sole.",
     "È parente stretta del rosmarino, che dal 2017 si chiama Salvia rosmarinus.",
     "Si pota in primavera, senza arrivare al legno vecchio e spoglio.",
     "Regge il freddo molto meglio del limone."] },
-  tillandsia:{ name:"Tillandsia", g:"f", indoor:true, sci:"Tillandsia, la pianta dell’aria", cost:25,
+  tillandsia:{ name:"Tillandsia", g:"f", indoor:true, sci:"Tillandsia", aka:"la pianta dell’aria", cost:25,
     care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"1-2 volte a settimana: bagno di 20-30 minuti, poi ad asciugare capovolta",
       feelWet:"Acqua ancora nel centro della rosetta. Falla asciugare a testa in giù, subito.", feelDamp:"Foglie verdi e pesanti: ha bevuto da poco.",
       feelReady:"Foglie argentate e leggere: è ora di un bagno.", feelDry:"Foglie arricciate e leggerissime: serve un bagno, subito.",
@@ -273,35 +273,35 @@ Object.assign(PLANTS, {
     "Le radici servono solo ad aggrapparsi.",
     "Dopo il bagno va asciugata a testa in giù, o marcisce al centro.",
     "Fiorisce una volta sola, poi fa i figli alla base."] },
-  ficus:{ name:"Ficus elastica", g:"m", indoor:true, sci:"Ficus elastica, l’albero della gomma", cost:35,
+  ficus:{ name:"Ficus elastica", g:"m", indoor:true, sci:"Ficus elastica", aka:"l’albero della gomma", cost:35,
     care:{ soak:5, thirsty:8, wilt:14, dead:25, rot:2, rule:"Circa una volta a settimana, quando i primi centimetri sono asciutti",
       dryTip:"Il ficus regge un po’ di sete, poi inizia a lasciar cadere le foglie in basso.", wetTip:"Terra sempre bagnata, foglie che cadono: il ficus odia i ristagni." }, facts:[
     "Odia i traslochi: se lo sposti spesso, perde le foglie.",
     "La polvere sulle foglie ruba luce: un panno umido ogni tanto.",
     "Se tagli un ramo esce lattice bianco, irritante: guanti.",
     "Un tempo dal suo lattice si ricavava la gomma."] },
-  geranio:{ name:"Geranio", g:"m", indoor:false, sci:"Pelargonium, il geranio dei balconi", cost:25,
+  geranio:{ name:"Geranio", g:"m", indoor:false, sci:"Pelargonium", aka:"il falso geranio", cost:25,
     care:{ soak:2, thirsty:4, wilt:8, dead:15, rot:2, rule:"Ogni 2-4 giorni d’estate, a terra asciutta: odia i ristagni",
       dryTip:"Il geranio sopporta un po’ di secco, non un’estate intera di abbandono.", wetTip:"Le radici del geranio marciscono in fretta: meglio poca acqua che troppa." }, facts:[
     "Il geranio dei balconi in realtà è un Pelargonium.",
     "Più sole prende, più fiorisce.",
     "Togliendo gli steli dei fiori secchi, ne arrivano di nuovi.",
     "Si moltiplica facilmente per talea, e d’inverno va al riparo dal gelo."] },
-  petunia:{ name:"Petunia", g:"f", indoor:false, sci:"Petunia, la petunia", cost:20,
+  petunia:{ name:"Petunia", g:"f", indoor:false, sci:"Petunia × atkinsiana", aka:"la surfinia", cost:20,
     care:{ soak:1, thirsty:2, wilt:4, dead:7, rot:3, rule:"Quasi ogni giorno d’estate: in vaso si secca in fretta",
       dryTip:"In un vaso piccolo e al sole, la petunia si secca in un pomeriggio.", wetTip:"Anche la petunia, assetata com’è, soffre se il vaso ristagna." }, facts:[
     "Togliendo i fiori secchi non fa semi e continua a fiorire.",
     "Le foglie sono un po’ appiccicose: sono peli, non sporco.",
     "Si coltiva di solito come annuale: dalla primavera all’autunno.",
     "A metà estate una spuntatina la fa ramificare e rifiorire."] },
-  ortensia:{ name:"Ortensia", g:"f", indoor:false, sci:"Hydrangea macrophylla, l’ortensia", cost:35,
+  ortensia:{ name:"Ortensia", g:"f", indoor:false, sci:"Hydrangea macrophylla", aka:"la rosa del Giappone", cost:35,
     care:{ soak:1, thirsty:2, wilt:3, dead:6, rot:4, rule:"Tanta: terra sempre umida, d’estate anche ogni giorno",
       dryTip:"Hydrangea vuol dire “vaso d’acqua”: senza acqua si affloscia in poche ore.", wetTip:"Anche l’ortensia, la più assetata del balcone, soffre se l’acqua ristagna." }, facts:[
     "Hydrangea, dal greco: “vaso d’acqua”. È tra le più assetate del balcone.",
     "Vuole mezz’ombra: il sole del pomeriggio la brucia.",
     "Alcune cambiano colore: blu in terra acida, rosa in terra calcarea.",
     "Fiorisce sui rami dell’anno prima: potarla in autunno toglie i fiori futuri."] },
-  bouganville:{ name:"Bouganville", g:"f", indoor:false, sci:"Bougainvillea, la bouganville", cost:40,
+  bouganville:{ name:"Bouganville", g:"f", indoor:false, sci:"Bougainvillea", aka:"il fiore di carta", cost:40,
     care:{ soak:4, thirsty:7, wilt:14, dead:28, rot:2, rule:"Poca: circa una volta a settimana, a terra asciutta",
       dryTip:"La bouganville ama il secco, ma un vaso dimenticato per settimane è troppo anche per lei.", wetTip:"Troppa acqua: tante foglie, niente fiori, poi marciume." }, facts:[
     "La parte colorata sono brattee: i fiori veri sono i tubetti bianchi al centro.",
@@ -458,28 +458,28 @@ Object.assign(EXTRA, {
 const BOG_FEEL = { feelWet:"Torba bagnata come una palude. Per lei è perfetto.", feelDamp:"Torba bagnata come una palude. Per lei è perfetto.",
   feelReady:"La torba inizia ad asciugarsi: rabbocca il sottovaso con acqua piovana.", feelDry:"Torba secca. Per una pianta di palude è un’emergenza." };
 Object.assign(PLANTS, {
-  dionea:{ name:"Dionea", g:"f", indoor:false, sci:"Dionaea muscipula, la venere acchiappamosche", cost:40,
+  dionea:{ name:"Dionea", g:"f", indoor:false, sci:"Dionaea muscipula", aka:"la venere acchiappamosche", cost:40,
     care:{ bog:true, soak:1, thirsty:3, wilt:5, dead:9, rot:99, rule:"Sempre bagnata: vaso in un sottovaso d’acqua piovana o demineralizzata", ...BOG_FEEL,
       dryTip:"Una pianta di palude con la torba secca: in pochi giorni le trappole anneriscono e se ne va.", wetTip:"" }, facts:[
     "Viene dalle paludi della Carolina, negli Stati Uniti.",
     "La trappola scatta solo se tocchi due volte i peli sensibili in pochi secondi.",
     "Vuole acqua piovana o demineralizzata: i sali del rubinetto la avvelenano.",
     "D’inverno va in letargo al fresco: sembra morta, ma riposa."] },
-  sarracenia:{ name:"Sarracenia", g:"f", indoor:false, sci:"Sarracenia, la pianta a tromba", cost:40,
+  sarracenia:{ name:"Sarracenia", g:"f", indoor:false, sci:"Sarracenia", aka:"la pianta a tromba", cost:40,
     care:{ bog:true, soak:1, thirsty:3, wilt:6, dead:10, rot:99, rule:"Sempre bagnata: sottovaso pieno di acqua piovana", ...BOG_FEEL,
       dryTip:"La sarracenia è una pianta di palude: la torba secca la uccide in fretta.", wetTip:"" }, facts:[
     "Le trappole sono tubi: l’insetto scivola dentro e non riesce più a uscire.",
     "Vuole pieno sole: è così che le trombe si colorano.",
     "Vive in torba bionda povera, senza concime.",
     "D’inverno riposa al fresco e perde parte delle foglie."] },
-  drosera:{ name:"Drosera", g:"f", indoor:true, sci:"Drosera capensis, la rosolida", cost:30,
+  drosera:{ name:"Drosera", g:"f", indoor:true, sci:"Drosera capensis", aka:"la rosolida", cost:30,
     care:{ bog:true, soak:1, thirsty:2, wilt:4, dead:7, rot:99, rule:"Sempre bagnata: sottovaso pieno di acqua piovana", ...BOG_FEEL,
       dryTip:"Senza acqua la drosera perde le goccioline, poi tutto il resto.", wetTip:"" }, facts:[
     "Cattura gli insetti con goccioline appiccicose sui tentacoli.",
     "Sta bene anche su un davanzale molto luminoso.",
     "Niente concime: i nutrienti li prende dagli insetti.",
     "Con aria troppo secca o poca luce, le goccioline spariscono."] },
-  nepenthes:{ name:"Nepenthes", g:"f", indoor:true, sci:"Nepenthes, la pianta delle anfore", cost:45,
+  nepenthes:{ name:"Nepenthes", g:"f", indoor:true, sci:"Nepenthes", aka:"la pianta delle anfore", cost:45,
     care:{ soak:2, thirsty:4, wilt:8, dead:14, rot:3, rule:"Ogni 3-4 giorni: terriccio umido ma drenante, niente sottovaso pieno",
       dryTip:"La nepenthes vuole il terriccio sempre un po’ umido: secco, smette di fare anfore e poi cede.", wetTip:"La nepenthes è carnivora ma non di palude: con i piedi nell’acqua le radici marciscono." }, facts:[
     "Fa trappole ad anfora che pendono dalle foglie, piene di liquido digestivo.",
@@ -555,35 +555,35 @@ Object.assign(EXTRA, {
 // ---------- Zone 6-8: domande difficili (lv 3) su piante già fatte + piante nuove (lv 2) ----------
 // gate = titolo di esperto da avere sulla "cugina facile" per poter piantare questa
 Object.assign(PLANTS, {
-  alocasia:{ name:"Alocasia", g:"f", indoor:true, sci:"Alocasia, l’orecchio di elefante", cost:50, gate:{ plant:"monstera", grade:1 },
+  alocasia:{ name:"Alocasia", g:"f", indoor:true, sci:"Alocasia", aka:"l’orecchio di elefante", cost:50, gate:{ plant:"monstera", grade:1 },
     care:{ soak:3, thirsty:6, wilt:10, dead:18, rot:2, rule:"Quando i primi centimetri sono asciutti: terra che drena, mai zuppa",
       dryTip:"L’alocasia regge poco la terra secca: le foglie si accartocciano e cadono.", wetTip:"L’alocasia è una diva: terra zuppa e le radici marciscono in fretta." }, facts:[
     "È cugina della monstera: foglie enormi a freccia, venature chiare.",
     "Le gocce sulle punte al mattino (guttazione) dicono che stai annaffiando un po’ troppo.",
     "D’inverno può perdere foglie e quasi sparire: il rizoma sotto terra è vivo.",
     "Irritante se masticata: lontana da cani e gatti."] },
-  fittonia:{ name:"Fittonia", g:"f", indoor:true, sci:"Fittonia, la pianta mosaico", cost:35, gate:{ plant:"spatifillo", grade:1 },
+  fittonia:{ name:"Fittonia", g:"f", indoor:true, sci:"Fittonia", aka:"la pianta mosaico", cost:35, gate:{ plant:"spatifillo", grade:1 },
     care:{ soak:1, thirsty:2, wilt:3, dead:6, rot:3, rule:"Ogni 2-3 giorni: terra sempre leggermente umida",
       dryTip:"La fittonia crolla al primo segno di sete. Una volta sì, dieci volte no.", wetTip:"Umida sì, zuppa no: anche la fittonia marcisce nell’acqua ferma." }, facts:[
     "Foglie a mosaico con venature bianche o rosa.",
     "Se ha sete crolla tutta, poi si rialza dopo l’acqua.",
     "Ama l’aria umida: in un terrario sta benissimo.",
     "Il sole diretto le brucia le foglie."] },
-  maranta:{ name:"Maranta", g:"f", indoor:true, sci:"Maranta leuconeura, la pianta della preghiera", cost:40, gate:{ plant:"calathea", grade:1 },
+  maranta:{ name:"Maranta", g:"f", indoor:true, sci:"Maranta leuconeura", aka:"la pianta della preghiera", cost:40, gate:{ plant:"calathea", grade:1 },
     care:{ soak:2, thirsty:4, wilt:7, dead:12, rot:3, rule:"Ogni 3-4 giorni: terra sempre leggermente umida, acqua poco calcarea",
       dryTip:"Terra secca e la maranta arrotola le foglie come una pergamena.", wetTip:"Anche la maranta, come la calathea, soffre con le radici a mollo." }, facts:[
     "È cugina della calathea, e il soprannome “pianta della preghiera” in origine è suo.",
     "La sera alza le foglie come mani giunte.",
     "Punte secche: aria secca o acqua troppo calcarea.",
     "Luce indiretta: il sole diretto sbiadisce i disegni."] },
-  begonia:{ name:"Begonia maculata", g:"f", indoor:true, sci:"Begonia maculata, la begonia a pois", cost:45, gate:{ plant:"felce", grade:1 },
+  begonia:{ name:"Begonia maculata", g:"f", indoor:true, sci:"Begonia maculata", aka:"la begonia a pois", cost:45, gate:{ plant:"felce", grade:1 },
     care:{ soak:3, thirsty:5, wilt:9, dead:16, rot:2, rule:"Quando i primi centimetri sono asciutti, senza bagnare le foglie",
       dryTip:"La begonia a pois perde le foglie se la terra resta secca a lungo.", wetTip:"Il fusto della begonia marcisce alla base con la terra zuppa." }, facts:[
     "Foglie verde scuro con pois argentati e retro rosso.",
     "Niente acqua sulle foglie: rischia l’oidio, una muffa bianca.",
     "Umidità sì, ma intorno: altre piante vicine o argilla espansa bagnata.",
     "Si moltiplica per talea di fusto con un nodo."] },
-  echeveria:{ name:"Echeveria", g:"f", indoor:false, sci:"Echeveria, la rosa di pietra", cost:40, gate:{ plant:"sansevieria", grade:1 },
+  echeveria:{ name:"Echeveria", g:"f", indoor:false, sci:"Echeveria", aka:"la rosa di pietra", cost:40, gate:{ plant:"sansevieria", grade:1 },
     care:{ soak:6, thirsty:12, wilt:24, dead:40, rot:2, rule:"A fondo, solo quando la terra è asciutta fino in fondo",
       feelReady:"Asciutta fino in fondo. Adesso sì: acqua a fondo, senza bagnare la rosetta.",
       dryTip:"Anche le grasse hanno un limite: foglie raggrinzite, poi niente.", wetTip:"Acqua ferma nella rosetta o terra sempre umida: l’echeveria marcisce dal centro." }, facts:[
@@ -591,7 +591,7 @@ Object.assign(PLANTS, {
     "In casa si “fila”: si allunga verso la finestra per cercare luce.",
     "La polverina chiara (pruina) la protegge dal sole: non va pulita.",
     "Si annaffia col metodo “bagna e asciuga”."] },
-  haworthia:{ name:"Haworthia", g:"f", indoor:true, sci:"Haworthia, la piccola zebra", cost:35, gate:{ plant:"zamioculcas", grade:1 },
+  haworthia:{ name:"Haworthia", g:"f", indoor:true, sci:"Haworthia", aka:"la piccola zebra", cost:35, gate:{ plant:"zamioculcas", grade:1 },
     care:{ soak:6, thirsty:12, wilt:24, dead:40, rot:2, rule:"A fondo, solo quando la terra è asciutta fino in fondo",
       feelReady:"Asciutta fino in fondo. Adesso sì: acqua a fondo.",
       dryTip:"Anche l’haworthia, dopo settimane di secco, si raggrinzisce.", wetTip:"Terra sempre umida: le radici dell’haworthia marciscono in silenzio." }, facts:[
@@ -599,7 +599,7 @@ Object.assign(PLANTS, {
     "In natura vive all’ombra di rocce e cespugli: ama la luce indiretta.",
     "Al sole cocente diventa rossastra e soffre.",
     "Si moltiplica staccando i figli alla base."] },
-  mammillaria:{ name:"Mammillaria", g:"f", indoor:true, sci:"Mammillaria, il cactus a cuscino", cost:40, gate:{ plant:"ficodindia", grade:1 },
+  mammillaria:{ name:"Mammillaria", g:"f", indoor:true, sci:"Mammillaria", aka:"il cactus a cuscino", cost:40, gate:{ plant:"ficodindia", grade:1 },
     care:{ soak:8, thirsty:16, wilt:32, dead:55, rot:2, rule:"D’estate a fondo quando è asciutto, d’inverno quasi niente",
       feelReady:"Terriccio asciutto fino in fondo: d’estate è il momento di un’annaffiatura vera.",
       dryTip:"Il cactus resiste, ma un vaso secco per mesi in estate è troppo anche per lui.", wetTip:"Base molle e scura: marciume. Nei cactus l’acqua in più non perdona." }, facts:[
@@ -607,7 +607,7 @@ Object.assign(PLANTS, {
     "Per fiorire vuole un inverno fresco e quasi senz’acqua.",
     "Terriccio per cactacee, molto drenante.",
     "D’estate cresce e beve, d’inverno riposa."] },
-  lithops:{ name:"Lithops", g:"m", indoor:true, sci:"Lithops, il sasso vivente", cost:60, gate:{ plant:"ficodindia", grade:2 },
+  lithops:{ name:"Lithops", g:"m", indoor:true, sci:"Lithops", aka:"il sasso vivente", cost:60, gate:{ plant:"ficodindia", grade:2 },
     care:{ soak:14, thirsty:25, wilt:45, dead:70, rot:2, rule:"Pochissima e solo in certi periodi: spesso il segreto è non annaffiare",
       feelReady:"Asciutto da tanto. Solo se non sta facendo foglie nuove, un po’ d’acqua.",
       dryTip:"Il lithops resiste a tutto, quasi: dopo mesi di secco totale si accartoccia.", wetTip:"Troppa acqua: il lithops si gonfia, si spacca e marcisce." }, facts:[
@@ -615,21 +615,21 @@ Object.assign(PLANTS, {
     "Quando fa foglie nuove, quelle vecchie si svuotano per nutrirle: non va annaffiato.",
     "Se si gonfia e la pelle si spacca, ha avuto troppa acqua.",
     "Vuole tanta luce, anche sole diretto."] },
-  gardenia:{ name:"Gardenia", g:"f", indoor:false, sci:"Gardenia jasminoides, la gardenia", cost:55, gate:{ plant:"ortensia", grade:1 },
+  gardenia:{ name:"Gardenia", g:"f", indoor:false, sci:"Gardenia jasminoides", aka:"il gelsomino del Capo", cost:55, gate:{ plant:"ortensia", grade:1 },
     care:{ soak:2, thirsty:4, wilt:7, dead:13, rot:3, rule:"Ogni 3-4 giorni: terra acida sempre leggermente umida, acqua non calcarea",
       dryTip:"Terra secca e la gardenia lascia cadere boccioli e foglie.", wetTip:"Umida sì, fradicia no: anche la gardenia ha radici che respirano." }, facts:[
     "Fiori bianchi dal profumo fortissimo.",
     "Vuole terriccio acido e acqua non calcarea.",
     "Sbalzi di temperatura o spostamenti le fanno cadere i boccioli.",
     "Foglie gialle con venature verdi: manca ferro."] },
-  kumquat:{ name:"Kumquat", g:"m", indoor:false, sci:"Citrus japonica, il mandarino cinese", cost:50, gate:{ plant:"limone", grade:1 },
+  kumquat:{ name:"Kumquat", g:"m", indoor:false, sci:"Citrus japonica", aka:"il mandarino cinese", cost:50, gate:{ plant:"limone", grade:1 },
     care:{ soak:3, thirsty:5, wilt:10, dead:20, rot:2, rule:"Ogni 3-5 giorni d’estate, quando la superficie è asciutta",
       dryTip:"Come il limone, in vaso il kumquat si secca in fretta.", wetTip:"Ristagni d’acqua: il kumquat perde le foglie come il limone." }, facts:[
     "I frutti si mangiano interi, con la buccia: dolce fuori, aspro dentro.",
     "Regge il freddo meglio del limone, ma non le gelate forti.",
     "Stesse manie degli agrumi: sole, acqua non calcarea, niente ristagni.",
     "Foglie gialle con venature verdi: concime con ferro."] },
-  cephalotus:{ name:"Cephalotus", g:"m", indoor:true, sci:"Cephalotus follicularis, l’anfora australiana", cost:70, gate:{ plant:"dionea", grade:2 },
+  cephalotus:{ name:"Cephalotus", g:"m", torba:true, indoor:true, sci:"Cephalotus follicularis", aka:"l’anfora australiana", cost:70, gate:{ plant:"dionea", grade:2 },
     care:{ soak:1, thirsty:3, wilt:5, dead:9, rot:5, rule:"Torba sempre umida, acqua piovana: poca acqua nel sottovaso, non allagato",
       feelWet:"Torba bagnata. Per lui va bene, basta che non resti allagata a lungo.", feelDamp:"Torba umida, come piace a lui.",
       feelReady:"La torba inizia ad asciugarsi: un po’ di acqua piovana.", feelDry:"Torba secca: per una carnivora è un’emergenza.",
@@ -638,7 +638,7 @@ Object.assign(PLANTS, {
     "Fa piccole anfore pelose con il coperchio, come una nepenthes in miniatura.",
     "Torba umida e acqua piovana, ma senza stare sempre allagato.",
     "Più luce riceve, più le anfore diventano rosso scuro."] },
-  vanda:{ name:"Vanda", g:"f", indoor:true, noPot:true, sci:"Vanda, l’orchidea a radice nuda", cost:70, gate:{ plant:"orchidea", grade:2 },
+  vanda:{ name:"Vanda", g:"f", indoor:true, noPot:true, sci:"Vanda", aka:"l’orchidea a radice nuda", cost:70, gate:{ plant:"orchidea", grade:2 },
     care:{ soak:1, thirsty:2, wilt:4, dead:8, rot:4, rule:"Radici immerse spesso, d’estate anche ogni giorno, poi all’aria",
       feelWet:"Radici verdi e bagnate: ha appena bevuto.", feelDamp:"Radici verdi e bagnate: ha appena bevuto.",
       feelReady:"Radici argentate: è ora di un bagno.", feelDry:"Radici secche e foglie raggrinzite. Bagno, subito.",
@@ -1195,7 +1195,7 @@ const GLOSS = {
   brattee:{ forms:["brattea","brattee"], text:"Foglie colorate attorno ai fiori veri, che spesso sono minuscoli. Sembrano petali, ma è un trucco per attirare gli impollinatori." },
   annuale:{ forms:["annuale","annuali"], text:"Una pianta che vive una stagione: nasce, fiorisce, fa i semi e saluta. Stavolta non è colpa tua." },
   carnivore:{ forms:["carnivor*"], text:"Vivono in terre poverissime e prendono l’azoto dagli insetti. L’energia la fanno col sole, come tutte: gli insetti sono l’integratore." },
-  trappole:{ forms:["trappol*","tagliola"], text:"Ogni carnivora ha il suo trucco: la dionea chiude una tagliola, la drosera incolla, sarracenia e nepenthes preparano un pozzo. Quattro film horror diversi." },
+  trappole:{ forms:["trappol*","tagliola"], text:"Ogni carnivora ha il suo trucco: la dionea chiude una tagliola, drosera e pinguicula incollano, sarracenia e nepenthes preparano un pozzo, l’utricularia aspira. Un film horror per ogni gusto." },
   anfore:{ forms:["anfor*"], text:"Trappole a forma di vaso, piene di liquido digestivo. L’insetto ci cade dentro e non esce più." },
   demineralizzata:{ forms:["piovana","demineralizzata","acqua del rubinetto"], text:"Acqua povera di sali e di calcare. Per carnivore e piante che odiano il calcare è la scelta giusta: il rubinetto, spesso, di calcare ne porta parecchio." },
   riposo:{ forms:["riposo invernale","riposo","letargo"], text:"D’inverno alcune piante si fermano e sembrano morte. Non lo sono. Senza questo riposo al fresco, in pochi anni si esauriscono. Come noi senza ferie." },

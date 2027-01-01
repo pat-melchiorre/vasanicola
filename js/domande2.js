@@ -456,6 +456,72 @@ const MORE = {
     M("vanda","D’estate, ogni quanto si bagna la vanda?",["Anche ogni giorno, se fa caldo","Una volta al mese, a fondo","Mai: le radici bevono l’aria"],"A radice nuda asciuga in fretta: d’estate il bagno può diventare quotidiano."),
     V("vanda","La vanda vuole caldo: soffre sotto i 15 gradi circa.",true,"È una tropicale vera. Il freddo la blocca e le fa cadere i boccioli.")
   ]],
+  // ---------- Le caselle aggiunte (js/content2.js) ----------
+  f6:[lv(2, [
+    M("ciclamino","Il ciclamino è sdraiato e la terra è umida. Cosa succede?",["Ha caldo, non sete","Ha sete, dagli da bere","Sta dormendo, è sera"],"Si affloscia in tutti e due i casi. Il dito nella terra ti dice quale dei due è."),
+    V("ciclamino","Il ciclamino sta bene sul balcone anche quando fuori ci sono 10 gradi.",true,"È la sua temperatura. Teme il gelo forte e il termosifone, tutto quello che c’è in mezzo gli piace."),
+    M("ciclamino","Come si tolgono i fiori appassiti del ciclamino?",["Si torce il gambo e si sfila dalla base","Si taglia il gambo a metà","Si aspetta che cadano da soli"],"Il pezzo di gambo che resta marcisce e porta muffa al tubero. Si torce e viene via intero."),
+    V("ciclamino","Il tubero del ciclamino è velenoso per cani e gatti.",true,"È la parte più tossica. Vaso in alto, e niente scavi."),
+    M("ciclamino","Dopo il riposo estivo, quando riprendi ad annaffiare il ciclamino?",["Quando spuntano le foglie nuove","A Ferragosto, per svegliarlo","Mai, riparte da solo"],"Le prime foglie, verso settembre, dicono che ha finito le ferie.")
+  ]),lv(2, [
+    V("viola","I fiori della viola del pensiero si possono mangiare, se non è stata trattata.",true,"Quelle del vivaio di solito sono trattate. Nell’insalata vanno solo quelle cresciute senza prodotti."),
+    M("viola","A giugno la viola del pensiero è tutta gambi e pochi fiori. Perché?",["Fa caldo, la sua stagione è finita","Le manca acqua, tanta","Vuole un vaso più grande"],"È una pianta da fresco. A giugno passa il testimone alle petunie."),
+    M("viola","La viola del pensiero in inverno: quanta acqua?",["Poca, solo a superficie asciutta","Ogni giorno, come d’estate","Niente fino a marzo"],"Con il freddo la terra asciuga piano, ma anche a gennaio un sorso le serve."),
+    V("viola","La viola del pensiero cresce selvatica nei boschi.",false,"È un ibrido da giardino, nato nell’Ottocento. Nei prati trovi le sue parenti, più piccole."),
+    M("viola","Vuoi un balcone fiorito da ottobre ad aprile. Chi chiami?",["Viole del pensiero e ciclamini","Petunie e gerani","Ortensie e bouganville"],"Le altre quattro d’inverno riposano o soffrono. Queste due lavorano proprio allora.")
+  ])],
+  c6:[lv(2, [
+    M("pinguicula","Cosa vuol dire il nome pinguicula?",["Grassottella, per le foglie unte","Piccolo pinguino","Pungiglione"],"Viene dal latino pinguis, grasso. Con i pinguini non c’entra, anche se ci speravamo tutti."),
+    V("pinguicula","La pinguicula è utile contro i moscerini del terriccio.",true,"Ci restano attaccati a decine. Non risolve il problema da sola, ma dà una mano."),
+    M("pinguicula","Che luce vuole la pinguicula messicana?",["Tanta, ma senza sole forte","Sole pieno di luglio","Un angolo in penombra"],"In natura sta su rocce ombreggiate. Il sole di mezzogiorno le brucia le foglie."),
+    V("pinguicula","D’inverno la pinguicula messicana cambia foglie.",true,"Quelle grandi e appiccicose lasciano il posto a una rosetta fitta di foglioline carnose."),
+    M("pinguicula","Da una foglia invernale di pinguicula, staccata intera, puoi ottenere...",["Una pianta nuova","Un po’ di colla","Niente, secca e basta"],"Appoggiata su terriccio umido fa radici in qualche settimana.")
+  ]),lv(2, [
+    M("utricularia","A cosa somigliano i fiori dell’Utricularia sandersonii?",["A coniglietti","A pipistrelli","A piccole mosche"],"Due petali in alto fanno le orecchie. Il resto della pianta non è altrettanto tenero."),
+    V("utricularia","L’utricularia ha radici lunghe e profonde.",false,"Radici vere non ne ha. Sotto terra ci sono fusti sottilissimi con le trappole attaccate."),
+    M("utricularia","Che terriccio vuole l’utricularia?",["Torba e sabbia, senza concime","Terriccio universale","Argilla espansa e basta"],"Come le altre carnivore di palude: terra povera e acida, sempre bagnata."),
+    V("utricularia","Esistono utricularie che vivono galleggiando negli stagni.",true,"Ce ne sono anche in Italia. Le vescichette stanno direttamente in acqua."),
+    M("utricularia","Quale di queste trappole è la più veloce?",["La vescichetta dell’utricularia","La tagliola della dionea","La colla della drosera"],"La dionea chiude in un decimo di secondo. L’utricularia ci mette cento volte meno.")
+  ])],
+  d6:[[
+    M("anthurium","L’anthurium ha le punte delle foglie secche e marroni. Cosa guardi?",["Aria secca e acqua calcarea","Se ha abbastanza sole diretto","Se il vaso è del colore giusto"],"È una pianta di foresta umida. Il termosifone e i sali si vedono prima sulle punte."),
+    V("anthurium","La spata dell’anthurium può durare anche due mesi.",true,"Per questo lo regalano: resta bello più a lungo di un mazzo di fiori, e spesso della relazione."),
+    M("anthurium","Una spata dell’anthurium è diventata verde. Cosa fai?",["Niente, sta invecchiando: la tagli quando secca","Gli dai più concime rosso","Lo metti al buio"],"Molte spate con l’età tornano verdi. Quando seccano si tagliano alla base."),
+    V("anthurium","L’anthurium può stare al sole di mezzogiorno.",false,"Le foglie si scottano e restano macchiate. Luce forte sì, sole addosso no."),
+    M("anthurium","Dal vaso dell’anthurium escono radici all’aria. È un problema?",["No, in natura fa così","Sì, sta scappando","Sì, vanno tagliate subito"],"Gli servono per aggrapparsi e per bere umidità. Se sono tante, magari vuole un vaso un po’ più grande.")
+  ],[
+    V("stella","La stella di Natale in natura è un arbusto alto anche più di tre metri.",true,"In Messico cresce come una siepe. Quella del supermercato è una talea tenuta piccola."),
+    M("stella","Tagliando un rametto di stella di Natale esce un liquido bianco. Cos’è?",["Lattice, irrita la pelle","Latte vegetale, si beve","Colla, è finta"],"È una parente delle euforbie. Guanti quando la poti, e mani lontane dagli occhi."),
+    M("stella","Porti a casa una stella di Natale e fuori ci sono 2 gradi. Cosa fai?",["La incarti bene per il tragitto","La tieni fuori dal finestrino, prende aria","Niente, è una pianta di Natale"],"Si chiama di Natale, ma viene dal caldo. Dieci minuti di gelo bastano a farle perdere le foglie."),
+    V("stella","I fiori veri della stella di Natale sono i bottoncini gialli al centro.",true,"Quando li compri chiusi, dura di più. Se sono già aperti e cadono, ha qualche settimana di meno."),
+    M("stella","A marzo la stella di Natale è verde e spelacchiata. Cosa fai?",["La accorci e continui ad annaffiarla","La butti, tanto ne arriva un’altra","La dipingi"],"Dopo la potatura butta rami nuovi. In estate può stare anche fuori, a mezz’ombra.")
+  ]],
+  g6:[[
+    V("giada","La giada fa anche fiori, piccoli e a stella.",true,"Arrivano d’inverno, su piante di qualche anno che hanno preso tanto sole e un po’ di fresco."),
+    M("giada","I bordi delle foglie della giada sono diventati rossi. È grave?",["No: è il segno di tanta luce","Sì, è scottata","Sì, le manca il ferro"],"Tante grasse arrossiscono al sole. Se il resto della foglia è sodo e verde, sta benone."),
+    M("giada","Ogni quanto annaffi la giada d’inverno?",["Circa una volta al mese, o anche meno","Ogni due giorni","Mai, fino a giugno"],"Con poca luce e fresco beve pochissimo. Basta che le foglie non raggrinziscano."),
+    V("giada","La giada vuole un vaso molto grande, così cresce in fretta.",false,"Cresce piano comunque, e in un vaso grande la terra resta umida troppo a lungo."),
+    M("giada","La giada è diventata pesante e si ribalta. Cosa fai?",["La metti in un vaso più largo e pesante","La annaffi meno, così dimagrisce","La tieni appoggiata al muro"],"Foglie piene d’acqua su radici corte. La terracotta fa da zavorra, e asciuga prima.")
+  ],[
+    V("rosario","Il rosario è velenoso per cani e gatti.",true,"Le palline sembrano fatte apposta per giocarci. Un motivo in più per appenderlo in alto."),
+    M("rosario","A cosa serve la fessura trasparente su ogni pallina del rosario?",["A far entrare la luce","A bere la pioggia","A respirare di notte"],"È una finestrella, come quelle di certe haworthie. Illumina la foglia dall’interno."),
+    M("rosario","Che vaso per il rosario?",["Basso e con i fori","Alto e stretto, senza fori","Una boccia di vetro chiusa"],"Ha radici corte: in un vaso profondo la terra sotto resta bagnata, e lì cominciano i guai."),
+    V("rosario","I fiori del rosario profumano di cannella.",true,"Sono piccoli, bianchi e poco appariscenti. Li senti prima di vederli."),
+    M("rosario","Le palline del rosario sono molli, scure e si spappolano. Cosa è successo?",["Troppa acqua","Troppa poca acqua","Troppa aria"],"Sgonfie è sete, spappolate è marciume. La differenza la senti tra due dita.")
+  ]],
+  h6:[[
+    V("platicerio","Il platicerio è una felce.",true,"Fa le spore, come tutte le felci. Da adulto le trovi sotto la punta delle corna, in macchie marroni."),
+    M("platicerio","Macchie marroni e vellutate sotto la punta delle corna del platicerio. Cosa sono?",["Spore, è tutto normale","Un fungo, da tagliare","Scottature da sole"],"È il suo modo di fare figli. Nelle altre felci stanno in file di puntini, qui in una macchia unica."),
+    M("platicerio","Dove appendi il platicerio in casa?",["In una stanza luminosa, meglio se umida","Sopra il termosifone","In un corridoio senza finestre"],"Un bagno con la finestra è quasi casa sua. L’aria secca gli secca le punte."),
+    V("platicerio","Il platicerio ruba cibo all’albero su cui vive.",false,"Lo usa solo come appoggio. Mangia quello che cade dietro lo scudo: foglie secche, polvere, pioggia."),
+    M("platicerio","Alla base del platicerio è spuntata una piantina con uno scudo suo. Cos’è?",["Un figlio, da grande si può staccare","Un parassita","Una foglia venuta male"],"Con gli anni ne fa tanti. Si staccano con un pezzo di radici, quando hanno le loro corna.")
+  ],[
+    M("olmo","Perché la terra del bonsai si asciuga così in fretta?",["Ce n’è pochissima","È terra speciale, che non si bagna","Il bonsai suda"],"Il vaso è largo e basso. Poca terra e tanta aria: d’estate finisce tutto in un giorno."),
+    V("olmo","In inverno, al freddo, l’olmo cinese può perdere le foglie.",true,"È un albero, e fa quello che fanno gli alberi. In primavera le rifà."),
+    M("olmo","Quando si rinvasa un bonsai di olmo?",["A fine inverno, prima delle foglie nuove","In pieno agosto","Ogni mese, così non si annoia"],"Ogni due o tre anni. Si accorciano un po’ le radici e si rimette terra fresca."),
+    V("olmo","Per tenere piccolo un bonsai basta annaffiarlo poco.",false,"Così lo fai solo soffrire. Resta piccolo per via del vaso e delle potature, l’acqua la vuole eccome."),
+    M("olmo","A cosa serve il filo di metallo avvolto sui rami di un bonsai?",["A dare la forma ai rami, poi si toglie","A tenerlo fermo col vento","A portare corrente, per il presepe"],"Si lascia qualche mese e si toglie prima che segni la corteccia.")
+  ]],
 };
 // Aggiunge MORE a BANK (stessa casella, stessa lezione) e applica il livello della lezione
 Object.entries(MORE).forEach(([id, lessons]) => {

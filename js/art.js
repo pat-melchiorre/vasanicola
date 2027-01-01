@@ -57,7 +57,8 @@ const BASE_SNAIL = `<g transform="${BASE_T}"><path fill="#FAECDA" d="M824.23,511
 const SAUCER = (pal, water) => { const c = [, , pal[3], pal[4], shade(pal[4], .8)], mid = shade(pal[4], .9);   // un tono sotto il vaso
   return { back: `<g transform="${BASE_T}"><path fill="${mid}" d="M841.7 790.3C841.7 820.3 682.7 950.7 486.5 950.7C430.3 950.7 377.2 940.0 330.0 924.0C212.3 884.2 131.3 811.7 131.3 790.3C131.3 771.0 196.8 754.1 295.4 744.5C350.6 739.1 416.2 735.9 486.5 735.9C682.7 735.9 841.7 760.3 841.7 790.3"/><path fill="${c[4]}" d="M330.0 924.0C212.3 884.2 131.3 811.7 131.3 790.3C131.3 771.0 196.8 754.1 295.4 744.5ZM330.0 924.0"/><path fill="${c[2]}" d="M869.2 788.1C866.0 786.2 862.1 785.3 856.7 785.3C849.1 785.3 845.2 792.6 836.2 799.9C839.8 796.8 841.7 793.6 841.7 790.3C841.7 760.3 682.7 735.9 486.5 735.9C290.4 735.9 131.3 760.3 131.3 790.3C131.3 793.6 133.2 796.8 136.9 799.9C127.8 792.6 124.0 785.3 116.3 785.3C111.0 785.3 107.1 786.2 103.8 788.1C115.0 753.8 282.0 726.7 486.5 726.7C691.0 726.7 858.1 753.8 869.2 788.1"/>${water ? `<path fill="#72BCEB" d="M818.2 823.6L808.8 848.8L783.6 916.7L189.5 916.7L164.3 848.8L154.9 823.6C154.9 823.6 197.0 780.5 486.5 780.5C776.1 780.5 818.2 823.6 818.2 823.6"/><path fill="#8BC8F4" d="M808.8 848.8L783.6 916.7L189.5 916.7L164.3 848.8C193.1 832.3 274.4 802.7 486.5 802.7C698.7 802.7 780.0 832.3 808.8 848.8"/>` : ""}</g>`,
     front: `<g transform="${BASE_T}"><path fill="${mid}" d="M830 870.8L802.7 921.9C800.8 925.5 797.9 928.4 794.3 930.3C774.7 940.8 729.8 958.1 631.7 967.1C624.1 967.8 616.2 968.4 607.9 969.0C589.6 970.3 569.7 971.4 548.1 972.1L548.1 972.1C529.0 972.7 508.5 973.0 486.5 973.0C283.3 973.0 206.2 945.0 178.7 930.3C175.2 928.4 172.2 925.5 170.4 921.9L156.5 896.0L143.1 870.8ZM830 870.8"/><path fill="${c[4]}" d="M830 870.8L800.0 927.1C782.9 937.5 734.5 960.0 607.9 969.0C619.9 960.3 631.8 948.3 631.8 935.3C631.8 909.2 559.1 938.6 348.3 921.9C242.4 913.5 186.2 903.6 156.5 896.0L143.1 870.8ZM830 870.8"/><path fill="${c[3]}" d="M870.4 796.0L857.8 853.0C857.2 856.0 855.3 858.6 852.7 860.2C804.3 889.2 658.7 910.2 486.5 910.2C404.6 910.2 328.8 905.5 266.5 897.4C240.8 894.0 217.4 890.1 196.8 885.7C162.5 878.4 136.2 869.7 120.4 860.2C117.7 858.6 115.9 856.0 115.2 853.0L102.7 796.0C102.2 793.5 102.7 790.4 103.9 787.8C103.4 789.1 103.2 790.4 103.2 791.7C103.2 804.3 124.4 816.1 161.2 826.1C197.0 835.8 247.4 843.8 307.3 849.2C360.8 854.0 421.8 856.7 486.5 856.7C698.2 856.7 869.8 827.6 869.8 791.7C869.8 790.4 869.6 789.1 869.1 787.8C870.4 790.4 870.9 793.5 870.4 796.0"/><path fill="${c[2]}" d="M869.8 791.7C869.8 827.6 698.2 856.7 486.5 856.7C274.8 856.7 103.2 827.6 103.2 791.7C103.2 790.5 103.4 789.3 103.8 788.1C107.1 786.2 111.0 785.3 116.3 785.3C124.0 785.3 127.8 792.6 136.9 799.9C136.9 800 137.0 800.0 137.0 800.0C166.9 825.4 312.0 844.7 486.5 844.7C661.0 844.7 806.1 825.4 836.1 800.0C836.1 800.0 836.1 800 836.2 799.9C845.2 792.6 849.1 785.3 856.7 785.3C862.1 785.3 866.0 786.2 869.2 788.1C869.6 789.3 869.8 790.5 869.8 791.7"/><path fill="#795746" d="M631.7 967.1C624.1 967.8 616.2 968.4 607.9 969.0C589.6 970.3 569.7 971.4 548.1 972.1C548.5 971.4 549.0 970.7 549.5 970.0C556.5 961.8 566.1 966.4 575.0 955.3C583.8 944.1 598.3 936.3 609.3 947.3C620.4 934.6 628.2 930.5 635.2 934.3C640.7 937.4 640.1 950.8 631.7 967.1"/></g>` }; };
-const POTCOL = { basilico:"arancio", pothos:"rosa", sansevieria:"lilla", menta:"corallo", olivo:"senape", rosmarino:"rosso", lavanda:"senape", ficodindia:"blu", monstera:"rosa", calathea:"senape", orchidea:"petrolio", felce:"corallo", zamioculcas:"lilla", spatifillo:"rosso", limone:"blu", salvia:"rosa", ficus:"corallo", geranio:"blu", petunia:"senape", ortensia:"senape", bouganville:"petrolio", dionea:"lilla", sarracenia:"senape", drosera:"blu", nepenthes:"arancio", alocasia:"arancio", fittonia:"blu", maranta:"rosa", begonia:"petrolio", echeveria:"blu", haworthia:"corallo", mammillaria:"lilla", lithops:"rosso", gardenia:"rosso", kumquat:"lilla", cephalotus:"senape", vanda:"arancio" };
+const POTCOL = { basilico:"arancio", pothos:"rosa", sansevieria:"lilla", menta:"corallo", olivo:"senape", rosmarino:"rosso", lavanda:"senape", ficodindia:"blu", monstera:"rosa", calathea:"senape", orchidea:"petrolio", felce:"corallo", zamioculcas:"lilla", spatifillo:"rosso", limone:"blu", salvia:"rosa", ficus:"corallo", geranio:"blu", petunia:"senape", ortensia:"senape", bouganville:"petrolio", dionea:"lilla", sarracenia:"senape", drosera:"blu", nepenthes:"arancio", alocasia:"arancio", fittonia:"blu", maranta:"rosa", begonia:"petrolio", echeveria:"blu", haworthia:"corallo", mammillaria:"lilla", lithops:"rosso", gardenia:"rosso", kumquat:"lilla", cephalotus:"senape", vanda:"arancio",
+  ciclamino:"petrolio", viola:"arancio", pinguicula:"rosa", utricularia:"lilla", anthurium:"blu", stella:"senape", giada:"corallo", rosario:"lilla", platicerio:"blu", olmo:"rosso" };
 const POTS = Object.fromEntries(Object.entries(POTCOL).map(([p, n]) => [p, POTPAL[n][2]]));
 POTS.orchidea = POTS.vanda = "#C3DFE9";   // il vaso di vetro (serve alla prova del dito)
 // Disegno del vaso: "back" va dietro alla pianta (corde del vaso appeso), "front" davanti
@@ -190,95 +191,8 @@ function plantSVG(id, size = 120, state = "sana", stage = "adulta", model = null
   const wrap = inner => `${open(`p-${state}`)}${potBack}${P(`<g class="leaves">${lift(inner)}</g>`)}${potSvg}</svg>`;
   if (stage === "seme") return wrap(shift(`<ellipse cx="60" cy="83" rx="5" ry="3.6" fill="#8a5a2b"/><path d="M58 81l2 2 2-3" stroke="#c99a5b" stroke-width="1.4" fill="none" stroke-linecap="round"/>`));
   if (stage === "germoglio") return wrap(shift(`<path d="M60 86V68" stroke="#3f8f4e" stroke-width="3" stroke-linecap="round"/><ellipse cx="53" cy="66" rx="7" ry="4" transform="rotate(-25 53 66)" fill="#5cc875"/><ellipse cx="67" cy="66" rx="7" ry="4" transform="rotate(25 67 66)" fill="#4fb867"/>`));
-  let leaves = "", over = "";
-  if (fl) leaves = fl.draw ? fl.draw(droop, state) : fl.leaves;
-  else if (id === "basilico") {
-    const pairs = [[60,40,0],[47,52,-28],[73,52,28],[44,66,-35],[76,66,35],[60,26,0]];
-    leaves = `<path d="M60 86V30M60 70l-14-10M60 70l14-10M60 56l-12-8M60 56l12-8" stroke="#2c7d3f" stroke-width="3" stroke-linecap="round" fill="none"/>` +
-      pairs.map(([x,y,r]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="15" transform="rotate(${r} ${x} ${y})" fill="#43b05c"/><path d="M${x} ${y - 11}v22" stroke="#2c8a45" stroke-width="1.4" transform="rotate(${r} ${x} ${y})"/>`).join("");
-  } else if (id === "sansevieria") {
-    const blade = (x, h, r, w = 11) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - w / 2} 86C${x - w / 2 - 2} ${86 - h * .6} ${x - 2} ${86 - h} ${x} ${86 - h}C${x + 2} ${86 - h} ${x + w / 2 + 2} ${86 - h * .6} ${x + w / 2} 86z" fill="#2e6b3a" stroke="#e1c84a" stroke-width="2.4"/><path d="M${x - 2} 80l4-6M${x - 2} 66l4-6M${x - 2} 52l4-6" stroke="#4f9a5c" stroke-width="2"/></g>`;
-    leaves = blade(60,70,0,13) + blade(46,56,-12) + blade(74,60,12) + blade(38,42,-22,10) + blade(82,46,22,10);
-  } else if (id === "menta") {
-  } else if (id === "olivo") {
-    // tronco nodoso + chioma di foglie strette, verdi sopra e argentate sotto, qualche oliva
-    const lf = (x, y, r, c) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="7.5" transform="rotate(${r} ${x} ${y})" fill="${c}"/>`;
-    const crown = [[44,30],[56,22],[70,26],[80,36],[38,44],[52,40],[66,40],[76,50],[46,54],[62,54],[34,58],[86,58]];
-    leaves = `<path d="M60 86c-2-10 4-16 0-26-3-7 2-12 6-18M60 62c-6-6-12-8-18-14M62 56c6-4 12-6 16-12" stroke="#7a5a3a" stroke-width="5" fill="none" stroke-linecap="round"/>` +
-      crown.map(([x,y], k) => lf(x, y, (k * 47) % 140 - 70, k % 3 ? "#7d9a6a" : "#b9c8b1") + lf(x + 6, y + 4, (k * 31) % 120 - 60, "#6d8a5c")).join("") +
-      `<circle cx="50" cy="48" r="3" fill="#3b2a4a"/><circle cx="70" cy="46" r="3" fill="#3b2a4a"/><circle cx="62" cy="34" r="2.6" fill="#55703a"/>`;
-  } else if (id === "rosmarino") {
-    // rametti dritti fitti di aghi, qualche fiorellino azzurro
-    const stem = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#5b6b45" stroke-width="2.4"/>` +
-      Array.from({ length: Math.floor(h / 5) }, (_, k) => { const y = 84 - k * 5; return `<path d="M${x} ${y}l-6-4M${x} ${y - 2}l6-4" stroke="#3f7a52" stroke-width="2.2" stroke-linecap="round"/>`; }).join("") + `</g>`;
-    leaves = stem(60,62,0) + stem(50,52,-10) + stem(70,54,10) + stem(42,40,-22) + stem(78,42,22) +
-      `<circle cx="47" cy="40" r="2.4" fill="#8fb0ff"/><circle cx="72" cy="38" r="2.4" fill="#8fb0ff"/><circle cx="60" cy="27" r="2.4" fill="#8fb0ff"/>`;
-  } else if (id === "ficodindia") {
-    // pale ovali una sull’altra, puntini di spine, frutti in cima
-    const pad = (x, y, rx, ry, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#5aa35a"/><ellipse cx="${x - rx / 3}" cy="${y - ry / 3}" rx="${rx / 3}" ry="${ry / 2.4}" fill="#6fb86b"/>` +
-      [[-.4,-.4],[.3,-.5],[-.5,.1],[.4,0],[0,.45],[-.1,-.05]].map(([a,b]) => `<circle cx="${x + a * rx}" cy="${y + b * ry}" r="1.3" fill="#e9e2a6"/>`).join("") + `</g>`;
-    leaves = pad(60,66,15,20,0) + pad(44,44,11,15,-25) + pad(76,42,11,15,25) + pad(60,32,9,12,0) +
-      `<ellipse cx="40" cy="28" rx="4" ry="5" fill="#e8553f"/><ellipse cx="80" cy="26" rx="4" ry="5" fill="#f2a541"/><ellipse cx="60" cy="18" rx="3.6" ry="4.6" fill="#e8553f"/>`;
-  } else if (id === "monstera") {
-    // foglie grandi a cuore con i buchi (fill-rule evenodd: i cerchi interni diventano fori)
-    const hole = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
-    const leaf = (x, y, r, s) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path fill-rule="evenodd" fill="#2f7d4a" d="M0-24C18-26 28-8 22 8C16 22 4 26 0 18C-4 26-16 22-22 8C-28-8-18-26 0-24Z${hole(-12,-4,3.2)}${hole(12,-4,3.2)}${hole(-11,9,2.6)}${hole(11,9,2.6)}${hole(-6,-14,2.2)}${hole(6,-14,2.2)}"/><path d="M0-22V16" stroke="#4f9b66" stroke-width="1.6"/></g>`;
-    leaves = `<path d="M58 86C56 70 44 60 38 50M62 86C64 68 76 58 82 48M60 86V34" stroke="#3f7d4f" stroke-width="3" fill="none" stroke-linecap="round"/>` +
-      leaf(36, 46, -30, .85) + leaf(84, 44, 30, .85) + leaf(60, 30, 0, 1);
-  } else if (id === "calathea") {
-    // foglie ovali dritte con disegno chiaro a spina di pesce
-    const leaf = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h + 26}" stroke="#7a4b6a" stroke-width="2.4"/><ellipse cx="${x}" cy="${86 - h + 14}" rx="10" ry="16" fill="#2f6f4e"/>` +
-      [-8,-3,2,7].map(k => `<path d="M${x} ${86 - h + 14 + k}l-7 -4M${x} ${86 - h + 14 + k}l7 -4" stroke="#a6d79a" stroke-width="2.2" stroke-linecap="round"/>`).join("") +
-      `<path d="M${x} ${86 - h}V${86 - h + 30}" stroke="#a6d79a" stroke-width="1.4"/></g>`;
-    leaves = leaf(60, 66, 0) + leaf(46, 56, -20) + leaf(74, 56, 20) + leaf(38, 42, -38) + leaf(82, 42, 38);
-  } else if (id === "orchidea") {
-    // foglie larghe alla base, stelo arcuato con fiori a farfalla
-    const flower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-6" cy="-2" rx="6" ry="5" fill="#f3a6c9"/><ellipse cx="6" cy="-2" rx="6" ry="5" fill="#f3a6c9"/><ellipse cx="0" cy="-7" rx="4" ry="5" fill="#f7c3dc"/><ellipse cx="-4" cy="5" rx="4" ry="4" fill="#f7c3dc"/><ellipse cx="4" cy="5" rx="4" ry="4" fill="#f7c3dc"/><circle cx="0" cy="1" r="2.4" fill="#c2457d"/></g>`;
-    leaves = `<ellipse cx="46" cy="82" rx="16" ry="6" transform="rotate(-14 46 82)" fill="#2f7d4a"/><ellipse cx="74" cy="82" rx="16" ry="6" transform="rotate(14 74 82)" fill="#3a8a55"/>` +
-      `<path d="M60 82C60 56 66 36 84 26" stroke="#5b7a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
-      flower(66, 44, .95) + flower(76, 32, .9) + flower(88, 24, .8) + `<circle cx="92" cy="22" r="2.4" fill="#f3a6c9"/>`;
-  } else if (id === "felce") {
-    // fronde arcuate piene di fogliette, calcolate lungo una curva
-    const frond = (ex, ey, cx, cy) => { let d = `M60 86Q${cx} ${cy} ${ex} ${ey}`, l = "";
-      for (let k = 2; k < 12; k++) { const t = k / 12, x = (1 - t) ** 2 * 60 + 2 * (1 - t) * t * cx + t * t * ex, y = (1 - t) ** 2 * 86 + 2 * (1 - t) * t * cy + t * t * ey, w = 7 * (1 - t) + 2;
-        l += `<ellipse class="no" cx="${x.toFixed(1)}" cy="${(y - w / 2).toFixed(1)}" rx="1.8" ry="${w.toFixed(1)}" fill="#4caf5c"/><ellipse class="no" cx="${x.toFixed(1)}" cy="${(y + w / 2).toFixed(1)}" rx="1.8" ry="${w.toFixed(1)}" fill="#3e9a4f"/>`; }
-      return `<path d="${d}" stroke="#3b7d43" stroke-width="2" fill="none"/>${l}`; };
-    leaves = frond(14, 96, 30, 40) + frond(106, 96, 90, 40) + frond(26, 70, 40, 30) + frond(94, 70, 80, 30) + frond(60, 22, 56, 50);
-  } else if (id === "zamioculcas") {
-    // steli dritti con foglioline lucide a coppie
-    const stem = (x, h, r) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x} 86V${86 - h}" stroke="#3d6b35" stroke-width="2.6" stroke-linecap="round"/>` +
-      Array.from({ length: Math.floor(h / 10) }, (_, k) => { const y = 82 - k * 10; return `<ellipse cx="${x - 5}" cy="${y}" rx="3.4" ry="6.5" transform="rotate(-40 ${x - 5} ${y})" fill="#2b8048"/><ellipse cx="${x + 5}" cy="${y}" rx="3.4" ry="6.5" transform="rotate(40 ${x + 5} ${y})" fill="#2b8048"/>`; }).join("") +
-      `<ellipse cx="${x}" cy="${83 - h}" rx="3.2" ry="6" fill="#33925a"/></g>`;
-    leaves = stem(60, 60, 0) + stem(48, 48, -14) + stem(72, 50, 14) + stem(40, 36, -28) + stem(80, 38, 28);
-  } else if (id === "limone") {
-    // alberello: tronco, chioma di foglie, limoni gialli e un fiore
-    const lf = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="8.5" transform="rotate(${r} ${x} ${y})" fill="#2f8a4a"/>`;
-    leaves = `<path d="M60 86V56M60 66l-10-8M60 62l10-8" stroke="#7a5a3a" stroke-width="4" fill="none" stroke-linecap="round"/>` +
-      [[44,46,-40],[52,36,-20],[60,30,0],[68,36,20],[76,46,40],[40,58,-70],[80,58,70],[52,50,-10],[68,50,10],[60,44,0]].map(a => lf(...a)).join("") +
-      `<ellipse cx="46" cy="54" rx="5" ry="6.5" fill="#f7d63c"/><ellipse cx="73" cy="48" rx="5" ry="6.5" fill="#f7d63c"/><ellipse cx="59" cy="26" rx="4" ry="5" fill="#f7d63c"/><circle cx="80" cy="36" r="2.6" fill="#ffffff"/>`;
-  } else if (id === "salvia") {
-    // cespuglio basso di foglie grigio-verdi vellutate e una spiga viola
-    const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="5.5" ry="9.5" fill="#9fb59c"/><path d="M${x} ${y - 8}v16" stroke="#c9d7c5" stroke-width="1.2"/></g>`;
-    leaves = `<path d="M60 86V54M60 86C56 74 48 66 44 60M60 86C64 74 72 66 76 60" stroke="#7e8f6e" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
-      [[44,60,-35],[52,54,-15],[68,54,15],[76,60,35],[46,72,-55],[74,72,55],[56,66,-8],[64,66,8]].map(a => lf(...a)).join("") +
-      `<path d="M60 56V24" stroke="#7e8f6e" stroke-width="2"/>` + [0,1,2,3,4].map(k => `<ellipse cx="${k % 2 ? 62 : 58}" cy="${48 - k * 5}" rx="3" ry="2.6" fill="#7b6cc9"/>`).join("");
-  } else if (id === "ficus") {
-    // fusto dritto con grandi foglie ovali lucide e la punta rossa
-    const lf = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="8.5" ry="15" fill="#1f5f3a"/><ellipse class="no" cx="${x - 2.5}" cy="${y - 3}" rx="2.2" ry="8" fill="#3f8a5c"/><path d="M${x} ${y - 13}v26" stroke="#4d8a64" stroke-width="1.2"/></g>`;
-    leaves = `<path d="M60 88V22" stroke="#5a4630" stroke-width="3.5" stroke-linecap="round"/>` + lf(46, 72, -55) + lf(74, 62, 55) + lf(46, 50, -40) + lf(74, 40, 40) + lf(50, 30, -20) +
-      `<ellipse cx="61" cy="18" rx="2.6" ry="7" fill="#c0392b"/>`;
-  } else if (id === "geranio") {
-    // foglie tonde con l’anello scuro e due ciuffi di fiori rossi
-    const lf = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#4f9a4a"/><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#38702f" stroke-width="2"/>`;
-    const cluster = (x, y) => [[0,0],[5,-3],[-5,-3],[3,4],[-3,4],[0,-6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#e63946"/>`).join("") + `<circle class="no" cx="${x}" cy="${y}" r="1.4" fill="#ffd166"/>`;
-    leaves = `<path d="M52 72V40M67 72V34" stroke="#4a7a3a" stroke-width="2.2" stroke-linecap="round"/>` +
-      [[44,74],[56,70],[68,72],[78,76],[50,80],[66,80]].map(a => lf(...a)).join("") + cluster(52, 38) + cluster(67, 32);
-  } else if (id === "alocasia") {
-    // foglie a freccia scure con venature chiarissime, su piccioli lunghi
-    const lf = (x, y, r, s) => `<path d="M60 86Q${(60 + x) / 2} ${y + 20} ${x} ${y + 10}" stroke="#3f6b4f" stroke-width="2.6" fill="none"/><g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-24C10-14 16 0 14 10L4 4 0 14-4 4-14 10C-16 0-10-14 0-24z" fill="#1f4d3a"/><path d="M0-22V12M0-8l9 6M0-8l-9 6M0 2l10 5M0 2l-10 5" stroke="#dfeee4" stroke-width="1.3" fill="none"/></g>`;
-    leaves = lf(38, 50, -30, .9) + lf(82, 48, 30, .9) + lf(60, 32, 0, 1.05);
-  }
-  return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}${P(`<g class="leaves">${stage === "piantina" ? "" : over}</g>`)}</svg>`;
+  const leaves = fl.draw ? fl.draw(droop, state) : fl.leaves;
+  return `${open(`p-${state}${own}`)}${potBack}${P(`<g class="leaves">${lift(stage === "piantina" ? `<g transform="translate(60 ${by}) scale(.55) translate(-60 -${by})">${leaves}</g>` : leaves)}</g>`)}${potSvg}</svg>`;
 }
 // Le bocche felici della mascotte, tutte come una curva con gli stessi punti (inizio, due maniglie, fine): così
 // nell'onboarding si passa da una all'altra. Aperta (col pieno), chiusa in una linea, sorriso a bocca chiusa.

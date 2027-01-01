@@ -45,7 +45,7 @@ let tab = "path";
 /* =========================================================
    Caselle a più lezioni: come si scelgono le domande
    ========================================================= */
-const authored = st => [{ title:"Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
+const authored = st => [{ title: st.tema || "Le basi", items: st.items }, ...(EXTRA[st.id] || [])];
 // Ogni tema scritto si fa in RULES.rounds lezioni, con domande diverse (pick prende prima le mai viste); alla fine c'è l'allenamento, che mescola
 // tutta la casella. Con due temi sono 5 lezioni, nel ripasso di zona 3; Turno di notte e Sfratto sono una partita sola
 const lessonCount = st => st.night || st.bugs ? 1 : authored(st).length * RULES.rounds + 1;
@@ -125,13 +125,13 @@ const POT_SHOP = {
     fits: id => PLANTS[id].indoor, why:"È un coprivaso da interno: fuori si riempie di pioggia, e non è il caso di aggiungere altre lacrime." },
   appeso:{ name:"Vaso appeso", cost:110, show:"pothos", effect:"Solo estetico.", tag:"Solo bellezza",
     desc:"Per le piante che ricadono. Foglie libere, mensole pure.",
-    fits: id => ["pothos","petunia","felce","nepenthes"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
+    fits: id => ["pothos","petunia","felce","nepenthes","rosario","platicerio"].includes(id), why:"È per le piante ricadenti: questa cresce dritta, o è troppo pesante per stare appesa." },
   balconiera:{ name:"Balconiera di legno", cost:250, show:"geranio", effect:"Si appoggia sul muretto del balcone e ci stanno due piante: la seconda non occupa un posto in più.", tag:"Un posto in più",
     desc:"Due piante, un posto solo: la seconda entra gratis. Il piccione l’ha già collaudata.",
-    fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
+    fits: id => ["geranio","petunia","basilico","menta","salvia","lavanda","rosmarino","ciclamino","viola"].includes(id), why:"È da balcone, per fiori e aromatiche: questa sta meglio in un vaso suo." },
   terracotta:{ name:"Vaso di terracotta", cost:150, show:"lavanda", effect:"Asciuga prima: la terra resta bagnata meno a lungo e un’annaffiatura di troppo fa meno danni. In cambio, ha sete un po’ prima.", tag:"Asciuga prima",
     desc:"Porosa: l’acqua in più esce dalle pareti. Perdona chi annaffia troppo.",
-    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops","fenestraria","pleiospilos","conophytum","lithopsrossa"].includes(id),
+    fits: id => ["olivo","rosmarino","lavanda","ficodindia","salvia","limone","kumquat","sansevieria","zamioculcas","geranio","bouganville","echeveria","haworthia","mammillaria","lithops","giada","rosario","fenestraria","pleiospilos","conophytum","lithopsrossa"].includes(id),
     why:"Asciuga in fretta: per una pianta che vuole la terra sempre umida è un piccolo deserto." },
   autoirrigante:{ name:"Vaso Oblò", cost:180, show:"basilico", effect:"È un autoirrigante: riserva d’acqua sul fondo, la pianta resta senza sete molto più a lungo.", tag:"Riserva a vista",
     desc:"Dall’oblò vedi quanta acqua gli resta. Lui beve da solo, tu controlli ogni tanto. Si spera.",
@@ -143,7 +143,7 @@ function potBlock(id){
   if (id === "tillandsia") return "Vive senza terra: niente vaso, solo un pezzo di legno.";
   if (id === "vanda") return "Vive a radice nuda nel suo vaso di vetro vuoto: nella terra soffoca.";
   if (id === "orchidea") return "Ha bisogno del vaso trasparente: le sue radici fanno la fotosintesi.";
-  if (PLANTS[id].care.bog || id === "cephalotus") return "Le carnivore vogliono plastica e torba: la ceramica e la terracotta rilasciano minerali che le avvelenano.";
+  if (PLANTS[id].care.bog || PLANTS[id].torba) return "Le carnivore vogliono plastica e torba: la ceramica e la terracotta rilasciano minerali che le avvelenano.";
   return "";
 }
 const potFits = (model, id) => !potBlock(id) && POT_SHOP[model].fits(id);
@@ -189,7 +189,8 @@ function settleMilestones(){
 // Dopo la risemina la pianta ricresce: giorni di gioco per tornare adulta, in proporzione alla realtà
 const GROW_DAYS = { basilico:6, menta:6, petunia:8, felce:12, spatifillo:10, calathea:12, salvia:10, geranio:10, rosmarino:14, lavanda:14,
   pothos:10, ortensia:14, zamioculcas:20, sansevieria:21, ficus:18, monstera:18, bouganville:25, ficodindia:25, tillandsia:25, orchidea:30, limone:35, olivo:40, drosera:14, dionea:30, sarracenia:30, nepenthes:30,
-  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40 };
+  alocasia:20, fittonia:10, maranta:14, begonia:14, echeveria:20, haworthia:22, mammillaria:30, lithops:40, fenestraria:30, pleiospilos:40, conophytum:35, lithopsrossa:40, gardenia:30, kumquat:35, cephalotus:40, vanda:40,
+  ciclamino:25, viola:8, pinguicula:20, utricularia:14, anthurium:25, stella:20, giada:30, rosario:18, platicerio:35, olmo:45 };
 const STAGES = [[.15, "seme", "Seme"], [.45, "germoglio", "Germoglio"], [1, "piantina", "Piantina"]];
 const growDays = g => GROW_DAYS[g.plant] || 10;
 const growFrac = g => g.growAt ? (now() - g.growAt) / (growDays(g) * DAY) : 1;
@@ -862,12 +863,16 @@ const PHASES = ["Mai vista", "Ti ricordi la faccia", "Sai come si chiama", "Sai 
 const EXPERT = ["", "Custode", "Guru", "Leggenda"];
 const TITLE_NEED = [4, 6, 8];   // risposte giuste medie o difficili per diventare Custode, Guru, Leggenda
 const expertOf = id => (S.expert[id] || {}).g || 0;
+// I nomi si scoprono coi titoli: il soprannome da Custode, il nome latino da Guru. Le rare salgono coi semi, dal secondo in poi
+const NAMES = [["aka", 1, "Soprannome"], ["sci", 2, "Nome latino"]];
+const nameKnown = (id, k) => (isRare(id) ? (S.rare[id] || 1) - 1 : expertOf(id)) >= NAMES.find(n => n[0] === k)[1];
+const nameText = (id, k) => { const t = PLANTS[id][k]; return t[0].toUpperCase() + t.slice(1); };
 // Articolo giusto davanti al nome: del Basilico, dello Spatifillo, dell’Olivo, della Menta, dell’Orchidea
 function delOf(id){ const n = PLANTS[id].name, v = /^h?[aeiou]/i.test(n);
   if (PLANTS[id].g === "f") return (v ? "dell’" : "della ") + n;
   return v ? "dell’" + n : /^(s[^aeiou]|z|gn|ps|x|y)/i.test(n) ? "dello " + n : "del " + n; }
 const titleOf = (id, g = expertOf(id)) => g ? `${EXPERT[g]} ${delOf(id)}` : "";
-// Piante difficili (gate): per piantarle serve un titolo sulla "cugina facile"
+// Piante difficili (gate): per piantarle serve un titolo su una pianta più facile
 const gateOk = id => !PLANTS[id].gate || expertOf(PLANTS[id].gate.plant) >= PLANTS[id].gate.grade;
 const gateText = id => { const gt = PLANTS[id].gate; return `Serve: ${EXPERT[gt.grade]} ${delOf(gt.plant)}`; };
 const canPlant = id => isRare(id) ? seedsOf(id) > 0 : isReady(id) && gateOk(id);   // le rare: basta avere il seme
@@ -931,6 +936,8 @@ function feedback(ok, why, plant, lvl = 1){
     // Lo stesso riquadro della fine lezione; se il livello non è cresciuto non si mostra, sarebbe solo rumore
     const card = levelCard(plant, levelOf(plant, k0, e0));
     if (card.grew) discovery = card.html;
+    const nuovo = expertOf(plant) > (e0.g || 0) && NAMES.find(n => n[1] === expertOf(plant));   // titolo nuovo: si scopre un nome
+    if (nuovo) discovery += `<p class="newname">${nuovo[2]} scoperto: <b>${esc(nameText(plant, nuovo[0]))}</b></p>`;
   }
   // La pianta incontrata si segna solo per questa lezione: diventa "scoperta" a lezione finita
   if (plant && !L.seen.includes(plant)) L.seen.push(plant);
@@ -1362,7 +1369,7 @@ function openPicker(a, fromRoom = false){
     if (isRare(id)) { const mys = PLANTS[id].mystery, n = seedsOf(id);
       return `<div class="krow">${mys ? plantSVG(id, 46, "sana", "seme") : plantSVG(id, 46)}<div class="t"><b>${mys ? "Seme misterioso" : PLANTS[id].name}</b><span class="knote">${mys ? "Cosa sia lo scopri quando germoglia." : `${RAR[PLANTS[id].rar]}. ${n === 1 ? "Hai un seme" : `Hai ${n} semi`}.`}</span></div>
       <button class="btn small water" style="width:auto" data-sow="${id}">Semina</button></div>`; }
-    if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">È difficile: prima diventa esperto della sua cugina facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
+    if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">È difficile: prima fai pratica con una più facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
   modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="pnote">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>

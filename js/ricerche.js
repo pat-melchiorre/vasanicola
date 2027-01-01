@@ -12,7 +12,7 @@
    Si carica dopo content.js (aggiunge le piante a PLANTS) e prima di app.js: le funzioni girano solo quando servono. */
 
 Object.assign(PLANTS, {
-  fenestraria:{ name:"Fenestraria", g:"f", indoor:true, sci:"Fenestraria rhopalophylla, le dita di bambino", cost:0, fam:"sassi", rar:0,
+  fenestraria:{ name:"Fenestraria", g:"f", indoor:true, sci:"Fenestraria rhopalophylla", aka:"le dita di bambino", cost:0, fam:"sassi", rar:0,
     care:{ soak:10, thirsty:18, wilt:35, dead:60, rot:2, rule:"Poca e di rado: la terra si asciuga del tutto tra un’annaffiatura e l’altra",
       feelReady:"Asciutta in fondo: ora un po’ d’acqua le fa bene.",
       dryTip:"Le dita si raggrinziscono: ha aspettato troppo anche per lei.", wetTip:"Troppa acqua: le foglie si gonfiano, si spaccano e marciscono." }, facts:[
@@ -20,7 +20,7 @@ Object.assign(PLANTS, {
     "In natura sta quasi tutta sotto la sabbia: dalla finestrella la luce entra e scende dentro la foglia.",
     "In inglese la chiamano baby toes, dita di bambino.",
     "Fa fiori a margherita, bianchi o gialli, più grandi delle foglie."] },
-  pleiospilos:{ name:"Pleiospilos", g:"m", indoor:true, sci:"Pleiospilos nelii, il sasso spaccato", cost:0, fam:"sassi", rar:1,
+  pleiospilos:{ name:"Pleiospilos", g:"m", indoor:true, sci:"Pleiospilos nelii", aka:"il sasso spaccato", cost:0, fam:"sassi", rar:1,
     care:{ soak:14, thirsty:25, wilt:45, dead:70, rot:2, rule:"Pochissima: mai mentre fa le foglie nuove, che si nutrono delle vecchie",
       feelReady:"Asciutto da tanto. Se le foglie vecchie non si stanno svuotando, un po’ d’acqua.",
       dryTip:"Il pleiospilos si svuota e si raggrinzisce: è rimasto a secco troppo a lungo.", wetTip:"Troppa acqua: si gonfia, si spacca e marcisce come il lithops." }, facts:[
@@ -28,7 +28,7 @@ Object.assign(PLANTS, {
     "Come il lithops, la coppia di foglie nuova cresce svuotando quella vecchia.",
     "Il fiore, giallo o arancio, può essere più largo di tutta la pianta.",
     "Viene dal Karoo, in Sudafrica, tra sassi che gli somigliano parecchio."] },
-  conophytum:{ name:"Conophytum", g:"m", indoor:true, sci:"Conophytum, il bottone vivente", cost:0, fam:"sassi", rar:2,
+  conophytum:{ name:"Conophytum", g:"m", indoor:true, sci:"Conophytum", aka:"il bottone vivente", cost:0, fam:"sassi", rar:2,
     care:{ soak:12, thirsty:22, wilt:40, dead:65, rot:2, rule:"D’estate riposa e non beve. In autunno e inverno cresce: un po’ d’acqua quando la terra è asciutta",
       feelReady:"Asciutto. Se non è estate e non è chiuso nella sua buccia secca, un po’ d’acqua.",
       dryTip:"Il conophytum si affloscia: anche un sasso ha bisogno di bere, ogni tanto.", wetTip:"Acqua d’estate, mentre dorme: le radici marciscono." }, facts:[
@@ -36,7 +36,7 @@ Object.assign(PLANTS, {
     "D’estate dorme avvolto in una buccia secca: quella è la foglia vecchia, che lo protegge dal sole.",
     "Ne esistono più di cento specie, tra Sudafrica e Namibia.",
     "Alcuni fanno fiori che si aprono solo di notte, e profumano."] },
-  lithopsrossa:{ name:"Lithops rosso", g:"m", indoor:true, sci:"Lithops optica ‘Rubra’, il sasso rosso", cost:0, fam:"sassi", mystery:true,
+  lithopsrossa:{ name:"Lithops rosso", g:"m", indoor:true, sci:"Lithops optica ‘Rubra’", aka:"il sasso rosso", cost:0, fam:"sassi", mystery:true,
     care:{ soak:14, thirsty:25, wilt:45, dead:70, rot:2, rule:"Come il lithops: pochissima, e mai mentre fa le foglie nuove",
       feelReady:"Asciutto da tanto. Solo se non sta facendo foglie nuove, un po’ d’acqua.",
       dryTip:"Dopo mesi di secco totale anche il lithops rosso si accartoccia.", wetTip:"Troppa acqua: si gonfia, si spacca e marcisce." }, facts:[
@@ -55,7 +55,7 @@ const RAR = ["Comune", "Rara", "Rarissima"], RARE_MAX = 4, PITY_STEP = 4;
 // ev: l'evento che li fa avanzare (gli stessi delle missioni, più "right" = risposta giusta, "soaked" = riconosciuta troppa acqua, "stone" = la foto, "sfratto" = uno Sfratto vinto).
 // only: per quali piante vale. days: conta un giorno diverso alla volta, sulla stessa pianta.
 // live(r): al posto degli eventi, guarda com'è la serra adesso. Un compito finito resta finito.
-const GRASSE = ["sansevieria", "zamioculcas", "ficodindia", "echeveria", "haworthia", "mammillaria", "lithops"];
+const GRASSE = ["sansevieria", "zamioculcas", "ficodindia", "echeveria", "haworthia", "mammillaria", "lithops", "giada", "rosario"];
 const isGrassa = id => GRASSE.includes(id) || isRare(id);
 const aliveNow = () => S.garden.filter(g => !g.dead);
 const RIC_TASKS = {

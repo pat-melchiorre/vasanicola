@@ -51,6 +51,16 @@ const ORIGIN = {
   gardenia:   [112, 24, "Cina meridionale", "Boschi caldi e umidi: terra acida e luce senza sole forte."],
   kumquat:    [114, 27, "Cina meridionale", "Agrume rustico: regge il freddo meglio del limone."],
   cephalotus: [117, -34.5, "Australia sud-occidentale", "Paludi costiere: terra umida e tanta luce."],
+  ciclamino:  [36, 34, "Mediterraneo orientale", "Boschi e pietraie: fiorisce col fresco, e d’estate dorme sotto terra."],
+  viola:      [-1, 52, "Giardini inglesi dell’Ottocento", "In natura non esiste: l’hanno creata i giardinieri, incrociando viole selvatiche."],
+  pinguicula: [-98, 18, "Messico e America centrale", "Rocce umide e muschiose: luce filtrata, estate bagnata e inverno asciutto."],
+  utricularia:[30, -30, "Sudafrica orientale", "Pareti di roccia dove l’acqua gocciola sempre: terra povera e zuppa."],
+  anthurium:  [-77, 2, "Colombia ed Ecuador", "Foresta calda e umida: luce filtrata, e radici che stanno anche all’aria."],
+  stella:     [-99, 17.5, "Messico", "Pendii caldi e boscosi: niente gelo, e d’inverno notti lunghe che la fanno arrossire."],
+  giada:      [27, -33, "Sudafrica orientale", "Colline sassose e secche: le foglie fanno da riserva d’acqua."],
+  rosario:    [25, -32.5, "Capo Orientale, Sudafrica", "Striscia per terra all’ombra dei cespugli: tanta luce, poco sole diretto."],
+  platicerio: [153, -27, "Australia orientale e Giava", "Vive aggrappato ai tronchi: beve la pioggia, poi si asciuga."],
+  olmo:       [113, 30, "Cina, Corea e Giappone", "Boschi e pendii con quattro stagioni vere: per questo sta meglio fuori."],
   vanda:      [100, 15, "Sud-est asiatico", "Appesa ai rami nel caldo umido: radici all’aria, nessun vaso."]
 };
 
@@ -163,7 +173,8 @@ function openCard(id){
   if (kOf(id) < RULES.knowledgeMax) return;   // pagine chiuse finché la pianta non è conosciuta del tutto
   sfx("page");
   const p = PLANTS[id], k = kOf(id), o = ORIGIN[id], c = p.care, shown = notesOf(id);
-  const [sci, aka] = p.sci.split(", ");
+  // soprannome e nome latino: finché non li scopri, la riga dice quando arrivano (NAMES in app.js)
+  const names = NAMES.map(([key, grade, label]) => nameKnown(id, key) ? `<span>${esc(nameText(id, key))}</span>` : `<span class="off">${label}: ${isRare(id) ? ["", "al secondo seme", "al terzo seme"][grade] : `lo sa il ${EXPERT[grade]}`}</span>`).join("");
   // un riquadro che si scopre a un certo grado di conoscenza: prima è il solito tratteggio
   const box = (need, cls, html, title) => k >= need ? `<div class="nbbox ${cls}">${html}</div>`
     : `<div class="nbbox off"><div><b>${title}</b><p>Lo scopri conoscendola meglio.</p></div></div>`;
@@ -179,7 +190,7 @@ function openCard(id){
     <div class="ptop"><span>Appunto #${i + 1}</span></div><div class="pbody"><p>${esc(f)}</p></div></div>`).join("");
   const m = modal(`<div class="nbsheet">
     <div class="nbhead"><div class="nbplant">${nbPlant(id, 108)}</div>
-      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${sci}${aka ? `<br>${aka.charAt(0).toUpperCase() + aka.slice(1)}` : ""}</p>${titleBox(id)}</div></div>
+      <div class="nbinfo"><h2>${p.name}</h2><p class="nbsci">${names}</p>${titleBox(id)}</div></div>
     <div class="paper nbpaper"><hr class="nbsep">${water}${place}${orig}<hr class="nbsep">
       <div class="nbnotes"><div class="nbstack" role="list" tabindex="0" aria-label="Appunti: tocca per passare al prossimo">${notes}</div>${shown > 1 ? `<p class="nbhint">Tocca per vedere gli altri</p>` : ""}</div></div>
     <button class="btn paper" id="fridge">Condividi ${theName(id)}</button><button class="btn outline" data-close="1">Chiudi</button></div>`);
@@ -193,7 +204,7 @@ function openCard(id){
 // Stesso stile della scheda dell'erbario: testa con pianta, nome e titolo, linea tratteggiata, poi i riquadri color carta
 // (acqua, dove metterla, origine con la mappa). Colori, raggi e font li legge dalle variabili CSS, niente valori a mano.
 async function fridgeCard(id){
-  const p = PLANTS[id], c = p.care, o = ORIGIN[id], [sci, aka] = p.sci.split(", ");
+  const p = PLANTS[id], c = p.care, o = ORIGIN[id];
   const where = typeof PLACE !== "undefined" && PLACE[id] ? PLACE[id].map((s, i) => i ? spotOf(s).t.toLowerCase() : spotOf(s).t).join(" oppure ") : (p.indoor ? "In casa" : "All’aperto");
   // i colori della carta stanno su .paper: li leggo da un elemento d'appoggio
   const tmp = document.createElement("div"); tmp.className = "paper"; document.body.appendChild(tmp);
@@ -211,12 +222,11 @@ async function fridgeCard(id){
   const hs = [];
   const draw = on => { let y = PAD, bi = 0;
     const text = (t, font, color, tx, mw, lh) => { x.font = font; const ls = wrap(t, mw); if (on) { x.fillStyle = color; ls.forEach((l, i) => x.fillText(l, tx, y + lh * (i + 1) - lh * .25)); } y += ls.length * lh; };
-    // testa: pianta a sinistra, nome, nome scientifico e titolo a destra
+    // testa: pianta a sinistra; nome, soprannome e nome latino (se li hai scoperti) e titolo a destra
     if (on) x.drawImage(plant, PAD - 20, y, 360, 360);
     const top = y, tx = PAD + 380, tw = W - PAD - tx; y += 70;
     text(p.name, `400 84px ${F}`, A.ink, tx, tw, 96);
-    text(sci, `italic 600 38px ${B}`, A.ink2, tx, tw, 50);
-    if (aka) text(aka.charAt(0).toUpperCase() + aka.slice(1), `italic 600 38px ${B}`, A.ink2, tx, tw, 50);
+    NAMES.filter(([key]) => nameKnown(id, key)).forEach(([key]) => text(nameText(id, key), `italic 600 38px ${B}`, A.ink2, tx, tw, 50));
     y += 30; text(levelName(id), `800 42px ${B}`, A.tier, tx, tw, 54);
     y = Math.max(y, top + 360) + 50;
     const sep = () => { if (on) { x.save(); x.strokeStyle = P.sep; x.lineWidth = 5; x.setLineDash([22, 16]); x.beginPath(); x.moveTo(PAD, y); x.lineTo(W - PAD, y); x.stroke(); x.restore(); } y += 60; };

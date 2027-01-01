@@ -218,6 +218,16 @@ const OSPITI_DI = {
   dionea:       "afide lumaca ragnetto cocciniglia tripide | mosca formicapranzo coccinella crisopa",
   nepenthes:    "cocciniglia afide tripide ragnetto lumaca | mosca formicapranzo ragnopranzo coccinella",
   alocasia:     "ragnetto tripide moscerino cocciniglia afide formica | ragno coccinella crisopa",
+  ciclamino:    "tripide afide oziorrinco ragnetto lumaca moscerino | coccinella lombrico crisopa",
+  viola:        "afide lumaca bruco ragnetto cimice moscabianca | ape coccinella sirfide farfalla",
+  pinguicula:   "afide cocciniglia lumaca tripide ragnetto | ragno coccinella crisopa",
+  utricularia:  "afide lumaca tripide formica cocciniglia | ragno coccinella crisopa",
+  anthurium:    "cocciniglia ragnetto tripide afide moscerino formica | ragno coccinella crisopa",
+  stella:       "moscabianca moscerino cocciniglia ragnetto afide tripide | ragno coccinella crisopa",
+  giada:        "cocciniglia formica ragnetto moscerino afide | ragno coccinella crisopa",
+  rosario:      "cocciniglia afide moscerino formica ragnetto | ragno coccinella crisopa",
+  platicerio:   "cocciniglia formica moscerino ragnetto tripide | ragno coccinella crisopa",
+  olmo:         "afide cocciniglia ragnetto formica bruco lumaca | coccinella crisopa geco lombrico",
   _casa:        "cocciniglia moscerino ragnetto afide tripide formica | ragno coccinella crisopa",
   _balcone:     "afide lumaca formica cimice moscabianca bruco | coccinella ape lombrico geco"
 };
