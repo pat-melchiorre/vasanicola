@@ -1,16 +1,17 @@
-"""Lo sfondo e la struttura del balcone: cielo, tetti e cespugli ricalcati dall'illustrazione (1024x1536), poi muretto,
-pavimento, tappeto e tettoia. Strumenti in scena.py, colori presi dalla stanza di casa.
-Mobili, lucine, ganci e lanterna non passano da qui: stanno già in js/room.js.
+"""Il balcone: cielo, tetti e cespugli ricalcati dall'illustrazione (1024x1536), poi muretto, pavimento, tappeto,
+tettoia, mobili e ganci. Strumenti in scena.py, colori presi dalla stanza di casa.
+Lucine e lanterna non passano da qui: stanno già in js/room.js.
 
-  python3 strumenti/balcone.py immagine.png uscita.svg pezzi.json
+  python3 strumenti/balcone.py immagine.png uscita.svg pezzi.json [js/room.js]
 """
-import sys, json, numpy as np
+import sys, json, re, numpy as np
 sys.path.insert(0, "strumenti")
 from scena import *
 import scena
 
 # di quanto si sposta ogni pezzo nell'app, in unità della stanza (larga 360): [x, y]
-SPOSTA = dict(tetti=(0, 13), muretto=(0, 13), pavimento=(0, 0), tappeto=(0, 4), pergola=(0, 0))
+SPOSTA = dict(tetti=(0, 13), muretto=(0, 13), pavimento=(0, 0), tappeto=(0, 4), pergola=(0, 0),
+              panchetta=(0, 0), tavolino=(0, 0), sedia=(0, 0), ganci=(0, 0))
 apri(sys.argv[1])
 q = lambda *v: tuple(np.array(v[i:i + 2], float) for i in range(0, len(v), 2))
 def specchia(f, asse):
@@ -54,29 +55,75 @@ striscia("#F7DAAC", 760, 1200); striscia("#EFC690", 789, 815); striscia("#EFC690
 
 # ---------- battiscopa, pavimento e le ombre dei mobili ----------
 pezzo("pavimento")
-tavola("#EFC690", "352,960 440,1180 352,1180")
 striscia("#E2A161", 1180, 1189); striscia("#D99253", 1189, 1216); striscia("#EEB06A", 1215, 6000); righe("#E4A15D", 1248, 40)
-for x, y, rx, ry in ((228, 1215, 215, 20), (760, 1236, 190, 20), (905, 1255, 110, 16)): ellisse("#B86428", x, y, rx, ry, opacity=.25)
+for x, y, rx, ry in ((214, 1213, 178, 18), (741, 1213, 92, 15), (910, 1213, 98, 17)):      # sgabello, tavolino, sedia
+    ellisse("#B86428", x, y, rx, ry, opacity=.25)
 
-# ---------- tappeto: verde salvia, come la sedia, per staccare dal legno ----------
+# ---------- tappeto: azzurro, per staccare dal legno e dal bottone verde ----------
 pezzo("tappeto")
-tavola("#6F8C5C", "100,1292,24 922,1292,24 1012,1477,20 2,1477,20"); tavola("#86A26E", "100,1292,24 922,1292,24 1009,1471,20 5,1471,20")
-tavola("#F7DAAC", "136,1307,13 888,1307,13 958,1450,13 60,1450,13"); tavola("#86A26E", "150,1316,11 875,1316,11 938,1439,11 81,1439,11")
+tavola("#6F9AB5", "100,1292,24 922,1292,24 1012,1477,20 2,1477,20"); tavola("#8FBACF", "100,1292,24 922,1292,24 1009,1471,20 5,1471,20")
+tavola("#F7DAAC", "136,1307,13 888,1307,13 958,1450,13 60,1450,13"); tavola("#8FBACF", "150,1316,11 875,1316,11 938,1439,11 81,1439,11")
 
-# ---------- la tettoia: copertura di tavole fino in cima allo schermo, due sole assi ai lati, trave e pali ----------
+# ---------- la tettoia: copertura liscia fino in cima allo schermo, trave, due pali ai lati fino al davanzale ----------
 pezzo("pergola")
 striscia("#E2A161", -LARGO, 44)
-for y in range(-2400, 40, 46): striscia("#D99253", y, y + 5)
 CAMPATA = 976          # distanza tra un palo e l'altro: i primi due stanno ai bordi, gli altri si vedono sugli schermi larghi
+FINE = 786             # il davanzale: i pali ci si appoggiano
 for k in range(-3, 5):
-        x = -8 + k * CAMPATA; verso = 1 if k % 2 == 0 else -1; dentro = x + 31 + 31 * verso      # i puntoni si guardano
-        tavola("#CA7E45", f"{x + 9},-3000 {x + 53},-3000 {x + 53},44 {x + 9},44"); rett("#B4703E", x + 39, -3000, x + 53, 44)
-        tavola("#CA7E45", f"{x},84 {x + 62},84 {x + 62},772 {x},772"); rett("#B4703E", x + 44, 84, x + 62, 772)
-        tavola("#CA7E45", f"{dentro},160 {dentro + 76 * verso},84 {dentro + 106 * verso},84 {dentro},190")
+    x = -8 + k * CAMPATA; verso = 1 if k % 2 == 0 else -1; dentro = x + 31 + 31 * verso      # i puntoni si guardano
+    tavola("#CA7E45", f"{x},84 {x + 62},84 {x + 62},{FINE} {x},{FINE}"); rett("#B4703E", x + 44, 84, x + 62, FINE)
+    tavola("#CA7E45", f"{dentro},160 {dentro + 76 * verso},84 {dentro + 106 * verso},84 {dentro},190")
 striscia("#CA7E45", 40, 90); striscia("#B4703E", 72, 90)
 
+# ---------- i mobili ----------
+# Misure prese su uno screenshot largo 786 (telefono da 393), riportate nelle coordinate del disegno
+def P(x, y): return x * 1.303, (y - 167.5) * 1.303
+def sagoma(colore, *punti):
+    """punti (x, y) o (x, y, raggio dell'angolo), in coordinate dello screenshot"""
+    tavola(colore, " ".join(",".join(f"{v:.1f}" for v in (*P(*p[:2]), *(r * 1.303 for r in p[2:]))) for p in punti))
+def asta(colore, alto, basso, largo):
+    """una gamba: larga uguale, con le estremità orizzontali"""
+    (x0, y0), (x1, y1) = alto, basso; h = largo / 2
+    sagoma(colore, (x0 - h, y0, 2), (x0 + h, y0, 2), (x1 + h, y1, 3), (x1 - h, y1, 3))
+
+pezzo("panchetta")
+for s in (-1, 1):                                                    # le due gambe dietro, poi le due davanti
+    asta("#A96A3A", (164 + s * 66, 918), (164 + s * 86, 1088), 15)
+for s in (-1, 1):
+    asta("#C27B45", (164 + s * 85, 918), (164 + s * 112, 1105), 22)
+sagoma("#DD9C5C", (68, 891, 4), (260, 891, 4), (272, 905), (56, 905))                  # ripiano alto
+sagoma("#C27B45", (56, 904), (272, 904), (272, 920, 4), (56, 920, 4))
+sagoma("#DD9C5C", (84, 1004, 4), (244, 1004, 4), (262, 1019), (66, 1019))              # ripiano basso
+sagoma("#C27B45", (66, 1018), (262, 1018), (262, 1034, 4), (66, 1034, 4))
+
+pezzo("tavolino")
+sagoma("#7F9E68", (561, 880), (577, 880), (577, 1084), (561, 1084))
+sagoma("#6F8C5C", (561, 880), (577, 880), (577, 920), (561, 911))
+ellisse("#6F8C5C", *P(569, 1097), 59 * 1.303, 10 * 1.303); ellisse("#7F9E68", *P(569, 1092), 59 * 1.303, 10 * 1.303)          # la base
+ellisse("#7F9E68", *P(569, 1086), 24 * 1.303, 7 * 1.303)
+ellisse("#B4703E", *P(568, 870), 111 * 1.303, 16 * 1.303); rett("#B4703E", *P(457, 860), *P(679, 870))
+ellisse("#DD9C5C", *P(568, 860), 111 * 1.303, 14 * 1.303)
+
+pezzo("sedia")                                                       # pieghevole, intera dentro lo schermo
+asta("#6F8C5C", (668, 965), (728, 1090), 9); asta("#6F8C5C", (726, 975), (670, 1096), 9)          # la X dietro
+asta("#6F8C5C", (731, 848), (700, 958), 10); asta("#7F9E68", (762, 866), (742, 968), 10)          # i montanti dello schienale
+sagoma("#9FB683", (714, 829, 5), (773, 840, 5), (769, 864, 5), (709, 849, 5))                     # le due stecche
+sagoma("#9FB683", (706, 857, 5), (766, 870, 5), (763, 893, 5), (701, 877, 5))
+asta("#7F9E68", (638, 972), (718, 1112), 10); asta("#7F9E68", (736, 972), (660, 1116), 10)        # la X davanti
+sagoma("#9FB683", (606, 949, 5), (690, 944), (754, 961, 4), (679, 977))                           # il sedile
+sagoma("#8AAA73", (606, 949), (679, 977), (679, 989, 4), (608, 963, 4))
+sagoma("#7F9E68", (679, 977), (754, 961), (753, 972, 3), (679, 989, 3))
+for x0, x1 in ((632, 704), (660, 729)):
+    sagoma("#7F9E68", (x0, 948), (x0 + 5, 947), (x1 + 5, 968), (x1, 970))
+
+# ---------- i ganci a S sotto la trave, uno per ogni posto appeso (x in unità della stanza) ----------
+def gancio(x):
+    u = 3559 / 360; n = lambda *v: " ".join(str(round(a * u)) for a in v)
+    return (f'<path fill="none" stroke="#754C2C" stroke-width="{n(3.6)}" stroke-linecap="round" d="M{n(x + 1, 21)}V{n(36)}'
+            f'C{n(x + 1, 42, x + 5.5, 46, x + 5.5, 51)}C{n(x + 5.5, 55, x + 3.2, 57, x + .4, 57)}C{n(x - 2.6, 57, x - 4.6, 54, x - 4.6, 50)}"/>')
+
 # ---------- uscita ----------
-ORDINE = ("cielo", "tetti", "muretto", "pavimento", "tappeto", "pergola")
+ORDINE = ("cielo", "tetti", "muretto", "pavimento", "tappeto", "pergola", "panchetta", "tavolino", "sedia")
 svg(sys.argv[2], ORDINE)
 def g(nome): return gruppo(nome, SPOSTA.get(nome, (0, 0)))
 # le stelle e la luna: sparse anche ai lati, per gli schermi larghi
@@ -89,6 +136,13 @@ app = dict(
     cielo=f'<clipPath id="rbalclip"><rect x="{X0}" y="0" width="{W}" height="2768"/></clipPath>' + g("cielo") + f'<g clip-path="url(#rbalclip)">{notte}%CLOUDS%</g>',
     tetti=g("tetti"),
     meteo=f'<rect class="rdusk" x="{X0}" y="1800" width="{W}" height="968" fill="%SKY%" opacity="%DUSK%"/><g clip-path="url(#rbalclip)">%WEATHER%</g>',
-    muretto=g("muretto"), pavimento=g("pavimento"), tappeto=g("tappeto"), pergola=g("pergola"))
+    muretto=g("muretto"), pavimento=g("pavimento"), tappeto=g("tappeto"), pergola=g("pergola"),
+    panchetta=g("panchetta"), tavolino=g("tavolino"), sedia=g("sedia"), ganci="".join(gancio(x) for x in (75, 178.5, 282.6)))
 json.dump(dict(parti=app), open(sys.argv[3], "w"))
+if len(sys.argv) > 4:          # con js/room.js come ultimo argomento, i pezzi finiscono direttamente nell'app
+    t = open(sys.argv[4]).read(); i = t.index("  balcone: {", t.index("const ROOMS")); j = t.index("\n  }\n};", i); blocco = t[i:j]
+    for k, v in app.items():
+        blocco, n = re.subn(r"(\n      %s: \{ standard: `)[^`]*`" % k, lambda m: m.group(1) + v + "`", blocco)
+        assert n == 1, k
+    open(sys.argv[4], "w").write(t[:i] + blocco + t[j:])
 print({k: len(v) for k, v in app.items()})
