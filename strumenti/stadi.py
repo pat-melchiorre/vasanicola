@@ -17,6 +17,15 @@ def linea(testo, n=9):
 def punti(testo):
     return np.array([t.strip("*~").split(",") for t in testo.split() if t != "~"], float)
 
+def liscia(P, passi=8):
+    """il contorno chiuso che passa per i punti, fitto: l'ombra e l'orlo ne seguono il bordo esatto"""
+    n = len(P); out = []
+    for i in range(n):
+        p0, p1, p2, p3 = (P[(i + d) % n] for d in (-1, 0, 1, 2))
+        for t in np.arange(passi) / passi:
+            out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    return np.array(out)
+
 class Stadio:
     def __init__(s, immagine, nome):
         s.nome = nome; s.R = Ricalco(immagine); s.foglie = []; s.fiori = []

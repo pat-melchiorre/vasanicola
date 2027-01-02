@@ -5,7 +5,7 @@ sono completate. Niente riflessi (la pianta deve restare opaca). Tronco e rami r
 I punti sono in pixel dei ritagli ingranditi; ogni ritaglio è (x, y, ingrandimento) nell'immagine."""
 import sys; sys.path.insert(0, 'strumenti')
 import numpy as np
-from stadi import Stadio, foglia, fiore, costruisci, scrivi, sagoma
+from stadi import Stadio, foglia, fiore, costruisci, scrivi, sagoma, liscia
 
 SRC = sys.argv[1]
 K = .108
@@ -41,15 +41,6 @@ def attacco_al_legno(C, a):
 
 def px(ritaglio, punti):
     x, y, k = ritaglio; return np.array(punti, float) / k + (x, y)
-
-def liscia(P, passi=8):
-    """il contorno chiuso che passa per i punti, fitto: l'ombra e l'orlo ne seguono il bordo esatto"""
-    n = len(P); out = []
-    for i in range(n):
-        p0, p1, p2, p3 = (P[(i + d) % n] for d in (-1, 0, 1, 2))
-        for t in np.arange(passi) / passi:
-            out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
-    return np.array(out)
 
 def arco(C, a, b, verso_di):
     """il tratto di contorno da a verso b, dalla parte più vicina al punto dato"""

@@ -1,11 +1,11 @@
 """Bonsai di olmo nei suoi tre stadi (piantina, adulta, rigogliosa).
    python3 strumenti/piante/olmo.py <immagine di Pat>      scrive i dati in js/flora.js, tra i segni OLM
 Foglie lette una per una sui ritagli ingranditi: attaccatura, punta e mezza larghezza, dal fondo verso davanti. Le parti
-coperte sono la stessa foglia intera. Tronco e rami visibili si ricavano dal colore del disegno; i tratti di ramo nascosti
-dalle chiome sono ridisegnati. Niente vaso."""
+coperte sono la stessa foglia intera. Il tronco della piantina si ricava dal colore; quelli dell'adulta e della rigogliosa, coperti a
+tratti dalle chiome, sono ripassati a mano con linee continue. Niente vaso."""
 import sys; sys.path.insert(0, 'strumenti')
 import numpy as np, cv2
-from stadi import Stadio, foglia, costruisci, scrivi, sagoma
+from stadi import Stadio, foglia, costruisci, scrivi, sagoma, liscia, linea
 
 SRC = sys.argv[1]
 K = .108
@@ -73,17 +73,22 @@ def legno(img, x0, x1):
         return f'<path fill="{colore}" d="{d}"/>'
     return path(marrone, 60, LEGNO) + path(scuro, 150, OMBRA)
 
-def ramo(P, largo, fine):
-    """il tratto di ramo nascosto sotto una chioma"""
-    P = np.array(P, float); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
+def forma(colore, punti):
+    """un pezzo di legno ripassato a mano: linea morbida chiusa per i punti "x,y"; un punto scritto due volte fa spigolo"""
+    P = np.array([t.split(",") for t in punti.split()], float)
+    C = liscia(P, 6).reshape(len(P), 6, 2)[(P != np.roll(P, -1, 0)).any(1)]     # tra due punti uguali niente ricciolo
+    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in C.reshape(-1, 2)[::2]) + 'z"/>'
+
+def ramo(colore, punti, largo, fine):
+    """un ramo: la sua linea di mezzo, largo dove nasce e sottile in cima"""
+    P = linea(punti, 20); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
     w = np.linspace(largo, fine, len(P))[:, None] / 2
     Q = [*(P + N * w), *(P - N * w)[::-1]]
-    return f'<path fill="{LEGNO}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in Q) + 'z"/>'
+    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in Q) + 'z"/>'
 
-def finisci(s, base, x0, x1, rami):
+def finisci(s, base, x0, x1, a_mano=""):
     dati = costruisci(s, base, K, segni_foglia, None, (6, "#6C8438"), (9, LEGNO), davanti=1, primaFoglie=1, sparse=1)
-    # i rami nascosti stanno sotto al legno che si vede
-    dati["tronco"] = "".join(ramo(*r) for r in rami) + legno(s.R.img, x0, x1)
+    dati["tronco"] = a_mano or legno(s.R.img, x0, x1)
     return dati
 
 # ---------- piantina ----------
@@ -110,7 +115,7 @@ ciuffo(s, P, (900, 1040), folto=False, dati="""
 912,1035 1210,1055 66 M-
 912,1105 1125,1262 60 C-
 """)
-piantina = finisci(s, (200, 884), 60, 390, [])
+piantina = finisci(s, (200, 884), 60, 390)
 
 # ---------- adulta ----------
 s = Stadio(SRC, "adulta"); A, B, C, D = (420, 300, 4), (630, 440, 5), (400, 535, 5), (685, 640, 5)
@@ -172,9 +177,20 @@ ciuffo(s, D, (270, 340), """
 470,400 780,570 68 S-
 310,340 620,630 82 M+
 """)
-adulta = finisci(s, (642, 884), 500, 890, [
-    ([(545, 455), (560, 425), (600, 405)], 14, 7), ([(628, 440), (612, 418), (600, 405)], 12, 7),
-    ([(690, 585), (715, 560), (738, 524)], 12, 7), ([(545, 650), (527, 625)], 12, 7), ([(716, 735), (739, 708)], 11, 7)])
+adulta = finisci(s, (642, 884), 500, 890, "".join([
+        ramo(LEGNO, '597,480 580,468 555,466 538,455 527,440 530,420', 20, 9),
+        ramo(LEGNO, '606,480 614,460 632,450 652,440 662,420', 20, 9),
+        ramo(LEGNO, '570,464 572,450 566,438 565,420', 9, 6),
+        ramo(LEGNO, '660,590 680,595 702,586 716,570 728,545 738,524', 18, 7),
+        ramo(LEGNO, '592,655 570,658 548,652 532,640 527,625', 18, 8),
+        ramo(LEGNO, '552,652 542,638 527,625', 9, 6),
+        ramo(LEGNO, '706,752 716,732 728,722 739,708', 14, 7),
+        ramo(LEGNO, '718,732 736,730 752,718', 9, 5),
+        forma(LEGNO, '564,884 564,884 576,866 583,852 583,838 586,818 596,797 615,781 640,770 653,760 656,748 648,737 628,725 605,709 587,690 578,668 577,648 582,626 594,608 614,590 630,576 636,562 635,550 624,536 607,520 594,500 590,485 589,470 602,462 615,470 614,488 620,502 636,517 656,530 669,546 674,561 672,576 661,592 644,607 631,622 626,638 628,656 638,672 656,686 680,698 700,712 714,729 723,748 725,763 720,780 708,797 690,812 678,825 676,837 682,852 695,866 710,878 720,884 720,884 642,884'),
+        forma(OMBRA, '634,884 634,884 631,858 636,838 648,822 668,804 692,790 709,774 714,754 708,730 718,736 724,750 725,763 720,780 708,797 690,812 678,825 676,837 682,852 695,866 710,878 720,884 720,884'),
+        forma(OMBRA, '631,622 620,634 614,650 616,668 626,683 646,695 668,701 678,702 662,692 640,678 628,656 626,638'),
+        forma(OMBRA, '664,540 674,561 672,576 661,592 646,606 657,588 664,572 666,556'),
+    ]))
 
 # ---------- rigogliosa ----------
 s = Stadio(SRC, "rigogliosa"); A, B, C, D, E, F = (905, 135, 3), (1220, 290, 4), (915, 395, 4), (1265, 505, 4), (895, 575, 4), (1260, 705, 4)
@@ -301,10 +317,22 @@ ciuffo(s, F, (400, 240), """
 345,238 125,305 62 C+
 372,242 590,360 62 C+
 """)
-rigogliosa = finisci(s, (1227, 884), 890, 1520, [
-    ([(1142, 292), (1143, 250), (1143, 225)], 16, 9), ([(1075, 315), (1055, 300), (1045, 295)], 13, 8),
-    ([(1143, 310), (1145, 250)], 14, 9), ([(1305, 440), (1327, 415), (1328, 373)], 13, 8),
-    ([(1090, 520), (1060, 490), (1068, 478)], 13, 8), ([(1358, 640), (1370, 615), (1370, 580)], 11, 7),
-    ([(1088, 685), (1055, 655), (1039, 635)], 13, 8), ([(1308, 810), (1345, 785), (1360, 765)], 11, 7)])
+rigogliosa = finisci(s, (1227, 884), 890, 1520, "".join([
+        ramo(OMBRA, '1143,300 1143,270 1143,245 1143,225', 30, 10),
+        ramo(OMBRA, '1140,318 1118,323 1095,322 1075,314 1058,300 1045,295', 20, 9),
+        ramo(OMBRA, '1225,445 1250,436 1283,447 1305,441 1322,420 1328,373', 24, 8),
+        ramo(OMBRA, '1180,538 1148,533 1118,538 1093,533 1076,515 1068,478', 24, 8),
+        ramo(OMBRA, '1293,648 1320,649 1345,644 1364,630 1372,608 1370,580', 22, 8),
+        ramo(OMBRA, '1170,712 1138,709 1110,700 1086,690 1062,673 1045,653 1039,635', 24, 8),
+        ramo(OMBRA, '1115,697 1113,678 1105,660', 10, 6),
+        ramo(OMBRA, '1262,825 1288,809 1316,800 1342,785 1360,765', 24, 8),
+        forma(LEGNO, '1127,882 1127,882 1138,872 1151,863 1157,853 1154,841 1144,829 1134,815 1128,799 1126,780 1128,762 1134,745 1144,730 1157,716 1172,702 1190,690 1209,679 1223,667 1229,651 1230,634 1225,616 1214,600 1197,586 1180,570 1166,552 1156,532 1150,511 1150,491 1153,474 1161,456 1175,440 1190,426 1200,413 1200,401 1193,390 1176,379 1152,364 1137,346 1132,332 1132,309 1137,281 1156,281 1151,309 1154,324 1162,336 1177,346 1198,354 1218,364 1234,377 1241,393 1242,410 1240,422 1233,447 1222,465 1212,479 1209,495 1213,513 1223,528 1237,544 1254,558 1274,572 1289,586 1297,602 1303,614 1310,628 1312,638 1309,651 1302,670 1290,690 1273,710 1254,726 1235,740 1226,754 1223,771 1228,787 1240,801 1259,812 1272,820 1282,831 1296,847 1313,867 1325,882 1325,882 1222,882'),
+        forma(OMBRA, '1137,281 1156,281 1151,309 1154,324 1162,336 1177,346 1198,354 1218,364 1234,377 1241,393 1242,405 1222,402 1198,398 1193,390 1176,379 1152,364 1137,346 1132,332 1132,309'),
+        forma(OMBRA, '1260,882 1260,882 1256,855 1243,831 1222,812 1202,797 1192,780 1190,760 1197,739 1212,721 1237,704 1265,684 1285,659 1295,634 1296,612 1303,614 1310,628 1312,638 1309,651 1302,670 1290,690 1273,710 1254,726 1235,740 1226,754 1223,771 1228,787 1240,801 1259,812 1272,820 1282,831 1296,847 1313,867 1325,882 1325,882'),
+        forma(OMBRA, '1127,882 1127,882 1138,872 1151,863 1157,853 1154,841 1142,822 1163,826 1184,842 1192,859 1191,873 1188,882 1188,882'),
+        forma(OMBRA, '1240,424 1233,447 1222,465 1212,479 1209,495 1213,513 1223,528 1232,538 1215,530 1198,516 1190,498 1190,480 1200,463 1215,448 1227,427'),
+        forma(OMBRA, '1221,540 1237,544 1254,558 1274,572 1289,586 1297,602 1298,610 1286,598 1268,592 1258,581 1256,568 1240,555'),
+        forma(OMBRA, '1220,605 1236,608 1246,621 1246,639 1237,651 1227,657 1230,634 1226,616'),
+    ]))
 
 scrivi("OLM", "strumenti/piante/olmo.py", piantina=piantina, adulta=adulta, rigogliosa=rigogliosa)
