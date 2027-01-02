@@ -31,7 +31,7 @@
   --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#e8e8e4; --line-leaf:#d5e6c6;
   --leaf:#2f9e55; --leaf-dark:#1f7a44; --leaf-shadow:#18603a;
   --water:#1e90ff; --water-dark:#1570cc; --water-bg:#e4f1ff;
-  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1;
+  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1; --wine:#842c42; --wine-bg:#f7e3e8;
   --bad:#e5484d; --bad-dark:#b9363a; --bad-bg:#fde8e8;
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
@@ -51,7 +51,7 @@
   --note:#fff1a8; --note-2:#f8de73; --note-edge:#e7c653; --note-bar:#e39a14; --note-ink:#5a4410; --note-ink-2:#7a5a0e; --note-ink-3:#9a7a2a;
   --challenge:#e4483e; --challenge-dark:#b8342c; --missions:#8a5cc8; --missions-dark:#6a43a0; --review:#2b86c9; --review-dark:#1d6399;
   --new:#8e44ad; --paper:#f6f3ea; --paper-line:#e5e2d8;
-  --off-bg:#f2f2f0; --off-line:#d6d6d1; --off-ink:#9c9c98; --off-ink-2:#8a8a86; --neutral-ink:#6b6b66;
+  --off-bg:#f2f2f0; --off-line:#d6d6d1; --off-ink:#9c9c98; --off-ink-2:#8a8a86;
 }
 /* Testo: una scala sola. xs 12 didascalie e chip · s 14 testo piccolo · m 15 testo normale · l 18 titoletti
    xl 22 titoli · 2xl 28 titoli grandi · 3xl 34 titoli di schermata · 4xl 44 e 5xl 64 numeri grandi.
@@ -246,7 +246,7 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 .tag.ready{background:var(--leaf);color:#fff}
 .tag.study{background:var(--surface-2);color:var(--ink-2)}
 .tag.planted{background:var(--water-bg);color:var(--water)}
-.tag.have{background:var(--bg);color:var(--neutral-ink);border:2px solid var(--off-line);padding:1px 6px}
+.tag.have{background:var(--wine-bg);color:var(--wine)}
 
 /* ---- Serra ---- */
 .sec{padding:var(--s-5) var(--s-4) 0}
