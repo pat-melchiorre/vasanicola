@@ -44,7 +44,7 @@ function polGain(kind, base){
 // Il toast non dà numeri: dice a parole quanto ha aiutato
 const polSay = add => add >= 20 ? "Le piante gradiscono: il pollice verde fa un bel salto"
   : add >= 10 ? "Il pollice si colora un po’. Le piante annuiscono"
-  : "Il pollice sale di un’unghia. Ancora la stessa cura: le piante applaudono per educazione";
+  : "Bis non richiesto. Il pollice sale, ma di malavoglia";
 function polCare(kind, g){
   const P = pol(); if (P.care >= POL_CARE_MAX || g.dead) return;
   let base = 0;
