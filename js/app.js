@@ -803,7 +803,7 @@ function showItem(){
   const z = zoneOf(L.step);
   const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
   const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
-    ? `<div class="qstage" aria-hidden="true"><div>${plantSVG(it.plant, 140)}</div></div>` : `<div class="qspace"></div>`;
+    ? plantScene(it.plant, it.q, L.step.zone) : `<div class="qspace"></div>`;
   // In alto: quante risposte giuste di fila; da 3 in su accanto compare "x2" (le gocce invece si scoprono a fine lezione)
   const streak = streakPill();
 
@@ -812,6 +812,7 @@ function showItem(){
     <div class="lfoot"><button class="btn" id="check" disabled>Controlla</button></div></section>
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
+  dressScene(app);
   document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; toNode(from); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
