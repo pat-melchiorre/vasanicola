@@ -31,7 +31,7 @@
   --bg:#ffffff; --surface:#f1f8e9; --surface-2:#e3f1d3; --ink:#173b26; --ink-2:#4d6b57; --line:#e8e8e4; --line-leaf:#d5e6c6;
   --leaf:#2f9e55; --leaf-dark:#1f7a44; --leaf-shadow:#18603a;
   --water:#1e90ff; --water-dark:#1570cc; --water-bg:#e4f1ff;
-  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1; --sun-ink:#855d00;
+  --sun:#ffbf1f; --sun-dark:#d99a00; --sun-bg:#fff4d1;
   --bad:#e5484d; --bad-dark:#b9363a; --bad-bg:#fde8e8;
   --dry:#b5832f; --dry-bg:#f7ead2;
   --soak:#0f7f7c; --soak-bg:#d8f2ef;
@@ -51,7 +51,7 @@
   --note:#fff1a8; --note-2:#f8de73; --note-edge:#e7c653; --note-bar:#e39a14; --note-ink:#5a4410; --note-ink-2:#7a5a0e; --note-ink-3:#9a7a2a;
   --challenge:#e4483e; --challenge-dark:#b8342c; --missions:#8a5cc8; --missions-dark:#6a43a0; --review:#2b86c9; --review-dark:#1d6399;
   --new:#8e44ad; --paper:#f6f3ea; --paper-line:#e5e2d8;
-  --off-bg:#f2f2f0; --off-line:#d6d6d1; --off-ink:#9c9c98; --off-ink-2:#8a8a86;
+  --off-bg:#f2f2f0; --off-line:#d6d6d1; --off-ink:#9c9c98; --off-ink-2:#8a8a86; --neutral-ink:#6b6b66;
 }
 /* Testo: una scala sola. xs 12 didascalie e chip · s 14 testo piccolo · m 15 testo normale · l 18 titoletti
    xl 22 titoli · 2xl 28 titoli grandi · 3xl 34 titoli di schermata · 4xl 44 e 5xl 64 numeri grandi.
@@ -93,7 +93,7 @@ h1,h2,h3{font-family:var(--display);font-weight:var(--fw-bold);margin:0;letter-s
 .top::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:var(--z-bar)}
 .brand{display:flex;align-items:center;gap:var(--s-2)}
 .brand b{font-family:var(--display);font-weight:var(--fw-heavy);font-size:var(--fs-xl);color:var(--leaf-dark);letter-spacing:.01em}
-.pill{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3);border-radius:var(--r-pill);font-weight:var(--fw-bold);font-size:var(--fs-m)}
+.pill{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3);border-radius:var(--r-pill);font-weight:var(--fw-semi);font-size:var(--fs-m)}
 .pill.water{background:var(--water-bg);color:var(--water)}
 .pill.sun{background:var(--sun-bg);color:var(--sun-dark)}
 .pill svg{width:18px;height:18px}
@@ -242,11 +242,11 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 /* Barra del livello piena: si allarga di poco e un alone verde si irradia e svanisce (--halo: quanto si allarga) */
 @keyframes barDone{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--leaf) 60%, transparent)}35%{transform:scale(1.03,1.2)}
   100%{box-shadow:0 0 var(--halo,14px) calc(var(--halo,14px) / 2) color-mix(in srgb, var(--leaf) 0%, transparent)}}
-.tag{font-size:var(--fs-xs);font-weight:var(--fw-heavy);padding:3px var(--s-2);border-radius:var(--r-pill);white-space:nowrap}
+.tag{font-size:var(--fs-xs);font-weight:var(--fw-semi);padding:3px var(--s-2);border-radius:var(--r-pill);white-space:nowrap}
 .tag.ready{background:var(--leaf);color:#fff}
 .tag.study{background:var(--surface-2);color:var(--ink-2)}
 .tag.planted{background:var(--water-bg);color:var(--water)}
-.tag.have{background:var(--sun-bg);color:var(--sun-ink)}
+.tag.have{background:var(--bg);color:var(--neutral-ink);border:2px solid var(--off-line);padding:1px 6px}
 
 /* ---- Serra ---- */
 .sec{padding:var(--s-5) var(--s-4) 0}
@@ -411,7 +411,7 @@ main{flex:1;padding:0 0 118px}   /* il posto del menu; il margine di sicurezza i
 .nbsep.secsep{margin:var(--sep-gap) 0}   /* fuori dall'erbario non c'è il gap di colonna: distanza piena */
 .secsep + .shoph{margin-top:0}
 /* ---- Livelli ---- */
-button.pill{border:0;font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-m);cursor:pointer}
+button.pill{border:0;font:inherit;font-weight:var(--fw-semi);font-size:var(--fs-m);cursor:pointer}
 .lvbar{height:14px}
 /* ---- Barra in alto ---- */
 .top{gap:var(--s-2)}
@@ -1647,7 +1647,7 @@ button.prow:active{background:var(--surface)}
 .rfam b{display:block;color:#8a5d12;margin-bottom:var(--s-1)}
 .rfam span{font-size:var(--fs-s);color:var(--ink-2)}
 /* Erbario: famiglie delle ricerche */
-.fbadge{align-self:flex-start;margin-top:var(--s-1);font-size:var(--fs-xs);font-weight:var(--fw-bold);font-family:inherit;padding:3px var(--s-3);border-radius:var(--r-pill);background:#fdf3dc;color:#8a5d12}
+.fbadge{align-self:flex-start;margin-top:var(--s-1);font-size:var(--fs-xs);font-weight:var(--fw-semi);font-family:inherit;padding:3px var(--s-3);border-radius:var(--r-pill);background:#fdf3dc;color:#8a5d12}
 .nbmys .nbart{display:flex;align-items:center;justify-content:center}
 .nbmys .nbart span{font-family:var(--display);font-size:var(--fs-4xl);color:var(--ink-2);opacity:.35}
 
@@ -1740,7 +1740,7 @@ button.prow:active{background:var(--surface)}
 .pmtop h2{margin:var(--s-2) 0 0}
 .pmhero{display:grid;place-items:center;min-height:110px}
 .pmsub{margin:0;color:var(--ink-2);text-wrap:balance}
-.pmchip{display:inline-block;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-heavy)}
+.pmchip{display:inline-block;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--leaf-dark);font-size:var(--fs-xs);font-weight:var(--fw-semi)}
 .pmtime{display:inline-flex;align-items:center;gap:var(--s-2)}
 .pmtime svg{flex:none}
 /* una riga con icona: bianca col bordo grigio; .off = non disponibile, come la Ricerca chiusa nelle Missioni */
