@@ -60,7 +60,7 @@ function renderMie(){
   mieView = "main";
   const due = all.filter(mieDue), ok = all.filter(m => !mieDue(m)).sort((a, b) => a.next - b.next);
   const addBtn = `<button class="btn mfootbtn" data-mie="add">${ICON.plus}Aggiungi una pianta</button>`, archBtn = arch.length ? `<button class="btn ghost" data-mie="arch">Archiviate (${arch.length})</button>` : "";
-  return `<section class="sec${all.length ? "" : " mempty"}"><div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
+  return `<section class="sec${all.length ? " mlist" : " mempty"}"><div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
     ${all.length ? group("Da controllare oggi", due) + group("A posto", ok)
       : `<div class="mdrop">${ILL.vuoto}<p>Ancora nessuna pianta. O non ne hai, o le stai nascondendo.</p>${addBtn}</div>`}
     ${all.length ? addBtn : ""}
@@ -99,7 +99,7 @@ function mieWizard(){
   } else if (step === 1) {
     body = `<div><label class="kind" for="mo">Come si chiama?</label><input class="field" id="mo" maxlength="30" autocomplete="off" value="${esc(d.name || "")}"></div>${mieChips("Che tipo è?", "kind")}`;
   } else if (step === 2) {
-    body = `<div class="mart">${mieArt(d, 130)}<p class="knote">${esc(d.name)}</p></div><div><label class="kind" for="mnick">Soprannome (facoltativo)</label><input class="field" id="mnick" maxlength="20" autocomplete="off" value="${esc(d.nick || "")}"></div>${mieChips("Stadio", "stage")}`;
+    body = `<div class="mart">${mieArt(d, 130)}<p class="knote">${esc(d.name)}</p></div><div><label class="kind" for="mnick">Soprannome (facoltativo)</label><input class="field" id="mnick" maxlength="20" autocomplete="off" value="${esc(d.nick || "")}"></div>${mieChips("Stadio", "stage")}${wiz.id ? `<div class="macts"><button class="btn small ghost" data-mie="archive" data-id="${wiz.id}">Archivia pianta</button></div>` : ""}`;
   } else if (step === 3) {
     body = mieChips("Materiale", "mat") + mieChips("Diametro", "size") + mieChips("Foro sotto", "hole") + mieChips("Terriccio", "soil");
   } else {
@@ -134,9 +134,10 @@ function mieSave(){
 
 /* --- Controllo della terra e acqua: pannelli dal basso --- */
 function mieOpen(m){
-  modal(`<div class="mart">${mieArt(m, 110)}<h2>${esc(mieName(m))}</h2><p class="pnote">${esc(m.name)}, ${m.place === "fuori" ? "fuori" : "in casa"}. ${mieLabel("mat", m.mat)}, ${mieLabel("size", m.size).toLowerCase()}.<br>${mieSince(m)}.</p><p><b>Infila un dito nella terra. Com’è?</b></p></div>
+  modal(`<div class="mart">${mieArt(m, 110)}<h2>${esc(mieName(m))}</h2><p class="pnote">${esc(m.name)}, ${m.place === "fuori" ? "fuori" : "in casa"}. ${mieLabel("mat", m.mat)}, ${mieLabel("size", m.size).toLowerCase()}.<br>${mieSince(m)}.</p></div>
+    <p class="footq">Infila un dito nella terra. Com’è?</p>
     <button class="btn water" data-mie="dry" data-id="${m.id}">Asciutta, annaffio</button><button class="btn outline" data-mie="damp" data-id="${m.id}">Ancora umida</button>
-    <div class="macts"><button class="btn small ghost" data-mie="edit" data-id="${m.id}">Modifica</button><button class="btn small ghost" data-mie="archive" data-id="${m.id}">Archivia</button></div>`);
+    <div class="macts"><button class="btn small ghost" data-mie="edit" data-id="${m.id}">Modifica</button></div>`);
 }
 const mieAsk = m => modal(`<h2>Quanta acqua?</h2><p class="pnote">Sii sincero, ${esc(mieName(m))} non può smentirti.</p>${[["poca","Poca"],["giusta","Giusta: esce un filo dal foro"],["troppa","Troppa: l’acqua ristagna"]].map(([v, t]) => `<button class="btn outline" data-mie="water" data-v="${v}" data-id="${m.id}">${t}</button>`).join("")}`);
 const mieIn = n => n === 1 ? "domani" : `tra ${n} giorni`;
@@ -163,7 +164,7 @@ document.addEventListener("click", e => {
   if (a === "dry" || a === "damp") { shut(); return mieSoil(m, a === "dry"); }
   if (a === "water") { shut(); return mieWater(m, t.dataset.v); }
   if (a === "edit") { shut(); return mieStart(m); }
-  if (a === "archive") { shut(); m.archived = true; save(); render(); return toast(`${mieName(m)} è in archivio.`); }
+  if (a === "archive") { m.archived = true; save(); mieClose(); return toast(`${mieName(m)} è in archivio.`); }
   if (a === "restore") { delete m.archived; m.next = mieToday(); if (!mieList(true).length) mieView = "main"; save(); return render(); }
   if (a === "delete") return ask("Eliminare per sempre?", `${esc(mieName(m))} sparisce anche dall’archivio, e non si torna indietro.`, "Elimina", () => { S.mine = S.mine.filter(x => x !== m); save(); render(); }, "Annulla");
   if (!wiz) return;

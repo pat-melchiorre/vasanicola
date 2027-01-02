@@ -1883,7 +1883,11 @@ main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px 
 .mfootbtn svg{width:18px;height:18px}
 .mdrop .mfootbtn{width:auto;margin-top:0;padding-inline:var(--s-5);white-space:nowrap}
 .mfootbtn{margin-top:var(--s-5)}
-.sec > [data-mie="add"]{position:sticky;bottom:calc(var(--tabs-b) + var(--tabs-h) + var(--s-3));z-index:1}   /* si ferma sopra il menu e l'elenco le scorre sotto */
+.sec > [data-mie="add"]{position:sticky;bottom:calc(var(--tabs-b) + var(--tabs-h) + var(--s-3));z-index:1}   /* si ferma sopra il menu e l'elenco gli scorre sotto */
+/* sfumatura in fondo: le schede svaniscono dietro il bottone invece di spuntare tra lui e il menu */
+main:has(> .mlist)::after{content:"";position:fixed;inset:auto 0 0;height:calc(var(--tabs-b) + var(--tabs-h) + var(--s-3) + var(--s-16));background:linear-gradient(transparent,var(--bg) var(--s-10));pointer-events:none}
+.mlist > [data-mie="arch"]{position:relative;z-index:1}
+.footq{margin:0;text-align:center;font-weight:var(--fw-bold)}
 .macts{display:flex;justify-content:center;gap:var(--s-2);margin-top:var(--s-1)}
 .macts .btn{width:auto}
 .mwiz .lhead h1{flex:1}

@@ -1474,7 +1474,7 @@ function modal(html, opt = {}){
     m.addEventListener("focusout", () => [80, 400].forEach(t => setTimeout(fit, t))); };
   m._fit(); m.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><button class="grab" data-close="1" aria-label="Chiudi"></button><div class="mbody">${html}</div><div class="mfoot"></div></div>`;
   // Regola: i bottoni finali (le CTA) stanno sempre visibili in fondo, fuori dalla parte che scorre
-  const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
+  const body = m.querySelector(".mbody"), foot = m.querySelector(".mfoot"), isCta = el => el.matches?.("button.btn, .footq") || (el.children?.length && [...el.children].every(c => c.matches("button.btn")));
   const ctas = []; for (let el = body.lastElementChild; el && isCta(el); el = el.previousElementSibling) ctas.unshift(el);
   ctas.forEach(el => foot.appendChild(el)); if (!ctas.length) foot.remove(); document.body.appendChild(m); m.addEventListener("click", e => {
     if (e.target === m || e.target.closest("[data-close]")) return m.cancel();
