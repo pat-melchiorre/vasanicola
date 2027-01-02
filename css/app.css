@@ -1417,7 +1417,7 @@ main.pagein{animation:pageFade var(--t-base) ease-out}
 @keyframes pageFade{from{opacity:0}}
 
 /* navbar bianca, solo icone (il nome resta nell'aria-label per gli screen reader) */
-.tabs button svg{width:36px;height:36px}
+.tabs button svg{width:32px;height:32px}
 
 /* ---- Navbar: un po' più alta e con gli angoli molto arrotondati, come Finch ---- */
 .tabs{border-radius:34px;padding:var(--tpad)}
@@ -1872,6 +1872,11 @@ button.prow:active{background:var(--surface)}
 .mcol,.mbodyw,.mfoot-w{display:flex;flex-direction:column;gap:var(--s-3)}
 .mgroup{margin-top:var(--s-5)}
 .mrow{width:100%;text-align:left}
+main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px + var(--s-2))}   /* il riquadro arriva fin sopra il menu */
+.mempty{flex:1;display:flex;flex-direction:column}
+.mdrop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);margin-top:var(--s-4);padding:var(--s-5);border:2px dashed var(--line);border-radius:var(--r-l)}
+.mdropart{filter:grayscale(1);opacity:.45}
+.mdrop .mfootbtn{width:auto;padding-inline:var(--s-6)}
 .mfootbtn{margin-top:var(--s-5)}
 .macts{display:flex;justify-content:center;gap:var(--s-2);margin-top:var(--s-1)}
 .macts .btn{width:auto}
