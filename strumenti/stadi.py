@@ -26,6 +26,19 @@ def liscia(P, passi=8):
             out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
     return np.array(out)
 
+def forma(colore, punti):
+    """un pezzo di legno ripassato a mano: linea morbida chiusa per i punti "x,y"; un punto scritto due volte fa spigolo"""
+    P = np.array([t.split(",") for t in punti.split()], float)
+    C = liscia(P, 6).reshape(len(P), 6, 2)[(P != np.roll(P, -1, 0)).any(1)]     # tra due punti uguali niente ricciolo
+    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in C.reshape(-1, 2)[::2]) + 'z"/>'
+
+def ramo(colore, punti, largo, fine):
+    """un ramo: la sua linea di mezzo, largo dove nasce e sottile in cima"""
+    P = linea(punti, 20); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
+    w = np.linspace(largo, fine, len(P))[:, None] / 2
+    Q = [*(P + N * w), *(P - N * w)[::-1]]
+    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in Q) + 'z"/>'
+
 class Stadio:
     def __init__(s, immagine, nome):
         s.nome = nome; s.R = Ricalco(immagine); s.foglie = []; s.fiori = []

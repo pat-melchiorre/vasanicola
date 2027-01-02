@@ -93,8 +93,11 @@ function weedsAt(i, off){
 
 // Disegno: viewBox 40x40, base a y 36. Lo stadio decide quanti elementi e se c'è il fiore.
 function weedSVG(sp, st){
-  const { c, d } = sp, n = st + 1;
-  let g = `<ellipse cx="20" cy="36.5" rx="${6 + st * 3}" ry="2" fill="#6b4a2e" opacity=".22"/>`;
+  const { c, d } = sp, n = st + 1, k = [1.7, 1.3, 1][st];
+  const ombra = rx => `<ellipse cx="20" cy="36.5" rx="${rx}" ry="2" fill="#6b4a2e" opacity=".22"/>`;
+  const art = WEED_ART[sp.name];   // ricalcata dai disegni di Pat (js/erbacce.js); le altre sono ancora disegnate qui sotto
+  if (art) return `<svg viewBox="0 0 40 40" aria-hidden="true">${ombra((6 + st * 3) * k)}${art[st]}</svg>`;
+  let g = ombra(6 + st * 3);
   if (sp.look === "clover") {
     const tufts = [[20, 22, 0], [13, 26, -18], [27, 25, 18]].slice(0, n);
     tufts.forEach(([x, y, r]) => {
@@ -143,7 +146,6 @@ function weedSVG(sp, st){
     if (st === 2) g += `<path d="M20 36Q21 22 22 10" stroke="${d}" stroke-width="1.3" fill="none"/>${[0, 1, 2, 3].map(k => `<ellipse cx="${22.3 + (k % 2 ? 1.6 : -1.6) * 0.6}" cy="${11 + k * 2.6}" rx="1.2" ry="2.2" transform="rotate(${k % 2 ? 25 : -25} 22 ${11 + k * 2.6})" fill="${sp.flower}"/>`).join("")}`;
   }
   // gli stadi giovani hanno pochi elementi: li ingrandisco tenendoli appoggiati alla base, così si vedono anche da germogli
-  const k = [1.7, 1.3, 1][st];
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><g transform="translate(20 36) scale(${k}) translate(-20 -36)">${g}</g></svg>`;
 }
 

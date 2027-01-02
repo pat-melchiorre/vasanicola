@@ -5,7 +5,7 @@ coperte sono la stessa foglia intera. Il tronco della piantina si ricava dal col
 tratti dalle chiome, sono ripassati a mano con linee continue. Niente vaso."""
 import sys; sys.path.insert(0, 'strumenti')
 import numpy as np, cv2
-from stadi import Stadio, foglia, costruisci, scrivi, sagoma, liscia, linea
+from stadi import Stadio, foglia, costruisci, scrivi, sagoma, forma, ramo
 
 SRC = sys.argv[1]
 K = .108
@@ -72,19 +72,6 @@ def legno(img, x0, x1):
             d += "M%g %g" % tuple(M[-1]) + "".join("Q%g %g %g %g" % (*p, *q) for p, q in zip(P, M)) + "z"
         return f'<path fill="{colore}" d="{d}"/>'
     return path(marrone, 60, LEGNO) + path(scuro, 150, OMBRA)
-
-def forma(colore, punti):
-    """un pezzo di legno ripassato a mano: linea morbida chiusa per i punti "x,y"; un punto scritto due volte fa spigolo"""
-    P = np.array([t.split(",") for t in punti.split()], float)
-    C = liscia(P, 6).reshape(len(P), 6, 2)[(P != np.roll(P, -1, 0)).any(1)]     # tra due punti uguali niente ricciolo
-    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in C.reshape(-1, 2)[::2]) + 'z"/>'
-
-def ramo(colore, punti, largo, fine):
-    """un ramo: la sua linea di mezzo, largo dove nasce e sottile in cima"""
-    P = linea(punti, 20); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
-    w = np.linspace(largo, fine, len(P))[:, None] / 2
-    Q = [*(P + N * w), *(P - N * w)[::-1]]
-    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in Q) + 'z"/>'
 
 def finisci(s, base, x0, x1, a_mano=""):
     dati = costruisci(s, base, K, segni_foglia, None, (6, "#6C8438"), (9, LEGNO), davanti=1, primaFoglie=1, sparse=1)
