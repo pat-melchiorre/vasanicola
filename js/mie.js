@@ -69,9 +69,9 @@ function renderMie(){
 
 /* --- Inserimento: quattro passi a tutta pagina --- */
 const MIE_STEPS = ["Che pianta è?", "Parlami di lei", "Il suo vaso", "Dove sta"];
-const mieChips = (label, k) => `<div><div class="kind" id="k-${k}">${label}</div><div class="mchips" role="group" aria-labelledby="k-${k}">${MIE[k].map(([v, t]) => `<button class="btn small${wiz.d[k] === v ? "" : " outline"}" data-mie="chip" data-k="${k}" data-v="${v}" aria-pressed="${wiz.d[k] === v}">${t}</button>`).join("")}</div></div>`;
+const mieChips = (label, k) => `<div><div class="kind" id="k-${k}">${label}</div><div class="mchips" role="group" aria-labelledby="k-${k}">${MIE[k].map(([v, t]) => `<button class="btn small ${wiz.d[k] === v ? "msel" : "outline"}" data-mie="chip" data-k="${k}" data-v="${v}" aria-pressed="${wiz.d[k] === v}">${t}</button>`).join("")}</div></div>`;
 // L'età: quattro riquadri in fila con il disegno dello stadio, quello scelto è giallo
-const mieAges = () => `<div><div class="kind" id="k-stage">Età</div><div class="mages" role="group" aria-labelledby="k-stage">${MIE.stage.map(([v, t]) => `<button class="btn ${wiz.d.stage === v ? "sun" : "outline"}" data-mie="chip" data-k="stage" data-v="${v}" aria-pressed="${wiz.d.stage === v}">${ILL["eta" + t]}<span>${t}</span></button>`).join("")}</div></div>`;
+const mieAges = () => `<div><div class="kind" id="k-stage">Età</div><div class="mages" role="group" aria-labelledby="k-stage">${MIE.stage.map(([v, t]) => `<button class="btn ${wiz.d.stage === v ? "msel" : "outline"}" data-mie="chip" data-k="stage" data-v="${v}" aria-pressed="${wiz.d.stage === v}">${ILL["eta" + t]}<span>${t}</span></button>`).join("")}</div></div>`;
 // I campi della pianta: l'inserimento li divide in passi, la modifica li mette tutti in una pagina
 const mieAbout = d => `<div class="mart">${mieArt(d, 130)}<p class="knote">${esc(d.name)}</p>${wiz.id ? `<button class="btn small ghost" data-mie="species">Cambia pianta</button>` : ""}</div><div><label class="kind" for="mnick">Soprannome (facoltativo)</label><input class="field" id="mnick" maxlength="20" autocomplete="off" value="${esc(d.nick || "")}"></div>${mieAges()}`;
 const miePot = () => mieChips("Materiale", "mat") + mieChips("Diametro", "size") + mieChips("Foro sotto", "hole") + mieChips("Terriccio", "soil");
@@ -79,7 +79,7 @@ const mieSpot = () => mieChips("Posizione", "place") + mieChips("Luce", "light")
 const mieHead = title => `<div class="lhead"><h1>${title}</h1><button data-mie="close" aria-label="Chiudi">${ICON.x}</button></div>`;
 function mieEdit(){
   app.innerHTML = `<section class="lesson mwiz">${mieHead("Modifica")}<div class="mbodyw">${mieAbout(wiz.d)}${miePot()}${mieSpot()}</div>
-    <div class="lfoot mfoot-w mends"><button class="btn" data-mie="save">Salva</button><button class="btn bad" data-mie="archive" data-id="${wiz.id}">Archivia pianta</button></div></section>`;
+    <div class="lfoot mfoot-w mends"><button class="btn" data-mie="save">Salva</button><button class="btn ghost mdanger" data-mie="archive" data-id="${wiz.id}">Archivia pianta</button></div></section>`;
 }
 function mieStart(m){
   wiz = m ? { id: m.id, step: 2, d: { ...m, last: null } } : { step: 1, q: "", d: { stage:"adulta", mat:"plastica", size:"m", hole:"si", soil:"universale", place:"dentro", light:"tanta", last:"?" } };
