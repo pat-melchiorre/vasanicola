@@ -1394,7 +1394,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* il riquadro chiaro dietro la voce attiva (un quinto della barra, --W) sta sulla voce --i.
    Quando cambi sezione si comporta come in Finch: il bordo davanti corre fino alla voce nuova e il riquadro si allunga
    sopra le voci in mezzo (--m: la prima voce coperta, --s: quante); poi il bordo dietro lo raggiunge e torna largo una voce. */
-.tabs{--tpad:var(--s-2);--W:calc((100% - 2 * var(--tpad)) / var(--n,5))}   /* margine interno del menu e larghezza di una voce */
+.tabs{--tpad:var(--s-2);--W:calc((100% - 2 * var(--tpad)) / 6)}   /* margine interno del menu e larghezza di una voce */
 .tabhl{position:absolute;z-index:0;top:var(--tpad);bottom:var(--tpad);left:calc(var(--tpad) + var(--i) * var(--W));width:var(--W)}
 .tabs.moved .tabhl{animation:tabStretch var(--dur) both}
 /* elastico: il bordo davanti va un filo oltre la voce nuova, quello dietro arriva di slancio e la supera,

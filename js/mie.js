@@ -31,7 +31,6 @@ const mieToday = () => localDay(now());
 const mieList = (arch = false) => (S.mine || []).filter(m => !!m.archived === arch);
 const mieDue = m => !m.archived && m.next <= mieToday();
 const mieName = m => m.nick || m.name;
-const mieReady = () => S.tutorialPlanted && !S.tut;   // si apre finito il tutorial
 
 // Il disegno: quello dell'app se la pianta ce l'ha, altrimenti vaso, terra e una piantina qualunque
 const MIE_STAGE = { seme:"seme", germoglio:"germoglio", giovane:"piantina", adulta:"adulta" };
