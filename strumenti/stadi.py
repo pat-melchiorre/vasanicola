@@ -48,6 +48,10 @@ def foglia(s, contorno, gambo, dietro=False, **altro):   # ferma=1: non ruota, s
 def fiore(s, stelo, petali, **altro):
     s.fiori.append(dict(stelo=linea(stelo, 10), petali=petali, **altro))
 
+def piatta(s, forma, colore):
+    """una forma con il colore già deciso: la misura automatica non la tocca"""
+    s.R.forma("f", "", forma); s.R.forme[-1][1] = colore; s.R.fissi.add(id(s.R.forme[-1][2]))
+
 def costruisci(s, base, scala, segni_foglia, testa, gambo, stelo, dopo=None, **altro):
     """segni_foglia(s, foglia, vista, piena, nascosta): i disegni sulla lama (vista: dove si vede; piena: tutta la lama); testa(s, fiore): la corolla; gambo e stelo: (spessore, colore di partenza);
     dopo(s): ritocchi ai colori già misurati; altro: dati in più che l'app legge (es. davanti)"""
