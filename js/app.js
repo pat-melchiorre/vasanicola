@@ -6,7 +6,7 @@ const KEY = "vasanicola.v1";
 // Strumenti per il test (salto dei giorni, emergenza forzata): nascosti sul sito pubblico,
 // visibili aggiungendo ?test all'indirizzo, e sempre visibili fuori da vercel.app (artifact, file locale)
 const DEV = new URLSearchParams(location.search).has("test") || !/vercel\.app$/.test(location.hostname);
-const fresh = () => ({ ver:2, onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], knowledge:{}, named:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
+const fresh = () => ({ ver:2, onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], mine:[], knowledge:{}, named:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
 let S = hydrate((() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })());
 // Un salvataggio (del telefono o dell'account online) con tutto quello che serve, portato alla versione di adesso.
 // Fino alla 1 una pianta si conosceva in 3 risposte e una casella aveva una lezione per tema: nessuno perde niente, chi conosceva
@@ -480,7 +480,8 @@ function topbar(){
 }
 // Navbar in basso, stile Finch: una pillola bianca che galleggia, solo icone, e un riquadro chiaro dietro la sezione attiva
 // che scivola da una voce all'altra quando cambi sezione.
-const TABS = ["path", "serra", "erbario", "negozio", "profilo"];
+const TABS = ["path", "serra", "erbario", "negozio", "mie", "profilo"];
+const tabsNow = () => TABS.filter(x => x !== "mie" || mieReady());   // "Le mie piante" arriva dopo il tutorial
 let navFrom = null;   // sezione da cui arrivi: serve per far scivolare il riquadro e la pagina dal lato giusto
 // Gli scarti dell'effetto elastico (in px) e la durata. La durata cresce poco con la distanza (da .24s per la voce
 // accanto a .33s per quella in fondo): così più la voce è lontana, più il riquadro corre veloce.
@@ -490,9 +491,9 @@ function navVars(cur, from){
   return `--l1:${px(l1)};--x1:${px(x1)};--l2:${px(l2)};--x2:${px(x2)};--l3:${px(l3)};--x3:${px(x3)};--dur:${(.24 + .03 * (s - 2)).toFixed(2)}s`;
 }
 function tabbar(){
-  const cur = TABS.indexOf(tab), from = navFrom === null ? cur : TABS.indexOf(navFrom);
+  const tabs = tabsNow(), cur = tabs.indexOf(tab), from = navFrom === null ? cur : tabs.indexOf(navFrom);
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${adesivo(icon)}</button>`;
-  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("profilo","Profilo",ILL.me)}</nav>`;
+  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--n:${tabs.length};--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${mieReady() ? t("mie","Le mie piante",ILL.mine, mieList().some(mieDue)) : ""}${t("profilo","Profilo",ILL.me)}</nav>`;
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleRich(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); ricTick(); save();
@@ -500,6 +501,7 @@ function render(){
   if (cheers.length && S.onboarded) { const list = cheers; cheers = []; list.forEach((m, k) => setTimeout(() => toast(m), 300 + k * 150)); }
   if (lvToast && S.onboarded) { const msg = lvToast; lvToast = ""; setTimeout(() => toast(msg, true), 300); }
   if (!S.onboarded) return renderOnboarding();
+  if (wiz) return;   // mentre inserisci una pianta vera niente ridisegni sotto i piedi (js/mie.js)
   setTimeout(() => missSplash(), cssMs("--t-slow"));   // una missione finita mentre eri in lezione o in sfida: la festa arriva adesso (js/missioni.js)
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
@@ -508,7 +510,7 @@ function render(){
     const pot = S.garden.find(g => g.plant === "basilico"); roomArea = pot ? pot.area : placeSpots(roomArea, "basilico").length ? roomArea : basilHome(); }
   // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
   ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
-  const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : tab === "profilo" ? renderProfilo() : renderErbario();
+  const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : tab === "mie" ? renderMie() : tab === "profilo" ? renderProfilo() : renderErbario();
   // La barra in alto (fagiolo, gocce, livello) c'è solo nel Percorso, attaccata all'intestazione della zona
   // cambio di sezione: la pagina nuova entra con una dissolvenza e un piccolo scivolamento dal lato da cui arrivi
   const dir = navFrom && navFrom !== tab ? Math.sign(TABS.indexOf(tab) - TABS.indexOf(navFrom)) : 0;

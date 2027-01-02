@@ -1394,7 +1394,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* il riquadro chiaro dietro la voce attiva (un quinto della barra, --W) sta sulla voce --i.
    Quando cambi sezione si comporta come in Finch: il bordo davanti corre fino alla voce nuova e il riquadro si allunga
    sopra le voci in mezzo (--m: la prima voce coperta, --s: quante); poi il bordo dietro lo raggiunge e torna largo una voce. */
-.tabs{--tpad:var(--s-2);--W:calc((100% - 2 * var(--tpad)) / 5)}   /* margine interno del menu e larghezza di una voce */
+.tabs{--tpad:var(--s-2);--W:calc((100% - 2 * var(--tpad)) / var(--n,5))}   /* margine interno del menu e larghezza di una voce */
 .tabhl{position:absolute;z-index:0;top:var(--tpad);bottom:var(--tpad);left:calc(var(--tpad) + var(--i) * var(--W));width:var(--W)}
 .tabs.moved .tabhl{animation:tabStretch var(--dur) both}
 /* elastico: il bordo davanti va un filo oltre la voce nuova, quello dietro arriva di slancio e la supera,
@@ -1867,3 +1867,23 @@ button.prow:active{background:var(--surface)}
 .pit.note p{flex:none;margin:0;text-align:center;font-size:var(--fs-m);line-height:var(--lh-normal)}
 .pit.note .ptop span:first-child{font-size:var(--fs-xs)}
 .pit.note .pbody{justify-content:center}
+
+/* ---- Le mie piante (js/mie.js): riusa .krow, .lesson, .prog e i bottoni; qui solo la disposizione ---- */
+.mcol,.mbodyw,.mfoot-w{display:flex;flex-direction:column;gap:var(--s-3)}
+.mgroup{margin-top:var(--s-5)}
+.mrow{width:100%;text-align:left}
+.mfootbtn{margin-top:var(--s-5)}
+.macts{display:flex;justify-content:center;gap:var(--s-2);margin-top:var(--s-1)}
+.macts .btn{width:auto}
+.mwiz .lhead h1{flex:1}
+.mstep{display:flex;gap:var(--s-2);margin-bottom:var(--s-5)}
+.mstep .prog i{background:var(--sun)}
+.mbodyw{flex:1;gap:var(--s-4)}
+.mbodyw .field{margin:var(--s-2) 0 0}
+.mbodyw .kind{display:block}
+.mchips{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-2);padding-bottom:var(--depth)}
+.mchips .btn{width:auto}
+.mart{text-align:center}
+.mfoot-w:has(.mback){flex-direction:row-reverse}
+.mfoot-w:has(.mback) .btn:not(.mback){flex:1}
+.mback{width:auto}
