@@ -44,7 +44,7 @@ function polGain(kind, base){
 // Il toast non dà numeri: dice a parole quanto ha aiutato
 const polSay = add => add >= 20 ? "Le piante gradiscono: il pollice verde fa un bel salto"
   : add >= 10 ? "Il pollice si colora un po’. Le piante annuiscono"
-  : "Un pizzico di verde. Sempre la stessa cura? Le piante se ne accorgono";
+  : "Il pollice sale appena: rifare la stessa cura rende sempre un po’ meno";
 function polCare(kind, g){
   const P = pol(); if (P.care >= POL_CARE_MAX || g.dead) return;
   let base = 0;
@@ -56,7 +56,8 @@ function polCare(kind, g){
   P.care += add; P.v += add; save();
   const full = Math.floor(P.v / 100) > before;
   setTimeout(() => { bump("#pPol"); const p = document.getElementById("pPol"); if (p) p.outerHTML = polPill();
-    toast(`${thumbSVG(1, 18)} ${polSay(add)}${full ? ". Tacca piena: c’è una lezione che ti aspetta, niente scuse." : "."}`, true); }, 700);
+    const say = msg => toast(`${thumbSVG(1, 18)} ${msg}`, true);   // due notizie, due toast
+    say(`${polSay(add)}.`); if (full) say("Tacca piena: c’è una lezione che ti aspetta, niente scuse."); }, 700);
 }
 
 // --- disegni ---
