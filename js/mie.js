@@ -18,16 +18,8 @@ const MIE = {
   last:  [["0","Oggi"],["1","Ieri"],["3","Qualche giorno fa"],["8","Una settimana o più"],["?","Non ricordo"]],
   kind:  [["14","Grassa"],["7","Tropicale"],["3","Aromatica"],["4","Da fiore"],["6","Non lo so"]],
 };
-// Età di partenza stimata per stadio, in giorni: da lì in poi si contano quelli passati nel Ricordatorio
-const MIE_AGE = { seme: 0, germoglio: 15, giovane: 90, adulta: 365 };
 const mieAdded = m => m.added ?? localDay(parseInt(m.id.slice(1), 36));   // le prime inserite hanno la data solo dentro l'id
-const mieAge = m => mieToday() - (m.born ?? mieAdded(m) - MIE_AGE[m.stage]);
-const mieLife = m => { const n = mieAge(m); return n < 1 ? "Appena nata" : n === 1 ? "Circa 1 giorno di vita" : `Circa ${n} giorni di vita`; };
-// Quando l'età stimata arriva allo stadio dopo, si chiede: lo stadio lo cambi solo tu
-function mieGrown(m){
-  const next = MIE.stage[MIE.stage.findIndex(o => o[0] === m.stage) + 1];
-  return next && mieAge(m) >= MIE_AGE[next[0]] ? `<p class="pnote">Ormai potrebbe essere nello stadio «${next[1]}». Se è così, aggiornalo da Modifica.</p>` : "";
-}
+const mieSince = m => { const n = mieToday() - mieAdded(m); return n < 1 ? "Aggiunta oggi" : n === 1 ? "Aggiunta ieri" : `Aggiunta ${n} giorni fa`; };
 const mieF = (k, v) => (MIE[k].find(o => o[0] === v) || [])[2] ?? 1;
 const mieLabel = (k, v) => (MIE[k].find(o => o[0] === v) || [])[1] || "";
 
@@ -60,7 +52,7 @@ function mieWhen(m){
   const d = m.next - mieToday();
   return `<span class="tag study">${d === 1 ? "Domani" : `Tra ${d} giorni`}</span>`;
 }
-const mieRow = m => `<button class="krow mrow" data-mie="open" data-id="${m.id}">${mieArt(m, 56)}<span class="t"><b>${esc(mieName(m))}</b><span class="knote">${esc(m.nick ? m.name + ", " : "")}${m.nick ? (m.place === "fuori" ? "fuori" : "in casa") : (m.place === "fuori" ? "Fuori" : "In casa")}</span><span class="knote">${mieLife(m)}</span></span>${mieWhen(m)}</button>`;
+const mieRow = m => `<button class="krow mrow" data-mie="open" data-id="${m.id}">${mieArt(m, 56)}<span class="t"><b>${esc(mieName(m))}</b><span class="knote">${esc(m.nick ? m.name + ", " : "")}${m.nick ? (m.place === "fuori" ? "fuori" : "in casa") : (m.place === "fuori" ? "Fuori" : "In casa")}</span><span class="knote">${mieSince(m)}</span></span>${mieWhen(m)}</button>`;
 function renderMie(){
   const all = mieList(), arch = mieList(true);
   const group = (title, list) => list.length ? `<div class="kind mgroup">${title}</div><div class="mcol">${list.map(mieRow).join("")}</div>` : "";
@@ -130,12 +122,10 @@ function mieClose(){ wiz = null; tab = "mie"; render(); window.scrollTo(0, 0); }
 function mieSave(){
   const { last, kind, ...d } = wiz.d, today = mieToday();
   if (wiz.id) {
-    const m = S.mine.find(x => x.id === wiz.id), before = mieDays(m), age = mieAge(m), was = m.stage; Object.assign(m, d);
-    // cambiato lo stadio: se è cresciuta l'età non scende sotto quella del nuovo; se ti eri sbagliato, si riparte da quello giusto
-    m.born = was === m.stage ? today - age : MIE_AGE[m.stage] > MIE_AGE[was] ? today - Math.max(age, MIE_AGE[m.stage]) : mieAdded(m) - MIE_AGE[m.stage];
+    const m = S.mine.find(x => x.id === wiz.id), before = mieDays(m); Object.assign(m, d);
     if (mieDays(m) !== before) m.next = Math.max(today, (m.water ?? today) + mieDays(m));   // cambiare solo il soprannome non sposta il controllo
   } else {
-    const water = last === "?" ? null : today - +last, m = { ...d, id: "m" + Date.now().toString(36), f: 1, water, added: today, born: today - MIE_AGE[d.stage] };
+    const water = last === "?" ? null : today - +last, m = { ...d, id: "m" + Date.now().toString(36), f: 1, water, added: today };
     m.next = water === null ? today : Math.max(today, water + mieDays(m));
     (S.mine = S.mine || []).push(m);
   }
@@ -144,7 +134,7 @@ function mieSave(){
 
 /* --- Controllo della terra e acqua: pannelli dal basso --- */
 function mieOpen(m){
-  modal(`<div class="mart">${mieArt(m, 110)}<h2>${esc(mieName(m))}</h2><p class="pnote">${esc(m.name)}, ${m.place === "fuori" ? "fuori" : "in casa"}. ${mieLabel("mat", m.mat)}, ${mieLabel("size", m.size).toLowerCase()}.<br>${mieLife(m)}.</p>${mieGrown(m)}<p><b>Infila un dito nella terra. Com’è?</b></p></div>
+  modal(`<div class="mart">${mieArt(m, 110)}<h2>${esc(mieName(m))}</h2><p class="pnote">${esc(m.name)}, ${m.place === "fuori" ? "fuori" : "in casa"}. ${mieLabel("mat", m.mat)}, ${mieLabel("size", m.size).toLowerCase()}.<br>${mieSince(m)}.</p><p><b>Infila un dito nella terra. Com’è?</b></p></div>
     <button class="btn water" data-mie="dry" data-id="${m.id}">Asciutta, annaffio</button><button class="btn outline" data-mie="damp" data-id="${m.id}">Ancora umida</button>
     <div class="macts"><button class="btn small ghost" data-mie="edit" data-id="${m.id}">Modifica</button><button class="btn small ghost" data-mie="archive" data-id="${m.id}">Archivia</button></div>`);
 }
