@@ -492,7 +492,7 @@ function navVars(cur, from){
 function tabbar(){
   const cur = TABS.indexOf(tab), from = navFrom === null ? cur : TABS.indexOf(navFrom);
   const t = (id, label, icon, dot) => `<button data-tab="${id}" aria-label="${label}${dot ? ", ci sono piante che hanno bisogno di te" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${dot ? '<span class="dot"></span>' : ""}${adesivo(icon)}</button>`;
-  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("mie","Le mie piante",ILL.mine, mieList().some(mieDue))}${t("profilo","Profilo",ILL.me)}</nav>`;
+  return `<nav class="tabs${from !== cur ? " moved" : ""}" aria-label="Sezioni" style="--i:${cur};--f:${from};--m:${Math.min(cur, from)};--s:${Math.abs(cur - from) + 1};${navVars(cur, from)}"><span class="tabhl" aria-hidden="true"></span>${t("path","Percorso",ILL.path)}${t("serra","Serra",ILL.serra, thirstyCount() > 0)}${t("erbario","Erbario",ILL.book)}${t("negozio","Negozio",ILL.shop)}${t("mie","Ricordatorio",ILL.mine, mieList().some(mieDue))}${t("profilo","Profilo",ILL.me)}</nav>`;
 }
 function render(){
   settleDeaths(); settleGrowth(); settleEmergencies(); settleRich(); settleMilestones(); settleStreak(); levelCheers(settleLevel()); ricTick(); save();

@@ -53,14 +53,14 @@ const mieRow = m => `<button class="krow mrow" data-mie="open" data-id="${m.id}"
 function renderMie(){
   const all = mieList(), arch = mieList(true);
   const group = (title, list) => list.length ? `<div class="kind mgroup">${title}</div><div class="mcol">${list.map(mieRow).join("")}</div>` : "";
-  if (mieView === "arch" && arch.length) return `<section class="sec"><div class="sechead"><h1>Archiviate</h1></div><div class="mcol mgroup">${arch.map(m => `<div class="krow">${mieArt(m, 56)}<div class="t"><b>${esc(mieName(m))}</b><span class="knote">${esc(m.name)}</span><div class="macts"><button class="btn small outline" data-mie="restore" data-id="${m.id}">Ripristina</button><button class="btn small ghost" data-mie="delete" data-id="${m.id}">Elimina</button></div></div></div>`).join("")}</div><button class="btn outline mfootbtn" data-mie="main">Torna all’album</button></section>`;
+  if (mieView === "arch" && arch.length) return `<section class="sec"><div class="sechead"><h1>Archiviate</h1></div><div class="mcol mgroup">${arch.map(m => `<div class="krow">${mieArt(m, 56)}<div class="t"><b>${esc(mieName(m))}</b><span class="knote">${esc(m.name)}</span><div class="macts"><button class="btn small outline" data-mie="restore" data-id="${m.id}">Ripristina</button><button class="btn small ghost" data-mie="delete" data-id="${m.id}">Elimina</button></div></div></div>`).join("")}</div><button class="btn outline mfootbtn" data-mie="main">Torna indietro</button></section>`;
   mieView = "main";
   const due = all.filter(mieDue), ok = all.filter(m => !mieDue(m)).sort((a, b) => a.next - b.next);
-  const addBtn = `<button class="btn mfootbtn" data-mie="add">Aggiungi una pianta</button>`, archBtn = arch.length ? `<button class="btn ghost" data-mie="arch">Archiviate (${arch.length})</button>` : "";
-  return `<section class="sec${all.length ? "" : " mempty"}"><div class="sechead"><h1>Le mie piante</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
+  const addBtn = `<button class="btn mfootbtn" data-mie="add">${ICON.plus}Aggiungi una pianta</button>`, archBtn = arch.length ? `<button class="btn ghost" data-mie="arch">Archiviate (${arch.length})</button>` : "";
+  return `<section class="sec${all.length ? "" : " mempty"}"><div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
     ${all.length ? group("Da controllare oggi", due) + group("A posto", ok)
-      : `<p class="sub mgroup">Qui ci vanno le piante vere, quelle che non si riavviano. Aggiungine una e ti dico quando controllare la terra.</p>`}
-    ${all.length ? addBtn : `<div class="mdrop"><span class="mdropart">${mieArt({ stage: "adulta", mat: "terracotta" }, 104)}</span>${addBtn}</div>`}
+      : `<div class="mdrop">${ILL.vuoto}<p>Ancora nessuna pianta. Per ora stiamo annaffiando il vuoto.</p>${addBtn}</div>`}
+    ${all.length ? addBtn : ""}
     ${archBtn}</section>`;
 }
 

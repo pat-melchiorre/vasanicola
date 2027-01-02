@@ -605,6 +605,7 @@ i.lvsun{font-style:normal;color:inherit}
 main.notop{padding-top:var(--s-2)}   /* sotto la barra di stato: il suo spazio lo mette già html */
 /* ---- Gocce nel titolo del Negozio: stessa chip della barra in alto ---- */
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.sechead{min-height:38px}   /* alta come il contatore: il titolo cade nello stesso punto anche senza */
 .sechead h1{margin:0}
 .sec > .sechead + .rwrap{margin-top:var(--s-4)}   /* serra: l'illustrazione si stacca dal titolo */
 .sec > .sechead + .shoph{margin-top:var(--s-6)}   /* negozio: senza descrizione, la prima sezione resta staccata dal titolo */
@@ -1874,9 +1875,11 @@ button.prow:active{background:var(--surface)}
 .mrow{width:100%;text-align:left}
 main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px + var(--s-2))}   /* il riquadro arriva fin sopra il menu */
 .mempty{flex:1;display:flex;flex-direction:column}
-.mdrop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);margin-top:var(--s-4);padding:var(--s-5);border:2px dashed var(--line);border-radius:var(--r-l)}
-.mdropart{filter:grayscale(1);opacity:.45}
-.mdrop .mfootbtn{width:auto;padding-inline:var(--s-6)}
+.mdrop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);margin-top:var(--s-4);padding:var(--s-5) var(--s-3);border:2px dashed var(--line);border-radius:var(--r-l)}
+.mdrop > svg{width:96px;height:104px}
+.mdrop p{max-width:240px;margin:0 0 var(--s-3);text-align:center;color:var(--ink-2);font-size:var(--fs-m);line-height:var(--lh-normal)}
+.mfootbtn svg{width:18px;height:18px}
+.mdrop .mfootbtn{width:auto;margin-top:0;padding-inline:var(--s-5);white-space:nowrap}
 .mfootbtn{margin-top:var(--s-5)}
 .macts{display:flex;justify-content:center;gap:var(--s-2);margin-top:var(--s-1)}
 .macts .btn{width:auto}
