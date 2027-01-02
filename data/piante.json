@@ -135,7 +135,7 @@
 {"id": "nepenthes", "nome": "Nepenthes", "sci": "Nepenthes", "alias": [], "giorni": 3, "disegno": "nepenthes"},
 {"id": "oleandro", "nome": "Oleandro", "sci": "Nerium oleander", "alias": [], "giorni": 5, "disegno": null},
 {"id": "olivo", "nome": "Olivo", "sci": "Olea europaea", "alias": [], "giorni": 8, "disegno": "olivo", "comune": 17},
-{"id": "olmo", "nome": "Olmo bonsai", "sci": "Ulmus parvifolia", "alias": ["bonsai"], "giorni": 2, "disegno": null},
+{"id": "olmo", "nome": "Olmo bonsai", "sci": "Ulmus parvifolia", "alias": ["bonsai"], "giorni": 2, "disegno": "olmo"},
 {"id": "orchidea", "nome": "Orchidea", "sci": "Phalaenopsis", "alias": ["phalaenopsis"], "giorni": 7, "disegno": "orchidea", "comune": 5},
 {"id": "orchideacymbidium", "nome": "Orchidea Cymbidium", "sci": "Cymbidium", "alias": ["cymbidium"], "giorni": 7, "disegno": null},
 {"id": "orchideadendrobium", "nome": "Orchidea Dendrobium", "sci": "Dendrobium nobile", "alias": ["dendrobium"], "giorni": 7, "disegno": null},

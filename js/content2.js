@@ -2,7 +2,7 @@
    Due piante in più per ogni zona dalla 4 in poi, così tutte ne hanno sei. Ogni coppia sta in una casella sua, messa prima del
    Turno di notte: chi la zona l'ha già finita la trova aperta col fumetto "Nuova", senza rifare niente.
    Stessi campi di content.js; qui dentro c'è tutto il testo delle caselle nuove, le altre domande stanno in domande2.js.
-   I disegni sono provvisori (js/provvisorie.js). Solo dati: si carica dopo content.js. */
+   Solo dati: si carica dopo content.js. */
 
 Object.assign(PLANTS, {
   ciclamino:{ name:"Ciclamino", g:"m", indoor:false, sci:"Cyclamen persicum", aka:"il panporcino", cost:25,
