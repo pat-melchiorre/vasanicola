@@ -905,6 +905,12 @@ function dropsFor(ok){
 const streakPill = () => L.streak >= 2 ? `<span class="lstreak${L.streak >= STREAK_X2 ? " hot" : ""}" aria-label="${L.streak} risposte giuste di fila">${L.streak} di fila</span>`
   + (L.streak >= STREAK_X2 ? `<span class="lx2" aria-label="ogni risposta giusta vale doppio">x2</span>` : "") : "";
 // le chip in alto si aggiornano subito alla risposta (spariscono se sbagli)
+// la barra conta le domande chiuse: si muove appena rispondi, così all’ultima si riempie prima dei risultati
+function fillProg(){
+  const bar = app.querySelector(".lhead .prog"); if (!bar) return;
+  const pct = Math.round((L.idx + 1) / L.items.length * 100);
+  bar.setAttribute("aria-valuenow", pct); bar.firstElementChild.style.width = pct + "%";
+}
 function showStreak2(){ const c = app.querySelector(".lhead .lchips"); if (c) c.innerHTML = streakPill(); }
 // La festa al centro, come Duolingo: alla terza giusta di fila (da lì valgono doppio) e poi ogni 5
 function comboFx(){
@@ -930,7 +936,7 @@ function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
   if (ok && L.items[L.idx]?.t === "name") countName(plant);
-  dropsFor(ok); showStreak2(); if (ok) comboFx();
+  dropsFor(ok); showStreak2(); fillProg(); if (ok) comboFx();
   sfx(ok ? "ok" : "ko", { streak: L.streak - 1 });   // con le giuste di fila la melodia sale (js/suoni.js)
   if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)
   // Conoscenza: subito, e solo se la risposta è giusta e la domanda è su una pianta

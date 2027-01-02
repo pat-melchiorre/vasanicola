@@ -13,7 +13,7 @@ function nameOptions(p, near){
   const wrong = [...new Set([...shuffle(near), ...shuffle(S.discovered), ...shuffle(Object.keys(PLANTS))])].filter(ok).slice(0, 3);
   return shuffle([p, ...wrong]);
 }
-const nameItem = (p, near) => ({ t:"name", key:"name:" + p, q:"Che pianta è?", plant:p, a:p, o:nameOptions(p, near), why:PLANT_HINT[p] });
+const nameItem = (p, near) => ({ t:"name", key:"name:" + p, q:`Che pianta è quella ${FLORA[p]?.support ? "sul legno" : "nel vaso"}?`, plant:p, a:p, o:nameOptions(p, near), why:PLANT_HINT[p] });
 
 // Aggiunge le domande sul nome a una lezione: due dove le domande sono poche (ripasso di zona, lezioni corte,
 // caselle con un mazzo piccolo), una altrove. Solo piante già incontrate, mai prima che la lezione le presenti.
