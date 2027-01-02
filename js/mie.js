@@ -60,16 +60,27 @@ function renderMie(){
   mieView = "main";
   const due = all.filter(mieDue), ok = all.filter(m => !mieDue(m)).sort((a, b) => a.next - b.next);
   const addBtn = `<button class="btn mfootbtn" data-mie="add">${ICON.plus}Aggiungi una pianta</button>`, archBtn = arch.length ? `<button class="btn ghost" data-mie="arch">Archiviate (${arch.length})</button>` : "";
-  return `<section class="sec${all.length ? " mlist" : " mempty"}"><div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
+  const head = `<div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>`;
+  return `<section class="sec${all.length ? "" : " mempty"}">${all.length ? `<div class="mtop">${head}${addBtn}</div>` : head}
     ${all.length ? group("Da controllare oggi", due) + group("A posto", ok)
       : `<div class="mdrop">${ILL.vuoto}<p>Ancora nessuna pianta. O non ne hai, o le stai nascondendo.</p>${addBtn}</div>`}
-    ${all.length ? addBtn : ""}
     ${archBtn}</section>`;
 }
 
 /* --- Inserimento: quattro passi a tutta pagina --- */
 const MIE_STEPS = ["Che pianta è?", "Parlami di lei", "Il suo vaso", "Dove sta"];
 const mieChips = (label, k) => `<div><div class="kind" id="k-${k}">${label}</div><div class="mchips" role="group" aria-labelledby="k-${k}">${MIE[k].map(([v, t]) => `<button class="btn small${wiz.d[k] === v ? "" : " outline"}" data-mie="chip" data-k="${k}" data-v="${v}" aria-pressed="${wiz.d[k] === v}">${t}</button>`).join("")}</div></div>`;
+// L'età: quattro riquadri in fila con il disegno dello stadio, quello scelto è giallo
+const mieAges = () => `<div><div class="kind" id="k-stage">Età</div><div class="mages" role="group" aria-labelledby="k-stage">${MIE.stage.map(([v, t]) => `<button class="btn ${wiz.d.stage === v ? "sun" : "outline"}" data-mie="chip" data-k="stage" data-v="${v}" aria-pressed="${wiz.d.stage === v}">${ILL["eta" + t]}<span>${t}</span></button>`).join("")}</div></div>`;
+// I campi della pianta: l'inserimento li divide in passi, la modifica li mette tutti in una pagina
+const mieAbout = d => `<div class="mart">${mieArt(d, 130)}<p class="knote">${esc(d.name)}</p>${wiz.id ? `<button class="btn small ghost" data-mie="species">Cambia pianta</button>` : ""}</div><div><label class="kind" for="mnick">Soprannome (facoltativo)</label><input class="field" id="mnick" maxlength="20" autocomplete="off" value="${esc(d.nick || "")}"></div>${mieAges()}`;
+const miePot = () => mieChips("Materiale", "mat") + mieChips("Diametro", "size") + mieChips("Foro sotto", "hole") + mieChips("Terriccio", "soil");
+const mieSpot = () => mieChips("Posizione", "place") + mieChips("Luce", "light");
+const mieHead = title => `<div class="lhead"><h1>${title}</h1><button data-mie="close" aria-label="Chiudi">${ICON.x}</button></div>`;
+function mieEdit(){
+  app.innerHTML = `<section class="lesson mwiz">${mieHead("Modifica")}<div class="mbodyw">${mieAbout(wiz.d)}${miePot()}${mieSpot()}</div>
+    <div class="lfoot mfoot-w mends"><button class="btn" data-mie="save">Salva</button><button class="btn bad" data-mie="archive" data-id="${wiz.id}">Archivia pianta</button></div></section>`;
+}
 function mieStart(m){
   wiz = m ? { id: m.id, step: 2, d: { ...m, last: null } } : { step: 1, q: "", d: { stage:"adulta", mat:"plastica", size:"m", hole:"si", soil:"universale", place:"dentro", light:"tanta", last:"?" } };
   if (!mieDB) fetch("data/piante.json?v=" + MIE_V).then(r => r.json()).then(j => { mieDB = j.piante; if (wiz?.step === 1) mieResults(); })
@@ -91,6 +102,7 @@ function mieResults(){
     || `<p class="sub">Non la trovo. Usa il bottone qui sotto.</p>`;
 }
 function mieWizard(){
+  if (wiz.id && wiz.step > 1) return mieEdit();
   const { step, d } = wiz, next = `<button class="btn" data-mie="next">Avanti</button>`;
   let title = MIE_STEPS[step - 1], body = "", foot = next;
   if (step === 1 && !wiz.other) {
@@ -99,16 +111,16 @@ function mieWizard(){
   } else if (step === 1) {
     body = `<div><label class="kind" for="mo">Come si chiama?</label><input class="field" id="mo" maxlength="30" autocomplete="off" value="${esc(d.name || "")}"></div>${mieChips("Che tipo è?", "kind")}`;
   } else if (step === 2) {
-    body = `<div class="mart">${mieArt(d, 130)}<p class="knote">${esc(d.name)}</p></div><div><label class="kind" for="mnick">Soprannome (facoltativo)</label><input class="field" id="mnick" maxlength="20" autocomplete="off" value="${esc(d.nick || "")}"></div>${mieChips("Stadio", "stage")}${wiz.id ? `<div class="macts"><button class="btn small ghost" data-mie="archive" data-id="${wiz.id}">Archivia pianta</button></div>` : ""}`;
+    body = mieAbout(d);
   } else if (step === 3) {
-    body = mieChips("Materiale", "mat") + mieChips("Diametro", "size") + mieChips("Foro sotto", "hole") + mieChips("Terriccio", "soil");
+    body = miePot();
   } else {
-    body = mieChips("Posizione", "place") + mieChips("Luce", "light") + (wiz.id ? "" : mieChips("Ultima annaffiatura", "last"));
-    foot = `<button class="btn" data-mie="save">${wiz.id ? "Salva" : "Aggiungi pianta"}</button>`;
+    body = mieSpot() + mieChips("Ultima annaffiatura", "last");
+    foot = `<button class="btn" data-mie="save">Aggiungi pianta</button>`;
   }
-  const back = step > 1 || wiz.other ? `<button class="btn ghost mback" data-mie="back">Indietro</button>` : "";
-  app.innerHTML = `<section class="lesson mwiz"><div class="lhead"><h1>${title}</h1><button data-mie="close" aria-label="Chiudi">${ICON.x}</button></div>
-    <div class="mstep" role="progressbar" aria-label="Passo ${step} di 4" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step}">${MIE_STEPS.map((_, k) => `<span class="prog"><i style="width:${k < step ? 100 : 0}%"></i></span>`).join("")}</div>
+  const back = step > 1 || wiz.other || wiz.id ? `<button class="btn ghost mback" data-mie="back">Indietro</button>` : "";
+  app.innerHTML = `<section class="lesson mwiz">${mieHead(title)}
+    ${wiz.id ? "" : `<div class="mstep" role="progressbar" aria-label="Passo ${step} di 4" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step}">${MIE_STEPS.map((_, k) => `<span class="prog"><i style="width:${k < step ? 100 : 0}%"></i></span>`).join("")}</div>`}
     <div class="mbodyw">${body}</div><div class="lfoot mfoot-w">${foot}${back}</div></section>`;
   if (step === 1 && !wiz.other) { mieResults(); document.getElementById("mq").oninput = e => { wiz.q = e.target.value; mieResults(); }; }
 }
@@ -173,7 +185,8 @@ document.addEventListener("click", e => {
   if (a === "other") { wiz.other = true; wiz.d.name = wiz.q.trim(); wiz.d.kind = wiz.d.kind || "6"; return mieWizard(); }
   if (a === "pick") { const p = mieDB.find(x => x.id === t.dataset.p); Object.assign(wiz.d, { pid: p.id, name: p.nome, base: p.giorni, draw: p.disegno }); wiz.step = 2; return mieWizard(); }
   if (a === "chip") { wiz.d[t.dataset.k] = t.dataset.v; const y = window.scrollY; mieWizard(); window.scrollTo(0, y); return document.querySelector(`[data-k="${t.dataset.k}"][data-v="${t.dataset.v}"]`)?.focus({ preventScroll: true }); }
-  if (a === "back") { if (wiz.step === 1) wiz.other = false; else wiz.step--; return mieWizard(); }
+  if (a === "species") { wiz.step = 1; wiz.q = ""; wiz.other = false; mieWizard(); return window.scrollTo(0, 0); }
+  if (a === "back") { if (wiz.step > 1) wiz.step--; else if (wiz.other) wiz.other = false; else wiz.step = 2; return mieWizard(); }
   if (a === "next") {
     if (wiz.step === 1) { if (!wiz.d.name) return toast("Dammi almeno un nome, anche inventato."); Object.assign(wiz.d, { pid: null, draw: null, base: +wiz.d.kind }); }
     wiz.step++; mieWizard(); return window.scrollTo(0, 0);
