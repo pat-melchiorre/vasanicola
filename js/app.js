@@ -6,7 +6,7 @@ const KEY = "vasanicola.v1";
 // Strumenti per il test (salto dei giorni, emergenza forzata): nascosti sul sito pubblico,
 // visibili aggiungendo ?test all'indirizzo, e sempre visibili fuori da vercel.app (artifact, file locale)
 const DEV = new URLSearchParams(location.search).has("test") || !/vercel\.app$/.test(location.hostname);
-const fresh = () => ({ ver:2, onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], knowledge:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
+const fresh = () => ({ ver:2, onboarded:false, gocce:0, xp:0, done:[], prog:{}, expert:{}, pots:[], slots:1, balcSlots:0, garden:[], knowledge:{}, named:{}, discovered:[], offset:0, tutorialPlanted:false, recent:[], terms:{}, streak:{ n:0, last:null, best:0, lids:0 } });
 let S = hydrate((() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })());
 // Un salvataggio (del telefono o dell'account online) con tutto quello che serve, portato alla versione di adesso.
 // Fino alla 1 una pianta si conosceva in 3 risposte e una casella aveva una lezione per tema: nessuno perde niente, chi conosceva
@@ -719,7 +719,7 @@ function startLesson(i, li){
   if (!review && li >= progOf(step) && !limFree(step) && !limLeft()) return limStop(i);   // da qualunque ingresso: niente lezioni nuove oltre il tempo libero
   const replay = review || li < progOf(step);
   // first: la prima lezione in assoluto, quella che ti regala il basilico (feedback e finishLesson)
-  L = { i, li, step, items: review ? practiceItems(step) : withNewPlants(lessonItems(step, li)), idx: 0, mistakes: 0, gained:{}, before:{}, seen:[],
+  L = { i, li, step, items: addNames(step, review ? practiceItems(step) : withNewPlants(lessonItems(step, li))), idx: 0, mistakes: 0, gained:{}, before:{}, seen:[],
     replay, first: !replay && !i && !li, title: review ? "Ripasso a sorpresa" : lessonTitle(step, li) };
   showItem();
 }
@@ -801,8 +801,8 @@ function showItem(){
   // le risposte stanno in basso, dove arriva il pollice. I colori sono quelli della zona.
   const qm = inner.match(/^<div class="q">([\s\S]*?)<\/div>/), qhtml = qm ? qm[1] : "", rest = qm ? inner.slice(qm[0].length) : inner;
   const z = zoneOf(L.step);
-  const spoil = it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
-  const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
+  const spoil = it.t !== "name" && it.plant && PLANTS[it.plant] && JSON.stringify(it.o || "").toLowerCase().includes(PLANTS[it.plant].name.toLowerCase());
+  const stage = /qfill/.test(rest) ? "" : ["mc", "tf", "err", "cloze", "name"].includes(it.t) && it.plant && PLANTS[it.plant] && !spoil && !it.isNew
     ? plantScene(it.plant, it.q, L.step.zone) : `<div class="qspace"></div>`;
   // In alto: quante risposte giuste di fila; da 3 in su accanto compare "x2" (le gocce invece si scoprono a fine lezione)
   const streak = streakPill();
@@ -823,6 +823,7 @@ function showItem(){
   if (it.t === "order") return setupOrder(it, check);
   if (it.t === "slider") return setupSlider(it, check);
   if (it.t === "place") return setupPlace(it, check);
+  if (EXTYPES[it.t]?.setup?.(it, check)) return;
   let sel = null;
   // Vero/falso, scelta multipla, trova l'errore, riconosci: il tocco sulla risposta è già la risposta (niente "Controlla")
   check.closest(".lfoot").hidden = true;
@@ -918,7 +919,7 @@ function comboFx(){
 // La risposta giusta scritta nel riquadro di chi ha sbagliato: il riquadro copre le risposte in basso, e la spiegazione da sola
 // non dice quale andava scelta. Abbinamenti, ordine e giorni no: lì la soluzione si vede già sullo schermo.
 function rightAnswer(it){
-  const pic = it.t === "odd" || it.t === "id", txt = pic ? PLANTS[it.a].name
+  const pic = ["odd", "id", "name"].includes(it.t), txt = pic ? PLANTS[it.a].name
     : it.t === "mc" || it.t === "err" || it.t === "cloze" ? it.o[it.a]
     : it.t === "tf" ? (it.a ? "Vero" : "Falso")
     : it.t === "water" ? (it.a === "annaffia" ? "Annaffio" : "Aspetto")
@@ -928,6 +929,7 @@ function rightAnswer(it){
 function feedback(ok, why, plant, lvl = 1){
   if (!ok) L.mistakes++;
   L.streak = ok ? (L.streak || 0) + 1 : 0;   // risposte giuste di fila in questa lezione
+  if (ok && L.items[L.idx]?.t === "name") countName(plant);
   dropsFor(ok); showStreak2(); if (ok) comboFx();
   sfx(ok ? "ok" : "ko", { streak: L.streak - 1 });   // con le giuste di fila la melodia sale (js/suoni.js)
   if (typeof noteAnswer === "function") noteAnswer(ok, L.items[L.idx], !!L.rev);   // errori da ripassare (js/allena.js)

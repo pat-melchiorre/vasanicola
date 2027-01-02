@@ -1087,7 +1087,7 @@ html:has(.modal){overflow:hidden}
 .qstage{display:grid;place-items:center;padding:var(--s-2) 0}
 .qscene{position:relative;width:300px;display:flex;justify-content:center}
 .qscene > svg{position:relative;width:clamp(124px,calc((var(--screen) - 500px) * .6),180px);height:auto}
-.qshadow{position:absolute;left:50%;bottom:4px;translate:-50% 0;width:156px;height:18px;border-radius:50%;background:rgba(var(--ground),.22)}
+.qshadow{position:absolute;left:50%;bottom:5px;translate:-50% 0;width:132px;height:15px;border-radius:50%;background:rgba(var(--ground),.22)}
 .qdeco{position:absolute;bottom:6px;width:64px;height:64px}
 .qdeco svg{width:100%;height:100%;display:block;overflow:visible}
 .qdeco.l{left:var(--s-2)}.qdeco.r{right:var(--s-2)}.qdeco.s{right:var(--s-12);bottom:0;width:42px;height:42px}
@@ -1097,6 +1097,15 @@ html:has(.modal){overflow:hidden}
 .qscene.lunga > svg .leaves{scale:.86 1.14;transform-box:view-box;transform-origin:50% 60%}
 @media (max-height:680px){.qstage{display:none}.qspace{min-height:0}}
 .qbody > .opts,.qbody > .tf,.qbody > .ids,.qbody > .match,.qbody > .chips{margin-top:auto}
+/* Che pianta è? (js/nomi.js): qui la pianta è la domanda, si vede anche sugli schermi bassi. Mentre scrivi,
+   la lezione si stringe per stare tutta sopra la tastiera */
+@media (max-height:680px){.t-name .qstage{display:grid}}
+.t-name .chips .opt{flex-basis:40%}   /* quattro nomi: due per riga, larghi uguali */
+.nameform{margin-top:auto}
+.nameform .field.ok{border-color:var(--leaf)}.nameform .field.ko{border-color:var(--bad)}
+.lesson.t-name:has(.field:focus){min-height:0}
+.t-name:has(.field:focus) .qstage{flex:none}
+.t-name:has(.field:focus) .qscene > svg{width:124px}
 /* Completa la frase */
 .blank{display:inline-block;min-width:3.4em;height:1.05em;vertical-align:-.12em;border-bottom:3px solid var(--z,var(--leaf));margin:0 .1em;color:var(--zs,var(--leaf-dark))}
 .blank.filled{height:auto;border-bottom-style:solid;padding:0 .15em;animation:bump var(--t-slow)}
