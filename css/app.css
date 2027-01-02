@@ -1873,6 +1873,7 @@ button.prow:active{background:var(--surface)}
 .mcol,.mbodyw,.mfoot-w{display:flex;flex-direction:column;gap:var(--s-3)}
 .mgroup{margin-top:var(--s-5)}
 .mrow{width:100%;text-align:left}
+.mrow .knote{display:block}
 main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px + var(--s-2))}   /* il riquadro arriva fin sopra il menu */
 .mempty{flex:1;display:flex;flex-direction:column}
 .mdrop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);margin-top:var(--s-4);padding:var(--s-5) var(--s-3);border:2px dashed var(--line);border-radius:var(--r-l)}
