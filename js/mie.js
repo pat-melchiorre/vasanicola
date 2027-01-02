@@ -2,6 +2,7 @@
    L'album delle piante vere: niente gocce, niente morte. La serra è il gioco, qui è l'agenda.
    L'elenco delle piante sta in data/piante.json (contenuto, non codice). Quello che inserisci sta in S.mine,
    quindi si salva e si sincronizza come il resto. */
+const MIE_MAX = 30;
 const MIE_V = (document.currentScript?.src.split("?v=")[1]) || "";
 let mieDB = null, mieView = "main", wiz = null;
 
@@ -75,11 +76,16 @@ function mieStart(m){
 }
 function mieMatches(){
   const q = plainName(wiz.q || "");
-  return (mieDB || []).filter(p => !q || [p.nome, p.sci, ...p.alias].some(x => plainName(x).includes(q)));
+  // A ricerca vuota prima le più comuni. Cercando: nome esatto, nome che comincia così, altro nome che comincia così, il resto
+  const rank = p => !q ? p.comune || 99 : plainName(p.nome) === q ? 0 : plainName(p.nome).startsWith(q) ? 1 : p.alias.some(x => plainName(x).startsWith(q)) ? 2 : 3;
+  return (mieDB || []).filter(p => !q || [p.nome, p.sci, ...p.alias].some(x => plainName(x).includes(q))).sort((a, b) => rank(a) - rank(b));
 }
 function mieResults(){
   const box = document.getElementById("mres"); if (!box) return;
-  box.innerHTML = !mieDB ? `<p class="sub">Sfoglio il catalogo…</p>` : mieMatches().map(p => `<button class="krow mrow" data-mie="pick" data-p="${p.id}">${mieArt({ draw: p.disegno, stage: "adulta" }, 46)}<span class="t"><b>${esc(p.nome)}</b><span class="knote">${esc(p.sci)}</span></span></button>`).join("")
+  if (!mieDB) { box.innerHTML = `<p class="sub">Sfoglio il catalogo…</p>`; return; }
+  const all = mieMatches(), rest = all.length - MIE_MAX;   // con 200 piante non si disegnano tutte: per le altre c'è la ricerca
+  box.innerHTML = all.slice(0, MIE_MAX).map(p => `<button class="krow mrow" data-mie="pick" data-p="${p.id}">${mieArt({ draw: p.disegno, stage: "adulta" }, 46)}<span class="t"><b>${esc(p.nome)}</b><span class="knote">${esc(p.sci)}</span></span></button>`).join("")
+    + (rest > 0 ? `<p class="sub">${rest === 1 ? "Ce n’è un’altra" : `Ce ne sono altre ${rest}`}: scrivi il nome.</p>` : "")
     || `<p class="sub">Non la trovo. Usa il bottone qui sotto.</p>`;
 }
 function mieWizard(){
