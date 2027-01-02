@@ -1,7 +1,7 @@
 """Giada nei suoi tre stadi (piantina, adulta, rigogliosa).
    python3 strumenti/piante/giada.py <immagine di Pat>      scrive i dati in js/flora.js, tra i segni GIA
 Ogni foglia va dall'attacco sul ramo alla punta, quindi è intera anche dove è coperta. Tronco e rami restano fermi.
-Negli ultimi due stadi ci sono più foglie che nell'immagine (richiesta di Pat: il fusto quasi non si vede)."""
+Negli ultimi due stadi le foglie sono raccolte in ciuffi in punta ai rami, con aria tra un ciuffo e l'altro."""
 import sys; sys.path.insert(0, 'strumenti')
 import numpy as np
 from stadi import Stadio, foglia, fiore, costruisci, scrivi, sagoma
@@ -55,35 +55,24 @@ def foglie(s, elenco):
         via = [w, a, a + v * .25] if np.linalg.norm(a - w) > 6 else [a, a + v * .12, a + v * .25]
         foglia(s, sagoma(a, b, mezza, OVALE), " ".join("%.1f,%.1f" % tuple(q) for q in via), True, tono=tono, segni=extra)
 
-def nodo(P, t):
-    """punto e direzione (gradi, 90 = in su) a una frazione t di un ramo"""
-    P = np.array(P, float); l = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
-    q = lambda u: np.array([np.interp(u * l[-1], l, P[:, 0]), np.interp(u * l[-1], l, P[:, 1])])
-    d = q(min(1, t + .06)) - q(max(0, t - .06))
-    return q(t), np.degrees(np.arctan2(-d[1], d[0]))
-
 def verso(a, gradi, lunga):
     gradi = (gradi + 180) % 360 - 180
     if gradi < -90: gradi = max(180, gradi + 360)   # le foglie non puntano mai verso terra
     gradi = max(-8, min(188, gradi))
     return a + lunga * np.array([np.cos(np.radians(gradi)), -np.sin(np.radians(gradi))])
 
-SOTTO = dict(c="m", m="s", s="s")   # il tono di chi sta un passo più indietro
+def ciuffo(p, gradi, lunga):
+    """Un ciuffo in punta a un ramo, con una gerarchia sola: le due foglie vecchie ai lati sono le più grandi e stanno
+    sotto, le due giovani in cima sono più piccole, più chiare, col bordo rosso, e stanno davanti."""
+    a = np.array(p, float)
+    return [(tuple(a), tuple(verso(a, gradi + g, lunga * quanto)), lunga * quanto * .32, tono) + segni
+            for g, quanto, tono, segni in [(88, 1, "m", ()), (-88, 1, "m", ()), (30, .82, "c", ("r",)), (-30, .82, "c", ("r",))]]
 
-def chioma(s, rami, lunga):
-    """La giada cresce a coppie opposte: una coppia a ogni nodo, sempre più piccola salendo, e un ciuffo in punta.
-    rami: (punti, tono, nodi). Prima i rametti dietro, poi i rami, per ultimi i ciuffi."""
-    coppie, ciuffi = [], []
-    for punti, tono, nodi in rami:
-        for i, t in enumerate(nodi):
-            a, g = nodo(punti, t); l = lunga * (1.06 - .16 * t); apre = 74 if i % 2 == 0 else 52
-            for verso_lato in (1, -1):
-                coppie.append((tono != "s", -a[1], (tuple(a), tuple(verso(a, g + apre * verso_lato, l)), l * .32, tono if i % 2 else SOTTO[tono])))
-        a, g = nodo(punti, 1)
-        alto = "c" if tono != "s" else "m"
-        for apre, quanto, segno, t_ in [(82, .86, "", SOTTO[alto]), (-82, .86, "", SOTTO[alto]), (28, .92, "r", alto), (-28, .92, "r", alto)]:
-            ciuffi.append((tono != "s", -a[1], (tuple(a), tuple(verso(a, g + apre, lunga * quanto)), lunga * quanto * .31, t_) + ((segno,) if segno else ())))
-    foglie(s, [f for *_, f in sorted(coppie, key=lambda c: c[:2])] + [f for *_, f in sorted(ciuffi, key=lambda c: c[:2])])
+def chioma(s, ombra, ciuffi):
+    """ombra: foglie scure dietro, (punto, gradi, lunghezza). ciuffi: (punto, gradi, lunghezza), interi, dall'alto in basso:
+    ognuno sta davanti a quello sopra e le foglie di ciuffi diversi non si intrecciano."""
+    dietro = [(tuple(p), tuple(verso(np.array(p, float), g, l)), l * .32, "s") for p, g, l in ombra]
+    foglie(s, dietro + [f for c in sorted(ciuffi, key=lambda c: c[0][1]) for f in ciuffo(*c)])
 
 def fiori(s, stelo, corolle, raggio=34):
     petali = []
@@ -114,16 +103,17 @@ sx, mezzo, dx = [(872, 650), (800, 570), (720, 525), (662, 482)], [(868, 640), (
 ssx, sdx = [(808, 500), (752, 425), (735, 365)], [(812, 490), (885, 430), (935, 370)]   # due rametti dietro, per chiudere i vuoti
 s = stadio("adulta", [(882, 590), (875, 771)], [(828, 750), (844, 695), (840, 640), (856, 600), (905, 600), (918, 645), (912, 695), (925, 752), (914, 771), (875, 774), (836, 771)],
            [(sx, 58, 26), (mezzo, 56, 26), (dx, 52, 24), (ssx, 30, 16), (sdx, 30, 16)])
-chioma(s, [(ssx, "s", [.55]), (sdx, "s", [.55]), (sx, "m", [.22, .58]), (dx, "m", [.22, .58]), (mezzo, "c", [.3, .64])], 138)
+chioma(s, [((735, 365), 150, 112), ((735, 365), 75, 105), ((935, 370), 30, 112), ((935, 370), 105, 105), ((752, 425), 188, 118), ((885, 430), -6, 110)],
+       [((828, 338), 92, 138), ((662, 484), 120, 132), ((1048, 454), 62, 132), ((815, 545), 112, 126), ((962, 570), 40, 116)])
 adulta = finisci(s, (875, 771))
 
 # ---------- rigogliosa ----------
 sx, mezzo, dx = [(1555, 650), (1470, 565), (1398, 500), (1360, 372)], [(1566, 640), (1558, 450), (1550, 250)], [(1580, 645), (1662, 545), (1700, 455), (1714, 350)]
 ssx, sdx = [(1556, 480), (1480, 390), (1455, 300)], [(1558, 470), (1625, 385), (1650, 300)]
-bsx, bdx = [(1470, 565), (1390, 545), (1335, 510)], [(1662, 545), (1735, 535), (1785, 500)]
 s = stadio("rigogliosa", [(1562, 560), (1565, 771)], [(1508, 750), (1524, 695), (1518, 640), (1505, 590), (1625, 585), (1604, 645), (1606, 695), (1626, 752), (1614, 771), (1565, 774), (1516, 771)],
-           [(sx, 70, 24), (mezzo, 62, 26), (dx, 66, 24), (ssx, 34, 16), (sdx, 34, 16), (bsx, 30, 16), (bdx, 30, 16)])
-chioma(s, [(ssx, "s", [.4, .74]), (sdx, "s", [.4, .74]), (bsx, "s", [.5]), (bdx, "s", [.5]), (sx, "m", [.18, .46, .74]), (dx, "m", [.18, .46, .74]), (mezzo, "c", [.2, .48, .74])], 150)
+           [(sx, 70, 24), (mezzo, 62, 26), (dx, 66, 24), (ssx, 34, 16), (sdx, 34, 16)])
+chioma(s, [((1455, 300), 145, 130), ((1455, 300), 70, 122), ((1650, 300), 35, 130), ((1650, 300), 110, 122), ((1480, 390), 178, 125), ((1625, 385), 5, 125), ((1550, 330), 90, 125)],
+       [((1550, 252), 90, 142), ((1360, 374), 112, 138), ((1714, 352), 68, 138), ((1398, 500), 135, 136), ((1700, 455), 45, 136), ((1558, 470), 92, 140)])
 fiori(s, [(1360, 374), (1328, 285), (1312, 245)], [(1308, 198), (1275, 232), (1348, 226)])
 fiori(s, [(1550, 252), (1553, 170), (1545, 125)], [(1522, 58), (1498, 102), (1590, 98)], 37)
 fiori(s, [(1714, 352), (1728, 262), (1730, 235)], [(1722, 174), (1701, 207), (1764, 198)])
