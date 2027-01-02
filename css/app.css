@@ -25,6 +25,7 @@
 /* Livelli: dal basso verso l'alto. I valori piccoli (0-6) dentro i componenti restano locali. */
 :root{--sep-gap:calc(var(--s-5) + var(--s-3))}   /* distanza fra la linea tratteggiata e quello che le sta sopra e sotto */
 :root{--veil-1:rgba(255,255,255,.1);--veil-2:rgba(255,255,255,.3);--veil-3:rgba(255,255,255,.55);--veil-4:rgba(255,255,255,.85)}   /* bianchi trasparenti: riflessi, velature, testi chiari su colore */
+:root{--tabs-b:calc(6px + env(safe-area-inset-bottom,0px) * .4);--tabs-h:80px}   /* distanza del menu dal fondo e sua altezza: le usa chi si appoggia sopra */
 :root{--z-bar:10;--z-sheet:20;--z-modal:30;--z-fx:40;--z-toast:50;--z-coach:60;--z-update:70;--z-edge:3;--z-splash:100}
 :root{--r-xs:8px;--r-s:12px;--r-m:16px;--r-l:20px;--r-xl:24px;--r-pill:999px}
 :root{
@@ -1446,7 +1447,7 @@ main.serram{padding:0 !important}
    Sta più in basso, a cavallo della zona della barra di iPhone. Le icone hanno un bordo bianco da adesivo,
    così si staccano da qualsiasi colore. */
 .tabs{--navbg-def:#fff;--navhl-def:var(--line);background:var(--navbg,var(--navbg-def));border:0;box-shadow:var(--shadow-float);
-  bottom:calc(6px + env(safe-area-inset-bottom,0px) * .4);transition:background-color var(--t-slow)}
+  bottom:var(--tabs-b);transition:background-color var(--t-slow)}
 .tabhl{background:color-mix(in srgb,var(--navbg,var(--navhl-def)) 86%,#fff)}   /* tono su tono: lo stesso colore del menu, più chiaro */
 .tabs button svg{overflow:visible}   /* il bordo da adesivo (adesivo() in js/art.js) sporge dal disegno */
 .tabs button:not([aria-current="page"]) svg{filter:saturate(.85)}
@@ -1882,6 +1883,7 @@ main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px 
 .mfootbtn svg{width:18px;height:18px}
 .mdrop .mfootbtn{width:auto;margin-top:0;padding-inline:var(--s-5);white-space:nowrap}
 .mfootbtn{margin-top:var(--s-5)}
+.sec > [data-mie="add"]{position:sticky;bottom:calc(var(--tabs-b) + var(--tabs-h) + var(--s-3));z-index:1}   /* si ferma sopra il menu e l'elenco le scorre sotto */
 .macts{display:flex;justify-content:center;gap:var(--s-2);margin-top:var(--s-1)}
 .macts .btn{width:auto}
 .mwiz .lhead h1{flex:1}
