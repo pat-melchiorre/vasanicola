@@ -32,13 +32,12 @@ def testa(s, f):
     for forma, colore in f["petali"]:
         s.R.forma("p", "", forma); s.R.forme[-1][1] = colore; s.R.fissi.add(id(s.R.forme[-1][2]))
 
-def legno_vicino(assi, a):
-    """il punto più vicino a un attacco sull'asse del tronco o di un ramo"""
-    migliori = []
-    for P in assi:
-        for p, q in zip(np.array(P, float)[:-1], np.array(P, float)[1:]):
-            t = np.clip((a - p) @ (q - p) / ((q - p) @ (q - p)), 0, 1); c = p + t * (q - p); migliori.append(c)
-    return min(migliori, key=lambda c: np.linalg.norm(a - c))
+def attacco_al_legno(C, a):
+    """il punto del legno disegnato da cui parte il picciolo di una foglia: a stesso se è già sopra il legno"""
+    x, y = a; P, Q = C, np.roll(C, -1, axis=0); taglia = (P[:, 1] > y) != (Q[:, 1] > y)
+    if np.count_nonzero(x < P[taglia, 0] + (y - P[taglia, 1]) * (Q[taglia, 0] - P[taglia, 0]) / (Q[taglia, 1] - P[taglia, 1])) % 2: return a
+    w = C[np.argmin(np.linalg.norm(C - a, axis=1))]
+    return w + (w - a) / np.linalg.norm(w - a) * 10   # un filo dentro il legno, così non resta fessura
 
 def px(ritaglio, punti):
     x, y, k = ritaglio; return np.array(punti, float) / k + (x, y)
@@ -69,9 +68,9 @@ def lama(s, r, contorno, attacco, colori, linea=None, lato=None, orlo=None):
         spesso = 11 * np.sin(np.linspace(0, np.pi, len(E)))[:, None]
         dentro = E + (centro - E) / np.linalg.norm(centro - E, axis=1)[:, None] * spesso
         segni.append((testo([*E, *dentro[::-1][1:-1]]), ROSSO))
-    # il picciolo parte dal punto di legno più vicino: nessuna foglia sospesa, nessun moncone che sporge
-    w = legno_vicino(s.assi, a); v = (centro - a) * .5
-    via = [w, a, a + v] if np.linalg.norm(a - w) > 6 else [a, a + v * .5, a + v]
+    # il picciolo parte dal legno disegnato e arriva dentro la lama; il perno quando ha sete (penultimo punto) sta
+    # già dentro la lama, così girando non si stacca
+    w = attacco_al_legno(s.legno_disegnato, a); via = [w, a + (centro - a) * .2, a + (centro - a) * .5]
     foglia(s, testo(C[::5]), " ".join("%.1f,%.1f" % tuple(q) for q in via), True, colore=colori[0], segni=segni)
 
 def fiori(s, stelo, corolle, raggio=34):
@@ -87,13 +86,13 @@ def fiori(s, stelo, corolle, raggio=34):
     petali = [(striscia([nodo + (0, 22), (nodo + c) / 2 + (0, 10), c], 8, 6), STELO) for c in corolle] + petali
     fiore(s, " ".join("%.1f,%.1f" % p for p in stelo), petali)
 
-def stadio(nome, asse, tronco, rami):
-    s = Stadio(SRC, nome); s.assi = [asse] + [r[0] for r in rami]; s.tronco = [(testo(tronco), LEGNO)] + [(striscia(*r), LEGNO) for r in rami]; return s
+def stadio(nome, tronco):
+    s = Stadio(SRC, nome); s.legno_disegnato = liscia(np.array(tronco, float)); s.tronco = [(testo(tronco), LEGNO)]; return s
 def finisci(s, base):
-    return costruisci(s, base, K, segni_foglia, testa, (9, LEGNO), (9, STELO), davanti=1, primaFoglie=1)
+    return costruisci(s, base, K, segni_foglia, testa, (18, LEGNO), (9, STELO), davanti=1, primaFoglie=1)
 
 # ---------- piantina: 6 foglie ----------
-s = stadio("piantina", [(268, 500), (270, 770)], px(PIA, [(500, 378), (570, 372), (622, 405), (605, 450), (605, 560), (635, 690), (625, 720), (640, 860), (650, 1030), (678, 1180), (660, 1225), (570, 1238), (480, 1225), (465, 1180), (500, 1040), (520, 880), (518, 700), (490, 645), (520, 600), (522, 430)]), [])
+s = stadio("piantina", px(PIA, [(508, 355), (545, 338), (590, 352), (620, 405), (605, 450), (605, 560), (635, 690), (625, 720), (640, 860), (650, 1030), (678, 1180), (660, 1225), (570, 1238), (480, 1225), (465, 1180), (500, 1040), (520, 880), (518, 700), (490, 645), (520, 600), (522, 430)]))
 lama(s, PIA, [(42, 880), (60, 820), (130, 755), (240, 740), (350, 765), (450, 830), (525, 915), (520, 960), (470, 1000), (350, 1028), (230, 1028), (120, 990), (60, 940)], (520, 935),
      ("#84A443", "#667F3E"), [(50, 845), (130, 820), (270, 830), (400, 875), (522, 930)], (250, 980))
 lama(s, PIA, [(613, 930), (625, 880), (690, 790), (800, 725), (940, 705), (1060, 720), (1125, 800), (1125, 890), (1060, 970), (950, 1025), (820, 1032), (700, 1005), (630, 965)], (625, 945),
@@ -109,10 +108,7 @@ lama(s, PIA, [(550, 385), (545, 300), (560, 225), (610, 150), (690, 70), (775, 4
 piantina = finisci(s, (270, 771))
 
 # ---------- adulta: 17 foglie ----------
-sx, mezzo, dx = [(872, 650), (800, 570), (720, 525), (662, 482)], [(868, 640), (815, 540), (806, 440), (828, 335)], [(880, 645), (962, 570), (1018, 505), (1048, 452)]
-s = stadio("adulta", [(882, 590), (875, 771)], px(ADU, [(670, 1135), (700, 1030), (695, 960), (640, 860), (560, 790), (480, 730), (420, 690), (430, 610), (470, 625), (520, 655), (585, 685), (590, 560), (610, 450), (640, 350), (640, 300), (720, 300), (705, 370), (690, 450), (668, 570), (680, 680), (700, 750), (780, 848), (860, 780), (940, 720), (1000, 640), (1048, 545), (1068, 522), (1096, 545), (1095, 580), (1040, 700), (980, 790), (880, 900), (845, 960), (848, 1000), (870, 1110), (860, 1150), (770, 1168), (690, 1155)]),
-           [])
-s.assi += [sx, mezzo, dx]
+s = stadio("adulta", px(ADU, [(670, 1135), (700, 1030), (695, 960), (640, 860), (560, 790), (480, 730), (420, 690), (430, 610), (470, 625), (520, 655), (585, 685), (590, 560), (610, 450), (640, 350), (640, 300), (720, 300), (705, 370), (690, 450), (668, 570), (680, 680), (700, 750), (780, 848), (860, 780), (940, 720), (1000, 640), (1048, 545), (1068, 522), (1096, 545), (1095, 580), (1040, 700), (980, 790), (880, 900), (845, 960), (848, 1000), (870, 1110), (860, 1150), (770, 1168), (690, 1155)]))
 # al centro e in basso
 lama(s, ADU, [(668, 560), (690, 525), (765, 505), (820, 528), (842, 555), (885, 590), (918, 630), (910, 690), (850, 725), (760, 725), (690, 680)], (672, 600), SCURA, [(680, 650), (760, 605), (825, 560)], (740, 520))
 lama(s, ADU, [(417, 930), (440, 880), (520, 848), (610, 852), (680, 900), (702, 940), (690, 970), (620, 1015), (520, 1030), (450, 1000), (420, 960)], (695, 945), ("#97B545", "#7E9D43"), [(428, 908), (500, 950), (600, 950), (692, 915)], (550, 1020))
@@ -137,9 +133,7 @@ lama(s, ADU, [(1085, 570), (1110, 530), (1180, 460), (1260, 415), (1330, 425), (
 adulta = finisci(s, (875, 771))
 
 # ---------- rigogliosa ----------
-sx, mezzo, dx = [(1555, 650), (1470, 565), (1398, 500), (1360, 372)], [(1566, 640), (1558, 450), (1550, 250)], [(1580, 645), (1662, 545), (1700, 455), (1714, 350)]
-s = stadio("rigogliosa", [(1562, 560), (1565, 771)], px(BASSO, [(590, 830), (600, 760), (620, 680), (610, 610), (560, 540), (470, 480), (390, 420), (340, 330), (310, 240), (280, 60), (285, -10), (325, -10), (350, 150), (400, 300), (460, 370), (540, 420), (655, 490), (662, 380), (650, 250), (650, -180), (715, -180), (722, 250), (740, 330), (760, 440), (830, 370), (900, 290), (945, 180), (975, 60), (990, -10), (1040, -10), (1012, 100), (980, 260), (920, 380), (850, 480), (800, 560), (780, 610), (790, 700), (830, 830), (822, 850), (790, 866), (710, 870), (625, 866), (598, 848)]), [])
-s.assi += [sx, mezzo, dx]
+s = stadio("rigogliosa", px(BASSO, [(590, 830), (600, 760), (620, 680), (610, 610), (560, 540), (470, 480), (390, 420), (340, 330), (310, 240), (280, 60), (285, -10), (325, -10), (350, 150), (400, 300), (460, 370), (540, 420), (655, 490), (662, 380), (650, 250), (650, -180), (715, -180), (722, 250), (740, 330), (760, 440), (830, 370), (900, 290), (945, 180), (975, 60), (990, -10), (1040, -10), (1012, 100), (980, 260), (920, 380), (850, 480), (800, 560), (780, 610), (790, 700), (830, 830), (822, 850), (790, 866), (710, 870), (625, 866), (598, 848)]))
 # il fogliame in ombra, dietro
 lama(s, ALTO, [(405, 520), (450, 440), (560, 430), (650, 500), (650, 600), (530, 640), (430, 600)], (640, 590), FONDO)
 lama(s, ALTO, [(720, 580), (780, 500), (880, 470), (950, 540), (990, 640), (900, 690), (780, 680), (725, 640)], (975, 650), FONDO)
