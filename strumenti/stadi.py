@@ -26,18 +26,30 @@ def liscia(P, passi=8):
             out.append(.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
     return np.array(out)
 
+def curva(P):
+    """il contorno chiuso che passa per i punti, fatto di curve vere (niente trattini): Catmull-Rom centripeta,
+    che non fa riccioli anche se i punti sono a distanze diverse. Un punto scritto due volte fa spigolo"""
+    n = len(P); passo = [np.hypot(*(P[(i + 1) % n] - P[i])) ** .5 for i in range(n)]
+    d = ["M%.1f %.1f" % tuple(P[0])]
+    for i in range(n):
+        p0, p1, p2, p3 = (P[(i + k) % n] for k in (-1, 0, 1, 2)); a, b, c = passo[i - 1], passo[i], passo[(i + 1) % n]
+        if not b: continue
+        c1 = (a * a * p2 - b * b * p0 + (2 * a * a + 3 * a * b + b * b) * p1) / (3 * a * (a + b)) if a else p1
+        c2 = (c * c * p1 - b * b * p3 + (2 * c * c + 3 * c * b + b * b) * p2) / (3 * c * (c + b)) if c else p2
+        d.append("C%.1f %.1f %.1f %.1f %.1f %.1f" % (*c1, *c2, *p2))
+    return "".join(d) + "z"
+
 def forma(colore, punti):
-    """un pezzo di legno ripassato a mano: linea morbida chiusa per i punti "x,y"; un punto scritto due volte fa spigolo"""
-    P = np.array([t.split(",") for t in punti.split()], float)
-    C = liscia(P, 6).reshape(len(P), 6, 2)[(P != np.roll(P, -1, 0)).any(1)]     # tra due punti uguali niente ricciolo
-    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in C.reshape(-1, 2)[::2]) + 'z"/>'
+    """una forma ripassata a mano: curva chiusa per i punti "x,y"; un punto scritto due volte fa spigolo"""
+    return f'<path fill="{colore}" d="{curva(np.array([t.split(",") for t in punti.split()], float))}"/>'
 
 def ramo(colore, punti, largo, fine):
-    """un ramo: la sua linea di mezzo, largo dove nasce e sottile in cima"""
-    P = linea(punti, 20); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
+    """un ramo o uno stelo: la sua linea di mezzo, largo dove nasce, sottile in cima e con la punta tonda"""
+    P = linea(punti, 10); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None]; N = np.stack([-D[:, 1], D[:, 0]], 1)
     w = np.linspace(largo, fine, len(P))[:, None] / 2
-    Q = [*(P + N * w), *(P - N * w)[::-1]]
-    return f'<path fill="{colore}" d="M' + "L".join("%.1f %.1f" % tuple(q) for q in Q) + 'z"/>'
+    A, B = P + N * w, (P - N * w)[::-1]
+    Q = np.array([A[0], *A, P[-1] + D[-1] * w[-1], *B, B[-1]])    # ai due capi della base: spigolo
+    return f'<path fill="{colore}" d="{curva(Q)}"/>'
 
 class Stadio:
     def __init__(s, immagine, nome):

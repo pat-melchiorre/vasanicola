@@ -13,6 +13,16 @@ def S(R, colore, linea, largo, cima=None):      # stelo o nervatura: la linea di
     k = float(R("1000,0").split(",")[0]) - float(R("0,0").split(",")[0])    # spessori letti sul ritaglio, come i punti
     return ramo(colore, R(linea), largo * k / 1000, (cima if cima is not None else largo * .8) * k / 1000)
 
+def dentellata(R, colore, testo, r=7):
+    """una foglia a denti: dove il contorno svolta di colpo (punta di un dente o incavo) l'angolo è netto ma appena arrotondato,
+    e tra un angolo e l'altro la linea corre tranquilla"""
+    P = [np.array(t.rstrip("!").split(","), float) for t in testo.split()]; out = []
+    for i, p in enumerate(P):
+        a, b = P[i - 1] - p, P[(i + 1) % len(P)] - p; la, lb = np.hypot(*a), np.hypot(*b)
+        svolta = 180 - np.degrees(np.arccos(np.clip(a @ b / (la * lb), -1, 1)))
+        out += [p + a / la * min(r, la / 3), p + b / lb * min(r, lb / 3)] if svolta > 40 else [p]
+    return F(R, colore, " ".join("%d,%d" % tuple(np.round(q)) for q in out))
+
 def pianta(stadi, base):
     """base = i tre punti a terra. Scala comune alla specie; i primi stadi si ingrandiscono finché stanno nel riquadro, così si vedono"""
     misure = []
@@ -23,8 +33,7 @@ def pianta(stadi, base):
     out = []
     for pezzi, (bx, by), (w, h), piu in zip(stadi, base, misure, (1.7, 1.3, 1)):
         k = min(comune * piu, 40 / w, 35 / h)
-        testo = re.sub(r"\d+\.\d", lambda m: "%.0f" % float(m[0]), "".join(pezzi))
-        out.append(f'<g transform="translate(20 36) scale({k:.4f}) translate({-bx} {-by})">{testo}</g>')
+        out.append(f'<g transform="translate(20 36) scale({k:.4f}) translate({-bx} {-by})">{"".join(pezzi)}</g>')
     return out
 
 # ====================== ACETOSELLA ======================
@@ -85,9 +94,9 @@ b1 = [S(R, STELO_T, "428,770 428,600 424,430 424,410", 40, 36),
       F(R, VERDE, "425,432! 380,395 300,320 258,245 262,170 300,90 360,52 420,40 480,52 545,100 575,170 572,240 530,320 460,400"),
       F(R, VERDE, "418,428! 345,395 260,345 180,335 105,350 52,405 32,480 55,560 120,618 210,628 300,590 370,520 410,450"),
       F(R, VERDE, "440,428! 520,385 600,340 680,335 760,365 815,435 820,500 785,565 720,618 640,628 555,590 490,520 450,450"),
-      F(R, MEZZALUNA, "313,290! 325,230 370,175 420,153 475,165 520,205 535,268! 480,228 430,213 375,228 330,268"),
-      F(R, MEZZALUNA, "230,365! 185,380 155,430 160,495 200,540 250,552 283,545! 235,505 212,465 210,415"),
-      F(R, MEZZALUNA, "598,365! 650,382 685,430 685,495 650,540 600,556 567,550! 620,505 632,450 620,400")]
+      F(R, MEZZALUNA, "313,290! 330,215 422,153 515,198 535,268! 478,224 424,212 368,227"),
+      F(R, MEZZALUNA, "230,365! 172,403 153,468 181,530 283,545! 230,505 210,450"),
+      F(R, MEZZALUNA, "598,365! 666,408 686,472 655,535 567,550! 618,505 632,445")]
 
 R = ritaglio(505, 530, 4)                                                   # ciuffo
 b2 = [F(R, GAMBO_T, "490,1022! 420,1000 330,975 260,1000 180,1018 115,1000 102,955 135,890 200,832 280,818 360,840 430,900 478,972"),
@@ -98,9 +107,9 @@ b2 = [F(R, GAMBO_T, "490,1022! 420,1000 330,975 260,1000 180,1018 115,1000 102,9
       F(R, VERDE, "505,515! 420,470 330,425 220,412 130,440 62,505 35,590 55,670 120,742 220,768 330,745 420,670 475,575"),
       F(R, VERDE, "505,515! 580,460 660,400 760,385 850,395 925,455 962,545 950,640 890,708 780,735 680,715 590,650 530,570"),
       F(R, VERDE, "455,492 495,470 536,492 522,538 478,538"),                                              # il nodo dove si uniscono
-      F(R, MEZZALUNA, "345,350! 340,300 365,245 420,192 480,175 545,192 600,245 626,300 622,333! 570,285 490,257 420,272 370,320"),
-      F(R, MEZZALUNA, "245,447! 210,465 188,520 195,590 230,640 300,660 381,627! 320,612 270,575 248,520"),
-      F(R, MEZZALUNA, "783,418! 815,460 820,520 790,590 730,635 660,642 632,628! 700,592 740,550 765,485")]
+      F(R, MEZZALUNA, "345,350! 368,242 478,174 585,235 622,333! 560,278 486,257 412,278"),
+      F(R, MEZZALUNA, "245,447! 192,505 198,590 265,652 381,627! 300,603 256,542"),
+      F(R, MEZZALUNA, "783,418! 820,505 790,592 715,640 632,628! 705,588 755,515")]
 
 R = ritaglio(910, 450, 4)                                                   # cespuglio, col capolino
 def petalo(colore, base, punta, largo):
@@ -111,11 +120,11 @@ FOGLIOLINA = "505,660"
 b3 = [F(R, "#85A848", "525,1345! 440,1318 340,1318 240,1310 170,1270 148,1210 180,1140 250,1090 340,1090 420,1130 480,1200 520,1280"),
       F(R, GAMBO_T, "550,1348! 560,1280 620,1170 700,1105 800,1090 890,1115 940,1170 930,1240 870,1300 780,1328 680,1312 610,1315"),
       S(R, "#678A35", "525,1335 450,1255 350,1200 248,1188", 20, 3), S(R, "#678A35", "570,1310 660,1240 760,1195 868,1178", 20, 3),
-      S(R, "#86AA40", "545,1345 535,1100 525,850 540,650 535,520 525,440", 46, 32),
+      S(R, "#86AA40", "545,1345 536,1100 530,850 533,650 530,440", 46, 32),
       F(R, VERDE, "530,865! 480,790 390,660 300,590 200,585 110,620 55,700 48,800 75,880 140,960 240,1008 340,1000 440,945"),
       F(R, VERDE, "528,868! 570,780 650,665 730,610 820,600 920,640 980,720 992,800 970,880 900,960 800,1005 700,995 610,945"),
-      F(R, MEZZALUNA, "404,737! 340,690 270,685 210,715 175,775 180,860 225,925 268,945! 255,880 255,810 290,755 345,740"),
-      F(R, MEZZALUNA, "652,745! 705,698 775,695 830,750 835,830 805,895 750,940 718,935! 760,860 760,800 730,755 690,748"),
+      F(R, MEZZALUNA, "404,737! 290,696 200,736 172,825 200,900 268,945! 255,870 262,792 315,746"),
+      F(R, MEZZALUNA, "652,745! 748,692 815,730 836,808 800,900 718,935! 755,870 762,805 725,760"),
       *[petalo(PANNA, b, p, w) for b, p, w in [((400,330),(235,205),45), ((420,300),(295,105),52), ((480,270),(420,35),62), ((540,260),(545,25),62), ((590,270),(660,45),56), ((640,300),(765,105),50), ((660,340),(810,215),46)]],
       *[F(R, "#93AD46", t) for t in ["520,425! 400,385 285,345! 320,400 400,440 500,448!", "520,428! 640,390 752,350! 725,405 640,445 540,448!",
                                      "515,425! 430,330 365,265! 372,330 420,390!", "530,425! 610,340 650,300! 640,370 570,425!",
@@ -131,7 +140,7 @@ FOGLIA_T, STELO_D, VENA, GIALLO_D, RAGGIO, CUORE_D = "#85A03F", "#8BA742", "#ADC
 def foglie(R, *elenco):
     """(contorno, nervatura) per foglia, da dietro in avanti"""
     out = []
-    for colore, contorno, vena in elenco: out += [F(R, colore, contorno), S(R, VENA, vena, 16, 2)]
+    for colore, contorno, vena in elenco: out += [dentellata(R, colore, contorno), S(R, VENA, vena, 16, 2)]
     return out
 
 R = ritaglio(45, 1005, 4)                                                   # germoglio: solo la rosetta
@@ -177,23 +186,27 @@ c3 = foglie(R,
      "700,1370 500,1255 330,1165 190,1067"),
     ("#849E3D", "790,1300 960,1195 1035,1180 1050,1115 1185,1100 1195,1065 1330,1075 1410,1135 1405,1165 1265,1315 1220,1275 1130,1385 1040,1325 985,1420 870,1380 780,1390",
      "780,1370 930,1285 1100,1225 1240,1192"),
-    ("#849E3D", "670,1390 700,1260 715,1220 750,1300 790,1390 735,1418", "735,1395 732,1300"))
+    ("#849E3D", "668,1392 704,1335 732,1310 762,1338 795,1392 735,1418", "735,1395 732,1300"))
 c3 = [*c3[:-2], S(R, STELO_D, "732,1390 725,1100 712,700 708,440", 48, 38), c3[-2],
       *[F(R, "#7F9B38", t) for t in ["690,420 645,465 638,505 660,508 695,470", "720,420 760,480 792,495 790,455 750,420", "660,420 590,470 575,450 610,400", "750,420 815,462 840,460 820,420"]]]
 CENTRO = (708, 260)
+def ovale(R, colore, c, rx, ry):
+    q = lambda x, y: np.array(R("%d,%d" % (x, y)).split(","), float)
+    o = q(*c); w, h = q(c[0] + rx, c[1] + ry) - o
+    return f'<ellipse cx="{o[0]:.1f}" cy="{o[1]:.1f}" rx="{w:.1f}" ry="{h:.1f}" fill="{colore}"/>'
 def raggio(colore, ang, lx, ly, largo, fine=1.0):
     """un petalo del tarassaco: dal centro verso l'esterno; la corona è schiacciata (ly < lx), vista un po' dall'alto"""
     t = np.radians(ang); b = np.array(CENTRO, float); p = b + np.array([np.cos(t) * lx, np.sin(t) * ly]) * fine
     u = p - b; n = np.array([-u[1], u[0]]) / np.hypot(*u) * largo
-    P = [b + u * a + n * w for a, w in [(.1, .15), (.45, .6), (.8, 1), (.95, .8), (1, 0), (.95, -.8), (.8, -1), (.45, -.6), (.1, -.15)]]
+    P = [b + u * a + n * w for a, w in [(.1, .15), (.45, .65), (.78, 1), (.95, .7), (1, 0), (.95, -.7), (.78, -1), (.45, -.65), (.1, -.15)]]
     return F(R, colore, " ".join("%d,%d" % tuple(q) for q in P))
 PUNTE = [(-92,690,40), (-74,748,48), (-57,818,45), (-38,918,85), (-22,995,145), (-3,1038,242), (13,1025,315), (31,975,395), (50,890,435),
          (80,735,468), (101,635,466), (117,578,470), (133,495,440), (151,405,388), (170,375,308), (188,385,225), (207,435,150), (227,505,97), (246,590,55)]
-c3.append(F(R, GIALLO_D, "560,265 600,175 710,150 830,175 900,265 830,375 710,405 590,350"))   # fondo della corona: niente fessure tra i petali
+c3.append(ovale(R, GIALLO_D, (708, 272), 205, 148))   # fondo della corona: niente fessure tra i petali
 for x, y in [(p[1], p[2]) for p in PUNTE]:
     ang = np.degrees(np.arctan2(y - CENTRO[1], x - CENTRO[0])); c3.append(raggio(GIALLO_D, ang, x - CENTRO[0] and abs(np.hypot(x - CENTRO[0], y - CENTRO[1])), abs(np.hypot(x - CENTRO[0], y - CENTRO[1])), 40))
 c3 += [raggio(RAGGIO, a, 260, 170, 13) for a in (-105, -62, -35, -5, 20, 55, 100, 140, 165, 195, 225)]
-c3 += [F(R, CUORE_D, "592,262 605,222! 640,190! 690,182! 750,188! 800,210! 828,258 805,300! 765,322! 700,325! 642,318! 605,296!")]
+c3.append(ovale(R, CUORE_D, (714, 262), 112, 70))
 
 SPECIE = {"Acetosella": pianta([a1, a2, a3], [(215, 390), (626, 393), (1046, 394)]),
           "Trifoglio":  pianta([b1, b2, b3], [(216, 782), (628, 786), (1046, 788)]),
