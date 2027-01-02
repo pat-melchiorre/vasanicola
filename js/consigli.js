@@ -21,7 +21,11 @@ const TIPS = {
   sfida:   "Eccola qui: la Sfida è lo stesso turno di notte di prima. Puoi rifarlo quando vuoi e mandarlo agli amici, così vediamo chi salva più piante.",
   // parte appena finisci la zona 1, quando le lezioni smettono di essere gratis (js/pollice.js)
   pollice: "Casa tua era in regalo. Da qui ogni lezione rende il triplo, ma usa una tacca di pollice verde, e ne hai tre. Si ricarica da solo, più in fretta se le piante stanno bene, e ogni cura in serra lo riempie un po’.",
-  missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove."
+  missioni:"I post-it sul frigo: tre cose da fare oggi per le tue piante, ognuna vale qualche goccia. Domani ce ne sono di nuove.",
+  // tre fumetti in fila la prima volta che apri il Ricordatorio (js/mie.js)
+  mie:     "Qui ci vanno le piante vere, quelle di casa tua. Niente gocce e niente seconde possibilità.",
+  mie2:    "Aggiungine una: mi dici che vaso ha, dove sta e quando l’hai annaffiata. Ai conti ci penso io.",
+  mie3:    "Quando è ora di controllare la terra, qui compare un pallino rosso. Il dito nel vaso però ce lo metti tu."
 };
 const tipSeen = k => (S.tips || {})[k];
 
@@ -60,6 +64,7 @@ function coach(k, el, live){
     if (live) tutSkip = true;
     if (live || k === "spostato") tutEnd();   // "Più tardi" o prova finita: il tutorial è concluso
     if (k === "serra") setTimeout(tipMove, 350);   // dopo la spiegazione della serra, la prova di spostare un vaso
+    if (k === "mie" || k === "mie2") setTimeout(tipMie, 350);
     if (k === "gocce") setTimeout(() => coach("esperienza", app.querySelector(".lres .lvres")), 350);   // poi l'esperienza, sul suo riquadro
   } });
   return true;
@@ -132,12 +137,18 @@ function tutDrop(moved){
   (S.tips = S.tips || {}).sposta = true; save();
   setTimeout(() => coach("spostato", document.querySelector("#room .rpot.settle") || document.getElementById("room")), 450);   // se sei nel tutorial, al suo Ok finisce
 }
+// Il giro del Ricordatorio: il primo fumetto non ancora visto (se chiudi a metà, riprende da lì)
+function tipMie(){
+  if (tab !== "mie" || mieView !== "main" || wiz) return;
+  coach("mie", app.querySelector(".sechead h1")) || coach("mie2", app.querySelector('[data-mie="add"]')) || coach("mie3", document.querySelector('.tabs [data-tab="mie"]'));
+}
 function tipForTab(){
   if (tab !== "serra") tutSkip = false;   // la prova saltata torna la prossima volta che entri in serra
   setTimeout(() => {
     if (tab === "serra" && needsBasil()) return tutPlant();
     if (tab === "serra" && S.tut && S.tutorialPlanted) return tutAfter();
     if (tab === "serra") coach("serra", document.getElementById("room") || app.querySelector(".sec")) || tipMove();
+    if (tab === "mie") tipMie();
     if (tab === "erbario") coach("erbario", app.querySelector(".nbpage"));
   }, 450);
 }

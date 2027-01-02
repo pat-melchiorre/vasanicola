@@ -1876,7 +1876,7 @@ button.prow:active{background:var(--surface)}
 main:has(> .mempty){display:flex;flex-direction:column;padding-bottom:calc(92px + var(--s-2))}   /* il riquadro arriva fin sopra il menu */
 .mempty{flex:1;display:flex;flex-direction:column}
 .mdrop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);margin-top:var(--s-4);padding:var(--s-5) var(--s-3);border:2px dashed var(--line);border-radius:var(--r-l)}
-.mdrop > svg{width:96px;height:104px}
+.mdrop > svg{width:72px;height:78px}
 .mdrop p{max-width:240px;margin:0 0 var(--s-3);text-align:center;color:var(--ink-2);font-size:var(--fs-m);line-height:var(--lh-normal)}
 .mfootbtn svg{width:18px;height:18px}
 .mdrop .mfootbtn{width:auto;margin-top:0;padding-inline:var(--s-5);white-space:nowrap}

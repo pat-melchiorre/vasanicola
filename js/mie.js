@@ -59,7 +59,7 @@ function renderMie(){
   const addBtn = `<button class="btn mfootbtn" data-mie="add">${ICON.plus}Aggiungi una pianta</button>`, archBtn = arch.length ? `<button class="btn ghost" data-mie="arch">Archiviate (${arch.length})</button>` : "";
   return `<section class="sec${all.length ? "" : " mempty"}"><div class="sechead"><h1>Ricordatorio</h1>${all.length ? `<span class="pill leafp" aria-label="${all.length} piante">${all.length}${ILL.sprout}</span>` : ""}</div>
     ${all.length ? group("Da controllare oggi", due) + group("A posto", ok)
-      : `<div class="mdrop">${ILL.vuoto}<p>Ancora nessuna pianta. Per ora stiamo annaffiando il vuoto.</p>${addBtn}</div>`}
+      : `<div class="mdrop">${ILL.vuoto}<p>Ancora nessuna pianta. O non ne hai, o le stai nascondendo.</p>${addBtn}</div>`}
     ${all.length ? addBtn : ""}
     ${archBtn}</section>`;
 }
