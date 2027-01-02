@@ -378,7 +378,7 @@ function renderRoom(){
   // Lo tocchi, si accendono i posti liberi, scegli dove e poi quale pianta.
   if (!open || !plusAt.size) { placeMode = false; placePlant = null; }
   const cta = !open || !plusAt.size ? "" : placeMode
-    ? `<div class="rplace" role="status"><span><b>${esc(PLANTS[placePlant].name)}</b>: scegli il posto</span><button class="rplace-x" data-placecancel="1">Annulla</button></div>`
+    ? `<div class="rplace" role="status"><span><b>${esc(PLANTS[placePlant].name)}</b>: scegli il posto</span>${needsBasil() ? "" : '<button class="rplace-x" data-placecancel="1">Annulla</button>'}</div>`
     : `<button class="rcta" data-placestart="1">${SPROUT_CTA}Nuova pianta</button>`;
   const fabs = `<button class="rfab rbook" data-openlist="1" aria-label="Elenco delle piante">${NOTEBOOK}</button>
       <button class="rfab rdoor" data-room="${go[0]}" aria-label="${go[1]}">${a === "casa" ? DOOR : DOOR_OPEN}</button>${cta}`;

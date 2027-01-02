@@ -1229,6 +1229,7 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .coach{position:fixed;inset:0;z-index:var(--z-coach);animation:coachIn var(--t-base) ease-out}
 .coach.out{opacity:0;transition:opacity var(--t-base)}
 .coach.live{pointer-events:none}.coach.live .coachbub{pointer-events:auto}   /* la prova in serra: sotto si tocca */
+.coach.noveil .coachspot{display:none}
 .coachspot{position:fixed;border-radius:var(--r-m);box-shadow:0 0 0 9999px rgba(10,30,18,.55);pointer-events:none;animation:coachPulse 1.6s ease-in-out infinite}
 .coachbub{position:fixed;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));display:grid;grid-template-columns:54px 1fr;gap:var(--s-1) var(--s-3);align-items:center;padding:var(--s-4) var(--s-4);border-radius:var(--r-l);background:var(--bg);box-shadow:var(--shadow-pop)}
 .coachbub p{margin:0;font-size:var(--fs-m);line-height:var(--lh-normal)}

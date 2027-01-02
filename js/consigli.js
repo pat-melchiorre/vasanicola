@@ -12,6 +12,10 @@ const TIPS = {
   // la prova del trascinamento: non si chiude con Ok, finisce quando sposti davvero un vaso
   sposta:  "Prova a spostarlo: tieni premuto il vaso finché non si solleva, poi trascinalo su un altro posto.",
   spostato:"Ecco fatto. Se lo lasci su un posto già occupato, le due piante si scambiano.",
+  // il primo basilico non si salta: tre fumetti senza bottone, si va avanti solo toccando quello che indicano
+  basilico:"Questa è la tua serra, e il primo basilico te lo regalo io. Tocca «Nuova pianta».",
+  gratis:  "Eccolo. Offro io, non abituarti.",
+  posto:   "Ora scegli dove metterlo: tocca uno dei posti accesi.",
   erbario: "Qui dentro finiscono le piante che conosci davvero. Le altre restano un’ombra, finché non le studi.",
   allena:  "Qui ritrovi le domande che hai sbagliato, di tutte le zone. Dentro c’è anche Mito o verità, un minuto di vero o falso.",
   sfida:   "Eccola qui: la Sfida è lo stesso turno di notte di prima. Puoi rifarlo quando vuoi e mandarlo agli amici, così vediamo chi salva più piante.",
@@ -24,23 +28,24 @@ const tipSeen = k => (S.tips || {})[k];
 // Mostra il fumetto k accanto all'elemento el (se c'è, se è visibile e se il fumetto non è già stato visto)
 // live: il fumetto non blocca lo schermo (si può toccare quello che c'è sotto) e non si segna come visto da solo
 // Il fumetto di Vasanicola con lo spot su un elemento: lo usano i consigli (coach) e il tutorial del Turno di notte.
-// opts: btn (testo del bottone), ghost (bottone secondario), live (classe per la prova della serra), onClose (dopo la chiusura)
-function coachBubble(text, el, { btn = "Ok", ghost = false, live = false, onClose } = {}){
+// opts: btn (testo del bottone), ghost (bottone secondario), live (classe per la prova della serra), onClose (dopo la chiusura),
+// must (selettore: passo obbligato, niente bottone e passa solo il tocco lì sopra). Senza el il fumetto sta in alto, senza velo.
+function coachBubble(text, el, { btn = "Ok", ghost = false, live = false, must, onClose } = {}){
   const r = el ? el.getBoundingClientRect() : { left: 20, top: innerHeight / 2, width: innerWidth - 40, height: 1, bottom: innerHeight / 2 };
   const pad = 6, M = 16, spBelow = innerHeight - r.bottom, spAbove = r.top;
   const c = document.createElement("div");
-  c.className = "coach" + (live ? " live" : ""); c.setAttribute("role", "dialog"); c.setAttribute("aria-live", "polite");
+  c.className = "coach" + (live || must ? " live" : "") + (must && !el ? " noveil" : ""); if (must) c.dataset.must = must; c.setAttribute("role", "dialog"); c.setAttribute("aria-live", "polite");
   // lo spot viene ritagliato dentro lo schermo: un elemento più alto dello schermo (la stanza) resta comunque leggibile
   const top = Math.max(r.top - pad, 4), bot = Math.min(r.bottom + pad, innerHeight - 4);
   c.innerHTML = `<div class="coachspot" style="left:${r.left - pad}px;top:${top}px;width:${r.width + pad * 2}px;height:${bot - top}px"></div>
-    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p><button class="btn small${ghost ? " outline" : ""}" id="coachOk">${btn}</button></div>`;
+    <div class="coachbub" tabindex="-1"><div class="coachm">${mascot(54, "happy")}</div><p>${text}</p>${must ? "" : `<button class="btn small${ghost ? " outline" : ""}" id="coachOk">${btn}</button>`}</div>`;
   document.body.appendChild(c);
   // Il fumetto va dove c'è più spazio; se non ci sta né sopra né sotto, si appoggia in basso sopra l'elemento
   const b = c.querySelector(".coachbub"), h = b.offsetHeight;
   let y = spBelow >= h + 2 * M ? r.bottom + 14 : spAbove >= h + 2 * M ? r.top - 14 - h : innerHeight - h - M - 70;
-  b.style.top = Math.max(M, Math.min(y, innerHeight - h - M)) + "px";
+  b.style.top = must && !el ? "calc(env(safe-area-inset-top) + var(--s-4))" : Math.max(M, Math.min(y, innerHeight - h - M)) + "px";
   const close = () => { if (c.classList.contains("out")) return; c.classList.add("out"); setTimeout(() => c.remove(), 200); onClose && onClose(); };
-  c.querySelector("#coachOk").onclick = close;
+  c.querySelector("#coachOk")?.addEventListener("click", close);
   c.addEventListener("click", e => { if (e.target === c || e.target.classList.contains("coachspot")) close(); });
   // il fuoco va al fumetto (per chi usa il lettore di schermo), non al bottone: su iPhone il bottone si prendeva l'anello blu
   setTimeout(() => b.focus(), 50);
@@ -62,6 +67,24 @@ function coach(k, el, live){
 // Agganci: ognuno lo chiama app.js (o allena.js) nel momento giusto
 const tipAfterItem = () => setTimeout(() => coach("termini", app.querySelector(".qbody .term")), 450);
 const tipAfterResult = () => setTimeout(() => coach("gocce", app.querySelector(".lres .dropbox")), 900);
+/* --- Il primo basilico ---
+   Finita la prima lezione va piantato per forza: la serra si apre da sola (render in app.js) e i fumetti accompagnano
+   i tre tocchi. Poi il tutorial prosegue come sempre con la prova del trascinamento. */
+const basilHome = () => Object.keys(AREAS).find(a => fitsIn("basilico", a) && placeSpots(a, "basilico").length);
+const needsBasil = () => S.onboarded && !S.tutorialPlanted && !inGarden("basilico") && canPlant("basilico") && !!basilHome();
+function tutPlant(){
+  if (tab !== "serra" || !needsBasil() || document.querySelector(".coach")) return;
+  if (document.querySelector(".lvfx")) return setTimeout(tutPlant, 400);   // prima la festa del livello
+  const step = (k, el, must) => coachBubble(TIPS[k], el, { must });
+  const m = document.querySelector(".modal");
+  if (m) { const b = m.querySelector('[data-sow="basilico"]'); if (b) step("gratis", m.querySelector(".panel"), '[data-sow="basilico"]');
+    return whenClosed(m, () => { document.querySelector(".coach.live")?.remove(); setTimeout(tutPlant, 450); }); }
+  if (placeMode) return step("posto", null, ".rghost.pick");
+  const cta = document.querySelector(".rcta"); if (!cta) return;
+  (S.tips = S.tips || {}).serra = true; save();
+  step("basilico", cta, ".rcta");
+}
+
 /* --- Prova del trascinamento in serra ---
    Dopo il fumetto della serra (o appena c'è un vaso, se la prima volta la serra era vuota) Vasanicola ti fa spostare
    un vaso per davvero: il fumetto resta finché non lo sposti. Quando lo sollevi sparisce; se lo appoggi su un altro
@@ -77,6 +100,7 @@ function tipMove(){
 // solo il trascinamento del vaso illuminato. Schede, porta, menu, swipe e altri vasi aspettano che la prova finisca (o "Più tardi").
 ["click", "pointerdown", "touchstart"].forEach(ev => document.addEventListener(ev, e => {
   const c = document.querySelector(".coach.live"); if (!c || c.contains(e.target)) return;
+  if (c.dataset.must && e.target.closest(c.dataset.must)) { if (ev === "click") c.remove(); return; }   // il tocco richiesto passa
   if (ev === "pointerdown" && e.target.closest(".rpot.tut")) return;
   e.stopPropagation(); if (ev !== "click") return;
   e.preventDefault();   // un tocco secco: il fumetto si scuote, per ricordare che il vaso va tenuto premuto
@@ -92,6 +116,7 @@ function tutDrop(moved){
 function tipForTab(){
   if (tab !== "serra") tutSkip = false;   // la prova saltata torna la prossima volta che entri in serra
   setTimeout(() => {
+    if (tab === "serra" && needsBasil()) return tutPlant();
     if (tab === "serra") coach("serra", document.getElementById("room") || app.querySelector(".sec")) || tipMove();
     if (tab === "erbario") coach("erbario", app.querySelector(".nbpage"));
   }, 450);

@@ -503,6 +503,8 @@ function render(){
   setTimeout(() => missSplash(), cssMs("--t-slow"));   // una missione finita mentre eri in lezione o in sfida: la festa arriva adesso (js/missioni.js)
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
+  // il primo basilico non si rimanda: finché non è in un vaso si torna in serra (js/consigli.js)
+  if (needsBasil()) { tab = "serra"; S.serraView = "stanza"; if (!placeSpots(roomArea, "basilico").length) roomArea = basilHome(); }
   // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
   ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
   const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : tab === "profilo" ? renderProfilo() : renderErbario();
@@ -1256,7 +1258,7 @@ function finishLesson(){
     ${rows ? `<div class="kl"><div class="kind" style="margin:0">Conoscenza</div><div class="kcar">${rows}</div></div>` : ""}
     <div class="lresbtns">
       ${unblocked.length ? `<p class="sub" style="margin:0">Ora sai cosa fare: puoi riprovare a curare ${unblocked.map(x => esc(nameOf(x))).join(" e ")}.</p><button class="btn bad" id="toSerra">Torna a curarla</button>` : roomFor ? `<button class="btn sun" id="toSerra">Vai a piantarla</button>` : ""}
-      <button class="btn ${roomFor || unblocked.length ? "outline" : ""}" id="toPath">Continua</button></div></section>`;
+      ${needsBasil() ? "" : `<button class="btn ${roomFor || unblocked.length ? "outline" : ""}" id="toPath">Continua</button>`}</div></section>`;
   fitResult();
   tipAfterResult();   // a fine prima lezione: a cosa servono gocce ed esperienza (js/consigli.js)
   setTimeout(() => fillBars(app), 250);
@@ -1275,7 +1277,7 @@ function finishLesson(){
   // ultima casella della zona: prima si chiude l'episodio, e tornando al percorso ci si trova davanti alla zona dopo
   const close = dest => ended ? storyScreen(ended, "fine", "Continua", () => dest === "path" && curStep() > from ? toZone(ZONES.indexOf(zoneOf(STEPS[curStep()]))) : land(dest)) : land(dest);
   const go = dest => { L = null; if (day) showStreak(day, () => close(dest)); else close(dest); };
-  document.getElementById("toPath").onclick = () => go(back);
+  document.getElementById("toPath")?.addEventListener("click", () => go(back));
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => { if (!unblocked.length) roomArea = roomFor; go("serra"); };
 }
 
@@ -1381,7 +1383,7 @@ function openPicker(a, fromRoom = false){
   // stai piantando nella metà libera di una balconiera: vanno bene solo le piante che ci stanno
   const box = a === "balcone" && pickSpot !== null && ROOMS.balcone.spots[pickSpot]?.box !== undefined;
   // tutte le piante scoperte, anche quelle già piantate: la stessa pianta si può mettere più volte. Le rare finché hai semi
-  const list = Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id));
+  const list = needsBasil() ? ["basilico"] : Object.keys(PLANTS).filter(id => isRare(id) ? seedsOf(id) > 0 : S.discovered.includes(id));
   const rows = list.map(id => { const k = kOf(id), ready = k >= RULES.knowledgeMax, cost = (id === "basilico" && !S.tutorialPlanted) ? 0 : PLANTS[id].cost;
     if (box && !potFits("balconiera", id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">${esc(potBlock(id) || POT_SHOP.balconiera.why)}</span></div><span class="tag study">Non in balconiera</span></div>`;
     if (!fitsIn(id, a)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">Vuole pieno sole: in casa non ce la fa.</span></div><span class="tag study">Solo balcone</span></div>`;
@@ -1393,8 +1395,10 @@ function openPicker(a, fromRoom = false){
     if (ready && !gateOk(id)) return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><span class="knote">È difficile: prima fai pratica con una più facile.</span></div><span class="tag study">${gateText(id)}</span></div>`;
     return `<div class="krow">${plantSVG(id, 46)}<div class="t"><b>${PLANTS[id].name}</b><div class="bar ${ready ? "full" : ""}"><i style="width:${k / RULES.knowledgeMax * 100}%"></i></div></div>
     ${ready ? `<button class="btn small water" style="width:auto" data-sow="${id}" ${S.gocce < cost ? "disabled" : ""}>${cost ? `Pianta ${cost}${ICON.drop.replace("<svg", '<svg width="14" height="14"')}` : "Gratis"}</button>` : `<span class="tag study">Studiala ancora</span>`}</div>`; }).join("");
+  // il primo basilico: nella lista c'è solo lui e non si chiude
+  const first = needsBasil(); if (first) setTimeout(tutPlant, 450);
   modal(`<h2>Cosa piantiamo ${box ? "nella balconiera" : a === "casa" ? "in casa" : "sul balcone"}?</h2><p class="pnote">Puoi piantare solo le piante con la barra della conoscenza piena. Niente scorciatoie: qui si studia.</p>
-    <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai la prima casella del percorso.</p>`}</div><button class="btn outline" data-close="1">Chiudi</button>`);
+    <div class="pick">${rows || `<p style="color:var(--ink-2)">Non hai ancora scoperto piante da piantare. Fai la prima casella del percorso.</p>`}</div>${first ? "" : '<button class="btn outline" data-close="1">Chiudi</button>'}`);
 }
 function ask(title, text, okLabel, onOk, cancelLabel){
   const m = modal(`<h2>${title}</h2><p class="pnote" style="margin-bottom:var(--s-4)">${text}</p><div style="display:flex;flex-direction:column;gap:var(--s-3)"><button class="btn bad" id="askOk">${okLabel}</button><button class="btn outline" data-close="1">${cancelLabel}</button></div>`, { back: true });
