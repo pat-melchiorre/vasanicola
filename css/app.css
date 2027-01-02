@@ -1452,9 +1452,9 @@ main.serram{padding:0 !important}
 .tabs button:not([aria-current="page"]) svg{filter:saturate(.85)}
 
 /* ---- Serra: riquadro bianco in alto con titolo e gocce, il taccuino sotto a destra ---- */
-.serrafull .shead{display:block;padding:calc(env(safe-area-inset-top,0px) + var(--s-3)) var(--s-3) 0;pointer-events:none}
+.serrafull .shead{display:block;padding:calc(env(safe-area-inset-top,0px) + var(--s-5)) var(--s-3) 0;pointer-events:none}
 .serrafull .shead > *{pointer-events:auto}
-.hbox{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);background:var(--bg);border-radius:var(--r-xl);padding:var(--s-3) var(--s-3) var(--s-3) var(--s-5);box-shadow:var(--shadow-float)}
+.hbox{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);background:var(--bg);border-radius:var(--r-xl);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-4);box-shadow:var(--shadow-float)}
 .serrafull .hbox h1{margin:0;text-shadow:none}
 .hbox .pill{height:38px;box-sizing:border-box;padding:0 var(--s-3);gap:var(--s-1);flex:none}
 .serrafull .hbook{margin:var(--s-2) 0 0 auto}
