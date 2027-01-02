@@ -1087,7 +1087,7 @@ html:has(.modal){overflow:hidden}
 .qstage{display:grid;place-items:center;padding:var(--s-2) 0}
 .qscene{position:relative;width:300px;display:flex;justify-content:center}
 .qscene > svg{position:relative;width:clamp(124px,calc((var(--screen) - 500px) * .6),180px);height:auto}
-.qshadow{position:absolute;left:50%;bottom:1px;translate:-50% 0;width:120px;height:18px;border-radius:50%;background:rgba(var(--ground),.22)}
+.qshadow{position:absolute;left:50%;bottom:1px;translate:-50% 0;width:104px;height:18px;border-radius:50%;background:rgba(var(--ground),.14)}
 .qdeco{position:absolute;bottom:6px;width:64px;height:64px}
 .qdeco svg{width:100%;height:100%;display:block;overflow:visible}
 .qdeco.l{left:var(--s-2)}.qdeco.r{right:var(--s-2)}.qdeco.s{right:var(--s-12);bottom:0;width:42px;height:42px}
