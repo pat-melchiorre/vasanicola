@@ -67,6 +67,10 @@ def costruisci(s, base, scala, segni_foglia, testa, gambo, stelo, dopo=None, **a
     for f in s.fiori:
         f["s"] = s.forme(lambda: R.tubo("s", f["stelo"], *stelo))
         f["t"] = s.forme(lambda f=f: testa(s, f))
+    def legno():   # s.tronco: le forme legnose che restano ferme, [(contorno, colore)]
+        for forma, colore in s.tronco:
+            R.forma("t", "", forma); R.forme[-1][1] = colore; R.fissi.add(id(R.forme[-1][2]))
+    tronco = s.forme(legno) if getattr(s, "tronco", None) else None
     R.colori(11, False)
     if dopo: dopo(s)
     svg = lambda F: "".join(f'<path fill="{c}" d="{R.d(C)}"/>' for _, c, C in F)
@@ -76,6 +80,7 @@ def costruisci(s, base, scala, segni_foglia, testa, gambo, stelo, dopo=None, **a
     dati = dict(t=f"translate({60 - bx * scala:.2f} {86 - by * scala:.2f}) scale({scala})", base=[bx, by], **altro,
         foglie=[dict(m=lista(f["gambo"]), g=svg(f["g"]), lama=svg(f["lama"]), **({"dietro": 1} if f["dietro"] else {}), **({"ferma": 1} if f.get("ferma") else {})) for f in s.foglie],
         fiori=[dict(m=lista(f["stelo"]), s=svg(f["s"]), testa=svg(f["t"]), **({"boccio": 1} if f.get("boccio") else {})) for f in s.fiori])
+    if tronco: dati["tronco"] = svg(tronco)
     print(s.nome, "punti", R.nodi, "forme", len(R.forme)); return dati
 
 def scrivi(nome, script, **stadi):

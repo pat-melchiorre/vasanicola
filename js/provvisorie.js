@@ -12,12 +12,6 @@ const PROVV = (() => {
   // foglia a goccia lunga l e larga w
   const goccia = (l, w, c, d) => p(`M0 0C${-w} ${-l * .3} ${-w} ${-l * .75} 0 ${-l}C${w} ${-l * .75} ${w} ${-l * .3} 0 0z`, c) + p(`M0 0C${w} ${-l * .3} ${w} ${-l * .75} 0 ${-l}z`, d);
 
-  const giada = (() => {
-    const fo = (r, k = 1) => `<g transform="rotate(${r}) scale(${k})">${p("M0 1C-7 -3 -8 -13 0 -17C8 -13 7 -3 0 1z", "#D9705A")}${p("M0 0C-6 -3.4 -7 -12.4 0 -15.6C7 -12.4 6 -3.4 0 0z", "#6DB36A")}${p("M0 0C6 -3.4 7 -12.4 0 -15.6z", "#579C58")}</g>`;
-    const ciuffo = k => giro(3, (_, i) => fo([-78, 78, 0][i], .9), 0) + fo(-38, 1) + fo(38, 1);
-    const ramo = (h, k) => filo(`M0 2V${-h}`, "#9A7B58", 6 * k) + at(0, -h * .58, fo(-82, .85) + fo(82, .85)) + at(0, -h, ciuffo(), 0, k);
-    return [[0, 0, 0, filo("M60 88C60 78 59 72 60 62", "#8A6C4B", 11), 0], [60, 66, -44, ramo(24, .95), .5], [60, 66, 44, ramo(24, .95), .5], [60, 64, -4, ramo(32, 1), .3], [59, 74, -82, ramo(20, .8), .4], [61, 74, 82, ramo(20, .8), .4]];
-  })();
   const rosario = (() => {
     const perla = (x, y, r = 3.6, k = 0) => el(x, y, r, r, k % 2 ? "#6FB257" : "#82C267") + el(x - r * .3, y - r * .35, r * .3, r * .3, "#CDEBB4");
     const filoDi = (x, l, piega) => { const n = Math.round(l / 6.2); let s = filo(`M0 0C${piega} 3 ${piega} 8 ${piega} 12V${l}`, "#6E9A52", 1.3);
@@ -35,7 +29,7 @@ const PROVV = (() => {
     return [[0, 0, 0, filo("M58 88C52 76 72 70 66 58C61 49 54 46 58 32", "#84654A", 9) + filo("M66 62C76 60 82 56 86 52M62 52C52 52 44 50 38 46M58 88C50 88 46 89 42 90M60 88C68 87 74 89 78 90", "#84654A", 4.6) + filo("M56 84C53 76 68 70 64 60", "#9C7C5C", 2.4), 0],
       [58, 30, 0, at(0, -4, nuvola(21, 12)), .2], [36, 44, 0, nuvola(17, 9), .2], [87, 50, 0, nuvola(17, 9), .2], [70, 42, 0, nuvola(13, 7), .2]];
   })();
-  return { giada, rosario, platicerio, olmo };
+  return { rosario, platicerio, olmo };
 })();
 Object.entries(PROVV).forEach(([id, pezzi]) => { FLORA[id] = { draw: droop => pezzi.map(([x, y, a, html, cede = 1]) => {
   const giu = Math.max(-112, Math.min(112, a + (a < 0 ? -1 : 1) * 46 * droop * cede));   // mai oltre il bordo del vaso
