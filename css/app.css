@@ -1207,7 +1207,6 @@ button.nbpage:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 /* Scheda dell'erbario: titolo con il bottone "condividi la schedina" (solo icona) in alto a destra */
 
 
-.alsub{margin:calc(var(--s-1) * -1) 0 var(--s-1);color:var(--ink-2);font-weight:var(--fw-bold)}
 
 /* Fumetti della prima volta (js/consigli.js): schermo scurito, un "buco" acceso su ciò di cui si parla */
 .coach{position:fixed;inset:0;z-index:var(--z-coach);animation:coachIn var(--t-base) ease-out}

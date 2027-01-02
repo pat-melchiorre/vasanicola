@@ -53,7 +53,7 @@ const curZone = () => { const cur = curStep(); return (STEPS[cur === -1 ? STEPS.
 function openAllena(){
   // tutti gli errori insieme, di qualunque zona; Mito o verità pesca da tutte le lezioni già aperte
   const due = dueWrongs().length, later = wrongs().length - due, rec = (S.lampoBestZ || {}).all || 0;
-  const m = modal(`<h2>Ripasso</h2><p class="alsub">Gli errori di tutte le zone</p>
+  const m = modal(`<h2>Ripasso</h2>
     <button class="alcard" id="alRev" ${due ? "" : "disabled"}><span class="alic rev">${ICON.x.replace("<svg", '<svg width="26" height="26"')}</span><span><b>Ripassa gli errori</b>
       <small>${due ? `${due} ${due === 1 ? "domanda sbagliata ti aspetta" : "domande sbagliate ti aspettano"}.` : later ? `Niente per oggi. ${later} ${later === 1 ? "torna" : "tornano"} nei prossimi giorni.` : "Nessun errore da ripassare."}</small></span></button>
     <button class="alcard" id="alLampo"><span class="alic lampo">${AL_LAMPO}</span><span><b>Mito o verità</b><small>60 secondi di vero o falso a raffica.${rec ? ` Record: ${rec}.` : ""}</small></span></button>
