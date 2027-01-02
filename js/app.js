@@ -503,8 +503,9 @@ function render(){
   setTimeout(() => missSplash(), cssMs("--t-slow"));   // una missione finita mentre eri in lezione o in sfida: la festa arriva adesso (js/missioni.js)
   // All'apertura la schermata di Vasanicola compare solo se c'è un'emergenza
   if (!welcomed) { welcomed = true; if (emPlants().length) return renderWelcome(true); }
-  // il primo basilico non si rimanda: finché non è in un vaso si torna in serra (js/consigli.js)
-  if (needsBasil()) { tab = "serra"; S.serraView = "stanza"; if (!placeSpots(roomArea, "basilico").length) roomArea = basilHome(); }
+  // finché il tutorial del primo basilico non è finito si torna in serra (js/consigli.js)
+  if (needsBasil() || (S.tut && S.tutorialPlanted)) { tab = "serra"; S.serraView = "stanza";
+    const pot = S.garden.find(g => g.plant === "basilico"); roomArea = pot ? pot.area : placeSpots(roomArea, "basilico").length ? roomArea : basilHome(); }
   // Ambiente sonoro: solo in serra, e cambia con stanza, meteo e ora (js/suoni.js)
   ambience(tab === "serra" ? { area: roomArea, weather: weatherNow(), night: nightNow() > .5 } : null);
   const body = tab === "path" ? renderPath() : tab === "serra" ? renderSerra() : tab === "negozio" ? renderNegozio() : tab === "profilo" ? renderProfilo() : renderErbario();
@@ -590,7 +591,7 @@ function goToPlant(i){
 // È sempre la stessa mascotte: nella prima schermata sta piccola al centro, con "Avanti" si ingrandisce finché il
 // faccione riempie lo schermo e il suo vaso diventa il fondo arancione su cui sta il testo della seconda.
 // Gocce, esperienza, serra ed erbario si spiegano con un fumetto la prima volta che li incontri (js/consigli.js).
-let onbBig = false;
+let onbBig = !!S.onbBig;   // si ricorda a che schermata eri
 function renderOnboarding(){
   // ogni schermata ha un bottone e un'azione sotto ("Ho già un account" / "Indietro"): titoli e bottoni stanno alla stessa altezza
   const foot = (n, title, text, btns) => `<div class="onbfoot onbp${n}"${(n === 2) !== onbBig ? " hidden" : ""}>
@@ -602,12 +603,12 @@ function renderOnboarding(){
   onbPlace(sec); onbMouth(sec, onbBig);
   // Come Duolingo: chi ha già giocato su un altro telefono entra subito, senza rifare l'introduzione
   document.getElementById("onbLogin").onclick = () => typeof openSignIn === "function" && openSignIn();
-  document.getElementById("onbGo").onclick = () => { S.onboarded = true; welcomed = true; onbBig = false; save(); startLesson(0, 0); };
+  document.getElementById("onbGo").onclick = () => { S.onboarded = true; welcomed = true; onbBig = false; delete S.onbBig; save(); startLesson(0, 0); };
   // Avanti e Indietro: la stessa mascotte va dalla posizione piccola a quella grande, o il contrario.
   // Il testo di partenza sparisce subito, quello d'arrivo compare alla fine.
   const go = big => {
     const m = sec.querySelector(".onbm"), from = m.style.transform, out = sec.querySelector(big ? ".onbp1" : ".onbp2"), inn = sec.querySelector(big ? ".onbp2" : ".onbp1");
-    onbBig = big; sec.classList.toggle("big", big);
+    onbBig = S.onbBig = big; save(); sec.classList.toggle("big", big);
     inn.hidden = false; onbPlace(sec);   // prima si mostra il testo d'arrivo: serve a misurare dove sta il titolo
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !m.animate) { out.hidden = true; onbMouth(sec, big); return; }
     onbMouth(sec, big, cssMs("--t-xlong"));
@@ -786,6 +787,8 @@ function withNewPlants(items){
   return out;
 }
 function showItem(){
+  // la prima lezione fa parte del tutorial: se chiudi l'app si riprende dalla stessa domanda (in fondo al file)
+  if (L.first) { S.lesson = { ...L, step: undefined }; save(); }
   const it = L.items[L.idx];
   const pct = Math.round(L.idx / L.items.length * 100);
   let inner = "", kind = "";
@@ -815,7 +818,7 @@ function showItem(){
     <div class="sheet" id="sheet" role="status" aria-live="polite"></div>`;
   requestAnimationFrame(() => { const bar = app.querySelector(".prog i"); if (bar) bar.style.width = pct + "%"; });
   dressScene(app);
-  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; toNode(from); }, "Resto, dai");
+  document.getElementById("quit").onclick = () => ask("Mollare adesso?", "Vasanicola ci resterà male, e non è bravo a nasconderlo. Perdi i progressi di questa lezione, ma quello che hai scoperto sulle piante resta.", "Esci lo stesso", () => { const from = L.i; L = null; delete S.lesson; save(); toNode(from); }, "Resto, dai");
   const check = document.getElementById("check");
   countTerms(); save();
   tipAfterItem();   // la prima volta che c'è un termine sottolineato: fumetto (js/consigli.js)
@@ -1224,6 +1227,8 @@ function finishLesson(){
   const base = L.dLabel ? cut(L.dPlus) : g, freeRows = [[L.dLabel || "Risposte giuste", base], g !== base && [g > base ? L.bLabel : L.mLabel, g - base]].filter(Boolean);
   S.gocce += g; S.xp += x;
   const xpBefore = S.xp - x, day = L.test ? null : bumpStreak(), ups = settleLevel();   // L.test: partita di prova (js/sfratto.js), i giorni di fila e le missioni non si muovono
+  // dopo la prima lezione il tutorial va avanti in serra: il primo giorno di fila si festeggia alla fine (tutEnd, js/consigli.js)
+  if (L.first) { delete S.lesson; S.tut = { day }; }
   sfx("done");   // il suono del livello nuovo arriva con la sua festa
   // Esperienza: niente numeri, solo la barra del livello che avanza (i punti sono nella finestra del livello)
   const lb = levelInfo(xpBefore), la = levelInfo(S.xp), frac = (v, l) => Math.round((v - l.from) / (l.to - l.from) * 100);
@@ -1276,7 +1281,7 @@ function finishLesson(){
   const from = L.i, test = L.test, ended = nodeDone && storyEnds(L.step) && zoneOf(L.step), land = dest => { if (dest === "path") toNode(from); else { tab = dest; render(); window.scrollTo(0, 0); } if (test) toast(DRY_SAY); };
   // ultima casella della zona: prima si chiude l'episodio, e tornando al percorso ci si trova davanti alla zona dopo
   const close = dest => ended ? storyScreen(ended, "fine", "Continua", () => dest === "path" && curStep() > from ? toZone(ZONES.indexOf(zoneOf(STEPS[curStep()]))) : land(dest)) : land(dest);
-  const go = dest => { L = null; if (day) showStreak(day, () => close(dest)); else close(dest); };
+  const go = dest => { L = null; if (day && !S.tut) showStreak(day, () => close(dest)); else close(dest); };
   document.getElementById("toPath")?.addEventListener("click", () => go(back));
   const ts = document.getElementById("toSerra"); if (ts) ts.onclick = () => { if (!unblocked.length) roomArea = roomFor; go("serra"); };
 }
@@ -1816,7 +1821,7 @@ function sowAt(id, area, spot){
     : `${PLANTS[id].name}: seme piantato. ${gen(id, "Benvenuto", "Benvenuta")} nella tua famiglia disfunzionale.`);
   return true;
 }
-render();
+if (S.lesson) { welcomed = true; L = { ...S.lesson, step: STEPS[S.lesson.i] }; showItem(); } else render();
 /* --- All'apertura il percorso parte dalla casella in corso, non dall'inizio della prima zona ---
    Il browser di suo prova a rimettere la pagina dove l'avevi lasciata (e lo fa male): lo spegniamo e decidiamo noi.
    Succede sotto lo splash, quindi lo scorrimento non si vede: quando lo splash sparisce sei già lì. */

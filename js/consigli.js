@@ -58,6 +58,7 @@ function coach(k, el, live){
   // "Più tardi" sulla prova: la salti per adesso, torna la prossima volta che apri la serra
   coachBubble(TIPS[k], el, { btn: live ? "Più tardi" : "Ok", ghost: live, live, onClose: () => {
     if (live) tutSkip = true;
+    if (live || k === "spostato") tutEnd();   // "Più tardi" o prova finita: il tutorial è concluso
     if (k === "serra") setTimeout(tipMove, 350);   // dopo la spiegazione della serra, la prova di spostare un vaso
     if (k === "gocce") setTimeout(() => coach("esperienza", app.querySelector(".lres .lvres")), 350);   // poi l'esperienza, sul suo riquadro
   } });
@@ -72,17 +73,35 @@ const tipAfterResult = () => setTimeout(() => coach("gocce", app.querySelector("
    i tre tocchi. Poi il tutorial prosegue come sempre con la prova del trascinamento. */
 const basilHome = () => Object.keys(AREAS).find(a => fitsIn("basilico", a) && placeSpots(a, "basilico").length);
 const needsBasil = () => S.onboarded && !S.tutorialPlanted && !inGarden("basilico") && canPlant("basilico") && !!basilHome();
+// S.tut resta finché il tutorial non è finito e ricorda il passo, così riaprendo l'app si riparte da lì
 function tutPlant(){
   if (tab !== "serra" || !needsBasil() || document.querySelector(".coach")) return;
   if (document.querySelector(".lvfx")) return setTimeout(tutPlant, 400);   // prima la festa del livello
-  const step = (k, el, must) => coachBubble(TIPS[k], el, { must });
+  const step = (k, el, must) => { (S.tut = S.tut || {}).step = k; save(); coachBubble(TIPS[k], el, { must }); };
   const m = document.querySelector(".modal");
   if (m) { const b = m.querySelector('[data-sow="basilico"]'); if (b) step("gratis", m.querySelector(".panel"), '[data-sow="basilico"]');
     return whenClosed(m, () => { document.querySelector(".coach.live")?.remove(); setTimeout(tutPlant, 450); }); }
   if (placeMode) return step("posto", null, ".rghost.pick");
+  // riapertura a metà: si rimette la schermata del passo a cui eri arrivato
+  if (S.tut?.step === "gratis") return openPicker(roomArea, true);
+  if (S.tut?.step === "posto") { placeMode = true; placePlant = "basilico"; return render(); }
   const cta = document.querySelector(".rcta"); if (!cta) return;
   (S.tips = S.tips || {}).serra = true; save();
   step("basilico", cta, ".rcta");
+}
+
+// Dopo la semina restano la prova del trascinamento e il "fatto"
+function tutAfter(){
+  if (tab !== "serra" || document.querySelector(".coach")) return;
+  if (!tipSeen("sposta")) { tipMove(); if (!document.querySelector(".coach")) tutEnd(); return; }
+  if (S.tips) delete S.tips.spostato;   // chiuso a metà: si rivede
+  coach("spostato", document.querySelector("#room .rpot") || document.getElementById("room"));
+}
+// Fine del tutorial: adesso il primo giorno di fila
+function tutEnd(){
+  if (!S.tut) return;
+  const { day } = S.tut; delete S.tut; save();
+  if (day) setTimeout(() => showStreak(day, () => { render(); scrollTo(0, 0); }), 250);
 }
 
 /* --- Prova del trascinamento in serra ---
@@ -111,12 +130,13 @@ function tutDrop(moved){
   if (!tutDragging) return; tutDragging = false;
   if (!moved) return;   // rimesso al suo posto: al prossimo disegno della serra il fumetto torna
   (S.tips = S.tips || {}).sposta = true; save();
-  setTimeout(() => coach("spostato", document.querySelector("#room .rpot.settle") || document.getElementById("room")), 450);
+  setTimeout(() => coach("spostato", document.querySelector("#room .rpot.settle") || document.getElementById("room")), 450);   // se sei nel tutorial, al suo Ok finisce
 }
 function tipForTab(){
   if (tab !== "serra") tutSkip = false;   // la prova saltata torna la prossima volta che entri in serra
   setTimeout(() => {
     if (tab === "serra" && needsBasil()) return tutPlant();
+    if (tab === "serra" && S.tut && S.tutorialPlanted) return tutAfter();
     if (tab === "serra") coach("serra", document.getElementById("room") || app.querySelector(".sec")) || tipMove();
     if (tab === "erbario") coach("erbario", app.querySelector(".nbpage"));
   }, 450);
